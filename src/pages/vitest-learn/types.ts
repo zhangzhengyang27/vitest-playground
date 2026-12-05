@@ -12,6 +12,8 @@ export interface TestResult {
   markers?: ErrorMarker[];
   /** 覆盖率摘要（开启 coverage 时返回） */
   coverage?: CoverageSummary;
+  /** Capstone 项目验收摘要 */
+  report?: ProjectAcceptanceReport;
 }
 
 export interface RunResult {
@@ -24,6 +26,29 @@ export interface RunResult {
   tests?: TestCaseSummary[];
   markers?: ErrorMarker[];
   coverage?: CoverageSummary;
+  /** Capstone 项目验收摘要（普通课时不返回） */
+  report?: ProjectAcceptanceReport;
+}
+
+export interface ProjectAcceptanceCriterion {
+  name: string;
+  label: string;
+  status: 'passed' | 'failed';
+  duration?: number;
+}
+
+export interface ProjectAcceptanceReport {
+  projectKey: string;
+  title: string;
+  status: 'passed' | 'failed';
+  passed: number;
+  failed: number;
+  total: number;
+  generatedAt: number;
+  durationMs?: number;
+  database: boolean;
+  environment: string[];
+  criteria: ProjectAcceptanceCriterion[];
 }
 
 /** 知识小测 */

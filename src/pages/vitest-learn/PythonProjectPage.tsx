@@ -12,6 +12,7 @@ import {
   ArrowLeftOutlined,
   CheckCircleOutlined,
   CloudUploadOutlined,
+  DownloadOutlined,
   FolderOutlined,
   GlobalOutlined,
   PlayCircleOutlined,
@@ -24,7 +25,7 @@ import { pythonTaskApiProject } from '../../content/projects/python-task-api';
 import CodeEditor from './CodeEditor';
 import { runProject, startProjectPreview, stopProjectPreview } from './runner';
 import { useAuth } from './auth';
-import type { TestResult } from './types';
+import type { ProjectAcceptanceReport, TestResult } from './types';
 
 const { Text } = Typography;
 const STORAGE_KEY = 'python-task-api-project-v1';
@@ -46,6 +47,22 @@ function loadFiles(): Record<string, string> {
     // 本地存档损坏时回退 starter，不阻塞页面。
   }
   return starter;
+}
+
+function reportMarkdown(report: ProjectAcceptanceReport): string {
+  const lines = [
+    `# ${report.title} · 验收报告`,
+    '',
+    `- 结果：${report.status === 'passed' ? '通过' : '未通过'}`,
+    `- 验收项：${report.passed}/${report.total} 通过`,
+    `- 生成时间：${new Date(report.generatedAt).toLocaleString('zh-CN')}`,
+    `- 运行环境：${report.environment.join(' · ')}`,
+    '',
+    '## 验收项',
+    '',
+    ...report.criteria.map((item) => `- ${item.status === 'passed' ? '✓' : '✗'} ${item.label}`),
+  ];
+  return lines.join('\n');
 }
 
 export default function PythonProjectPage() {
@@ -116,6 +133,7 @@ export default function PythonProjectPage() {
           tests: runResult.tests,
           markers: runResult.markers,
           coverage: runResult.coverage,
+          report: runResult.report,
         });
         if (runResult.success) {
           setPassed(true);
@@ -169,6 +187,17 @@ export default function PythonProjectPage() {
     setSubmitted(true);
     message.success('项目已提交（本地 MVP 记录）');
   }, [passed]);
+
+  const handleDownloadReport = useCallback(() => {
+    if (!result.report) return;
+    const blob = new Blob([reportMarkdown(result.report)], { type: 'text/markdown;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement('a');
+    anchor.href = url;
+    anchor.download = `${pythonTaskApiProject.key}-acceptance.md`;
+    anchor.click();
+    URL.revokeObjectURL(url);
+  }, [result.report]);
 
   const isMarkdown = selectedFile.endsWith('.md');
   const selectedContent = files[selectedFile] ?? '';
@@ -300,6 +329,52 @@ export default function PythonProjectPage() {
           </div>
         </div>
       </div>
+
+      {result.report && (
+        <Card
+          style={{ marginTop: 18 }}
+          title="项目验收报告"
+          extra={<Button size="small" icon={<DownloadOutlined />} onClick={handleDownloadReport}>下载 Markdown</Button>}
+        >
+          <div style={{ display: 'flex', gap: 12, alignItems: 'center', flexWrap: 'wrap' }}>
+            <Tag color={result.report.status === 'passed' ? 'success' : 'error'}>
+              {result.report.status === 'passed' ? '验收通过' : '验收未通过'}
+            </Tag>
+            <Text strong>验收项 {result.report.passed}/{result.report.total} 通过</Text>
+            <Text type="secondary">
+              {new Date(result.report.generatedAt).toLocaleString('zh-CN')}
+              {result.report.durationMs ? ` · 用例耗时 ${result.report.durationMs}ms` : ''}
+            </Text>
+          </div>
+          <div
+            style={{
+              display: 'grid',
+              gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))',
+              gap: 8,
+              marginTop: 14,
+            }}
+          >
+            {result.report.criteria.map((criterion) => (
+              <div
+                key={criterion.name}
+                style={{
+                  padding: '9px 11px',
+                  borderRadius: 8,
+                  background: criterion.status === 'passed' ? '#f0fdf4' : '#fef2f2',
+                  color: criterion.status === 'passed' ? '#166534' : '#991b1b',
+                  fontSize: 13,
+                  lineHeight: 1.6,
+                }}
+              >
+                {criterion.status === 'passed' ? '✓' : '✗'} {criterion.label}
+              </div>
+            ))}
+          </div>
+          <Text type="secondary" style={{ display: 'block', marginTop: 12, fontSize: 12 }}>
+            运行环境：{result.report.environment.join(' · ')}
+          </Text>
+        </Card>
+      )}
 
       {previewError && (
         <Alert

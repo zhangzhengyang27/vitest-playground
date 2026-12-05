@@ -34,11 +34,12 @@ const AppLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const location = useLocation();
   const inChapter = location.pathname.startsWith('/vitest-learn/') || location.pathname.startsWith('/python/');
   const progressTrack = new URLSearchParams(location.search).get('track');
+  const trackScopedPage = ['/progress', '/exam', '/certificate'].includes(location.pathname);
   const activeTrackKey: 'vitest' | 'python' | 'java' = location.pathname.startsWith('/python')
     ? 'python'
     : location.pathname.startsWith('/java')
       ? 'java'
-      : location.pathname === '/progress' && tracks.some((track) => track.key === progressTrack)
+      : trackScopedPage && tracks.some((track) => track.key === progressTrack)
         ? (progressTrack as 'vitest' | 'python' | 'java')
         : 'vitest';
   const activeChapters = tracks.find((track) => track.key === activeTrackKey)?.chapters ?? [];
@@ -114,7 +115,7 @@ const AppLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
               className={`${styles.navItem} ${
                 location.pathname === '/certificate' ? styles.navItemActive : ''
               }`}
-              onClick={() => navigate('/certificate')}
+              onClick={() => navigate(activeTrackKey === 'vitest' ? '/certificate' : `/certificate?track=${activeTrackKey}`)}
             >
               <SafetyCertificateOutlined /> 证书
             </span>

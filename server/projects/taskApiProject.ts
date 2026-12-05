@@ -6,12 +6,14 @@
  */
 import { pythonTaskApiProject, type PythonProjectTemplate } from '../../src/content/projects/python-task-api';
 import { runPythonFiles, sanitizePythonPath } from '../runner/pytestRunner';
-import type { RunResult } from '../../src/pages/vitest-learn/types';
+import type { ProjectAcceptanceReport, RunResult } from '../../src/pages/vitest-learn/types';
 import { ensureProjectDatabase, projectDatabaseError, PROJECT_DB_NETWORK } from './database';
 
 export interface PythonProjectDefinition extends PythonProjectTemplate {
   acceptance: string;
   referenceFiles: Record<string, string>;
+  /** 面向学习者的验收项名称；隐藏测试代码不下发。 */
+  acceptanceCriteria: Array<{ name: string; label: string }>;
   /** 有数据库的项目：运行前创建项目专属 database/role，并向容器注入 DATABASE_URL。 */
   database?: boolean;
 }
@@ -77,6 +79,17 @@ def test_delete_task():
     assert client.delete(f"/tasks/{task['id']}").status_code == 204
     assert client.get(f"/tasks/{task['id']}").status_code == 404
 `;
+
+const acceptanceCriteria = [
+  { name: 'test_health', label: '健康检查 GET /health 返回 {"status":"ok"}' },
+  { name: 'test_create_task', label: '创建任务 POST /tasks 返回 201 与完整任务' },
+  { name: 'test_reject_empty_title', label: '空标题被 Pydantic 校验拒绝（422）' },
+  { name: 'test_list_filter_and_pagination', label: '列表支持 done 过滤与 limit/offset 分页' },
+  { name: 'test_get_task', label: '按 id 查询任务详情' },
+  { name: 'test_update_task', label: 'PATCH 更新标题与完成状态' },
+  { name: 'test_missing_tasks_are_404', label: '不存在的任务返回 404' },
+  { name: 'test_delete_task', label: '删除任务返回 204，随后查询 404' },
+];
 
 const referenceApp = `import os
 
@@ -212,6 +225,7 @@ def test_create_and_read():
 export const pythonTaskApiProjectServer: PythonProjectDefinition = {
   ...pythonTaskApiProject,
   acceptance,
+  acceptanceCriteria,
   database: true,
   referenceFiles: {
     'app.py': referenceApp,
@@ -247,33 +261,70 @@ export function buildProjectFiles(projectKey: string, incoming: Record<string, s
   return { project, files };
 }
 
+export function buildProjectReport(project: PythonProjectDefinition, result: RunResult): ProjectAcceptanceReport {
+  // 只读取服务端注入的验收文件，避免用户 test_app.py 里的同名测试覆盖验收结果。
+  const tests = new Map(
+    (result.tests ?? [])
+      .filter((test) => test.file === project.acceptancePath)
+      .map((test) => [test.name, test]),
+  );
+  const criteria = project.acceptanceCriteria.map((criterion) => {
+    const test = tests.get(criterion.name);
+    return {
+      ...criterion,
+      status: test?.status === 'passed' ? ('passed' as const) : ('failed' as const),
+      duration: test?.duration,
+    };
+  });
+  const passed = criteria.filter((criterion) => criterion.status === 'passed').length;
+  const failed = criteria.length - passed;
+  const durationMs = criteria.reduce((sum, criterion) => sum + (criterion.duration ?? 0), 0);
+  return {
+    projectKey: project.key,
+    title: project.title,
+    status: result.success && failed === 0 ? 'passed' : 'failed',
+    passed,
+    failed,
+    total: criteria.length,
+    generatedAt: Date.now(),
+    durationMs: durationMs || undefined,
+    database: project.database === true,
+    environment: [
+      'Python 3.13',
+      'pytest 8.4',
+      ...(project.database ? ['PostgreSQL 16 隔离库'] : []),
+    ],
+    criteria,
+  };
+}
+
 export async function runProject(
   projectKey: string,
   incoming: Record<string, string>,
   signal?: AbortSignal,
 ): Promise<RunResult> {
   const { project, files } = buildProjectFiles(projectKey, incoming);
+  let result: RunResult;
   if (!project.database) {
-    return runPythonFiles(files, { entry: project.entry, signal });
+    result = await runPythonFiles(files, { entry: project.entry, signal });
+  } else {
+    try {
+      const database = await ensureProjectDatabase(project.key);
+      result = await runPythonFiles(files, {
+        entry: project.entry,
+        signal,
+        network: PROJECT_DB_NETWORK,
+        env: { DATABASE_URL: database.runnerUrl },
+      });
+    } catch (error) {
+      result = {
+        success: false,
+        output: projectDatabaseError(error),
+        passed: 0,
+        failed: 1,
+        tests: [],
+      };
+    }
   }
-
-  let database;
-  try {
-    database = await ensureProjectDatabase(project.key);
-  } catch (error) {
-    return {
-      success: false,
-      output: projectDatabaseError(error),
-      passed: 0,
-      failed: 1,
-      tests: [],
-    };
-  }
-
-  return runPythonFiles(files, {
-    entry: project.entry,
-    signal,
-    network: PROJECT_DB_NETWORK,
-    env: { DATABASE_URL: database.runnerUrl },
-  });
+  return { ...result, report: buildProjectReport(project, result) };
 }
