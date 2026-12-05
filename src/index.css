@@ -41,6 +41,7 @@ body {
 
 @media (max-width: 700px) {
   .python-project-grid,
+  .java-project-grid,
   .testing-project-grid {
     grid-template-columns: minmax(0, 1fr) !important;
   }

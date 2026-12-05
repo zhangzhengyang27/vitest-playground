@@ -17,6 +17,9 @@ import { handleMyAudit } from './audit';
 import { handleMyCertificate } from './certificate';
 import { handleTestingPortfolio } from './server/testingPortfolio';
 import { handleTestingCertificate } from './server/testingCertificate';
+import { handleJavaProject } from './server/projects/javaProjectStore';
+import { handleJavaProjectPreview } from './server/projects/javaPreview';
+import { handleJavaProjectCertificate } from './server/javaProjectCertificate';
 
 /** 把“服务端跑真实 Vitest”的接口挂到 dev/preview 服务器 */
 function vitestRunnerMiddleware() {
@@ -70,6 +73,15 @@ function vitestRunnerMiddleware() {
       });
       server.middlewares.use('/api/testing/portfolio', (req, res, next) => {
         handleTestingPortfolio(req, res).catch(next);
+      });
+      server.middlewares.use('/api/java-capstone', (req, res, next) => {
+        handleJavaProject(req, res).catch(next);
+      });
+      server.middlewares.use('/api/java-project-preview', (req, res, next) => {
+        handleJavaProjectPreview(req, res).catch(next);
+      });
+      server.middlewares.use('/api/me/java-capstone-certificate', (req, res, next) => {
+        handleJavaProjectCertificate(req, res).catch(next);
       });
       server.middlewares.use('/api/exam', (req, res, next) => {
         handleExam(req, res).catch(next);
@@ -126,6 +138,15 @@ function vitestRunnerMiddleware() {
       });
       server.middlewares.use('/api/testing/portfolio', (req, res, next) => {
         handleTestingPortfolio(req, res).catch(next);
+      });
+      server.middlewares.use('/api/java-capstone', (req, res, next) => {
+        handleJavaProject(req, res).catch(next);
+      });
+      server.middlewares.use('/api/java-project-preview', (req, res, next) => {
+        handleJavaProjectPreview(req, res).catch(next);
+      });
+      server.middlewares.use('/api/me/java-capstone-certificate', (req, res, next) => {
+        handleJavaProjectCertificate(req, res).catch(next);
       });
       server.middlewares.use('/api/exam', (req, res, next) => {
         handleExam(req, res).catch(next);

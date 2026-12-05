@@ -31,6 +31,7 @@
 - 测试出口作品集在 `/testing/portfolio`：`POST /api/testing/portfolio` 由服务端重跑隐藏验收，只有通过才写入 `.data/users/<uid>/testing-portfolio.json`；记录验收明细、代码审查、文件哈希。`GET /api/testing/portfolio` 读取记录。
 - 测试工程师就业证书在 `/testing/certificate`：`GET /api/me/testing-certificate` 在 Vitest 76 课 + 考试 80 分基础上，要求三个测试出口项目均收录且代码审查 ≥80；与原有 `certificate.ts` 的结业证书分开，避免改变旧证书语义。
 - Capstone 项目工作区在 `/python/project`：starter 在 `src/content/projects/python-task-api.ts`，服务端验收与参考实现只在 `server/projects/taskApiProject.ts`；运行入口为 `POST /api/project-run`，文件走 allowlist 校验，验收测试强制服务端覆盖。项目数据库由 `server/projects/database.ts` 管理，使用 `docker/docker-compose.project-db.yml` 的独立 PostgreSQL 实例，每项目独立 database/role，`DATABASE_URL` 只注入容器。`buildProjectReport` 只读取 `test_acceptance.py` 的结果，避免用户同名测试覆盖验收项；`buildProjectReview` 提供静态代码审查规则（连接串、错误处理、自有测试、README）。
+- Java Spring Boot 项目在 `/java/project`（key `java-library-api`）：starter 在 `src/content/projects/java-library-api.ts`，服务端隐藏验收/参考实现/代码审查只在 `server/projects/javaProject.ts`，固定 POM 为 `JAVA_PROJECT_POM`。`POST /api/project-run` 先按 `isVitestProject`、`isJavaProject` 分派；验收在 Docker 内运行 `-Dtest=AcceptanceTest`，强制覆盖 `pom.xml` 与验收测试并删除用户测试。MySQL 隔离库由 `server/projects/javaDatabase.ts` 管理，使用 `docker/docker-compose.java-project-db.yml` 的独立实例，一项目一 database/user，JDBC 只注入容器。项目记录走 `POST/GET /api/java-capstone`，证书走 `GET /api/me/java-capstone-certificate`，预览走 `/api/java-project-preview/start|stop`（与 Python 的 `/api/project-preview` 分开）。
 - 测试出口项目在 `/testing/project` 与 `/testing/project/:projectKey`：质量门禁 starter 在 `src/content/projects/vitest-quality-gate.ts`，组件库 starter 在 `src/content/projects/vitest-component-library.ts`，API 契约 starter 在 `src/content/projects/vitest-api-contract.ts`；服务端隐藏验收与参考实现只在 `server/projects/qualityGateProject.ts`；`POST /api/project-run` 按 projectKey 分派到 Vitest 沙箱，验收报告只统计各项目 `acceptancePath` 的结果，代码审查按项目分别检查门禁规则、Button 语义或 API 客户端契约。
 - MSW 2.x 放在 `dependencies` 供课程用户代码在服务端沙箱 `import 'msw/node'`；它不会进入前端 bundle。修改 MSW 主版本前先确认与 `@vitest/mocker` 的 peer 范围兼容。
 - Playwright E2E 课时在 `src/content/tracks/vitest.ts` 的第二十章，`runtime: 'playwright'`、`e2eFixture` 指向 `server/fixtures/e2e/*.html`。`server/runner/playwrightRunner.ts` 为每次运行启动一次性夹具 HTTP 服务，在 `.vitest-runs/e2e-*` 里用 `@playwright/test` 驱动本机 Chromium，解析 JSON reporter；浏览器路径由 `chromium.executablePath()` 显式传入，部署机需先 `pnpm exec playwright install chromium`。课时页统一走 `/api/run`，不要再假设只有 Vitest。
@@ -103,6 +104,13 @@ docker compose -f docker/docker-compose.project-db.yml up -d
 $env:PYTHON_PROJECT_CHECK='1'; pnpm vitest run tests/python-project.test.ts
 ```
 
+Java Spring Boot 项目真实验收（参考实现 8/8、starter 不通过；需先启动 MySQL 项目库）：
+
+```powershell
+docker compose -f docker/docker-compose.java-project-db.yml up -d
+$env:JAVA_PROJECT_CHECK='1'; pnpm vitest run tests/java-project.test.ts
+```
+
 Java 全量课程校验（真实 Maven + JUnit 5 + Mockito，30 节约 90 秒，默认不在 `pnpm test` 中运行）：
 
 ```powershell
@@ -124,9 +132,12 @@ vitestServerRunner.ts      # 服务端 Vitest 运行器（替代 WebContainer）
 server/runner/             # 通用运行入口、Vitest/Python/Playwright/Java 适配器
 server/testingPortfolio.ts # 测试出口作品集服务端记录与提交复验
 server/testingCertificate.ts # 测试工程师就业证书核验
+server/javaProjectCertificate.ts # Java 后端项目证书核验
+server/projects/           # Capstone 运行、Python/Java 数据库、Java 预览与提交记录
 server/fixtures/e2e/       # Playwright 课时夹具站点（只由服务端读取）
 docker/Dockerfile.python-runner # Python 3.13 + pytest 沙箱镜像
-docker/Dockerfile.java-runner   # JDK 21 + Maven + JUnit/Mockito 离线镜像
+docker/Dockerfile.java-runner   # JDK 21 + Maven + JUnit/Mockito + Spring Boot 离线镜像
+docker/docker-compose.java-project-db.yml # Java 项目 MySQL 8.4 隔离库
 docker/java-runner/             # Java 镜像预热 POM 与 SeedTest
 src/content/tracks/        # 按轨道拆分的课程数据（vitest/python/java）
 .vitest-runs/              # 运行临时目录根（每次运行独立 run-<rand> 子目录，跑完即删，已 gitignore）
@@ -140,6 +151,8 @@ src/
     chapter.tsx            # 课时页（LessonPage），useRealVitest 在此驱动运行
     PythonLessonPage.tsx   # Python 课时页
     JavaLessonPage.tsx     # Java 课时页
+    JavaProjectPage.tsx    # Java Spring Boot Capstone 工作区 / 预览
+    JavaProjectCertificatePage.tsx # Java 后端项目证书
     TestingPortfolioPage.tsx # 测试出口作品集
     TestingCertificatePage.tsx # 测试工程师就业证书
     progressPage.tsx       # 学习进度总览

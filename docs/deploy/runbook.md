@@ -30,6 +30,21 @@ JAVA_RUNNER_MODE=docker pnpm vitest run tests/java-runner.test.ts
 - `JAVA_RUNNER_MODE=docker` 且镜像不存在时，Java 课时会返回构建提示而不是静默回退本机；不要在未构建镜像的生产环境使用该值。
 - 卡死容器排查：`docker ps --filter name=vp-java-`；正常请求结束应无残留。超时由 `JAVA_RUN_TIMEOUT`（默认 120s）触发 `docker kill`。
 
+## Java Spring Boot 项目库与预览
+
+项目验收和预览需要 MySQL 项目库与 Spring Boot 预热镜像：
+
+```bash
+docker compose -f docker/docker-compose.java-project-db.yml up -d
+docker ps --filter name=vitest-playground-java-project-db
+```
+
+- MySQL 只在 Docker 内部网络 `vitest-playground-java-project-net` 暴露 3306，不映射宿主端口；每项目独立 database/user，密码由服务端派生，JDBC URL 只注入运行/预览容器。
+- 默认 root 密码只用于本机初始化，生产应通过 `JAVA_PROJECT_DB_ROOT_PASSWORD` 覆盖；不要让该密码进入前端或 preview 进程环境变量。
+- 项目验收容器前缀 `vp-java-project-`，预览容器前缀 `vp-java-preview-`；预览只绑定 `127.0.0.1` 随机端口，由 Node 反向代理，空闲 15 分钟回收，最多 4 个。
+- nginx 对 `/api/project-run`、`/api/java-capstone`、`/api/java-project-preview/start` 需要较长读超时（验收/首次预览可能 60-120s）；建议 `proxy_read_timeout 300s`，并按 IP 限流，避免项目验收绕过课时限流。
+- 预览代理前缀 `/api/java-project-preview/<projectKey>/` 只透传请求路径，不透传 Cookie/Authorization；不要把它和 Python 的 `/api/project-preview/` 混用。
+
 ## nginx 限流（必须配置）
 
 `/etc/nginx/conf.d/vitest-playground.conf`：

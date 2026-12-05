@@ -50,8 +50,8 @@ export default function TrackLandingPage({ trackKey }: { trackKey: TrackKey }) {
           ]
         : [
             'Java 30 节 MVP 已开放：基础、集合、OOP、函数式与 JUnit 5 进阶',
+            'Spring Boot + JPA + MySQL 图书管理项目已接入，使用独立 MySQL 项目库与登录态预览',
             'JUnit 运行器优先使用 Docker 隔离镜像（离线 Maven）；无镜像时回退本机 JDK 21+ 与 Maven',
-            'Spring Boot + MySQL 项目课仍在开发，第一批项目验收完成后再扩项目课',
           ];
 
   usePageMeta(
@@ -157,11 +157,11 @@ export default function TrackLandingPage({ trackKey }: { trackKey: TrackKey }) {
             description={
               isMvpComplete
                 ? track.key === 'java'
-                  ? `${track.shortTitle}已有 ${totalLessons} 节可运行课程，覆盖 Java 基础、集合与泛型、面向对象、函数式、JUnit 5 与 Mockito；结业考试与证书已接入，Spring Boot 项目课仍在开发。`
+                  ? `${track.shortTitle}已有 ${totalLessons} 节可运行课程，覆盖 Java 基础、集合与泛型、面向对象、函数式、JUnit 5 与 Mockito；Spring Boot + JPA + MySQL 项目、项目预览与 Java 后端项目证书已接入。`
                   : `${track.shortTitle}已有 ${totalLessons} 节可运行课程，覆盖 Python 基础、pytest、FastAPI、SQLAlchemy 与工程化；Capstone、独立 PostgreSQL 项目库、登录态预览与结业考试均已接入。`
                 : hasLessons
                   ? track.key === 'java'
-                    ? `${track.shortTitle}已有 ${totalLessons} 节试点课可运行，使用 Java 21 + Maven + JUnit 5；完整 30 节与 Spring Boot 项目仍在开发中。`
+                    ? `${track.shortTitle}已有 ${totalLessons} 节试点课可运行，使用 Java 21 + Maven + JUnit 5；完整 30 节仍在开发中。`
                     : `${track.shortTitle}已有 ${totalLessons} 节试点课可运行，使用 Python 3.13 + pytest 容器；完整 30 节 MVP 仍在开发中。`
                   : `${track.shortTitle}的课程内容尚未开放。当前可以先学习 Vitest 实验室，后续会在同一条学习轨道中接入课时、项目与证书。`
             }
@@ -260,6 +260,32 @@ export default function TrackLandingPage({ trackKey }: { trackKey: TrackKey }) {
                 参加 Python 结业考试
               </Button>
               <Button onClick={() => navigate('/certificate?track=python')}>查看证书进度</Button>
+            </div>
+          </Card>
+        )}
+
+        {track.key === 'java' && isMvpComplete && (
+          <Card
+            style={{ marginTop: 24, borderColor: '#fcd34d' }}
+            title="Spring Boot + JPA + MySQL 项目"
+            extra={<Tag color="gold">30 节后实战</Tag>}
+          >
+            <p style={{ margin: '0 0 14px', color: '#4b5563', lineHeight: 1.8 }}>
+              在文件树里完成图书管理 API 的 CRUD、分页搜索、ISBN 去重、参数校验与错误处理；服务端隐藏注入 8 个 JUnit 5 验收用例，
+              每个用户使用独立 MySQL 库，登录后可启动真实 Spring Boot 预览。
+            </p>
+            <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+              <Button
+                type="primary"
+                icon={<CloudUploadOutlined />}
+                onClick={() => navigate('/java/project')}
+                style={{ background: track.accent, borderColor: track.accent }}
+              >
+                进入 Spring Boot 项目
+              </Button>
+              <Button icon={<SafetyCertificateOutlined />} onClick={() => navigate('/java/project/certificate')}>
+                Java 后端项目证书
+              </Button>
             </div>
           </Card>
         )}

@@ -17,6 +17,7 @@
 - **测试工程师就业证书**：`/testing/certificate` 在 76 课 + 考试 80 分基础上，要求三个项目通过服务端隐藏验收且代码审查 ≥80，生成 `VP-TE-` 前缀证书。
 - **Python 全栈 30 节 MVP**：`/python` 已开放 4 章 30 课（Python 基础、pytest、FastAPI/数据、工程化与 Capstone）。服务端在一次性 Docker 容器中运行 Python 3.13 + pytest，支持可见测试、隐藏测试、覆盖率与失败定位；构建镜像：`docker build -f docker/Dockerfile.python-runner -t vitest-playground-python-runner:latest .` 完成后可参加 Python 结业考试并生成按轨道核验的证书。
 - **Capstone 项目工作区**：`/python/project` 提供 `app.py`、`test_app.py`、`README.md` 文件树、本地保存/重置、服务端 8 项隐藏验收和本地提交记录；项目使用独立 PostgreSQL database 与账号，连接串只在服务端注入，启动：`docker compose -f docker/docker-compose.project-db.yml up -d`。登录用户可启动独立 API 预览，空闲 15 分钟自动停止；验收后生成可下载的 Markdown 报告与项目代码审查结果。
+- **Java Spring Boot 项目**：`/java/project` 提供 Spring Boot 3.4 + Spring Data JPA + MySQL 8.4 图书管理 API 的 10 文件 starter，隐藏注入 8 个 JUnit 5 验收用例，使用一项目一 MySQL database/账号与 Docker 隔离运行；登录用户可启动独立 Spring Boot 预览，验收通过后可提交 `/api/java-capstone` 并生成 `/java/project/certificate` 项目证书（`VP-JAVA-` 前缀）。MySQL 启动：`docker compose -f docker/docker-compose.java-project-db.yml up -d`。
 - **测试出口项目**：`/testing/project` 提供 CI 质量门禁项目，服务端隐藏注入 6 个 Vitest 验收用例，覆盖失败用例、覆盖率、flaky、耗时与多原因聚合；`/testing/project/vitest-component-library` 提供组件库 Button 项目，隐藏注入 4 个 happy-dom 验收用例；`/testing/project/vitest-api-contract` 提供 API 契约客户端，隐藏注入 4 个 MSW 验收用例。三个项目都输出验收报告与代码审查。
 - **Vitest 测试出口课程**：第十九章 7 节（API 契约测试、假时钟消除 flaky、可访问性角色查询、MSW 拦截/错误/请求断言、CI 质量门禁），第二十章 4 节 Playwright E2E（首个浏览器测试、表单交互、筛选定位、page.route 网络拦截），当前 20 章 / 76 课。
 - **Playwright E2E 运行链路**：`POST /api/run` 按课时 `runtime: 'playwright'` 分派；服务端为每次运行启动一次性夹具站点，用 `@playwright/test` 驱动真实 Chromium，解析 JSON reporter 返回逐用例结果与失败行号。需要本机已安装 Chromium（`pnpm exec playwright install chromium`）。
@@ -134,6 +135,15 @@ Java 30 节全量校验（Docker 模式）：
 ```powershell
 $env:JAVA_CURRICULUM_CHECK='1'; $env:JAVA_RUNNER_MODE='docker'; pnpm vitest run tests/java-runner.test.ts
 ```
+
+Java Spring Boot 项目验收（需要 MySQL 项目库与 Docker 运行器镜像）：
+
+```powershell
+docker compose -f docker/docker-compose.java-project-db.yml up -d
+$env:JAVA_PROJECT_CHECK='1'; pnpm vitest run tests/java-project.test.ts
+```
+
+项目验收使用参考实现验证 8/8 通过，并确认 starter 不会误通过；开发服务器需重启以加载新的预览/提交中间件。
 
 ## 技术栈
 

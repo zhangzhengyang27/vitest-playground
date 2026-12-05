@@ -1,0 +1,42 @@
+# Java Capstone 项目 MySQL 内测实例。
+#
+# 只加入内部 Docker 网络，不发布端口；平台服务端通过 docker exec 建库/建用户，
+# 一次性 Java 容器只加入同一内部网络，通过项目专属账号访问自己的 database。
+#
+#   docker compose -f docker/docker-compose.java-project-db.yml up -d
+#   docker compose -f docker/docker-compose.java-project-db.yml ps
+services:
+  java-project-db:
+    image: mysql:8.4
+    container_name: vitest-playground-java-project-db
+    restart: unless-stopped
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+    environment:
+      MYSQL_ROOT_PASSWORD: ${JAVA_PROJECT_DB_ROOT_PASSWORD:-vp_java_root_local_password}
+      MYSQL_DATABASE: vp_admin
+      MYSQL_USER: vp_admin
+      MYSQL_PASSWORD: ${JAVA_PROJECT_DB_ADMIN_PASSWORD:-vp_java_admin_local_password}
+    volumes:
+      - java-project-db-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u root -p$$MYSQL_ROOT_PASSWORD --silent"]
+      interval: 3s
+      timeout: 5s
+      retries: 30
+    networks:
+      java-project-net:
+        aliases:
+          - vitest-playground-java-project-db
+
+networks:
+  java-project-net:
+    name: vitest-playground-java-project-net
+    internal: true
+  # 预览容器使用可发布端口的外部网络；平台只代理 127.0.0.1 上的随机端口。
+  preview-net:
+    name: vitest-playground-preview-net
+
+volumes:
+  java-project-db-data:

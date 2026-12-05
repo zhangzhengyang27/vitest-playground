@@ -24,6 +24,8 @@ Vitest 可视化学习平台（vitest-playground）是一个面向前端工程�
 - [测试出口作品集](https://vitest-playground.zhangzhengyang.com/testing/portfolio)：三个项目通过服务端隐藏验收后收录，记录验收明细、代码审查与文件哈希。
 - [测试工程师就业证书](https://vitest-playground.zhangzhengyang.com/testing/certificate)：在 76 课 + 考试 80 分基础上，要求三个项目代码审查 ≥80，服务端核验。
 - [Java 全栈实验室](https://vitest-playground.zhangzhengyang.com/java)：6 章 30 节 MVP 已开放，Java 21 基础、集合、OOP、函数式、JUnit 5 与 Mockito；默认优先使用一次性 Docker 容器离线运行 Maven，未构建镜像时回退本机 JDK/Maven。
+- [Java Spring Boot Capstone](https://vitest-playground.zhangzhengyang.com/java/project)：图书管理 API，Spring Boot 3.4 + Spring Data JPA + MySQL 8.4，10 文件 starter、8 项服务端隐藏验收、独立数据库与预览。
+- [Java 后端项目证书](https://vitest-playground.zhangzhengyang.com/java/project/certificate)：Java 30 节 + 考试 80 分 + 项目验收 8/8 + 代码审查 ≥80，服务端核验后生成 `VP-JAVA-` 证书。
 
 ## Python 30 节课程
 - [Python 基础](https://vitest-playground.zhangzhengyang.com/python/python-basics)：8 节，函数、容器、控制流、模块、异常与 dataclass。
@@ -71,7 +73,7 @@ Vitest 可视化学习平台（vitest-playground）是一个面向前端工程�
 4. 注意：测试运行依赖本地 Vite 服务端，纯静态托管无法运行测试；部署时需以 pnpm preview 或带该中间件的 Node 服务方式运行，并配置跨域隔离头（COEP/COOP）。
 
 ## 技术栈
-Vite 6、React 19、antd v6、react-router-dom v7、Monaco Editor（本地打包，TS/JS + Python/Java 高亮）、Vitest 4、@testing-library/react、@vitest/coverage-v8；Python 轨道使用 Python 3.13 + pytest + Docker 隔离；Java 轨道使用 JDK 21+ + Maven + JUnit 5 + Mockito。
+Vite 6、React 19、antd v6、react-router-dom v7、Monaco Editor（本地打包，TS/JS + Python/Java 高亮）、Vitest 4、@testing-library/react、@vitest/coverage-v8；Python 轨道使用 Python 3.13 + pytest + Docker 隔离；Java 轨道使用 JDK 21+ + Maven + JUnit 5 + Mockito；Java 项目使用 Spring Boot 3.4 + Spring Data JPA + MySQL 8.4 + Docker 隔离。
 
 ## 常见问题
 - Vitest 是什么？ 由 Vite 驱动的下一代前端测试框架，API 兼容 Jest，启动快、配置少，原生支持 ESM、TypeScript、JSX。

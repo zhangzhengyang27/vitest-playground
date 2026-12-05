@@ -96,6 +96,65 @@ export const JAVA_POM = `<?xml version="1.0" encoding="UTF-8"?>
 </project>
 `;
 
+/** Java Capstone 项目固定 POM：Spring Boot 3.4 + JPA + MySQL。 */
+export const JAVA_PROJECT_POM = `<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+  <parent>
+    <groupId>org.springframework.boot</groupId>
+    <artifactId>spring-boot-starter-parent</artifactId>
+    <version>3.4.1</version>
+    <relativePath/>
+  </parent>
+  <groupId>com.example</groupId>
+  <artifactId>library-api</artifactId>
+  <version>1.0</version>
+  <properties>
+    <java.version>21</java.version>
+    <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+  </properties>
+  <dependencies>
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-web</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-data-jpa</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-validation</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>com.mysql</groupId>
+      <artifactId>mysql-connector-j</artifactId>
+      <scope>runtime</scope>
+    </dependency>
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-test</artifactId>
+      <scope>test</scope>
+    </dependency>
+  </dependencies>
+  <build>
+    <plugins>
+      <plugin>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-maven-plugin</artifactId>
+      </plugin>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-surefire-plugin</artifactId>
+        <version>3.5.2</version>
+      </plugin>
+    </plugins>
+  </build>
+</project>
+`;
+
 /** 只允许默认包中的单个 public 类文件，避免用户提交路径穿越。 */
 export function sanitizeJavaFileName(name: unknown): string {
   if (typeof name !== 'string' || !name || name.length > 120) {
@@ -143,7 +202,7 @@ function xmlAttr(attrs: string, name: string): string {
   return match ? xmlDecode(match[1]) : '';
 }
 
-interface ParsedJavaTest {
+export interface ParsedJavaTest {
   tests: TestCaseSummary[];
   markers: ErrorMarker[];
 }
@@ -218,7 +277,7 @@ function buildMavenEnv(runDir: string): NodeJS.ProcessEnv {
   return env;
 }
 
-interface MavenRun {
+export interface MavenRun {
   stdout: string;
   stderr: string;
   code: number | null;
@@ -226,6 +285,8 @@ interface MavenRun {
   aborted: boolean;
   mode: 'local' | 'docker';
   error?: string;
+  /** 本次运行使用的超时时间，供项目报告说明。 */
+  timeoutMs?: number;
 }
 
 function killProcessTree(pid: number) {
@@ -335,30 +396,52 @@ function killDockerContainer(name: string) {
   }
 }
 
-function runMavenDocker(runDir: string, signal?: AbortSignal): Promise<MavenRun> {
+export interface MavenDockerProjectOptions {
+  signal?: AbortSignal;
+  /** Docker 网络；课时固定 none，项目使用 MySQL 内部网络。 */
+  network?: string;
+  /** 额外的容器环境变量（项目数据库凭据等）。 */
+  env?: Record<string, string>;
+  timeoutMs?: number;
+  memory?: string;
+  cpus?: string;
+  pids?: string;
+  containerPrefix?: string;
+  /** only run matching test class, e.g. AcceptanceTest */
+  testSelector?: string;
+  image?: string;
+}
+
+function runMavenDocker(
+  runDir: string,
+  signal?: AbortSignal,
+  options: MavenDockerProjectOptions = {},
+): Promise<MavenRun> {
   return new Promise((resolve) => {
-    const containerName = `vp-java-${process.pid}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
+    const timeoutMs = options.timeoutMs ?? JAVA_TIMEOUT;
+    const containerPrefix = options.containerPrefix ?? 'vp-java';
+    const containerName = `${containerPrefix}-${process.pid}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
     const args = [
       'run',
       '--rm',
       '--name',
       containerName,
       '--network',
-      'none',
+      options.network ?? 'none',
       '--memory',
-      JAVA_DOCKER_MEMORY,
+      options.memory ?? JAVA_DOCKER_MEMORY,
       '--memory-swap',
-      JAVA_DOCKER_MEMORY,
+      options.memory ?? JAVA_DOCKER_MEMORY,
       '--cpus',
-      JAVA_DOCKER_CPUS,
+      options.cpus ?? JAVA_DOCKER_CPUS,
       '--pids-limit',
-      JAVA_DOCKER_PIDS,
+      options.pids ?? JAVA_DOCKER_PIDS,
       '--security-opt',
       'no-new-privileges',
       '--cap-drop',
       'ALL',
       '--tmpfs',
-      '/tmp:rw,exec,size=64m',
+      '/tmp:rw,exec,size=128m',
       ...dockerUserArgs(),
       '-e',
       'HOME=/tmp',
@@ -366,11 +449,12 @@ function runMavenDocker(runDir: string, signal?: AbortSignal): Promise<MavenRun>
       'MAVEN_CONFIG=/tmp/.m2',
       '-e',
       'MAVEN_OPTS=-Xmx192m -XX:+UseSerialGC',
+      ...Object.entries(options.env ?? {}).flatMap(([key, value]) => ['-e', `${key}=${value}`]),
       '-v',
       `${runDir}:/workspace`,
       '-w',
       '/workspace',
-      JAVA_DOCKER_IMAGE,
+      options.image ?? JAVA_DOCKER_IMAGE,
       'mvn',
       '-B',
       '-q',
@@ -379,6 +463,7 @@ function runMavenDocker(runDir: string, signal?: AbortSignal): Promise<MavenRun>
       '-Duser.home=/tmp',
       '-Dmaven.test.failure.ignore=true',
       '-DargLine=-Xmx256m -XX:ActiveProcessorCount=2',
+      ...(options.testSelector ? ['-Dtest=' + options.testSelector] : []),
       'test',
     ];
     let child: ReturnType<typeof spawn>;
@@ -399,6 +484,7 @@ function runMavenDocker(runDir: string, signal?: AbortSignal): Promise<MavenRun>
         aborted: false,
         mode: 'docker',
         error: error instanceof Error ? error.message : String(error),
+        timeoutMs,
       });
       return;
     }
@@ -423,7 +509,7 @@ function runMavenDocker(runDir: string, signal?: AbortSignal): Promise<MavenRun>
     const timer = setTimeout(() => {
       timedOut = true;
       killDockerContainer(containerName);
-    }, JAVA_TIMEOUT);
+    }, timeoutMs);
     signal?.addEventListener('abort', onAbort, { once: true });
 
     child.stdout?.on('data', (chunk) => {
@@ -443,12 +529,21 @@ function runMavenDocker(runDir: string, signal?: AbortSignal): Promise<MavenRun>
         aborted,
         mode: 'docker',
         error: error.message,
+        timeoutMs,
       });
     });
     child.on('close', (code) => {
-      finish({ stdout, stderr, code, timedOut, aborted, mode: 'docker' });
+      finish({ stdout, stderr, code, timedOut, aborted, mode: 'docker', timeoutMs });
     });
   });
+}
+
+/** 供 Capstone 项目复用同一套 Docker 隔离与 Maven 参数。 */
+export function runMavenDockerProject(
+  runDir: string,
+  options: MavenDockerProjectOptions = {},
+): Promise<MavenRun> {
+  return runMavenDocker(runDir, options.signal, options);
 }
 
 async function runMaven(runDir: string, signal?: AbortSignal): Promise<MavenRun> {
@@ -468,7 +563,7 @@ async function runMaven(runDir: string, signal?: AbortSignal): Promise<MavenRun>
   return runMavenLocal(runDir, signal);
 }
 
-function parseReports(runDir: string, entry: string): ParsedJavaTest {
+export function parseSurefireReports(runDir: string, entry: string): ParsedJavaTest {
   const reportDir = path.join(runDir, 'target', 'surefire-reports');
   if (!fs.existsSync(reportDir)) return { tests: [], markers: [] };
   const tests: TestCaseSummary[] = [];
@@ -552,7 +647,7 @@ export const junitAdapter: RunnerAdapter = {
         return failResult(`无法启动 Java 运行环境（${raw.mode === 'docker' ? 'Docker' : MAVEN_BIN}）：${raw.error}\n${hint}`);
       }
 
-      const parsed = parseReports(runDir, entry);
+      const parsed = parseSurefireReports(runDir, entry);
       if (parsed.tests.length === 0) {
         const detail = `${raw.stdout}\n${raw.stderr}`.trim().slice(-5000);
         return {

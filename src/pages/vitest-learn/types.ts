@@ -242,6 +242,41 @@ export interface TestingEmploymentCertificate {
   learnerName?: string;
 }
 
+/** Java Capstone 提交记录（服务端重新验收通过才写入）。 */
+export interface JavaProjectRecord {
+  projectKey: string;
+  title: string;
+  submittedAt: number;
+  filesHash: string;
+  fileNames: string[];
+  report: ProjectAcceptanceReport;
+}
+
+/** Java 后端项目证书核验结果。 */
+export interface JavaProjectCertificate {
+  trackKey: 'java';
+  eligible: boolean;
+  total: number;
+  passed: number;
+  percent: number;
+  examScore: number;
+  examPassed: boolean;
+  project: {
+    key: string;
+    title: string;
+    accepted: boolean;
+    reviewScore: number | null;
+    submittedAt: number | null;
+    passedCriteria: number;
+    totalCriteria: number;
+    status: 'accepted' | 'missing' | 'review-low';
+  };
+  reviewMinimum: number;
+  certificateId: string | null;
+  issuedAt: number | null;
+  learnerName?: string;
+}
+
 /** 单个文件的覆盖率（百分比 0-100；Unknown 时为 null） */
 export interface CoverageFile {
   file?: string;

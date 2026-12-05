@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { buildJavaLessonFiles, parseSurefireXml, sanitizeJavaFileName, JAVA_POM } from '../server/runner/javaRunner';
+import { buildJavaLessonFiles, parseSurefireXml, sanitizeJavaFileName, JAVA_POM, JAVA_PROJECT_POM } from '../server/runner/javaRunner';
 import { getTrackChapters } from '../src/pages/vitest-learn/tracks.server';
 
 const javaChapters = getTrackChapters('java');
@@ -38,6 +38,11 @@ describe('Java 课程与装配', () => {
       .replace(/\r\n/g, '\n')
       .trim();
     expect(dockerPom).toBe(JAVA_POM.trim());
+    const springPom = fs
+      .readFileSync(path.join(process.cwd(), 'docker', 'java-runner', 'spring-pom.xml'), 'utf-8')
+      .replace(/\r\n/g, '\n')
+      .trim();
+    expect(springPom).toBe(JAVA_PROJECT_POM.trim());
     expect(fs.existsSync(path.join(process.cwd(), 'docker', 'Dockerfile.java-runner'))).toBe(true);
   });
 

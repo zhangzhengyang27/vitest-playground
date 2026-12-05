@@ -8,6 +8,8 @@
  */
 import { useState, useCallback } from 'react';
 import type {
+  JavaProjectCertificate,
+  JavaProjectRecord,
   MutationResult,
   ReviewResult,
   RunResult,
@@ -150,6 +152,8 @@ export interface ProjectPreviewStartOptions {
 export interface ProjectPreviewResult {
   success: boolean;
   url?: string;
+  apiUrl?: string;
+  healthUrl?: string;
   error?: string;
 }
 
@@ -174,6 +178,76 @@ export async function startProjectPreview(opts: ProjectPreviewStartOptions): Pro
 /** 停止当前用户的预览容器；失败不阻塞页面。 */
 export async function stopProjectPreview(projectKey: string): Promise<void> {
   await fetch('/api/project-preview/stop', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ projectKey }),
+  }).catch(() => undefined);
+}
+
+/** 读取 Java Capstone 的服务端提交记录。 */
+export async function fetchJavaProjectRecord(): Promise<JavaProjectRecord | null> {
+  const resp = await fetch('/api/java-capstone');
+  const data = (await resp.json().catch(() => ({}))) as { record?: JavaProjectRecord | null; error?: string };
+  if (!resp.ok) throw new Error(data.error ?? `请求失败（${resp.status}）`);
+  return data.record ?? null;
+}
+
+/** 提交 Java 项目：服务端重新跑隐藏验收，通过后才保存记录。 */
+export async function submitJavaProject(files: Record<string, string>): Promise<{
+  ok: boolean;
+  record?: JavaProjectRecord;
+  result?: RunResult;
+  error?: string;
+}> {
+  const resp = await fetch('/api/java-capstone', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ projectKey: 'java-library-api', files }),
+  });
+  const data = (await resp.json().catch(() => ({}))) as {
+    ok?: boolean;
+    record?: JavaProjectRecord;
+    result?: RunResult;
+    error?: string;
+  };
+  if (!resp.ok) throw new Error(data.error ?? `提交失败（${resp.status}）`);
+  return { ...data, ok: Boolean(data.ok) };
+}
+
+/** 读取 Java 后端项目证书核验结果。 */
+export async function fetchJavaProjectCertificate(): Promise<JavaProjectCertificate> {
+  const resp = await fetch('/api/me/java-capstone-certificate');
+  const data = (await resp.json().catch(() => ({}))) as JavaProjectCertificate & { error?: string };
+  if (!resp.ok) throw new Error(data.error ?? `请求失败（${resp.status}）`);
+  return data;
+}
+
+/** 启动 Java Spring Boot 项目预览。 */
+export async function startJavaProjectPreview(opts: ProjectPreviewStartOptions): Promise<ProjectPreviewResult> {
+  try {
+    const resp = await fetch('/api/java-project-preview/start', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ projectKey: opts.projectKey, files: opts.files }),
+    });
+    const data = (await resp.json().catch(() => ({}))) as {
+      url?: string;
+      apiUrl?: string;
+      healthUrl?: string;
+      error?: string;
+    };
+    if (!resp.ok) return { success: false, error: data.error ?? `服务端返回 ${resp.status}` };
+    if (!data.url) return { success: false, error: '服务端没有返回预览地址' };
+    return { success: true, url: data.url, apiUrl: data.apiUrl, healthUrl: data.healthUrl };
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    return { success: false, error: `无法连接预览服务: ${message}` };
+  }
+}
+
+/** 停止 Java 项目预览。 */
+export async function stopJavaProjectPreview(projectKey: string): Promise<void> {
+  await fetch('/api/java-project-preview/stop', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ projectKey }),

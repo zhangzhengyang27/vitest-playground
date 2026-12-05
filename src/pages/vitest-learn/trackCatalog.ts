@@ -51,7 +51,7 @@ export const TRACK_CATALOG: TrackMeta[] = [
     plannedLessons: 30,
     accent: '#d97706',
     icon: 'java',
-    highlights: ['30 节 MVP', 'Java 21 + JUnit 5 + Mockito', 'Maven 真实测试'],
+    highlights: ['30 节 MVP', 'Java 21 + JUnit 5 + Mockito', 'Spring Boot + JPA + MySQL', 'Maven 真实测试'],
     modules: ['Java 基础', 'JUnit 5 测试', '集合与泛型', '面向对象进阶', '函数式与常用类', 'JUnit 5 进阶'],
     certificateTitle: 'Java 后端证书',
     examKey: 'java',

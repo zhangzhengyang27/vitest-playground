@@ -1952,6 +1952,7 @@ export const tracks: Track[] = [
     "highlights": [
       "30 节 MVP",
       "Java 21 + JUnit 5 + Mockito",
+      "Spring Boot + JPA + MySQL",
       "Maven 真实测试"
     ],
     "modules": [

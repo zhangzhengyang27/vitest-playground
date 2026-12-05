@@ -9,6 +9,7 @@ import { runWithSlot } from '../../vitestServerRunner';
 import { failResult } from '../runner/core';
 import { runProject } from './taskApiProject';
 import { isVitestProject, runVitestProject } from './qualityGateProject';
+import { isJavaProject, runJavaProject } from './javaProject';
 
 const MAX_BODY_BYTES = 2 * 1024 * 1024;
 const MAX_FILES = 12;
@@ -106,7 +107,9 @@ export async function handleRunProject(req: IncomingMessage, res: ServerResponse
     const result = await runWithSlot(() =>
       isVitestProject(projectKey)
         ? runVitestProject(projectKey, body.files as Record<string, string>, controller.signal)
-        : runProject(projectKey, body.files as Record<string, string>, controller.signal),
+        : isJavaProject(projectKey)
+          ? runJavaProject(projectKey, body.files as Record<string, string>, controller.signal)
+          : runProject(projectKey, body.files as Record<string, string>, controller.signal),
     );
     sendJson(res, 200, result);
   } catch (error) {

@@ -1,4 +1,4 @@
-# Java 课时运行器：JDK 21 + Maven 3.9 + JUnit 5 / Mockito 离线依赖。
+# Java 课时运行器：JDK 21 + Maven 3.9 + JUnit 5 / Mockito + Spring Boot 离线依赖。
 # 构建（在仓库根目录）：
 #   docker build -f docker/Dockerfile.java-runner -t vitest-playground-java-runner:latest docker/java-runner
 FROM maven:3.9.9-eclipse-temurin-21 AS deps
@@ -8,6 +8,13 @@ COPY pom.xml ./pom.xml
 COPY SeedTest.java ./src/test/java/SeedTest.java
 # 真正跑一次测试，确保 compiler / surefire / junit / mockito 及其插件全部落盘。
 RUN mvn -B -q -Dmaven.repo.local=/opt/m2 test
+
+WORKDIR /seed-spring
+COPY spring-pom.xml ./pom.xml
+COPY SpringSeedApplication.java ./src/main/java/seed/SpringSeedApplication.java
+COPY SpringSeedTest.java ./src/test/java/seed/SpringSeedTest.java
+# 跑 package，预热 Spring Boot / JPA / MySQL / surefire / boot-maven-plugin。
+RUN mvn -B -q -Dmaven.repo.local=/opt/m2 package
 
 FROM maven:3.9.9-eclipse-temurin-21
 

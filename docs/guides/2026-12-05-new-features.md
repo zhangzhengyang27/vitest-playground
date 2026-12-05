@@ -54,6 +54,17 @@ docker build -f docker/Dockerfile.python-runner -t vitest-playground-python-runn
 - 环境变量：`JAVA_RUNNER_MODE`（`auto` / `docker` / `local`，默认 `auto`）、`JAVA_DOCKER_IMAGE`、`JAVA_DOCKER_MEMORY`（默认 512m）、`JAVA_DOCKER_CPUS`（默认 1）、`JAVA_DOCKER_PIDS`（默认 256）、`DOCKER_BIN`；本机回退时使用 `MAVEN_BIN`（Windows 默认 `mvn.cmd`）、`MAVEN_REPO_LOCAL`（默认 `~/.m2/repository`）、`JAVA_RUN_TIMEOUT`（默认 120 秒）。
 - 验证：`pnpm test` 默认抽 5 节真实运行；`$env:JAVA_CURRICULUM_CHECK='1'; pnpm vitest run tests/java-runner.test.ts` 会跑完 30 节参考答案。
 
+### Java Spring Boot + JPA + MySQL 项目（新增）
+
+- 入口：`/java/project`，项目 key `java-library-api`，标题「Capstone：图书管理 API」。
+- Starter：`src/content/projects/java-library-api.ts`，10 个文件，含 `LibraryApplication`、`Book` 实体、`BookRepository`、`BookDtos`、`BookService`（TODO）、`BookController`、`ApiExceptionHandler`、`application.yml`、`BookApiTest`、`README`。
+- 服务端验收：`server/projects/javaProject.ts` 隐藏注入 8 个 JUnit 5 用例（健康检查、创建、校验、ISBN 去重、搜索分页、详情/404、更新/404、删除/404）；固定 `JAVA_PROJECT_POM`（Spring Boot 3.4.1），强制覆盖 POM 与 `AcceptanceTest.java`，用户测试不参与验收运行。参考实现只存服务端。
+- 数据库：`server/projects/javaDatabase.ts` + `docker/docker-compose.java-project-db.yml`，MySQL 8.4 独立实例；每个项目独立 database/user，连接串由容器环境变量注入，不进入浏览器。启动：`docker compose -f docker/docker-compose.java-project-db.yml up -d`。
+- 运行：`POST /api/project-run` 的 `isJavaProject` 分支调用 `runJavaProject`；Docker 内执行 `mvn -Dtest=AcceptanceTest test`，网络仅接入 `vitest-playground-java-project-net`。
+- 提交与证书：`GET/POST /api/java-capstone` 保存通过验收的记录；`GET /api/me/java-capstone-certificate` 核验 Java 30 节 + 考试 80 分 + 项目 8/8 + 代码审查 ≥80，签发 `VP-JAVA-<year>-<10 位大写 hex>`。页面 `/java/project/certificate`。
+- 预览：`POST /api/java-project-preview/start|stop`，容器内 `mvn spring-boot:run`，按用户/项目隔离，空闲 15 分钟回收；代理前缀 `/api/java-project-preview/<projectKey>/`，只暴露 `/health` 与 `/api/books`。
+- 验证：`$env:JAVA_PROJECT_CHECK='1'; pnpm vitest run tests/java-project.test.ts`（参考实现 8/8、starter 不通过；需 MySQL 项目库与 Docker 镜像）。
+
 ### 测试出口作品集与就业证书（新增）
 
 - 作品集页 `/testing/portfolio`：三个必做项目（CI 质量门禁、组件库测试、API 契约）的收录状态、验收项、代码审查分、提交时间与文件哈希。
@@ -74,7 +85,7 @@ docker build -f docker/Dockerfile.python-runner -t vitest-playground-python-runn
 | 6 | 课时级 SEO | 已落地 | `usePageMeta.ts`、JSON-LD、sitemap、canonical/OG |
 | 7 | 多文件项目/毕设 | 已落地 3 个多文件项目课 | `projects` 章节 |
 | 8 | 账号 + 云端进度 + 分享链接 | 账号注册/登录 + 用户进度；匿名分享码保留 | `auth.ts`、`/account`、`/api/auth/*`、`/api/me/progress` |
-| 9 | 证书/章节考试 | 服务端题库 + 一次性会话 + 服务端判分；Vitest/Python 双轨道，证书服务端核验 | `/exam`、`examBank.ts`、`exam.ts`、`certificate.ts`、`/api/exam` |
+| 9 | 证书/章节考试 | 服务端题库 + 一次性会话 + 服务端判分；Vitest/Python/Java 三轨道；Java 后端项目证书 | `/exam`、`examBank.ts`、`exam.ts`、`certificate.ts`、`server/javaProjectCertificate.ts`、`/api/exam` |
 | 10 | 游戏化 streak/XP | 已落地 | `progress.ts`、顶栏、进度页 |
 | 11 | 浏览器模式/视觉回归 | Canvas 像素 diff + Playwright 真实浏览器测试 | `/visual-lab`、`vitest.browser.config.ts`、`tests/browser` |
 | 12 | 隔离沙箱/并发扩容 | Docker 隔离运行镜像 + 原有 2 并发/8 排队 | `docker/Dockerfile.runner`、`VITEST_RUNNER_MODE` |

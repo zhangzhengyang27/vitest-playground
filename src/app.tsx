@@ -10,6 +10,8 @@ import AccountPage from './pages/vitest-learn/AccountPage';
 import TrackLandingPage from './pages/vitest-learn/TrackLandingPage';
 import PythonLessonPage from './pages/vitest-learn/PythonLessonPage';
 import JavaLessonPage from './pages/vitest-learn/JavaLessonPage';
+import JavaProjectPage from './pages/vitest-learn/JavaProjectPage';
+import JavaProjectCertificatePage from './pages/vitest-learn/JavaProjectCertificatePage';
 import PythonProjectPage from './pages/vitest-learn/PythonProjectPage';
 import TestingProjectPage from './pages/vitest-learn/TestingProjectPage';
 import TestingPortfolioPage from './pages/vitest-learn/TestingPortfolioPage';
@@ -61,6 +63,14 @@ const router = createBrowserRouter([
   {
     path: '/java',
     element: <TrackLandingPage trackKey="java" />,
+  },
+  {
+    path: '/java/project',
+    element: <JavaProjectPage />,
+  },
+  {
+    path: '/java/project/certificate',
+    element: <JavaProjectCertificatePage />,
   },
   {
     path: '/java/:chapterKey',
