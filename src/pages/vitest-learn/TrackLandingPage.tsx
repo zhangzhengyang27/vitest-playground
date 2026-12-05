@@ -57,9 +57,9 @@ export default function TrackLandingPage({ trackKey }: { trackKey: TrackKey }) {
         ]
       : track.key === 'vitest'
         ? [
-            '保持现有 76 课与证书不回归',
-            '已补 Playwright E2E、MSW、CI 质量门禁和测试出口项目',
-            '测试出口作为第二条产品线，不打断 Python 首发',
+            '前端开发基础 32 节 + 测试专项 76 节，共 108 课',
+            'HTML/CSS/JavaScript/TypeScript/浏览器/React/工程化，再到 Vitest 与 Playwright',
+            '测试工程师就业证书继续只按 76 节测试专项核验',
           ]
         : [
             'Java 30 节 MVP 已开放：基础、集合、OOP、函数式与 JUnit 5 进阶',
@@ -82,7 +82,7 @@ export default function TrackLandingPage({ trackKey }: { trackKey: TrackKey }) {
       ? `开始 ${totalLessons} 节课程`
       : hasLessons
         ? `开始 ${totalLessons} 节试点课`
-        : '先学前端测试打基础';
+        : '先学前端开发打基础';
 
   return (
     <AppLayout>
@@ -112,7 +112,7 @@ export default function TrackLandingPage({ trackKey }: { trackKey: TrackKey }) {
                 {ICONS[track.icon]}
               </span>
               <div>
-                <div className={styles.trackKicker}>{LANGUAGE_LABELS[track.language]} TRACK</div>
+                <div className={styles.trackKicker}>{track.key === 'vitest' ? 'FRONTEND' : LANGUAGE_LABELS[track.language]} TRACK</div>
                 <div className={styles.trackStatusLine} style={{ color: track.accent }}>
                   {isLive || hasLessons ? <CheckCircleOutlined /> : <ClockCircleOutlined />} {statusLabel}
                 </div>
@@ -185,7 +185,7 @@ export default function TrackLandingPage({ trackKey }: { trackKey: TrackKey }) {
                   ? track.key === 'java'
                     ? `${track.shortTitle}已有 ${totalLessons} 节试点课可运行，使用 Java 21 + Maven + JUnit 5；完整 30 节仍在开发中。`
                     : `${track.shortTitle}已有 ${totalLessons} 节试点课可运行，使用 Python 3.13 + pytest 容器；完整 30 节 MVP 仍在开发中。`
-                  : `${track.shortTitle}的课程内容尚未开放。当前可以先学习前端测试实验室，后续会在同一条学习轨道中接入课时、项目与证书。`
+                  : `${track.shortTitle}的课程内容尚未开放。当前可以先学习前端开发实验室，后续会在同一条学习轨道中接入课时、项目与证书。`
             }
           />
         )}
@@ -200,16 +200,45 @@ export default function TrackLandingPage({ trackKey }: { trackKey: TrackKey }) {
             </span>
           </div>
 
-          <div className={styles.trackModuleGrid}>
-            {track.modules.map((module, index) => (
-              <div key={module} className={styles.trackModuleCard}>
-                <div className={styles.trackModuleIndex}>
-                  MODULE {String(index + 1).padStart(2, '0')}
+          {track.key === 'vitest' ? (
+            <div className={styles.trackChapterGrid}>
+              {trackChapters.map((chapter, index) => {
+                const first = chapter.lessons[0];
+                const displayTitle = chapter.title.replace(/^第[一二三四五六七八九十]+章：/, '');
+                return (
+                  <button
+                    key={chapter.key}
+                    type="button"
+                    className={styles.trackChapterCard}
+                    onClick={() => {
+                      if (first) navigate(`${lessonBase}/${chapter.key}/${first.key}`);
+                    }}
+                    disabled={!first}
+                  >
+                    <span className={styles.trackChapterIndex}>CHAPTER {String(index + 1).padStart(2, '0')}</span>
+                    <span className={styles.trackChapterMain}>
+                      <span className={styles.trackChapterName}>{displayTitle}</span>
+                      <span className={styles.trackChapterMeta}>
+                        {chapter.lessons.length} 节 · {chapter.category === 'foundation' ? '前端基础' : '测试专项'}
+                      </span>
+                    </span>
+                    <ArrowRightOutlined className={styles.trackChapterArrow} />
+                  </button>
+                );
+              })}
+            </div>
+          ) : (
+            <div className={styles.trackModuleGrid}>
+              {track.modules.map((module, index) => (
+                <div key={module} className={styles.trackModuleCard}>
+                  <div className={styles.trackModuleIndex}>
+                    MODULE {String(index + 1).padStart(2, '0')}
+                  </div>
+                  <div className={styles.trackModuleName}>{module}</div>
                 </div>
-                <div className={styles.trackModuleName}>{module}</div>
-              </div>
-            ))}
-          </div>
+              ))}
+            </div>
+          )}
         </section>
 
         {hasLessons && !isLive && (
@@ -390,9 +419,9 @@ export default function TrackLandingPage({ trackKey }: { trackKey: TrackKey }) {
           <div className={styles.trackExtraGrid}>
             <Card className={styles.trackExtraCard} title="这个轨道现在能做什么">
               <div className={styles.trackBulletList}>
-                <div>· 在浏览器里编写测试，服务端运行真实 Vitest</div>
-                <div>· TDD、覆盖率、变异测试、AI 测试审阅与视觉回归</div>
-                <div>· 学习进度、考试、证书与社区记录</div>
+                <div>· 32 节前端基础：HTML、CSS、JavaScript、TypeScript、浏览器、React 与工程化</div>
+                <div>· 76 节测试专项：Vitest、Playwright、Mock、TDD、覆盖率与质量门禁</div>
+                <div>· 在浏览器里写代码，服务端运行真实测试；学习进度、考试、证书与社区记录</div>
               </div>
             </Card>
             <Card className={styles.trackExtraCard} title="当前边界">

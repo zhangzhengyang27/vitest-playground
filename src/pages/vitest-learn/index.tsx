@@ -1,6 +1,6 @@
 /**
  * TestLab 测试实验室 - 课程中心（主页）
- * 展示三条学习轨道、前端测试课程大纲、搜索筛选与学习特色。
+ * 展示三条学习轨道、前端开发课程大纲、搜索筛选与学习特色。
  */
 import { useMemo, useState } from 'react';
 import {
@@ -32,9 +32,17 @@ const CHAPTER_STYLES = [
   { icon: <FireOutlined />, gradient: 'linear-gradient(135deg,#db2777,#7c3aed)' },
 ];
 
-const FILTER_TAGS = ['全部', 'React', '异步', 'Mock', '快照', '覆盖率', '测试替身', 'TDD'];
+const FILTER_TAGS = ['全部', 'HTML', 'CSS', 'JavaScript', 'TypeScript', 'React', '浏览器', '工程化', '测试', 'TDD'];
 
 const TAG_MAP: Record<string, string[]> = {
+  'html-foundations': ['HTML'],
+  'css-layout': ['CSS'],
+  'javascript-core': ['JavaScript'],
+  'javascript-advanced': ['JavaScript'],
+  'typescript-foundations': ['TypeScript'],
+  'browser-network': ['浏览器'],
+  'react-foundations': ['React'],
+  'frontend-engineering': ['工程化'],
   'react-testing': ['React'],
   async: ['异步'],
   timers: ['异步'],
@@ -115,7 +123,12 @@ const Welcome: React.FC = () => {
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     return chapters.filter((chapter) => {
-      const matchTag = activeTag === '全部' || (TAG_MAP[chapter.key] ?? []).includes(activeTag);
+      const tags = TAG_MAP[chapter.key] ?? [];
+      const matchTag =
+        activeTag === '全部' ||
+        tags.includes(activeTag) ||
+        (activeTag === '测试' && chapter.category === 'testing') ||
+        (activeTag === 'TDD' && ['tdd-practice', 'tdd-advanced'].includes(chapter.key));
       const matchQuery =
         !q ||
         chapter.title.toLowerCase().includes(q) ||
@@ -133,16 +146,16 @@ const Welcome: React.FC = () => {
           <div className={styles.heroCopy}>
             <div className={styles.heroBadge}>
               <span className={styles.heroBadgeDot} />
-              全栈测试学习平台 · 桌面工作台
+              全栈开发与测试学习平台 · 桌面工作台
             </div>
             <h1 className={styles.heroTitle}>
-              把测试能力，
+              把工程能力，
               <br />
-              练成<span className={styles.heroAccent}>工程习惯</span>
+              练成<span className={styles.heroAccent}>真实作品</span>
             </h1>
             <p className={styles.heroSubtitle}>
-              TestLab 把 Vitest、pytest 与 JUnit 5 放进同一个浏览器工作台：写代码、跑真实测试、做项目、
-              拿证书，每一步都有即时反馈。
+              TestLab 把 HTML、CSS、JavaScript、TypeScript、React 与真实测试运行器放进同一个浏览器工作台：
+              写代码、跑测试、做项目、拿证书，每一步都有即时反馈。
             </p>
             <div className={styles.heroActions}>
               <Button
@@ -152,7 +165,7 @@ const Welcome: React.FC = () => {
                 className={styles.heroCta}
                 onClick={() => navigate('/testing')}
               >
-                进入前端测试
+                进入前端开发
               </Button>
               <Button
                 size="large"
@@ -221,12 +234,12 @@ const Welcome: React.FC = () => {
 
       <LearningTracks />
 
-      {/* ===== 前端测试课程大纲 + 搜索/筛选 ===== */}
+      {/* ===== 前端开发课程大纲 + 搜索/筛选 ===== */}
       <section id="chapters" className={styles.section}>
         <div className={styles.sectionHeader}>
-          <h2 className={styles.sectionTitle}>前端测试课程</h2>
+          <h2 className={styles.sectionTitle}>前端开发课程</h2>
           <span className={styles.sectionHint}>
-            {stats.chapters} 章 · {stats.totalLessons} 课 · 从基础断言到 Playwright E2E
+            {stats.chapters} 章 · {stats.totalLessons} 课 · 从 HTML/CSS 到 React、工程化与 Playwright E2E
           </span>
         </div>
 
@@ -317,7 +330,7 @@ const Welcome: React.FC = () => {
         {stats.totalLessons > 0 && (
           <div className={styles.totalProgress}>
             <div className={styles.totalProgressText}>
-              <span>前端测试学习进度</span>
+              <span>前端开发学习进度</span>
               <span>
                 已完成 {stats.passed}/{stats.totalLessons} 课时
               </span>

@@ -1028,6 +1028,75 @@
   line-height: 1.55;
 }
 
+.trackChapterGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.trackChapterCard {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  width: 100%;
+  padding: 13px 15px;
+  border: 1px solid #e2e8f0;
+  border-radius: 13px;
+  background: #ffffff;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.16s ease, background 0.16s ease, transform 0.16s ease;
+}
+
+.trackChapterCard:hover:not(:disabled) {
+  border-color: #a7f3d0;
+  background: #f0fdf4;
+  transform: translateY(-1px);
+}
+
+.trackChapterCard:disabled {
+  cursor: default;
+  opacity: 0.55;
+}
+
+.trackChapterIndex {
+  flex: 0 0 72px;
+  color: #94a3b8;
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.9px;
+}
+
+.trackChapterMain {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.trackChapterName {
+  overflow: hidden;
+  color: #1e293b;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.5;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.trackChapterMeta {
+  color: #94a3b8;
+  font-size: 11px;
+}
+
+.trackChapterArrow {
+  flex: 0 0 auto;
+  color: #059669;
+  font-size: 11px;
+}
+
 .trackLessonPanel {
   overflow: hidden;
   border: 1px solid #e2e8f0;

@@ -6,19 +6,20 @@
  * 其中已剥离 solution / hiddenGrader / review 答案。
  */
 import type { Chapter, Lesson } from '../../pages/vitest-learn/types';
+import { frontendFoundationChapters } from './frontend/index.ts';
 
 export type { Chapter, Lesson } from '../../pages/vitest-learn/types';
 
-export const vitestChapters: Chapter[] = [
-  // ========== 第一章：Vitest 基础入门 ==========
+const testingChapters: Chapter[] = [
+  // ========== 第九章：Vitest 基础入门 ==========
   {
     key: 'basics',
-    title: '第一章：Vitest 基础入门',
+    title: '第九章：Vitest 基础入门',
     description: '了解 Vitest 的基本概念、环境配置和运行方式',
     lessons: [
       {
         key: 'first-test',
-        title: '1.1 第一个测试用例',
+        title: '9.1 第一个测试用例',
         description: '编写你的第一个 Vitest 测试',
         code: `// Vitest 测试入门
 // test() 或 it() 用于定义测试用例
@@ -71,7 +72,7 @@ test('add function should return correct sum', () => {
       },
       {
         key: 'matchers-basic',
-        title: '1.2 常用匹配器',
+        title: '9.2 常用匹配器',
         description: '学习各种断言匹配器的用法',
         code: `// 常用匹配器示例
 test('common matchers demo', () => {
@@ -138,7 +139,7 @@ test('common matchers demo', () => {
       },
       {
         key: 'run-mode',
-        title: '1.3 测试运行模式',
+        title: '9.3 测试运行模式',
         description: '了解 Vitest 的各种运行方式',
         code: `// Vitest 运行模式
 // 在终端运行不同的命令体验效果
@@ -196,15 +197,15 @@ describe('Vitest CLI Commands', () => {
     ]
   },
 
-  // ========== 第二章：测试结构 ==========
+  // ========== 第十章：测试结构 ==========
   {
     key: 'structure',
-    title: '第二章：测试结构',
+    title: '第十章：测试结构',
     description: '学习 describe、it、beforeEach 等测试组织结构',
     lessons: [
       {
         key: 'describe-it',
-        title: '2.1 describe 和 it',
+        title: '10.1 describe 和 it',
         description: '用 describe 分组测试，用 it 描述测试用例',
         code: `// describe 用于将相关测试分组
 // it 是 test 的别名，语义更自然
@@ -266,7 +267,7 @@ describe('Calculator', () => {
       },
       {
         key: 'before-after',
-        title: '2.2 生命周期钩子',
+        title: '10.2 生命周期钩子',
         description: 'beforeEach/afterEach/beforeAll/afterAll 的使用',
         code: `// 生命周期钩子在测试套件中执行
 describe('Lifecycle Hooks Demo', () => {
@@ -341,7 +342,7 @@ describe('Lifecycle Hooks Demo', () => {
       },
       {
         key: 'skip-only',
-        title: '2.3 跳过和专注测试',
+        title: '10.3 跳过和专注测试',
         description: '使用 skip、only、todo 控制测试执行',
         code: `// 跳过某些测试，只运行特定的测试
 
@@ -395,15 +396,15 @@ test.todo('implement this later');
     ]
   },
 
-  // ========== 第三章：Mock 与 Stub ==========
+  // ========== 第十一章：Mock 与 Stub ==========
   {
     key: 'mock',
-    title: '第三章：Mock 与 Stub',
+    title: '第十一章：Mock 与 Stub',
     description: '学习模拟函数、模块和方法监控',
     lessons: [
       {
         key: 'vi-fn',
-        title: '3.1 vi.fn() 模拟函数',
+        title: '11.1 vi.fn() 模拟函数',
         description: '创建和控制函数的调用行为',
         code: `// vi.fn() 创建一个模拟函数
 test('vi.fn() basics', () => {
@@ -462,7 +463,7 @@ test('vi.fn() basics', () => {
       },
       {
         key: 'vi-mock',
-        title: '3.2 vi.mock() 模块模拟',
+        title: '11.2 vi.mock() 模块模拟',
         description: '模拟整个模块的导入',
         code: `// vi.mock() 用于模拟整个模块
 // 注意：需要将模拟代码写在模块顶部
@@ -529,7 +530,7 @@ export const deleteUser = (id: number) => Promise.resolve(true);
       },
       {
         key: 'vi-spy',
-        title: '3.3 vi.spyOn() 方法监控',
+        title: '11.3 vi.spyOn() 方法监控',
         description: '监听对象方法的调用',
         code: `// vi.spyOn() 监听对象方法，不改变其行为
 const obj = {
@@ -591,7 +592,7 @@ test('spyOn method', () => {
       },
       {
         key: 'vi-clear',
-        title: '3.4 清除和重置 Mock',
+        title: '11.4 清除和重置 Mock',
         description: '学习如何清理 mock 状态',
         code: `// 清除和重置 mock
 const mockFn = vi.fn();
@@ -638,15 +639,15 @@ test('clear mocks', () => {
     ]
   },
 
-  // ========== 第四章：异步测试 ==========
+  // ========== 第十二章：异步测试 ==========
   {
     key: 'async',
-    title: '第四章：异步测试',
+    title: '第十二章：异步测试',
     description: '测试 Promise、async/await 和错误处理',
     lessons: [
       {
         key: 'async-await',
-        title: '4.1 async/await 测试',
+        title: '12.1 async/await 测试',
         description: '用 async/await 测试异步函数',
         code: `// 使用 async/await 测试异步函数
 const fetchData = () => Promise.resolve({ id: 1, name: 'Async' });
@@ -702,7 +703,7 @@ test('async function with delay', async () => {
       },
       {
         key: 'promise-test',
-        title: '4.2 Promise 链式测试',
+        title: '12.2 Promise 链式测试',
         description: '使用 .then().catch() 链式调用',
         code: `// Promise 链式测试
 const fetchData = () => Promise.resolve({ id: 1, name: 'Async' });
@@ -774,7 +775,7 @@ test('promise finally', () => {
       },
       {
         key: 'error-handling',
-        title: '4.3 错误处理测试',
+        title: '12.3 错误处理测试',
         description: '测试同步和异步代码的错误抛出',
         code: `// 测试错误抛出
 const throwError = () => {
@@ -841,15 +842,15 @@ test('try/catch manual', async () => {
     ]
   },
 
-  // ========== 第五章：数组和对象测试 ==========
+  // ========== 第十三章：数组和对象测试 ==========
   {
     key: 'array-object',
-    title: '第五章：数组和对象测试',
+    title: '第十三章：数组和对象测试',
     description: '深度匹配器、嵌套对象和数组测试技巧',
     lessons: [
       {
         key: 'deep-equal',
-        title: '5.1 toEqual vs toBe',
+        title: '13.1 toEqual vs toBe',
         description: '深度相等与严格相等的区别',
         code: `// toBe vs toEqual
 test('toBe vs toEqual', () => {
@@ -911,7 +912,7 @@ test('deep equality', () => {
       },
       {
         key: 'array-matchers',
-        title: '5.2 数组匹配器',
+        title: '13.2 数组匹配器',
         description: '测试数组长度、包含和部分匹配',
         code: `// 数组匹配器
 test('array matchers', () => {
@@ -990,7 +991,7 @@ test('array matchers comprehensive', () => {
       },
       {
         key: 'object-matchers',
-        title: '5.3 对象匹配器',
+        title: '13.3 对象匹配器',
         description: '测试对象属性、部分匹配和扩展',
         code: `// 对象匹配器
 test('object matchers', () => {
@@ -1083,7 +1084,7 @@ test('object matchers comprehensive', () => {
       },
       {
         key: 'combined-matchers',
-        title: '5.4 组合匹配器',
+        title: '13.4 组合匹配器',
         description: '组合使用多个匹配器',
         code: `// 组合匹配器
 test('combined matchers', () => {
@@ -1169,15 +1170,15 @@ test('combined matchers advanced', () => {
     ]
   },
 
-  // ========== 第六章：Timer 和 Fake Timers ==========
+  // ========== 第十四章：Timer 和 Fake Timers ==========
   {
     key: 'timers',
-    title: '第六章：Timer 和 Fake Timers',
+    title: '第十四章：Timer 和 Fake Timers',
     description: '控制时间、模拟 setTimeout 和 setInterval',
     lessons: [
       {
         key: 'fake-timers',
-        title: '6.1 假时钟',
+        title: '14.1 假时钟',
         description: '使用 fake timers 控制时间',
         code: `// fake timers - 假时钟
 beforeEach(() => {
@@ -1257,7 +1258,7 @@ test('run all timers', () => {
       },
       {
         key: 'setinterval',
-        title: '6.2 setInterval 测试',
+        title: '14.2 setInterval 测试',
         description: '测试定时器循环',
         code: `// setInterval 测试
 beforeEach(() => {
@@ -1348,7 +1349,7 @@ test('pause and resume simulation', () => {
       },
       {
         key: 'date-fake',
-        title: '6.3 Date 对象假时钟',
+        title: '14.3 Date 对象假时钟',
         description: '模拟 Date.now() 和 Date 对象',
         code: `// Date 假时钟
 beforeEach(() => {
@@ -1424,15 +1425,15 @@ test('date-based scheduling', () => {
     ]
   },
 
-  // ========== 第七章：Snapshot 测试 ==========
+  // ========== 第十五章：Snapshot 测试 ==========
   {
     key: 'snapshot',
-    title: '第七章：Snapshot 测试',
+    title: '第十五章：Snapshot 测试',
     description: '快照测试用于 UI 和数据验证',
     lessons: [
       {
         key: 'snapshot-basic',
-        title: '7.1 基础快照',
+        title: '15.1 基础快照',
         description: '创建和使用快照',
         code: `// 快照测试
 test('snapshot basic', () => {
@@ -1520,7 +1521,7 @@ test('toMatchInlineSnapshot', () => {
       },
       {
         key: 'snapshot-update',
-        title: '7.2 更新快照',
+        title: '15.2 更新快照',
         description: '如何管理和更新快照',
         code: `// 更新快照
 // 运行测试时添加 -u 或 --update 参数
@@ -1585,15 +1586,15 @@ describe('Snapshot Update', () => {
     ]
   },
 
-  // ========== 第八章：高级测试技巧 ==========
+  // ========== 第十六章：高级测试技巧 ==========
   {
     key: 'advanced',
-    title: '第八章：高级测试技巧',
+    title: '第十六章：高级测试技巧',
     description: '测试配置、重复测试和自定义匹配器',
     lessons: [
       {
         key: 'test-each',
-        title: '8.1 参数化测试',
+        title: '16.1 参数化测试',
         description: '使用 test.each 运行多次相似测试',
         code: `// 参数化测试
 describe('test.each', () => {
@@ -1672,7 +1673,7 @@ describe('Edge Cases', () => {
       },
       {
         key: 'custom-matchers',
-        title: '8.2 自定义匹配器',
+        title: '16.2 自定义匹配器',
         description: '创建可重用的自定义断言',
         code: `// 自定义匹配器（通过 expect.extend）
 expect.extend({
@@ -1752,7 +1753,7 @@ test('custom matchers usage', () => {
       },
       {
         key: 'setup-teardown',
-        title: '8.3 测试配置和隔离',
+        title: '16.3 测试配置和隔离',
         description: '全局设置和测试隔离策略',
         code: `// 测试配置和隔离
 let globalState;
@@ -1842,15 +1843,15 @@ describe('Mock isolation', () => {
     ]
   },
 
-  // ========== 第九章：覆盖率与高级技巧 ==========
+  // ========== 第十七章：覆盖率与高级技巧 ==========
   {
     key: 'coverage-advanced',
-    title: '第九章：覆盖率与高级技巧',
+    title: '第十七章：覆盖率与高级技巧',
     description: '掌握测试覆盖率、标签筛选、并发/重试、测试组织与 mock 进阶',
     lessons: [
       {
         key: 'coverage-basics',
-        title: '9.1 测试覆盖率',
+        title: '17.1 测试覆盖率',
         description: '运行测试后查看右下角「覆盖率（整体）」面板，了解哪些代码被测试覆盖。实现 isLeapYear 让所有断言通过。',
         code: `// 运行后查看右下角「覆盖率（整体）」面板
 function isLeapYear(year: number): boolean {
@@ -1885,7 +1886,7 @@ test('闰年判断', () => {
       },
       {
         key: 'test-tags',
-        title: '9.2 测试标签与筛选',
+        title: '17.2 测试标签与筛选',
         description: '用 test.skip / test.only / test.todo 控制运行范围；命令行可用 --testNamePattern 按名称筛选。',
         code: `test('正常用例', () => {
   expect(1 + 1).toBe(2);
@@ -1929,7 +1930,7 @@ test('命名与筛选', () => {
       },
       {
         key: 'concurrent',
-        title: '9.3 并发测试',
+        title: '17.3 并发测试',
         description: 'test.concurrent 让用例并行执行，加速 IO/异步密集型测试。用例之间必须互相独立。',
         code: `function delay(ms: number) {
   return new Promise((resolve) => setTimeout(resolve, ms));
@@ -1986,7 +1987,7 @@ test.concurrent('独立状态', async () => {
       },
       {
         key: 'retry-flaky',
-        title: '9.4 重试不稳定测试',
+        title: '17.4 重试不稳定测试',
         description: 'test(name, { retry: n }, fn) 在偶发失败时自动重试，适合对抗 flaky（不稳定）用例。',
         code: `test('偶发失败，自动重试', { retry: 3 }, () => {
   // 模拟一个约 50% 概率失败的不稳定断言
@@ -2024,7 +2025,7 @@ test('稳定用例', () => {
       },
       {
         key: 'organization',
-        title: '9.5 测试组织与钩子',
+        title: '17.5 测试组织与钩子',
         description: '用嵌套 describe 与 beforeEach/afterEach 组织用例，让结构清晰、状态可控。',
         code: `describe('购物车', () => {
   let cart: string[];
@@ -2099,7 +2100,7 @@ describe('购物车', () => {
       },
       {
         key: 'mock-advanced',
-        title: '9.6 mock 进阶：依次返回与时间控制',
+        title: '17.6 mock 进阶：依次返回与时间控制',
         description: 'mockImplementationOnce 让 mock 每次调用返回不同值；useFakeTimers/useRealTimers 控制时间流逝。',
         code: `import { vi } from 'vitest';
 
@@ -2163,7 +2164,7 @@ test('fake timers 下定时器不会真的等待', () => {
       },
       {
         key: 'benchmark',
-        title: '9.7 性能基准测试',
+        title: '17.7 性能基准测试',
         description: '用 bench() 测量函数耗时。开启基准模式后，vitest 以基准方式运行并报告均值与吞吐量。',
         benchmark: true,
         code: `import { bench, describe } from 'vitest';
@@ -2218,15 +2219,15 @@ describe('求和性能对比', () => {
     ]
   },
 
-  // ========== 第十章：测试替身 ==========
+  // ========== 第十八章：测试替身 ==========
   {
     key: 'test-doubles',
-    title: '第十章：测试替身',
+    title: '第十八章：测试替身',
     description: '学习 Dummy、Stub、Spy、Fake 四种测试替身',
     lessons: [
       {
         key: 'dummy',
-        title: '10.1 Dummy（虚设对象）',
+        title: '18.1 Dummy（虚设对象）',
         description: '只作为参数填充物，不使用其值',
         code: `// Dummy - 虚设对象
 // 只作为参数传递，不关心其实际内容
@@ -2304,7 +2305,7 @@ test('dummy parameters', () => {
       },
       {
         key: 'stub',
-        title: '10.2 Stub（存根）',
+        title: '18.2 Stub（存根）',
         description: '提供固定返回值，替代真实依赖',
         code: `// Stub - 存根
 // 提供预设的返回值，替代真实依赖
@@ -2391,7 +2392,7 @@ describe('Stub Examples', () => {
       },
       {
         key: 'spy',
-        title: '10.3 Spy（监视器）',
+        title: '18.3 Spy（监视器）',
         description: '监控函数调用，不改变原行为',
         code: `// Spy - 监视器
 // 监控函数是否被调用，保留原实现
@@ -2495,7 +2496,7 @@ describe('Spy Examples', () => {
       },
       {
         key: 'fake',
-        title: '10.4 Fake（伪对象）',
+        title: '18.4 Fake（伪对象）',
         description: '有简化实现的真实对象',
         code: `// Fake - 伪对象
 // 有简化实现的真实对象，用于需要状态或复杂交互的场景
@@ -2652,7 +2653,7 @@ describe('Timer with Fake', () => {
       },
       {
         key: 'test-doubles-summary',
-        title: '10.5 测试替身对比',
+        title: '18.5 测试替身对比',
         description: '四种测试替身的适用场景总结',
         code: `// 四种测试替身对比
 
@@ -2798,15 +2799,15 @@ describe('Test Doubles Comparison', () => {
     ]
   },
 
-  // ========== 第十一章：测试数据构建 ==========
+  // ========== 第十九章：测试数据构建 ==========
   {
     key: 'fixture',
-    title: '第十一章：测试数据构建',
+    title: '第十九章：测试数据构建',
     description: '学习如何构建可重用的测试数据',
     lessons: [
       {
         key: 'implicit-inline',
-        title: '11.1 隐式 vs 内联 Fixture',
+        title: '19.1 隐式 vs 内联 Fixture',
         description: '对比硬编码和内联数据的方式',
         code: `// 隐式 Fixture - 硬编码数据
 // 问题：数据分散，难以维护
@@ -2909,7 +2910,7 @@ describe('Shared Fixture', () => {
       },
       {
         key: 'factory-function',
-        title: '11.2 工厂函数',
+        title: '19.2 工厂函数',
         description: '使用工厂函数创建可配置的测试数据',
         code: `// 工厂函数 - 封装数据创建逻辑
 
@@ -3044,7 +3045,7 @@ describe('Specialized Factories', () => {
       },
       {
         key: 'factory-sequence',
-        title: '11.3 序列工厂函数',
+        title: '19.3 序列工厂函数',
         description: '创建具有唯一标识的测试数据',
         code: `// 序列工厂 - 自动生成唯一 ID
 
@@ -3200,12 +3201,12 @@ describe('Advanced Sequence Factory', () => {
   // ========== 第十二章：Vitest vs Jest ==========
   {
     key: 'vitest-vs-jest',
-    title: '第十二章：Vitest 与 Jest 对比',
+    title: '第二十章：Vitest 与 Jest 对比',
     description: '了解 Vitest 与 Jest 的异同',
     lessons: [
       {
         key: 'syntax-comparison',
-        title: '12.1 语法对比',
+        title: '20.1 语法对比',
         description: 'Vitest 和 Jest 语法的相似之处',
         code: `// Vitest 和 Jest 语法几乎完全一致
 // 以下代码在两者中都正常工作
@@ -3313,7 +3314,7 @@ describe('Mock Comparison', () => {
       },
       {
         key: 'migration-guide',
-        title: '12.2 Jest 迁移到 Vitest',
+        title: '20.2 Jest 迁移到 Vitest',
         description: '从 Jest 迁移到 Vitest 的指南',
         code: `// Jest 到 Vitest 迁移检查清单
 
@@ -3443,7 +3444,7 @@ export const connect = () => ({ connected: true });
       },
       {
         key: 'why-vitest',
-        title: '12.3 为什么选择 Vitest',
+        title: '20.3 为什么选择 Vitest',
         description: 'Vitest 的优势和使用场景',
         code: `// Vitest 的优势
 
@@ -3555,15 +3556,15 @@ describe('Vitest Advantages', () => {
     ]
   },
 
-  // ========== 第十三章：测试策略 ==========
+  // ========== 第二十一章：测试策略 ==========
   {
     key: 'test-strategy',
-    title: '第十三章：测试策略',
+    title: '第二十一章：测试策略',
     description: '状态验证、行为验证与测试风格',
     lessons: [
       {
         key: 'state-vs-behavior',
-        title: '13.1 状态验证 vs 行为验证',
+        title: '21.1 状态验证 vs 行为验证',
         description: '两种验证方式的选择',
         code: `// 状态验证 - 检查对象的最终状态
 class Counter {
@@ -3747,7 +3748,7 @@ describe('State vs Behavior Verification', () => {
       },
       {
         key: 'solitary-sociable',
-        title: '13.2 独居测试 vs 群居测试',
+        title: '21.2 独居测试 vs 群居测试',
         description: 'Mock 所有依赖 vs 使用真实依赖',
         code: `// ===== 待测试的业务类 =====
 class RealInventoryService {
@@ -3982,7 +3983,7 @@ describe('Solitary vs Sociable Testing', () => {
       },
       {
         key: 'what-not-to-test',
-        title: '13.3 不需要测试的代码',
+        title: '21.3 不需要测试的代码',
         description: '识别不需要测试的代码',
         code: `// 不需要测试的代码类型
 
@@ -4128,12 +4129,12 @@ describe('When NOT to Write Tests', () => {
   },
   {
     key: 'tdd-practice',
-    title: '第十四章：TDD 实战演练',
+    title: '第二十二章：TDD 实战演练',
     description: '红—绿—重构：先看会失败的测试，再写实现让它通过，并用隐藏校验验证你是否真的掌握',
     lessons: [
       {
         key: 'tdd-fizzbuzz',
-        title: '14.1 TDD：实现 FizzBuzz',
+        title: '22.1 TDD：实现 FizzBuzz',
         description: '经典 TDD 练习。先阅读下方给定的测试用例，然后在编辑器中实现 fizzBuzz，让它全部通过。',
         code: `// TDD 练习：实现 fizzBuzz
 // 规则：
@@ -4220,7 +4221,7 @@ describe('fizzBuzz 隐藏校验', () => {
       },
       {
         key: 'tdd-anagram',
-        title: '14.2 TDD：判断变位词',
+        title: '22.2 TDD：判断变位词',
         description: '实现 isAnagram(a, b)：判断两个字符串是否为变位词（组成字母与数量相同、顺序可不同）。忽略大小写与空格。',
         code: `// TDD 练习：实现 isAnagram
 // 判断两个字符串是否为变位词（组成字母相同、数量相同，顺序可不同）
@@ -4285,7 +4286,7 @@ describe('isAnagram 隐藏校验', () => {
       },
       {
         key: 'tdd-leapyear',
-        title: '14.3 TDD：判断闰年',
+        title: '22.3 TDD：判断闰年',
         description: '实现 isLeapYear(year)：闰年规则——能被 400 整除，或能被 4 整除但不能被 100 整除。',
         code: `// TDD 练习：实现 isLeapYear
 // 闰年规则：
@@ -4361,7 +4362,7 @@ describe('isLeapYear 隐藏校验', () => {
       },
       {
         key: 'tdd-palindrome',
-        title: '14.4 TDD：判断回文',
+        title: '22.4 TDD：判断回文',
         description: '实现 isPalindrome(s)：判断字符串是否为回文（正读反读一致），忽略大小写与非字母数字字符。',
         code: `// TDD 练习：实现 isPalindrome
 // 判断字符串是否为回文（正读反读一致）
@@ -4428,7 +4429,7 @@ describe('isPalindrome 隐藏校验', () => {
       },
       {
         key: 'tdd-caesar',
-        title: '14.5 TDD：凯撒密码',
+        title: '22.5 TDD：凯撒密码',
         description: '实现 caesarCipher(str, shift)：把英文字母向前平移 shift 位。只平移字母、保留大小写、非字母字符原样保留；平移越过 z 回到 a；shift 可为负数。',
         code: `// TDD 练习：实现 caesarCipher
 // 凯撒密码：把英文字母向前平移 shift 位
@@ -4509,12 +4510,12 @@ describe('caesarCipher 隐藏校验', () => {
   },
   {
     key: 'react-testing',
-    title: '第十五章：React 组件测试（jsdom）',
+    title: '第二十三章：React 组件测试（jsdom）',
     description: '在 jsdom 环境中用 @testing-library/react 测试 React 组件：渲染、交互与受控输入。课时已给定测试，请你实现组件让它通过。',
     lessons: [
       {
         key: 'rt-greeting',
-        title: '15.1 渲染组件',
+        title: '23.1 渲染组件',
         description: '实现 Greeting 组件：接收 name 属性，渲染 <h1>Hello, {name}!</h1>。用 render + getByText 验证。',
         environment: 'jsdom',
         code: `import { type FC } from 'react';
@@ -4572,7 +4573,7 @@ describe('Greeting 隐藏校验', () => {
       },
       {
         key: 'rt-counter',
-        title: '15.2 状态与事件',
+        title: '23.2 状态与事件',
         description: '实现 Counter 组件：渲染一个按钮，文字为 "count is {n}"（n 初始 0），点击按钮 n+1。用 fireEvent 触发点击。',
         environment: 'jsdom',
         code: `import { useState, type FC } from 'react';
@@ -4642,7 +4643,7 @@ describe('Counter 隐藏校验', () => {
       },
       {
         key: 'rt-mirror',
-        title: '15.3 受控输入',
+        title: '23.3 受控输入',
         description: '实现 Mirror 组件：渲染一个 <input> 和一个 <p>，让 <p> 实时显示 input 的当前值（受控组件）。',
         environment: 'jsdom',
         code: `import { useState, type FC } from 'react';
@@ -4717,15 +4718,15 @@ describe('Mirror 隐藏校验', () => {
     ],
   },
 
-  // ========== 第十六章：TDD 进阶实战 ==========
+  // ========== 第二十四章：TDD 进阶实战 ==========
   {
     key: 'tdd-advanced',
-    title: '第十六章：TDD 进阶实战',
+    title: '第二十四章：TDD 进阶实战',
     description: '更多经典 TDD kata：罗马数字、有效括号。测试已给出，请实现让它们通过。',
     lessons: [
       {
         key: 'roman',
-        title: '16.1 TDD：罗马数字',
+        title: '24.1 TDD：罗马数字',
         description: '实现 toRoman(n)，把阿拉伯数字（1-3999）转成罗马数字。测试已给出，请实现让它们通过。',
         code: `export function toRoman(n: number): string {
   // TODO: 实现阿拉伯数字 -> 罗马数字
@@ -4804,7 +4805,7 @@ describe('toRoman 隐藏校验', () => {
       },
       {
         key: 'valid-parens',
-        title: '16.2 TDD：有效括号',
+        title: '24.2 TDD：有效括号',
         description: '实现 isValid(s)，判断括号串是否合法（(), [], {} 三种，且正确嵌套）。测试已给出。',
         code: `export function isValid(s: string): boolean {
   // TODO: 用栈判断括号是否匹配
@@ -4873,12 +4874,12 @@ describe('isValid 隐藏校验', () => {
   },
   {
     key: 'quality-lab',
-    title: '测试质量实验室',
+    title: '第二十五章：测试质量实验室',
     description: '测试全绿不等于测试有效：用变异测试和 AI 测试审阅，练“发现坏测试”的能力。',
     lessons: [
       {
         key: 'mutation-basics',
-        title: '变异测试：测试真的能发现回归吗？',
+        title: '25.1 变异测试：测试真的能发现回归吗？',
         description: '先让测试全绿，再运行变异测试；补断言，把存活的变异体逐个杀死。',
         code: `import { describe, test, expect } from 'vitest';
 import { add, isAdult, isPositive } from './calculator';
@@ -4923,7 +4924,7 @@ export function isPositive(n: number) {
       },
       {
         key: 'mutation-boundaries',
-        title: '变异测试：边界与逻辑组合',
+        title: '25.2 变异测试：边界与逻辑组合',
         description: '折扣函数有多个分支和组合条件；用变异测试找出没被杀死的逻辑漏洞。',
         code: `import { describe, test, expect } from 'vitest';
 import { discount } from './pricing';
@@ -4959,7 +4960,7 @@ describe('discount', () => {
       },
       {
         key: 'mutation-branches',
-        title: '变异测试：把每个 return 都逼出来',
+        title: '25.3 变异测试：把每个 return 都逼出来',
         description: '密码校验有多个提前返回；用变异测试检查你是不是只测了“合法密码”。',
         code: `import { describe, test, expect } from 'vitest';
 import { validatePassword } from './password';
@@ -4991,7 +4992,7 @@ describe('validatePassword', () => {
       },
       {
         key: 'review-happy-path',
-        title: 'AI 测试审阅：只测 happy path',
+        title: '25.4 AI 测试审阅：只测 happy path',
         description: 'AI 写的测试能跑绿，但只验证了“函数被调用过”。找出它漏掉的关键问题。',
         code: `import { describe, test, expect } from 'vitest';
 import { divide } from './calculator';
@@ -5035,7 +5036,7 @@ describe('divide', () => {
       },
       {
         key: 'review-overmock',
-        title: 'AI 测试审阅：过度 mock',
+        title: '25.5 AI 测试审阅：过度 mock',
         description: 'AI 把依赖全部 mock 掉，然后断言 mock 被调用；这测试到底验证了什么？',
         code: `import { describe, test, expect, vi } from 'vitest';
 import { UserService } from './user-service';
@@ -5096,7 +5097,7 @@ export class UserService {
       },
       {
         key: 'review-snapshot',
-        title: 'AI 测试审阅：快照太宽',
+        title: '25.6 AI 测试审阅：快照太宽',
         description: '一个 toMatchSnapshot 覆盖整个 DOM，看起来省事，为什么它是坏测试？',
         environment: 'jsdom',
         code: `import { render } from '@testing-library/react';
@@ -5145,12 +5146,12 @@ test('UserCard', () => {
   },
   {
     key: 'projects',
-    title: '项目实战：多文件与作品集',
+    title: '第二十六章：项目实战：多文件与作品集',
     description: '从单文件练习走到多文件项目：购物车、异步 API 客户端、React 列表组件，每个都能写进作品集。',
     lessons: [
       {
         key: 'project-cart',
-        title: '项目 1：购物车计价（多文件）',
+        title: '26.1 项目 1：购物车计价（多文件）',
         description: '实现 calculateTotal：数量校验、会员折扣、两位小数。测试会同时 import 你的实现、类型和商品目录。',
         code: `import type { CartItem } from './types';
 
@@ -5266,7 +5267,7 @@ export const PRODUCTS: Product[] = [
       },
       {
         key: 'project-api',
-        title: '项目 2：异步 API 客户端（依赖注入）',
+        title: '26.2 项目 2：异步 API 客户端（依赖注入）',
         description: '实现 fetchUser：校验 id、调用注入的 HttpClient、把 404 原样抛给调用方。测试用 fake client，不联网。',
         code: `import type { HttpClient } from './http';
 
@@ -5360,7 +5361,7 @@ export async function fetchUser(client: HttpClient, id: number): Promise<User> {
       },
       {
         key: 'project-react',
-        title: '项目 3：React 待办列表（组件 + 多文件）',
+        title: '26.3 项目 3：React 待办列表（组件 + 多文件）',
         description: '实现 TodoList：渲染、切换完成状态、空状态。测试用 Testing Library 按用户可见行为查询。',
         code: `import { useState } from 'react';
 import type { Todo } from './types';
@@ -5484,12 +5485,12 @@ export function TodoItem({ todo, onToggle }: { todo: Todo; onToggle: (id: string
   // ========== 第十九章：测试工程师出口 ==========
   {
     key: 'quality-gates',
-    title: '第十九章：测试出口与质量门禁',
+    title: '第二十七章：测试出口与质量门禁',
     description: '用契约测试、MSW、可控时钟、可访问性查询和 CI 质量门禁，把零散测试能力收束成可交付的测试工程实践。',
     lessons: [
       {
         key: 'contract-fetch',
-        title: '19.1 API 契约测试：替换 fetch',
+        title: '27.1 API 契约测试：替换 fetch',
         description: '用 vi.stubGlobal 替换全局 fetch，验证请求路径、响应结构和错误状态，不联网也能测 API 客户端。',
         code: `type Todo = { id: number; title: string; done: boolean };
 
@@ -5562,7 +5563,7 @@ test('404 必须变成可识别的错误', async () => {
       },
       {
         key: 'flaky-clock',
-        title: '19.2 消除 flaky：用假时钟固定时间',
+        title: '27.2 消除 flaky：用假时钟固定时间',
         description: '用 vi.useFakeTimers + setSystemTime 固定 now，验证 TTL 边界，避免真实时间导致的偶发失败。',
         code: `function isExpired(createdAt: number, ttlMs: number, now = Date.now()): boolean {
   return now - createdAt >= ttlMs;
@@ -5620,7 +5621,7 @@ test('推进假时钟后 TTL 生效', () => {
       },
       {
         key: 'a11y-role',
-        title: '19.3 可访问性查询：按角色找元素',
+        title: '27.3 可访问性查询：按角色找元素',
         description: '用 getByRole 和可访问名称测试按钮；当按钮文字变化或结构变化时，测试仍然表达用户意图。',
         code: `import { render, screen } from '@testing-library/react';
 
@@ -5669,7 +5670,7 @@ test('禁用状态可被辅助技术感知', () => {
       },
       {
         key: 'msw-fetch',
-        title: '19.4 MSW：用 Service Worker 拦截真实 fetch',
+        title: '27.4 MSW：用 Service Worker 拦截真实 fetch',
         description: '用 msw/node 的 setupServer 拦截真实 fetch，按 URL 返回可控响应，让 API 客户端测试不再依赖后端。',
         code: `import { afterAll, afterEach, beforeAll, expect, test } from 'vitest';
 import { http, HttpResponse } from 'msw';
@@ -5745,7 +5746,7 @@ test('按 id 返回不同数据', async () => {
       },
       {
         key: 'msw-errors',
-        title: '19.5 MSW：网络错误与 HTTP 状态码',
+        title: '27.5 MSW：网络错误与 HTTP 状态码',
         description: '用 HttpResponse.error 和状态码模拟断网、500，验证 API 客户端在失败路径上的错误处理。',
         code: `import { afterAll, afterEach, beforeAll, expect, test } from 'vitest';
 import { http, HttpResponse } from 'msw';
@@ -5820,7 +5821,7 @@ test('网络错误也会被拒绝', async () => {
       },
       {
         key: 'msw-request',
-        title: '19.6 MSW：断言请求体与鉴权头',
+        title: '27.6 MSW：断言请求体与鉴权头',
         description: '在 handler 里读取 request.json 和 Authorization，同时验证请求怎么发、响应怎么回。',
         code: `import { afterAll, afterEach, beforeAll, expect, test } from 'vitest';
 import { http, HttpResponse } from 'msw';
@@ -5911,7 +5912,7 @@ test('缺失或错误 token 返回 401', async () => {
       },
       {
         key: 'ci-gate',
-        title: '19.7 CI 质量门禁：什么时候阻断合并',
+        title: '27.7 CI 质量门禁：什么时候阻断合并',
         description: '把覆盖率、失败用例和 flaky 重试写成可测试的决策函数，明确什么情况必须阻断流水线。',
         code: `type QualityReport = {
   coverage: number;
@@ -5970,12 +5971,12 @@ test('覆盖率边界 80 分不阻断', () => {
   },
   {
     key: 'playwright-e2e',
-    title: '第二十章：Playwright E2E 测试',
+    title: '第二十八章：Playwright E2E 测试',
     description: '用真实 Chromium 驱动页面：定位器、表单交互、筛选状态与网络拦截，建立从单元测试到端到端测试的完整链路。',
     lessons: [
       {
         key: 'e2e-first',
-        title: '20.1 第一个 E2E：打开页面并断言',
+        title: '28.1 第一个 E2E：打开页面并断言',
         description: '用 page.goto 打开夹具站点，通过 role 和 test id 定位元素，让真实浏览器替你验证页面。',
         runtime: 'playwright',
         entry: 'lesson.spec.ts',
@@ -6012,7 +6013,7 @@ test('打开任务看板并读取初始数据', async ({ page }) => {
       },
       {
         key: 'e2e-form',
-        title: '20.2 表单交互：填写、提交与状态同步',
+        title: '28.2 表单交互：填写、提交与状态同步',
         description: '模拟真实用户输入新任务，验证列表数量、统计文案和输入框清空这些联动结果。',
         runtime: 'playwright',
         entry: 'lesson.spec.ts',
@@ -6059,7 +6060,7 @@ test('空标题会给出错误提示', async ({ page }) => {
       },
       {
         key: 'e2e-filter',
-        title: '20.3 定位器与筛选：用角色和状态断言',
+        title: '28.3 定位器与筛选：用角色和状态断言',
         description: '点击全部 / 未完成 / 已完成筛选，结合 toHaveCount 与 aria-pressed 验证页面状态，而不是只数 DOM 节点。',
         runtime: 'playwright',
         entry: 'lesson.spec.ts',
@@ -6105,7 +6106,7 @@ test('未完成与已完成筛选互斥', async ({ page }) => {
       },
       {
         key: 'e2e-network',
-        title: '20.4 网络拦截：用 page.route 控制后端',
+        title: '28.4 网络拦截：用 page.route 控制后端',
         description: '不依赖真实后端，用 page.route 直接返回成功和 500 响应，验证页面在可控数据下的渲染与错误提示。',
         runtime: 'playwright',
         entry: 'lesson.spec.ts',
@@ -6166,4 +6167,13 @@ test('后端 500 时展示错误提示', async ({ page }) => {
       },
     ],
   },
+];
+
+/**
+ * 前端轨道 = 32 节前端开发基础 + 76 节测试专项。
+ * category 供测试工程师证书只统计测试章节，不影响现有 76 课口径。
+ */
+export const vitestChapters: Chapter[] = [
+  ...frontendFoundationChapters.map((chapter) => ({ ...chapter, category: 'foundation' as const })),
+  ...testingChapters.map((chapter) => ({ ...chapter, category: 'testing' as const })),
 ];

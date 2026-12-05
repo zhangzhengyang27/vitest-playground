@@ -51,7 +51,7 @@ export function evaluateTestingCertificate(
   exam: { score: number; at?: number } | null,
   submissions: Awaited<ReturnType<typeof readTestingPortfolio>>['submissions'],
 ): TestingEmploymentCertificate {
-  const chapters = getTrackChapters('vitest');
+  const chapters = getTrackChapters('vitest').filter((chapter) => chapter.category !== 'foundation');
   const ids = chapters.flatMap((chapter) =>
     chapter.lessons.map((lesson) => `vitest:${chapter.key}:${lesson.key}`),
   );

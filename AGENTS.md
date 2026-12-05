@@ -4,7 +4,7 @@
 
 ## 项目简介
 
-**TestLab 测试实验室**（仓库仍名 `vitest-playground`）：基于 Vite + React + 真实 Vitest / pytest / JUnit 5 的交互式全栈测试学习网站。用户在浏览器内编写/运行测试，页面用**本机真实安装的测试运行器**实时跑测试并返回结构化结果。前端为桌面工作台布局（固定侧边栏，不兼容移动端）。
+**TestLab 测试实验室**（仓库仍名 `vitest-playground`）：基于 Vite + React + 真实 Vitest / pytest / JUnit 5 的交互式全栈开发与测试学习网站。前端轨道先学 HTML/CSS/JavaScript/TypeScript/React/工程化，再进入 Vitest/Playwright 测试专项。用户在浏览器内编写/运行代码，页面用**本机真实安装的测试运行器**实时跑测试并返回结构化结果。前端为桌面工作台布局（固定侧边栏，不兼容移动端）。
 
 站点域名：`https://vitest-playground.zhangzhengyang.com`
 
@@ -29,7 +29,7 @@
 - Python 30 节 MVP 在 `src/content/tracks/python.ts`；`grader` 是可见 pytest 文件，`hiddenGrader` 是隐藏测试，`entry` 默认 `lesson.py`。`coverage: true` 会从 pytest-cov JSON 读取覆盖率。
 - Java 30 节 MVP 在 `src/content/tracks/java.ts`（6 章：Java 基础、JUnit 5、集合与泛型、面向对象、函数式与常用类、JUnit 5 进阶）。`server/runner/javaRunner.ts` 把课时装配成 Maven 工程，在 `.vitest-runs/java-*` 运行 `mvn test` 并解析 Surefire XML；`grader` 是可见 JUnit 测试，`hiddenGrader` 只在服务端注入，`entry` 默认 `Lesson.java`。默认 `JAVA_RUNNER_MODE=auto`：检测到 `vitest-playground-java-runner:latest` 时在一次性 Docker 容器中离线运行（`--network none`、内存/CPU/PID 限制、`/opt/m2` 预热），否则回退本机 JDK 21+ / Maven 3.9+；`JAVA_RUNNER_MODE=docker` 强制容器，`local` 强制本机。镜像在 `docker/Dockerfile.java-runner`，POM 必须与 `JAVA_POM` 保持一致（测试会校验）。
 - 测试出口作品集在 `/testing/portfolio`：`POST /api/testing/portfolio` 由服务端重跑隐藏验收，只有通过才写入 `.data/users/<uid>/testing-portfolio.json`；记录验收明细、代码审查、文件哈希。`GET /api/testing/portfolio` 读取记录。
-- 测试工程师就业证书在 `/testing/certificate`：`GET /api/me/testing-certificate` 在 Vitest 76 课 + 考试 80 分基础上，要求三个测试出口项目均收录且代码审查 ≥80；与原有 `certificate.ts` 的结业证书分开，避免改变旧证书语义。
+- 测试工程师就业证书在 `/testing/certificate`：`GET /api/me/testing-certificate` 在 Vitest 76 课测试专项（`chapter.category === 'testing'`）+ 考试 80 分基础上，要求三个测试出口项目均收录且代码审查 ≥80；与原有 `certificate.ts` 的结业证书分开，避免改变旧证书语义。前端基础章节 `category: 'foundation'` 不计入测试工程师证书。
 - Capstone 项目工作区在 `/python/project`：starter 在 `src/content/projects/python-task-api.ts`，服务端验收与参考实现只在 `server/projects/taskApiProject.ts`；运行入口为 `POST /api/project-run`，文件走 allowlist 校验，验收测试强制服务端覆盖。项目数据库由 `server/projects/database.ts` 管理，使用 `docker/docker-compose.project-db.yml` 的独立 PostgreSQL 实例，每项目独立 database/role，`DATABASE_URL` 只注入容器。`buildProjectReport` 只读取 `test_acceptance.py` 的结果，避免用户同名测试覆盖验收项；`buildProjectReview` 提供静态代码审查规则（连接串、错误处理、自有测试、README）。
 - Java Spring Boot 项目在 `/java/project`（key `java-library-api`）：starter 在 `src/content/projects/java-library-api.ts`，服务端隐藏验收/参考实现/代码审查只在 `server/projects/javaProject.ts`，固定 POM 为 `JAVA_PROJECT_POM`。`POST /api/project-run` 先按 `isVitestProject`、`isJavaProject` 分派；验收在 Docker 内运行 `-Dtest=AcceptanceTest`，强制覆盖 `pom.xml` 与验收测试并删除用户测试。MySQL 隔离库由 `server/projects/javaDatabase.ts` 管理，使用 `docker/docker-compose.java-project-db.yml` 的独立实例，一项目一 database/user，JDBC 只注入容器。项目记录走 `POST/GET /api/java-capstone`，证书走 `GET /api/me/java-capstone-certificate`，预览走 `/api/java-project-preview/start|stop`（与 Python 的 `/api/project-preview` 分开）。
 - 测试出口项目在 `/testing/project` 与 `/testing/project/:projectKey`：质量门禁 starter 在 `src/content/projects/vitest-quality-gate.ts`，组件库 starter 在 `src/content/projects/vitest-component-library.ts`，API 契约 starter 在 `src/content/projects/vitest-api-contract.ts`；服务端隐藏验收与参考实现只在 `server/projects/qualityGateProject.ts`；`POST /api/project-run` 按 projectKey 分派到 Vitest 沙箱，验收报告只统计各项目 `acceptancePath` 的结果，代码审查按项目分别检查门禁规则、Button 语义或 API 客户端契约。

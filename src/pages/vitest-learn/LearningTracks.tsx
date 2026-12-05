@@ -72,8 +72,8 @@ export default function LearningTracks() {
                 <div className={styles.trackHeading}>
                   <h3 className={styles.trackTitle}>{track.shortTitle}</h3>
                   <div className={styles.trackMeta}>
-                    {track.language === 'typescript'
-                      ? 'TypeScript'
+                    {track.key === 'vitest'
+                      ? '前端开发'
                       : track.language === 'python'
                         ? 'Python'
                         : 'Java'}{' '}

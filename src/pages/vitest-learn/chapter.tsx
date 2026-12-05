@@ -72,7 +72,7 @@ const LessonPage: React.FC = () => {
       inLanguage: 'zh-CN',
       isPartOf: {
         '@type': 'Course',
-        name: '前端测试实验室',
+        name: '前端开发实验室',
         description: chapter.description,
       },
     };

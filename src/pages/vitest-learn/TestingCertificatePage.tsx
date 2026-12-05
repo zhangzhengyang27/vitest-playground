@@ -286,7 +286,7 @@ export default function TestingCertificatePage() {
             <li>项目验收由服务端隐藏测试复验，前端 localStorage 不能伪造。</li>
           </ul>
           <div style={{ marginTop: 12 }}>
-            <Button onClick={() => navigate('/certificate?track=vitest')}>查看前端测试结业证书</Button>
+            <Button onClick={() => navigate('/certificate?track=vitest')}>查看前端开发结业证书</Button>
           </div>
         </Card>
       </div>

@@ -163,6 +163,8 @@ export interface Chapter {
   title: string;
   description: string;
   lessons: Lesson[];
+  /** 章节归属：前端基础 / 测试专项；默认视为测试专项，兼容旧数据 */
+  category?: 'foundation' | 'testing';
 }
 
 export type TrackKey = 'vitest' | 'python' | 'java';

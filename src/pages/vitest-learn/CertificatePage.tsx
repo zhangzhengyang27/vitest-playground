@@ -145,14 +145,14 @@ export default function CertificatePage() {
       : trackKey === 'java'
         ? 'Java 后端 · 结业证书'
         : trackKey === 'vitest'
-          ? '前端测试工程 · 结业证书'
+          ? '前端开发工程 · 结业证书'
           : `${trackMeta.shortTitle} · 结业证书`;
   const certificateBody =
     trackKey === 'python'
       ? `已完成全部 ${display.total} 个课时，覆盖 Python 基础、pytest、FastAPI、SQLAlchemy、PostgreSQL 与工程化，并通过项目验收与真实容器运行验证。`
       : trackKey === 'java'
         ? `已完成全部 ${display.total} 个课时，覆盖 Java 基础、集合与泛型、面向对象、函数式编程、JUnit 5 与 Mockito，并通过本机 Maven 真实编译与测试验证。`
-        : `已完成全部 ${display.total} 个课时，覆盖 Vitest 基础、断言与匹配器、异步测试、mock、TDD、React 组件测试、覆盖率与变异测试，并通过真实 Vitest 运行验证。`;
+        : `已完成全部 ${display.total} 个课时，覆盖 HTML、CSS、JavaScript、TypeScript、浏览器、React、前端工程化，以及 Vitest 断言、Mock、异步、TDD、React 组件测试、覆盖率与变异测试，并通过真实 Vitest 运行验证。`;
 
   const changeTrack = (next: TrackKey) => {
     setTrackKey(next);

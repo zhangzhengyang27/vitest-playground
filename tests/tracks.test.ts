@@ -23,10 +23,11 @@ describe('学习轨道目录', () => {
     expect(getTrackMeta('java').runtime).toBe('junit');
   });
 
-  test('服务端轨道保留 Vitest 76 课、Python 30 节、Java 30 节', () => {
+  test('服务端轨道保留前端 108 课、Python 30 节、Java 30 节', () => {
     expect(serverTracks.map((track) => track.key)).toEqual(['vitest', 'python', 'java']);
-    expect(getTrackChapters('vitest').reduce((sum, chapter) => sum + chapter.lessons.length, 0)).toBe(76);
+    expect(getTrackChapters('vitest').reduce((sum, chapter) => sum + chapter.lessons.length, 0)).toBe(108);
     expect(getTrackChapters('vitest').at(-1)?.key).toBe('playwright-e2e');
+    expect(getTrackChapters('vitest').filter((chapter) => chapter.category === 'foundation')).toHaveLength(8);
     expect(getTrackChapters('python').reduce((sum, chapter) => sum + chapter.lessons.length, 0)).toBe(30);
     expect(getTrackChapters('python').map((chapter) => chapter.key)).toEqual([
       'python-basics',

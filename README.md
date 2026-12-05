@@ -1,6 +1,6 @@
 # TestLab 测试实验室
 
-一个面向桌面端的全栈测试学习工作台：固定侧边栏 + 代码编辑器 + 真实 Vitest / pytest / JUnit 5 运行器，三条学习轨道共用项目验收、考试与证书体系，让你边学边练。
+一个面向桌面端的全栈开发与测试学习工作台：固定侧边栏 + 代码编辑器 + 真实 Vitest / pytest / JUnit 5 运行器，三条学习轨道共用项目验收、考试与证书体系，让你边学边练。
 
 ## 2026-12 新增能力
 
@@ -12,23 +12,26 @@
 - **账号 + 云端进度**：注册/登录、HttpOnly 会话、课时进度与游戏化数据（XP/连续学习/每周目标）自动同步、修改密码使旧会话失效、账号活动审计。
 - **服务端判分考试 + 证书**：随机组卷、一次性考试会话、答案不进前端；登录用户证书同时核验服务端课时进度与考试成绩，已支持 Vitest、Python、Java 三条轨道（10 题 / 80 分通过）。
 - **服务端共享社区**：游标分页帖子墙、登录发帖/点赞/评论/举报、3 人举报自动隐藏、管理员审核队列、站内通知与作者申诉（不接邮件）。
-- **多轨道学习入口**：`/testing`、`/python`、`/java` 分别承载前端测试、Python 全栈、Java 全栈；Python 30 节 MVP 与 Java 30 节 MVP 已落地。
+- **多轨道学习入口**：`/testing`、`/python`、`/java` 分别承载前端开发、Python 全栈、Java 全栈；前端轨道已扩展为 32 节基础 + 76 节测试专项，Python 30 节 MVP 与 Java 30 节 MVP 已落地。
 - **Java 21 + JUnit 5**：`/java` 开放 6 章 30 课（Java 基础、JUnit 5、集合与泛型、面向对象、函数式与常用类、JUnit 5 进阶）。课时全部为 TDD，隐藏测试只在服务端注入，JUnit 进阶含 Mockito。默认 `JAVA_RUNNER_MODE=auto`：存在镜像时用一次性 Docker 容器（无网络、限内存/CPU/PID、离线 Maven 缓存），否则回退本机 JDK/Maven；构建：`docker build -f docker/Dockerfile.java-runner -t vitest-playground-java-runner:latest docker/java-runner`。
 - **测试出口作品集**：`/testing/portfolio` 把三个测试出口项目提交到服务端复验后收录，记录验收明细、代码审查分、提交时间与文件哈希。
-- **测试工程师就业证书**：`/testing/certificate` 在 76 课 + 考试 80 分基础上，要求三个项目通过服务端隐藏验收且代码审查 ≥80，生成 `VP-TE-` 前缀证书。
+- **测试工程师就业证书**：`/testing/certificate` 在 Vitest 测试专项 76 课 + 考试 80 分基础上，要求三个项目通过服务端隐藏验收且代码审查 ≥80，生成 `VP-TE-` 前缀证书；前端基础 32 节不计入该证书。
 - **Python 全栈 30 节 MVP**：`/python` 已开放 4 章 30 课（Python 基础、pytest、FastAPI/数据、工程化与 Capstone）。服务端在一次性 Docker 容器中运行 Python 3.13 + pytest，支持可见测试、隐藏测试、覆盖率与失败定位；构建镜像：`docker build -f docker/Dockerfile.python-runner -t vitest-playground-python-runner:latest .` 完成后可参加 Python 结业考试并生成按轨道核验的证书。
 - **Capstone 项目工作区**：`/python/project` 提供 `app.py`、`test_app.py`、`README.md` 文件树、本地保存/重置、服务端 8 项隐藏验收和本地提交记录；项目使用独立 PostgreSQL database 与账号，连接串只在服务端注入，启动：`docker compose -f docker/docker-compose.project-db.yml up -d`。登录用户可启动独立 API 预览，空闲 15 分钟自动停止；验收后生成可下载的 Markdown 报告与项目代码审查结果。
 - **Java Spring Boot 项目**：`/java/project` 提供 Spring Boot 3.4 + Spring Data JPA + MySQL 8.4 图书管理 API 的 10 文件 starter，隐藏注入 8 个 JUnit 5 验收用例，使用一项目一 MySQL database/账号与 Docker 隔离运行；登录用户可启动独立 Spring Boot 预览，验收通过后可提交 `/api/java-capstone` 并生成 `/java/project/certificate` 项目证书（`VP-JAVA-` 前缀）。MySQL 启动：`docker compose -f docker/docker-compose.java-project-db.yml up -d`。
 - **测试出口项目**：`/testing/project` 提供 CI 质量门禁项目，服务端隐藏注入 6 个 Vitest 验收用例，覆盖失败用例、覆盖率、flaky、耗时与多原因聚合；`/testing/project/vitest-component-library` 提供组件库 Button 项目，隐藏注入 4 个 happy-dom 验收用例；`/testing/project/vitest-api-contract` 提供 API 契约客户端，隐藏注入 4 个 MSW 验收用例。三个项目都输出验收报告与代码审查。
-- **Vitest 测试出口课程**：第十九章 7 节（API 契约测试、假时钟消除 flaky、可访问性角色查询、MSW 拦截/错误/请求断言、CI 质量门禁），第二十章 4 节 Playwright E2E（首个浏览器测试、表单交互、筛选定位、page.route 网络拦截），当前 20 章 / 76 课。
+- **前端开发基础课程**：新增 8 章 32 节 HTML/CSS/JavaScript/TypeScript/浏览器/React/工程化课程，与原有 76 节 Vitest / Playwright 测试专项合并为 28 章 / 108 课；测试工程师就业证书仍只按 76 节测试专项核验。
+- **Vitest 测试出口课程**：第二十七章 7 节（API 契约测试、假时钟消除 flaky、可访问性角色查询、MSW 拦截/错误/请求断言、CI 质量门禁），第二十八章 4 节 Playwright E2E（首个浏览器测试、表单交互、筛选定位、page.route 网络拦截），当前 28 章 / 108 课。
 - **Playwright E2E 运行链路**：`POST /api/run` 按课时 `runtime: 'playwright'` 分派；服务端为每次运行启动一次性夹具站点，用 `@playwright/test` 驱动真实 Chromium，解析 JSON reporter 返回逐用例结果与失败行号。需要本机已安装 Chromium（`pnpm exec playwright install chromium`）。
 - **Vitest 浏览器模式**：真实 Chromium 组件测试（`pnpm test:browser`，与课程 E2E 运行链路相互独立）。
-- **桌面工作台改版**：固定侧边栏 + 顶部状态条，移除移动端响应式分支；站点品牌从 Vitest 单轨升级为 TestLab 测试实验室，前端轨道更名为“前端测试实验室”。
+- **桌面工作台改版**：固定侧边栏 + 顶部状态条，移除移动端响应式分支；站点品牌从 Vitest 单轨升级为 TestLab 测试实验室，前端轨道更名为“前端开发实验室”。
 - **视觉回归实验室**、**PWA/桌面工作台**、**Docker 隔离运行器**、**课时级 SEO**。
 
 完整说明与验收命令见 [`docs/guides/2026-12-05-new-features.md`](docs/guides/2026-12-05-new-features.md)。
 
 ## 学习章节
+
+> 课程数据已扩展为前端开发 28 章 / 108 课（32 节基础 + 76 节测试专项）；以下为历史 Vitest 大纲，完整目录以 `/testing` 页面为准。
 
 ### 第一章：Vitest 基础入门
 - [1.1 第一个测试用例](./src/pages/vitest-learn/basics)

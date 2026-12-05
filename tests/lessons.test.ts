@@ -27,7 +27,7 @@ describe('课程数据完整性', () => {
     }
   });
 
-  test('已补充第九章（覆盖率与高级技巧）与第十六章（TDD 进阶）', () => {
+  test('已补充第十七章（覆盖率与高级技巧）与第二十四章（TDD 进阶）', () => {
     const keys = chapters.map((c) => c.key);
     expect(keys).toContain('coverage-advanced');
     expect(keys).toContain('tdd-advanced');

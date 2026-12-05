@@ -61,7 +61,8 @@ describe('测试工程师就业证书', () => {
 
   it('课时缺失或考试不足 80 不发证', () => {
     const missingLesson = { ...progress };
-    delete missingLesson[Object.keys(missingLesson)[0]];
+    const testingChapter = vitestChapters.find((chapter) => chapter.category === 'testing');
+    delete missingLesson[`vitest:${testingChapter?.key}:${testingChapter?.lessons[0]?.key}`];
     expect(evaluateTestingCertificate('u_test', missingLesson, { score: 90, at: 1 }, submissions()).eligible).toBe(false);
     expect(evaluateTestingCertificate('u_test', progress, { score: 79, at: 1 }, submissions()).eligible).toBe(false);
     expect(evaluateTestingCertificate('u_test', progress, null, submissions()).eligible).toBe(false);
