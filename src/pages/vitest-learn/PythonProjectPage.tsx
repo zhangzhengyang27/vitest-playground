@@ -13,6 +13,7 @@ import {
   CheckCircleOutlined,
   CloudUploadOutlined,
   FolderOutlined,
+  GlobalOutlined,
   PlayCircleOutlined,
   ReloadOutlined,
   SaveOutlined,
@@ -21,7 +22,8 @@ import AppLayout from '../../components/AppLayout';
 import { usePageMeta } from '../../usePageMeta';
 import { pythonTaskApiProject } from '../../content/projects/python-task-api';
 import CodeEditor from './CodeEditor';
-import { runProject } from './runner';
+import { runProject, startProjectPreview, stopProjectPreview } from './runner';
+import { useAuth } from './auth';
 import type { TestResult } from './types';
 
 const { Text } = Typography;
@@ -48,11 +50,15 @@ function loadFiles(): Record<string, string> {
 
 export default function PythonProjectPage() {
   const navigate = useNavigate();
+  const { user } = useAuth();
   const [files, setFiles] = useState<Record<string, string>>(loadFiles);
   const [selectedFile, setSelectedFile] = useState(pythonTaskApiProject.entry);
   const [result, setResult] = useState<TestResult>({ status: 'idle', output: '' });
   const [passed, setPassed] = useState(() => localStorage.getItem(PASSED_KEY) === '1');
   const [submitted, setSubmitted] = useState(() => localStorage.getItem(SUBMITTED_KEY) === '1');
+  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+  const [previewLoading, setPreviewLoading] = useState(false);
+  const [previewError, setPreviewError] = useState<string | null>(null);
   const abortRef = useRef<AbortController | null>(null);
 
   usePageMeta(
@@ -60,7 +66,10 @@ export default function PythonProjectPage() {
     pythonTaskApiProject.description,
   );
 
-  useEffect(() => () => abortRef.current?.abort(), []);
+  useEffect(() => () => {
+    abortRef.current?.abort();
+    void stopProjectPreview(pythonTaskApiProject.key);
+  }, []);
 
   const handleFileChange = useCallback((value: string) => {
     setFiles((previous) => ({ ...previous, [selectedFile]: value }));
@@ -73,6 +82,9 @@ export default function PythonProjectPage() {
 
   const handleReset = useCallback(() => {
     abortRef.current?.abort();
+    void stopProjectPreview(pythonTaskApiProject.key);
+    setPreviewUrl(null);
+    setPreviewError(null);
     setFiles({ ...pythonTaskApiProject.files });
     setSelectedFile(pythonTaskApiProject.entry);
     setResult({ status: 'idle', output: '' });
@@ -124,6 +136,30 @@ export default function PythonProjectPage() {
     setResult({ status: 'idle', output: '已取消本次运行' });
   }, []);
 
+  const handlePreview = useCallback(async () => {
+    if (!user) {
+      message.info('登录后才能启动项目预览');
+      navigate('/account');
+      return;
+    }
+    setPreviewLoading(true);
+    setPreviewError(null);
+    const preview = await startProjectPreview({ projectKey: pythonTaskApiProject.key, files });
+    setPreviewLoading(false);
+    if (!preview.success || !preview.url) {
+      setPreviewError(preview.error ?? '预览启动失败');
+      return;
+    }
+    setPreviewUrl(preview.url);
+    message.success('项目预览已启动');
+  }, [files, navigate, user]);
+
+  const handleStopPreview = useCallback(async () => {
+    await stopProjectPreview(pythonTaskApiProject.key);
+    setPreviewUrl(null);
+    setPreviewError(null);
+  }, []);
+
   const handleSubmit = useCallback(() => {
     if (!passed) {
       message.warning('先运行验收并全部通过，再提交项目');
@@ -172,6 +208,9 @@ export default function PythonProjectPage() {
             <Button icon={<SaveOutlined />} onClick={handleSave}>保存</Button>
             <Button icon={<ReloadOutlined />} onClick={handleReset}>重置</Button>
             <Button type="primary" icon={<PlayCircleOutlined />} onClick={handleRun}>运行验收</Button>
+            <Button icon={<GlobalOutlined />} loading={previewLoading} onClick={() => void handlePreview()}>
+              预览 API
+            </Button>
             <Button
               type={submitted ? 'default' : 'primary'}
               icon={<CloudUploadOutlined />}
@@ -261,6 +300,42 @@ export default function PythonProjectPage() {
           </div>
         </div>
       </div>
+
+      {previewError && (
+        <Alert
+          style={{ marginTop: 18 }}
+          type="error"
+          showIcon
+          title="预览启动失败"
+          description={previewError}
+        />
+      )}
+
+      {previewUrl ? (
+        <Card
+          style={{ marginTop: 18 }}
+          title="API 预览"
+          extra={
+            <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
+              <a href={previewUrl} target="_blank" rel="noreferrer">新窗口打开</a>
+              <Button size="small" onClick={() => void handleStopPreview()}>停止预览</Button>
+            </div>
+          }
+        >
+          <iframe
+            title="Capstone API 预览"
+            src={previewUrl}
+            style={{ width: '100%', height: 560, border: '1px solid #e5e7eb', borderRadius: 10, background: '#fff' }}
+          />
+          <Text type="secondary" style={{ display: 'block', marginTop: 10 }}>
+            仅当前登录账号可访问；空闲 15 分钟后自动停止，重新部署代码后可再次启动。
+          </Text>
+        </Card>
+      ) : (
+        <Text type="secondary" style={{ display: 'block', marginTop: 14 }}>
+          {user ? '需要查看 Swagger 文档时，点击“预览 API”启动独立容器。' : '登录后可启动项目预览；未登录仍可运行验收测试。'}
+        </Text>
+      )}
     </AppLayout>
   );
 }

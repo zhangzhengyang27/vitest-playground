@@ -4,6 +4,7 @@ import react from '@vitejs/plugin-react';
 import { handleLessonSolution, handleRunVitest } from './vitestServerRunner';
 import { handleRunLesson } from './server/runner';
 import { handleRunProject } from './server/projects';
+import { handleProjectPreview } from './server/projects/preview';
 import { handleAiHint } from './aiTutor';
 import { handleRunMutation } from './mutationEngine';
 import { handleReview } from './reviewEngine';
@@ -28,6 +29,9 @@ function vitestRunnerMiddleware() {
       });
       server.middlewares.use('/api/project-run', (req, res, next) => {
         handleRunProject(req, res).catch(next);
+      });
+      server.middlewares.use('/api/project-preview', (req, res, next) => {
+        handleProjectPreview(req, res).catch(next);
       });
       server.middlewares.use('/api/lesson-solution', (req, res, next) => {
         handleLessonSolution(req, res).catch(next);
@@ -75,6 +79,9 @@ function vitestRunnerMiddleware() {
       });
       server.middlewares.use('/api/project-run', (req, res, next) => {
         handleRunProject(req, res).catch(next);
+      });
+      server.middlewares.use('/api/project-preview', (req, res, next) => {
+        handleProjectPreview(req, res).catch(next);
       });
       server.middlewares.use('/api/lesson-solution', (req, res, next) => {
         handleLessonSolution(req, res).catch(next);
@@ -135,6 +142,7 @@ export default defineConfig(({ mode }) => {
     'PROJECT_DB_RUNNER_HOST',
     'PROJECT_DB_RUNNER_PORT',
     'PROJECT_DB_NETWORK',
+    'PROJECT_PREVIEW_NETWORK',
     'PROJECT_DB_SECRET',
   ]) {
     if (env[key] && !process.env[key]) process.env[key] = env[key];

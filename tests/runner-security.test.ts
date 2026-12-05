@@ -80,8 +80,8 @@ describe('runInSandbox（真实运行，集成）', () => {
     );
     expect(result.success).toBe(false);
     expect(result.output).toContain('超时');
-    // 全部运行结束后不应残留任何运行目录
-    expect(fs.readdirSync(RUNS_ROOT)).toEqual([]);
+    // 本次 Vitest 运行结束后不应残留 pytest 运行目录；preview-* 由预览生命周期单独管理。
+    expect(fs.readdirSync(RUNS_ROOT).filter((name) => name.startsWith('pytest-'))).toEqual([]);
   });
 
   it('文件数超上限直接失败', async () => {

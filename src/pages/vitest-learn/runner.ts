@@ -92,6 +92,44 @@ export async function runProject(opts: ProjectRunOptions): Promise<RunResult> {
   }
 }
 
+export interface ProjectPreviewStartOptions {
+  projectKey: string;
+  files: Record<string, string>;
+}
+
+export interface ProjectPreviewResult {
+  success: boolean;
+  url?: string;
+  error?: string;
+}
+
+/** 启动/重启项目预览；服务端按登录用户隔离容器。 */
+export async function startProjectPreview(opts: ProjectPreviewStartOptions): Promise<ProjectPreviewResult> {
+  try {
+    const resp = await fetch('/api/project-preview/start', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ projectKey: opts.projectKey, files: opts.files }),
+    });
+    const data = (await resp.json().catch(() => ({}))) as { url?: string; error?: string };
+    if (!resp.ok) return { success: false, error: data.error ?? `服务端返回 ${resp.status}` };
+    if (!data.url) return { success: false, error: '服务端没有返回预览地址' };
+    return { success: true, url: data.url };
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    return { success: false, error: `无法连接预览服务: ${message}` };
+  }
+}
+
+/** 停止当前用户的预览容器；失败不阻塞页面。 */
+export async function stopProjectPreview(projectKey: string): Promise<void> {
+  await fetch('/api/project-preview/stop', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ projectKey }),
+  }).catch(() => undefined);
+}
+
 export async function runVitest(opts: RunOptions): Promise<RunResult> {
   try {
     const resp = await fetch('/api/run-vitest', {

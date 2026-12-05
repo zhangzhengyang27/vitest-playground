@@ -30,6 +30,9 @@ networks:
   project-net:
     name: vitest-playground-project-net
     internal: true
+  # 预览容器使用可发布端口的外部网络；平台只代理 127.0.0.1 上的随机端口。
+  preview-net:
+    name: vitest-playground-preview-net
 
 volumes:
   project-db-data:

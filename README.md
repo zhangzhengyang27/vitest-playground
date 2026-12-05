@@ -13,7 +13,7 @@
 - **服务端共享社区**：游标分页帖子墙、登录发帖/点赞/评论/举报、3 人举报自动隐藏、管理员审核队列、站内通知与作者申诉（不接邮件）。
 - **多轨道学习入口**：`/testing`、`/python`、`/java` 分别承载前端测试、Python 全栈、Java 全栈；Python 30 节 MVP 已落地。
 - **Python 全栈 30 节 MVP**：`/python` 已开放 4 章 30 课（Python 基础、pytest、FastAPI/数据、工程化与 Capstone）。服务端在一次性 Docker 容器中运行 Python 3.13 + pytest，支持可见测试、隐藏测试、覆盖率与失败定位；构建镜像：`docker build -f docker/Dockerfile.python-runner -t vitest-playground-python-runner:latest .`
-- **Capstone 项目工作区**：`/python/project` 提供 `app.py`、`test_app.py`、`README.md` 文件树、本地保存/重置、服务端 8 项隐藏验收和本地提交记录；项目使用独立 PostgreSQL database 与账号，连接串只在服务端注入，启动：`docker compose -f docker/docker-compose.project-db.yml up -d`。
+- **Capstone 项目工作区**：`/python/project` 提供 `app.py`、`test_app.py`、`README.md` 文件树、本地保存/重置、服务端 8 项隐藏验收和本地提交记录；项目使用独立 PostgreSQL database 与账号，连接串只在服务端注入，启动：`docker compose -f docker/docker-compose.project-db.yml up -d`。登录用户可启动独立 API 预览，空闲 15 分钟自动停止。
 - **Playwright 浏览器模式**：真实 Chromium 组件测试（`pnpm test:browser`）。
 - **视觉回归实验室**、**PWA/移动端**、**Docker 隔离运行器**、**课时级 SEO**。
 

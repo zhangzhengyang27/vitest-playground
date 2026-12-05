@@ -207,7 +207,7 @@ export function readPytestCoverage(runDir: string): CoverageSummary | undefined 
   }
 }
 
-async function writeFiles(runDir: string, files: Record<string, string>) {
+export async function writePythonFiles(runDir: string, files: Record<string, string>) {
   const names = Object.keys(files);
   if (names.length === 0) throw new Error('缺少文件');
   if (names.length > MAX_FILES) throw new Error(`文件数量超过上限（${MAX_FILES}）`);
@@ -416,7 +416,7 @@ export async function runPythonFiles(
   const runDir = await makeRunDir();
   const entry = options.entry?.trim() || 'lesson.py';
   try {
-    await writeFiles(runDir, files);
+    await writePythonFiles(runDir, files);
     const res = await spawnContainer(
       runDir,
       commandArgs(entry, options.coverage === true, options.testName),
