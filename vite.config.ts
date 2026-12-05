@@ -15,6 +15,8 @@ import { handleExam, handleMyExamResult } from './exam';
 import { handleCommunity } from './communityStore';
 import { handleMyAudit } from './audit';
 import { handleMyCertificate } from './certificate';
+import { handleTestingPortfolio } from './server/testingPortfolio';
+import { handleTestingCertificate } from './server/testingCertificate';
 
 /** 把“服务端跑真实 Vitest”的接口挂到 dev/preview 服务器 */
 function vitestRunnerMiddleware() {
@@ -62,6 +64,12 @@ function vitestRunnerMiddleware() {
       });
       server.middlewares.use('/api/me/certificate', (req, res, next) => {
         handleMyCertificate(req, res).catch(next);
+      });
+      server.middlewares.use('/api/me/testing-certificate', (req, res, next) => {
+        handleTestingCertificate(req, res).catch(next);
+      });
+      server.middlewares.use('/api/testing/portfolio', (req, res, next) => {
+        handleTestingPortfolio(req, res).catch(next);
       });
       server.middlewares.use('/api/exam', (req, res, next) => {
         handleExam(req, res).catch(next);
@@ -112,6 +120,12 @@ function vitestRunnerMiddleware() {
       });
       server.middlewares.use('/api/me/certificate', (req, res, next) => {
         handleMyCertificate(req, res).catch(next);
+      });
+      server.middlewares.use('/api/me/testing-certificate', (req, res, next) => {
+        handleTestingCertificate(req, res).catch(next);
+      });
+      server.middlewares.use('/api/testing/portfolio', (req, res, next) => {
+        handleTestingPortfolio(req, res).catch(next);
       });
       server.middlewares.use('/api/exam', (req, res, next) => {
         handleExam(req, res).catch(next);

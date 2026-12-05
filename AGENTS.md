@@ -27,6 +27,9 @@
 - `server/runner/vitestAdapter.ts` 包装现有 `vitestServerRunner`；`server/runner/pytestRunner.ts` 负责 Python 文件装配、pytest 容器执行与 JSON 报告解析。
 - Python 运行在 `docker/Dockerfile.python-runner` 构建的镜像里：Python 3.13 + pytest + pytest-json-report + FastAPI + Pydantic + HTTPX + SQLAlchemy + psycopg，非 root、限内存/CPU/进程数，每请求独立 `.vitest-runs/pytest-*` 目录。普通课时无网络；Capstone 仅加入项目数据库专用网络。
 - Python 30 节 MVP 在 `src/content/tracks/python.ts`；`grader` 是可见 pytest 文件，`hiddenGrader` 是隐藏测试，`entry` 默认 `lesson.py`。`coverage: true` 会从 pytest-cov JSON 读取覆盖率。
+- Java 首批 12 节在 `src/content/tracks/java.ts`（2 章：Java 基础、JUnit 5）。`server/runner/javaRunner.ts` 把课时装配成 Maven 工程，在 `.vitest-runs/java-*` 用本机 JDK 21+ 与 Maven 运行 `mvn test`，解析 Surefire XML；`grader` 是可见 JUnit 测试，`hiddenGrader` 只在服务端注入，`entry` 默认 `Lesson.java`。部署机需安装 JDK 21+、Maven 3.9+，JUnit 依赖走本地 Maven 缓存。
+- 测试出口作品集在 `/testing/portfolio`：`POST /api/testing/portfolio` 由服务端重跑隐藏验收，只有通过才写入 `.data/users/<uid>/testing-portfolio.json`；记录验收明细、代码审查、文件哈希。`GET /api/testing/portfolio` 读取记录。
+- 测试工程师就业证书在 `/testing/certificate`：`GET /api/me/testing-certificate` 在 Vitest 76 课 + 考试 80 分基础上，要求三个测试出口项目均收录且代码审查 ≥80；与原有 `certificate.ts` 的结业证书分开，避免改变旧证书语义。
 - Capstone 项目工作区在 `/python/project`：starter 在 `src/content/projects/python-task-api.ts`，服务端验收与参考实现只在 `server/projects/taskApiProject.ts`；运行入口为 `POST /api/project-run`，文件走 allowlist 校验，验收测试强制服务端覆盖。项目数据库由 `server/projects/database.ts` 管理，使用 `docker/docker-compose.project-db.yml` 的独立 PostgreSQL 实例，每项目独立 database/role，`DATABASE_URL` 只注入容器。`buildProjectReport` 只读取 `test_acceptance.py` 的结果，避免用户同名测试覆盖验收项；`buildProjectReview` 提供静态代码审查规则（连接串、错误处理、自有测试、README）。
 - 测试出口项目在 `/testing/project` 与 `/testing/project/:projectKey`：质量门禁 starter 在 `src/content/projects/vitest-quality-gate.ts`，组件库 starter 在 `src/content/projects/vitest-component-library.ts`，API 契约 starter 在 `src/content/projects/vitest-api-contract.ts`；服务端隐藏验收与参考实现只在 `server/projects/qualityGateProject.ts`；`POST /api/project-run` 按 projectKey 分派到 Vitest 沙箱，验收报告只统计各项目 `acceptancePath` 的结果，代码审查按项目分别检查门禁规则、Button 语义或 API 客户端契约。
 - MSW 2.x 放在 `dependencies` 供课程用户代码在服务端沙箱 `import 'msw/node'`；它不会进入前端 bundle。修改 MSW 主版本前先确认与 `@vitest/mocker` 的 peer 范围兼容。
@@ -92,13 +95,21 @@ docker compose -f docker/docker-compose.project-db.yml up -d
 $env:PYTHON_PROJECT_CHECK='1'; pnpm vitest run tests/python-project.test.ts
 ```
 
+Java 全量课程校验（真实 Maven + JUnit 5，12 节约 35 秒，默认不在 `pnpm test` 中运行）：
+
+```powershell
+$env:JAVA_CURRICULUM_CHECK='1'; pnpm vitest run tests/java-runner.test.ts
+```
+
 ## 目录结构
 
 ```
 index.html                 # 入口；含 SEO/OG/JSON-LD 元信息
 vite.config.ts             # 插件（含 /api/run-vitest 中间件）、manualChunks、COEP/COOP 头、allowedHosts
 vitestServerRunner.ts      # 服务端 Vitest 运行器（替代 WebContainer）
-server/runner/             # 通用运行入口、Vitest/Python/Playwright 适配器
+server/runner/             # 通用运行入口、Vitest/Python/Playwright/Java 适配器
+server/testingPortfolio.ts # 测试出口作品集服务端记录与提交复验
+server/testingCertificate.ts # 测试工程师就业证书核验
 server/fixtures/e2e/       # Playwright 课时夹具站点（只由服务端读取）
 docker/Dockerfile.python-runner # Python 3.13 + pytest 沙箱镜像
 src/content/tracks/        # 按轨道拆分的课程数据（vitest/python/java）
@@ -111,6 +122,10 @@ src/
   pages/vitest-learn/
     index.tsx              # 首页（课程中心）
     chapter.tsx            # 课时页（LessonPage），useRealVitest 在此驱动运行
+    PythonLessonPage.tsx   # Python 课时页
+    JavaLessonPage.tsx     # Java 课时页
+    TestingPortfolioPage.tsx # 测试出口作品集
+    TestingCertificatePage.tsx # 测试工程师就业证书
     progressPage.tsx       # 学习进度总览
     data.ts                # 兼容入口：重导出 vitest 课程（新代码用 content/tracks）
     types.ts               # Lesson / Chapter / RunResult / Quiz 等类型

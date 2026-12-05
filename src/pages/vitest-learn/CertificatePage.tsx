@@ -330,6 +330,14 @@ export default function CertificatePage() {
             </div>
           </>
         )}
+        {trackKey === 'vitest' && (
+          <div style={{ marginTop: 18, textAlign: 'center' }}>
+            <Text type="secondary">想拿就业证书？还需要 3 个测试出口项目通过服务端复验。 </Text>
+            <Button type="link" onClick={() => navigate('/testing/certificate')}>
+              查看测试工程师就业证书
+            </Button>
+          </div>
+        )}
       </section>
     </AppLayout>
   );

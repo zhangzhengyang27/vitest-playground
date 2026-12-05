@@ -43,6 +43,23 @@ docker build -f docker/Dockerfile.python-runner -t vitest-playground-python-runn
 - 验证：`pnpm test` 中 `tests/playwright-runner.test.ts` 会真实启动 Chromium 跑 4 节参考答案；`pnpm check:lessons` 对 Playwright 课时只做语法门禁。
 - 环境：部署机需安装 Chromium：`pnpm exec playwright install chromium`。`pnpm test:browser` 是 Vitest 浏览器模式，不是这条课程 E2E 链路。
 
+### Java JUnit 5 试点（新增）
+
+- 入口：`/java`，已开放 2 章 12 节（Java 基础 8 节 + JUnit 5 测试 4 节），课时页 `/java/:chapterKey/:lessonKey`。
+- 运行时：`server/runner/javaRunner.ts`，`POST /api/run` 按 `runtime: 'junit'` 分派。每节课在 `.vitest-runs/java-*` 独立目录装配 Maven 工程，用本机 JDK 21+ 与 Maven 执行 `mvn test`，解析 Surefire XML 返回逐用例结果。
+- 装配：`pom.xml`、可见测试 `LessonTest.java`、隐藏测试 `LessonHiddenTest.java` 均由服务端生成；用户只提交默认包中的单个 public 类，文件名走白名单。
+- 课程模式：全部为 TDD，用户编辑实现，`grader` 是可见 JUnit 测试，`hiddenGrader` 覆盖边界；参考答案只存服务端。
+- 环境变量：`MAVEN_BIN`（Windows 默认 `mvn.cmd`）、`MAVEN_REPO_LOCAL`（默认 `~/.m2/repository`）、`JAVA_RUN_TIMEOUT`（默认 120 秒）。
+- 验证：`pnpm test` 默认抽 3 节真实运行；`$env:JAVA_CURRICULUM_CHECK='1'; pnpm vitest run tests/java-runner.test.ts` 会跑完 12 节参考答案。
+
+### 测试出口作品集与就业证书（新增）
+
+- 作品集页 `/testing/portfolio`：三个必做项目（CI 质量门禁、组件库测试、API 契约）的收录状态、验收项、代码审查分、提交时间与文件哈希。
+- 提交接口 `POST /api/testing/portfolio`：服务端重新装配并运行隐藏验收，只有 `report.status === 'passed'` 才写入 `.data/users/<uid>/testing-portfolio.json`；客户端 localStorage 不能代替。
+- 就业证书 `/testing/certificate`：要求 Vitest 76/76 课时、结业考试 ≥ 80 分、三个项目均通过且每个项目代码审查 ≥ 80 分；`GET /api/me/testing-certificate` 服务端核验。
+- 证书编号 `VP-TE-<year>-<10 位大写 hex>` 由用户、考试时间、课时数、分数与项目提交记录哈希生成。
+- 边界：作品集只保存报告摘要、审查分、文件哈希与文件名，不保存完整源码；重新提交失败不会覆盖已有成功记录。
+
 ## 2. 14 项清单状态
 
 | # | 能力 | 状态 | 入口/文件 |
@@ -206,8 +223,14 @@ VITEST_RUNNER_MODE=docker + /api/run-vitest
 pnpm tsc
 pnpm test                 # 单元与集成测试
 pnpm test:browser         # 2 tests（真实 Chromium）
-pnpm check:lessons        # 72 lessons，0 failed
-pnpm build
+pnpm check:lessons        # Vitest 76 课，0 failed
+pnpm build                # 含 gen:data 与 gen:sitemap
+```
+
+Java 12 节全量真实运行：
+
+```powershell
+$env:JAVA_CURRICULUM_CHECK='1'; pnpm vitest run tests/java-runner.test.ts
 ```
 
 生产预览 API 冒烟：

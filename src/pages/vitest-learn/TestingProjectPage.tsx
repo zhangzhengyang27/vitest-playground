@@ -23,7 +23,8 @@ import { vitestQualityGateProject, type VitestProjectTemplate } from '../../cont
 import { vitestComponentLibraryProject } from '../../content/projects/vitest-component-library';
 import { vitestApiContractProject } from '../../content/projects/vitest-api-contract';
 import CodeEditor from './CodeEditor';
-import { runProject } from './runner';
+import { fetchTestingPortfolio, runProject, submitTestingProject } from './runner';
+import { useAuth } from './auth';
 import type { ProjectAcceptanceReport, TestResult } from './types';
 
 const { Text } = Typography;
@@ -99,6 +100,7 @@ function reportMarkdown(report: ProjectAcceptanceReport): string {
 export default function TestingProjectPage() {
   const navigate = useNavigate();
   const { projectKey } = useParams();
+  const { user } = useAuth();
   const project = resolveProject(projectKey);
   const keys = storageKeys(project);
   const [files, setFiles] = useState<Record<string, string>>(() => loadFiles(project));
@@ -106,6 +108,7 @@ export default function TestingProjectPage() {
   const [result, setResult] = useState<TestResult>({ status: 'idle', output: '' });
   const [passed, setPassed] = useState(() => localStorage.getItem(keys.passed) === '1');
   const [submitted, setSubmitted] = useState(() => localStorage.getItem(keys.submitted) === '1');
+  const [submitting, setSubmitting] = useState(false);
   const abortRef = useRef<AbortController | null>(null);
 
   usePageMeta(
@@ -121,6 +124,23 @@ export default function TestingProjectPage() {
     setPassed(localStorage.getItem(keys.passed) === '1');
     setSubmitted(localStorage.getItem(keys.submitted) === '1');
   }, [project.key]);
+
+  useEffect(() => {
+    if (!user) return;
+    let cancelled = false;
+    fetchTestingPortfolio()
+      .then((portfolio) => {
+        if (cancelled) return;
+        const record = portfolio.submissions.find((item) => item.projectKey === project.key);
+        setSubmitted(Boolean(record));
+      })
+      .catch(() => {
+        // 作品集接口不可用时保留本地状态，不阻塞编辑与验收。
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [project.key, user]);
 
   const handleFileChange = useCallback((value: string) => {
     setFiles((previous) => ({ ...previous, [selectedFile]: value }));
@@ -190,10 +210,32 @@ export default function TestingProjectPage() {
       message.warning('先运行验收并全部通过，再提交项目');
       return;
     }
-    localStorage.setItem(keys.submitted, '1');
-    setSubmitted(true);
-    message.success('项目已提交（本地 MVP 记录）');
-  }, [keys.submitted, passed]);
+    if (!user) {
+      message.warning('登录后才能把项目提交到作品集并申请就业证书');
+      return;
+    }
+    setSubmitting(true);
+    submitTestingProject(project.key, files)
+      .then((data) => {
+        if (data.result) {
+          setResult({
+            ...data.result,
+            status: data.result.success ? 'success' : 'error',
+          });
+        }
+        if (!data.ok) {
+          message.error(data.error ?? '项目验收未通过，尚未写入作品集');
+          return;
+        }
+        setSubmitted(true);
+        localStorage.setItem(keys.submitted, '1');
+        message.success('项目已通过服务端复验，写入测试出口作品集');
+      })
+      .catch((error: Error) => {
+        message.error(error.message);
+      })
+      .finally(() => setSubmitting(false));
+  }, [files, keys.submitted, passed, project.key, user]);
 
   const handleDownloadReport = useCallback(() => {
     if (!result.report) return;
@@ -217,6 +259,7 @@ export default function TestingProjectPage() {
         items={[
           { title: <a onClick={() => navigate('/')}>课程中心</a> },
           { title: <a onClick={() => navigate('/testing')}>Vitest 测试出口</a> },
+          { title: <a onClick={() => navigate('/testing/portfolio')}>测试出口作品集</a> },
           { title: '测试出口项目' },
         ]}
       />
@@ -232,7 +275,7 @@ export default function TestingProjectPage() {
         <div style={{ display: 'flex', justifyContent: 'space-between', gap: 16, flexWrap: 'wrap' }}>
           <div style={{ maxWidth: 760 }}>
             <Tag color={submitted ? 'success' : passed ? 'processing' : 'default'} icon={passed ? <CheckCircleOutlined /> : undefined}>
-              {submitted ? '已提交' : passed ? '验收已通过' : '测试出口项目 · 本地 MVP'}
+              {submitted ? '已进入作品集' : passed ? '验收已通过' : '测试出口项目 · 服务端验收'}
             </Tag>
             <h1 style={{ margin: '12px 0 8px', fontSize: 'clamp(26px, 4vw, 34px)', color: '#111827' }}>
               {project.title}
@@ -247,11 +290,11 @@ export default function TestingProjectPage() {
             <Button
               type={submitted ? 'default' : 'primary'}
               icon={<CloudUploadOutlined />}
-              disabled={submitted}
+              loading={submitting}
               onClick={handleSubmit}
               style={{ background: submitted ? undefined : '#2563eb', borderColor: submitted ? undefined : '#2563eb' }}
             >
-              {submitted ? '已提交' : '提交项目'}
+              {submitted ? '重新提交复验' : '提交到作品集'}
             </Button>
           </div>
         </div>
@@ -327,9 +370,9 @@ export default function TestingProjectPage() {
           )}
           <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, marginTop: 12, flexWrap: 'wrap' }}>
             <Text type="secondary">
-              {result.status === 'success' ? '验收通过；可以提交项目。' : result.status === 'error' ? '查看失败用例与行内标记。' : `修改 ${project.entry} 后点击运行验收。`}
+              {result.status === 'success' ? '验收通过；可以提交到作品集。' : result.status === 'error' ? '查看失败用例与行内标记。' : `修改 ${project.entry} 后点击运行验收。`}
             </Text>
-            <Text type="secondary">项目文件仅保存在本机 localStorage</Text>
+            <Text type="secondary">项目文件保存在本机；提交时服务端重新运行隐藏验收</Text>
           </div>
         </div>
       </div>

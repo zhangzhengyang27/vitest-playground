@@ -25,7 +25,7 @@ interface CodeEditorProps {
   result: TestResult;
   isReady?: boolean;
   fileName?: string;
-  language?: 'typescript' | 'javascript' | 'python';
+  language?: 'typescript' | 'javascript' | 'python' | 'java';
   /** 只读模式（用于 TDD 课时的可见测试预览、变异测试的源文件） */
   readOnly?: boolean;
   /** 失败用例在编辑器中的定位标记 */
@@ -173,7 +173,9 @@ const CodeEditor: React.FC<CodeEditorProps> = ({
     <div style={{ color: subText, fontSize: 12, padding: '10px 2px', lineHeight: 1.7 }}>
       {language === 'python'
         ? '本课暂未开启覆盖率统计；先关注 pytest 的通过/失败与失败定位。'
-        : '本课没有独立源文件（被测代码写在测试文件内），因此不展示覆盖率。这是正常的；TDD / 变异测试课时会展示源文件覆盖率。'}
+        : language === 'java'
+          ? '本课暂未开启覆盖率统计；先关注 JUnit 5 的通过/失败与失败定位。'
+          : '本课没有独立源文件（被测代码写在测试文件内），因此不展示覆盖率。这是正常的；TDD / 变异测试课时会展示源文件覆盖率。'}
     </div>
   );
 
@@ -235,7 +237,13 @@ const CodeEditor: React.FC<CodeEditorProps> = ({
           <span className={styles.fileIcon}>📄</span>
           <span className={styles.toolbarTitle}>{fileName}</span>
           <span className={styles.langTag}>
-            {language === 'typescript' ? 'TypeScript' : language === 'python' ? 'Python' : 'JavaScript'}
+            {language === 'typescript'
+              ? 'TypeScript'
+              : language === 'python'
+                ? 'Python'
+                : language === 'java'
+                  ? 'Java'
+                  : 'JavaScript'}
           </span>
           {readOnly && <span className={styles.readonlyTag}>只读</span>}
         </div>
@@ -274,7 +282,7 @@ const CodeEditor: React.FC<CodeEditorProps> = ({
             lineNumbers: 'on',
             scrollBeyondLastLine: false,
             automaticLayout: true,
-            tabSize: language === 'python' ? 4 : 2,
+            tabSize: language === 'python' || language === 'java' ? 4 : 2,
             fontFamily: "'Monaco', 'Menlo', 'Ubuntu Mono', monospace",
             padding: { top: 12, bottom: 12 },
             renderLineHighlight: 'line',

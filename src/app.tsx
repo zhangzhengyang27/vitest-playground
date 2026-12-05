@@ -9,8 +9,11 @@ import VisualLabPage from './pages/vitest-learn/VisualLabPage';
 import AccountPage from './pages/vitest-learn/AccountPage';
 import TrackLandingPage from './pages/vitest-learn/TrackLandingPage';
 import PythonLessonPage from './pages/vitest-learn/PythonLessonPage';
+import JavaLessonPage from './pages/vitest-learn/JavaLessonPage';
 import PythonProjectPage from './pages/vitest-learn/PythonProjectPage';
 import TestingProjectPage from './pages/vitest-learn/TestingProjectPage';
+import TestingPortfolioPage from './pages/vitest-learn/TestingPortfolioPage';
+import TestingCertificatePage from './pages/vitest-learn/TestingCertificatePage';
 import { ThemeProvider } from './theme';
 import { AuthProvider } from './pages/vitest-learn/auth';
 
@@ -26,6 +29,14 @@ const router = createBrowserRouter([
   {
     path: '/testing/project',
     element: <TestingProjectPage />,
+  },
+  {
+    path: '/testing/portfolio',
+    element: <TestingPortfolioPage />,
+  },
+  {
+    path: '/testing/certificate',
+    element: <TestingCertificatePage />,
   },
   {
     path: '/testing/project/:projectKey',
@@ -50,6 +61,14 @@ const router = createBrowserRouter([
   {
     path: '/java',
     element: <TrackLandingPage trackKey="java" />,
+  },
+  {
+    path: '/java/:chapterKey',
+    element: <JavaLessonPage />,
+  },
+  {
+    path: '/java/:chapterKey/:lessonKey',
+    element: <JavaLessonPage />,
   },
   {
     path: '/vitest-learn/:chapterKey',

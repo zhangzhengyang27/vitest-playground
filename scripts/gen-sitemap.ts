@@ -6,6 +6,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { vitestChapters } from '../src/content/tracks/vitest.ts';
 import { pythonChapters } from '../src/content/tracks/python.ts';
+import { javaChapters } from '../src/content/tracks/java.ts';
 
 const DOMAIN = 'https://vitest-playground.zhangzhengyang.com';
 const today = new Date().toISOString().slice(0, 10);
@@ -16,6 +17,8 @@ const urls: Array<{ loc: string; priority: string; changefreq: string }> = [
   { loc: '/testing/project', priority: '0.8', changefreq: 'weekly' },
   { loc: '/testing/project/vitest-component-library', priority: '0.8', changefreq: 'weekly' },
   { loc: '/testing/project/vitest-api-contract', priority: '0.8', changefreq: 'weekly' },
+  { loc: '/testing/portfolio', priority: '0.8', changefreq: 'weekly' },
+  { loc: '/testing/certificate', priority: '0.7', changefreq: 'monthly' },
   { loc: '/python', priority: '0.9', changefreq: 'weekly' },
   { loc: '/python/project', priority: '0.8', changefreq: 'weekly' },
   { loc: '/java', priority: '0.8', changefreq: 'weekly' },
@@ -42,6 +45,17 @@ for (const chapter of pythonChapters) {
   for (const lesson of chapter.lessons) {
     urls.push({
       loc: `/python/${chapter.key}/${lesson.key}`,
+      priority: '0.7',
+      changefreq: 'monthly',
+    });
+  }
+}
+
+for (const chapter of javaChapters) {
+  urls.push({ loc: `/java/${chapter.key}`, priority: '0.8', changefreq: 'weekly' });
+  for (const lesson of chapter.lessons) {
+    urls.push({
+      loc: `/java/${chapter.key}/${lesson.key}`,
       priority: '0.7',
       changefreq: 'monthly',
     });

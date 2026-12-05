@@ -23,7 +23,7 @@ describe('学习轨道目录', () => {
     expect(getTrackMeta('java').runtime).toBe('junit');
   });
 
-  test('服务端轨道保留 Vitest 76 课、Python 30 节 MVP，Java 为空', () => {
+  test('服务端轨道保留 Vitest 76 课、Python 30 节、Java 12 节', () => {
     expect(serverTracks.map((track) => track.key)).toEqual(['vitest', 'python', 'java']);
     expect(getTrackChapters('vitest').reduce((sum, chapter) => sum + chapter.lessons.length, 0)).toBe(76);
     expect(getTrackChapters('vitest').at(-1)?.key).toBe('playwright-e2e');
@@ -34,7 +34,11 @@ describe('学习轨道目录', () => {
       'python-fastapi',
       'python-engineering',
     ]);
-    expect(getTrackChapters('java')).toEqual([]);
+    expect(getTrackChapters('java').reduce((sum, chapter) => sum + chapter.lessons.length, 0)).toBe(12);
+    expect(getTrackChapters('java').map((chapter) => chapter.key)).toEqual([
+      'java-basics',
+      'java-junit',
+    ]);
   });
 
   test('公开数据包含三条轨道，且不包含课时答案', () => {
@@ -48,5 +52,9 @@ describe('学习轨道目录', () => {
     expect(pythonLesson).toBeTruthy();
     expect(Object.prototype.hasOwnProperty.call(pythonLesson, 'solution')).toBe(false);
     expect(Object.prototype.hasOwnProperty.call(pythonLesson, 'hiddenGrader')).toBe(false);
+    const javaLesson = tracks.find((track) => track.key === 'java')?.chapters[0]?.lessons[0];
+    expect(javaLesson).toBeTruthy();
+    expect(Object.prototype.hasOwnProperty.call(javaLesson, 'solution')).toBe(false);
+    expect(Object.prototype.hasOwnProperty.call(javaLesson, 'hiddenGrader')).toBe(false);
   });
 });

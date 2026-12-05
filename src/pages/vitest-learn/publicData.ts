@@ -1950,9 +1950,9 @@ export const tracks: Track[] = [
     "accent": "#d97706",
     "icon": "java",
     "highlights": [
-      "JUnit 5 + Mockito",
-      "Spring Boot + MySQL",
-      "项目级验收"
+      "首发 12 节",
+      "Java 21 + JUnit 5",
+      "Maven 真实测试"
     ],
     "modules": [
       "Java 基础",
@@ -1962,7 +1962,155 @@ export const tracks: Track[] = [
     ],
     "certificateTitle": "Java 后端证书",
     "examKey": "java",
-    "chapters": []
+    "chapters": [
+      {
+        "key": "java-basics",
+        "title": "Java 基础",
+        "description": "从类、方法、条件、循环到数组与异常，用 JUnit 5 验证每一步。",
+        "lessons": [
+          {
+            "key": "hello",
+            "title": "第一个 Java 类",
+            "description": "实现 greet 方法，理解 public class、static 方法与字符串拼接。",
+            "code": "public class Lesson {\n    public static String greet(String name) {\n        // TODO: 空值或空白返回 \"Hello, friend!\"，其余去掉首尾空格\n        return \"\";\n    }\n}\n",
+            "tips": [
+              "Java 的字符串比较用 equals，不要用 ==。",
+              "先处理 null 和空白，再拼接正常姓名。"
+            ],
+            "grader": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.assertEquals;\n\npublic class LessonTest {\n    @Test\n    void greetsByName() {\n        assertEquals(\"Hello, Ada!\", Lesson.greet(\"Ada\"));\n    }\n\n    @Test\n    void trimsInput() {\n        assertEquals(\"Hello, Lin!\", Lesson.greet(\"  Lin  \"));\n    }\n}\n"
+          },
+          {
+            "key": "variables",
+            "title": "变量与分支",
+            "description": "用 int 参数和 if/else 实现分数等级，覆盖 90、60 两个边界。",
+            "code": "public class Lesson {\n    public static String describeScore(int score) {\n        // TODO: 90 分及以上“优秀”，60 分及以上“及格”，其余“不及格”\n        return \"\";\n    }\n}\n",
+            "tips": [
+              "边界值优先写测试：90、89、60、59。",
+              "if 从上到下短路，顺序决定结果。"
+            ],
+            "grader": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.assertEquals;\n\npublic class LessonTest {\n    @Test\n    void excellentAtNinety() {\n        assertEquals(\"优秀\", Lesson.describeScore(90));\n    }\n\n    @Test\n    void passAtSixty() {\n        assertEquals(\"及格\", Lesson.describeScore(60));\n    }\n}\n"
+          },
+          {
+            "key": "conditionals",
+            "title": "条件判断与最大值",
+            "description": "实现 maxOfThree，练习布尔表达式和方法返回值。",
+            "code": "public class Lesson {\n    public static int maxOfThree(int a, int b, int c) {\n        // TODO: 返回三个整数中的最大值\n        return 0;\n    }\n}\n",
+            "tips": [
+              "可以先用两个数比较，再和第三个数比较。",
+              "考虑三个数相等、负数等情况。"
+            ],
+            "grader": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.assertEquals;\n\npublic class LessonTest {\n    @Test\n    void findsLargest() {\n        assertEquals(9, Lesson.maxOfThree(3, 9, 5));\n    }\n\n    @Test\n    void keepsNegativeLargest() {\n        assertEquals(-1, Lesson.maxOfThree(-8, -1, -3));\n    }\n}\n"
+          },
+          {
+            "key": "loops",
+            "title": "循环与累加",
+            "description": "用 for 循环实现 sumTo，理解循环边界和非正数输入。",
+            "code": "public class Lesson {\n    public static int sumTo(int n) {\n        // TODO: 返回 1 + 2 + ... + n；n <= 0 时返回 0\n        return 0;\n    }\n}\n",
+            "tips": [
+              "先写 n=0 和 n=1 的测试，再写一般情况。",
+              "循环条件用 i <= n，避免少加最后一项。"
+            ],
+            "grader": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.assertEquals;\n\npublic class LessonTest {\n    @Test\n    void sumsPositiveRange() {\n        assertEquals(15, Lesson.sumTo(5));\n    }\n\n    @Test\n    void returnsZeroForNonPositive() {\n        assertEquals(0, Lesson.sumTo(0));\n    }\n}\n"
+          },
+          {
+            "key": "arrays",
+            "title": "数组与空值",
+            "description": "计算 int 数组平均值；空数组和 null 都返回 0。",
+            "code": "public class Lesson {\n    public static double average(int[] values) {\n        // TODO: null 或空数组返回 0；否则返回平均值\n        return 0;\n    }\n}\n",
+            "tips": [
+              "先判空再访问 length，避免 NullPointerException。",
+              "整数相除会截断，转成 double 再除。"
+            ],
+            "grader": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.assertEquals;\n\npublic class LessonTest {\n    @Test\n    void averagesValues() {\n        assertEquals(3.0, Lesson.average(new int[] { 1, 2, 3, 6 }));\n    }\n\n    @Test\n    void emptyArrayIsZero() {\n        assertEquals(0.0, Lesson.average(new int[] {}));\n    }\n}\n"
+          },
+          {
+            "key": "methods",
+            "title": "方法拆分与素数",
+            "description": "把判断逻辑封装成 isPrime，练习提前返回。",
+            "code": "public class Lesson {\n    public static boolean isPrime(int n) {\n        // TODO: 小于 2 不是素数；否则检查 2 到 sqrt(n)\n        return false;\n    }\n}\n",
+            "tips": [
+              "1 不是素数，2 是最小的素数。",
+              "循环到 i * i <= n 就够了。"
+            ],
+            "grader": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.assertFalse;\nimport static org.junit.jupiter.api.Assertions.assertTrue;\n\npublic class LessonTest {\n    @Test\n    void recognizesPrimes() {\n        assertTrue(Lesson.isPrime(2));\n        assertTrue(Lesson.isPrime(13));\n    }\n\n    @Test\n    void rejectsCompositesAndOne() {\n        assertFalse(Lesson.isPrime(1));\n        assertFalse(Lesson.isPrime(9));\n    }\n}\n"
+          },
+          {
+            "key": "classes",
+            "title": "类、字段与构造器",
+            "description": "补全 User 类并实现 describeUser，理解对象字段与 getter。",
+            "code": "public class Lesson {\n    public static class User {\n        private final String name;\n        private final int age;\n\n        public User(String name, int age) {\n            // TODO: 保存 name 与 age\n            this.name = \"\";\n            this.age = 0;\n        }\n\n        public String getName() {\n            return name;\n        }\n\n        public int getAge() {\n            return age;\n        }\n    }\n\n    public static String describeUser(User user) {\n        // TODO: 返回 \"name (age)\"\n        return \"\";\n    }\n}\n",
+            "tips": [
+              "final 字段必须在构造器中赋值。",
+              "嵌套类用 Lesson.User 访问。"
+            ],
+            "grader": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.assertEquals;\n\npublic class LessonTest {\n    @Test\n    void storesFields() {\n        Lesson.User user = new Lesson.User(\"Ada\", 36);\n        assertEquals(\"Ada\", user.getName());\n        assertEquals(36, user.getAge());\n    }\n\n    @Test\n    void describesUser() {\n        assertEquals(\"Lin (28)\", Lesson.describeUser(new Lesson.User(\"Lin\", 28)));\n    }\n}\n"
+          },
+          {
+            "key": "exceptions",
+            "title": "异常处理",
+            "description": "把字符串转成整数，解析失败或 null 时安全返回 0。",
+            "code": "public class Lesson {\n    public static int parseIntOrZero(String raw) {\n        // TODO: null、空白或非数字都返回 0\n        return 0;\n    }\n}\n",
+            "tips": [
+              "NumberFormatException 是 RuntimeException。",
+              "catch 后返回兜底值，不让异常穿透。"
+            ],
+            "grader": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.assertEquals;\n\npublic class LessonTest {\n    @Test\n    void parsesNumber() {\n        assertEquals(42, Lesson.parseIntOrZero(\"42\"));\n    }\n\n    @Test\n    void returnsZeroForBadInput() {\n        assertEquals(0, Lesson.parseIntOrZero(\"abc\"));\n    }\n}\n"
+          }
+        ]
+      },
+      {
+        "key": "java-junit",
+        "title": "JUnit 5 测试",
+        "description": "用真实 JUnit 5 写断言、参数化测试和异常测试，建立测试先行的习惯。",
+        "lessons": [
+          {
+            "key": "first-test",
+            "title": "第一个 JUnit 测试",
+            "description": "实现 Calculator.add，让可见 JUnit 测试从红变绿。",
+            "code": "public class Calculator {\n    public static int add(int a, int b) {\n        // TODO: 返回两个整数之和\n        return 0;\n    }\n}\n",
+            "entry": "Calculator.java",
+            "tips": [
+              "JUnit 5 测试类通常以 Test 结尾。",
+              "@Test 标记测试方法，断言用 Assertions。"
+            ],
+            "grader": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.assertEquals;\n\npublic class LessonTest {\n    @Test\n    void addsTwoNumbers() {\n        assertEquals(5, Calculator.add(2, 3));\n    }\n\n    @Test\n    void addsNegativeNumbers() {\n        assertEquals(-4, Calculator.add(-1, -3));\n    }\n}\n"
+          },
+          {
+            "key": "assertions",
+            "title": "断言与边界",
+            "description": "实现 classify，用 assertEquals 覆盖 null、零、正数和负数。",
+            "code": "public class Lesson {\n    public static String classify(Integer value) {\n        // TODO: null -> \"null\"，0 -> \"zero\"，正数 -> \"positive\"，负数 -> \"negative\"\n        return \"\";\n    }\n}\n",
+            "tips": [
+              "Integer 是对象，可能为 null。",
+              "== 0 会自动拆箱，但前面已经排除了 null。"
+            ],
+            "grader": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.assertEquals;\n\npublic class LessonTest {\n    @Test\n    void classifiesNullAndZero() {\n        assertEquals(\"null\", Lesson.classify(null));\n        assertEquals(\"zero\", Lesson.classify(0));\n    }\n\n    @Test\n    void classifiesSigns() {\n        assertEquals(\"positive\", Lesson.classify(8));\n        assertEquals(\"negative\", Lesson.classify(-8));\n    }\n}\n"
+          },
+          {
+            "key": "parameterized",
+            "title": "参数化测试",
+            "description": "实现 isEven，用 @ParameterizedTest 一次覆盖多组输入。",
+            "code": "public class Lesson {\n    public static boolean isEven(int value) {\n        // TODO: 判断整数是否为偶数\n        return false;\n    }\n}\n",
+            "tips": [
+              "参数化测试适合同一逻辑的多组输入。",
+              "负数的 % 结果可能为负，但 == 0 仍然可靠。"
+            ],
+            "grader": "import org.junit.jupiter.api.Test;\nimport org.junit.jupiter.params.ParameterizedTest;\nimport org.junit.jupiter.params.provider.ValueSource;\nimport static org.junit.jupiter.api.Assertions.assertFalse;\nimport static org.junit.jupiter.api.Assertions.assertTrue;\n\npublic class LessonTest {\n    @ParameterizedTest\n    @ValueSource(ints = { 2, 4, 10, -6 })\n    void evenNumbers(int value) {\n        assertTrue(Lesson.isEven(value));\n    }\n\n    @Test\n    void oddNumber() {\n        assertFalse(Lesson.isEven(7));\n    }\n}\n"
+          },
+          {
+            "key": "exception-test",
+            "title": "异常测试",
+            "description": "实现 requirePositive，用 assertThrows 验证非法参数会抛异常。",
+            "code": "public class Lesson {\n    public static int requirePositive(int value) {\n        // TODO: value <= 0 时抛出 IllegalArgumentException(\"value must be positive\")\n        return value;\n    }\n}\n",
+            "tips": [
+              "assertThrows 返回异常对象，可以继续断言 message。",
+              "异常消息是接口的一部分，测试要固定它。"
+            ],
+            "grader": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.assertEquals;\nimport static org.junit.jupiter.api.Assertions.assertThrows;\n\npublic class LessonTest {\n    @Test\n    void returnsPositiveValue() {\n        assertEquals(3, Lesson.requirePositive(3));\n    }\n\n    @Test\n    void rejectsZero() {\n        IllegalArgumentException error =\n            assertThrows(IllegalArgumentException.class, () -> Lesson.requirePositive(0));\n        assertEquals(\"value must be positive\", error.getMessage());\n    }\n}\n"
+          }
+        ]
+      }
+    ]
   }
 ];
 

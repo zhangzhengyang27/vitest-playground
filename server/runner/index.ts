@@ -14,6 +14,7 @@ import { failResult, type RunnerAdapter } from './core';
 import { pytestAdapter } from './pytestRunner';
 import { vitestAdapter } from './vitestAdapter';
 import { playwrightAdapter } from './playwrightRunner';
+import { junitAdapter } from './javaRunner';
 
 export interface RunLessonBody {
   trackKey: unknown;
@@ -38,6 +39,7 @@ const ADAPTERS: Partial<Record<string, RunnerAdapter>> = {
   vitest: vitestAdapter,
   pytest: pytestAdapter,
   playwright: playwrightAdapter,
+  junit: junitAdapter,
 };
 
 function sendJson(res: ServerResponse, status: number, payload: unknown) {

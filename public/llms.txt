@@ -1,6 +1,6 @@
 # Vitest 可视化学习平台
 
-> 基于 Vite + React + 真实 Vitest 与 Playwright 的交互式前端测试学习平台。内置 Monaco 代码编辑器，浏览器内实时运行真实 Vitest / Chromium E2E，边写边测，系统掌握前端单元测试、TDD 与端到端测试；同时提供 Python 全栈 30 节 MVP（pytest / FastAPI / SQLAlchemy）。
+> 基于 Vite + React + 真实 Vitest 与 Playwright 的交互式前端测试学习平台。内置 Monaco 代码编辑器，浏览器内实时运行真实 Vitest / Chromium E2E，边写边测，系统掌握前端单元测试、TDD 与端到端测试；同时提供 Python 全栈 30 节 MVP（pytest / FastAPI / SQLAlchemy）与 Java 首批 12 节（Java 21 / JUnit 5 / Maven）。
 
 ## 它是什么
 Vitest 可视化学习平台（vitest-playground）是一个面向前端工程师与测试初学者的在线教程。与纯文档不同，它把"编辑器 + 真实测试运行器"放在浏览器里：用户改代码，平台通过本地 Vite 服务端的中间件 /api/run-vitest 用本机真实安装的 Vitest 运行测试，并把结构化结果（通过/失败、覆盖率、逐用例耗时、失败行内定位）返回页面。无需在本地另开终端即可学习 Vitest。
@@ -21,13 +21,19 @@ Vitest 可视化学习平台（vitest-playground）是一个面向前端工程�
 - [测试出口项目](https://vitest-playground.zhangzhengyang.com/testing/project)：CI 质量门禁项目，服务端隐藏注入 6 个 Vitest 验收用例，输出验收报告与代码审查。
 - [组件库测试项目](https://vitest-playground.zhangzhengyang.com/testing/project/vitest-component-library)：Button 组件项目，隐藏注入 4 个 happy-dom 验收用例，验证变体、禁用和点击语义。
 - [API 契约项目](https://vitest-playground.zhangzhengyang.com/testing/project/vitest-api-contract)：Todo API 客户端，隐藏注入 4 个 MSW 验收用例，验证查询参数、POST JSON、错误映射和网络失败。
-- [Java 全栈实验室](https://vitest-playground.zhangzhengyang.com/java)：路线预览，内容待 Python 与测试出口跑通后启动。
+- [测试出口作品集](https://vitest-playground.zhangzhengyang.com/testing/portfolio)：三个项目通过服务端隐藏验收后收录，记录验收明细、代码审查与文件哈希。
+- [测试工程师就业证书](https://vitest-playground.zhangzhengyang.com/testing/certificate)：在 76 课 + 考试 80 分基础上，要求三个项目代码审查 ≥80，服务端核验。
+- [Java 全栈实验室](https://vitest-playground.zhangzhengyang.com/java)：2 章 12 节试点已开放，Java 21 基础 + JUnit 5；使用本机 Maven 编译并执行真实测试。
 
 ## Python 30 节课程
 - [Python 基础](https://vitest-playground.zhangzhengyang.com/python/python-basics)：8 节，函数、容器、控制流、模块、异常与 dataclass。
 - [pytest 测试](https://vitest-playground.zhangzhengyang.com/python/python-pytest)：6 节，断言、异常、fixture、参数化、mock 与覆盖率。
 - [FastAPI 与数据](https://vitest-playground.zhangzhengyang.com/python/python-fastapi)：8 节，HTTP、Pydantic、错误处理、SQL 与 SQLAlchemy。
 - [工程化与 Capstone](https://vitest-playground.zhangzhengyang.com/python/python-engineering)：8 节，配置、日志、鉴权、分页、Dockerfile、CI 与任务 API。
+
+## Java 首批 12 节
+- [Java 基础](https://vitest-playground.zhangzhengyang.com/java/java-basics)：8 节，类、方法、分支、循环、数组、对象与异常。
+- [JUnit 5 测试](https://vitest-playground.zhangzhengyang.com/java/java-junit)：4 节，第一个测试、断言与边界、参数化测试、异常测试。
 
 ## 课程大纲（20 章）
 - [第一章：Vitest 基础入门](https://vitest-playground.zhangzhengyang.com/vitest-learn/basics)：第一个测试用例、常用匹配器、测试运行模式。
@@ -61,7 +67,7 @@ Vitest 可视化学习平台（vitest-playground）是一个面向前端工程�
 4. 注意：测试运行依赖本地 Vite 服务端，纯静态托管无法运行测试；部署时需以 pnpm preview 或带该中间件的 Node 服务方式运行，并配置跨域隔离头（COEP/COOP）。
 
 ## 技术栈
-Vite 6、React 19、antd v6、react-router-dom v7、Monaco Editor（本地打包，TS/JS + Python 高亮）、Vitest 4、@testing-library/react、@vitest/coverage-v8；Python 轨道使用 Python 3.13 + pytest + Docker 隔离。
+Vite 6、React 19、antd v6、react-router-dom v7、Monaco Editor（本地打包，TS/JS + Python/Java 高亮）、Vitest 4、@testing-library/react、@vitest/coverage-v8；Python 轨道使用 Python 3.13 + pytest + Docker 隔离；Java 轨道使用 JDK 21+ + Maven + JUnit 5。
 
 ## 常见问题
 - Vitest 是什么？ 由 Vite 驱动的下一代前端测试框架，API 兼容 Jest，启动快、配置少，原生支持 ESM、TypeScript、JSX。

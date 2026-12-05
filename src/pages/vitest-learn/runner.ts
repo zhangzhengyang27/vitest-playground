@@ -7,7 +7,14 @@
  * 与当前编辑的代码（防篡改）。
  */
 import { useState, useCallback } from 'react';
-import type { MutationResult, ReviewResult, RunResult } from './types';
+import type {
+  MutationResult,
+  ReviewResult,
+  RunResult,
+  TestingEmploymentCertificate,
+  TestingPortfolioResponse,
+  TestingPortfolioSubmission,
+} from './types';
 
 export interface RunOptions {
   /** 章节 key */
@@ -90,6 +97,49 @@ export async function runProject(opts: ProjectRunOptions): Promise<RunResult> {
     const msg = e instanceof Error ? e.message : String(e);
     return { success: false, output: `无法连接运行服务: ${msg}（请确认开发服务器已启动）`, passed: 0, failed: 1 };
   }
+}
+
+/** 读取当前登录用户的测试出口作品集。 */
+export async function fetchTestingPortfolio(): Promise<TestingPortfolioResponse> {
+  const resp = await fetch('/api/testing/portfolio');
+  const data = (await resp.json().catch(() => ({}))) as TestingPortfolioResponse & { error?: string };
+  if (!resp.ok) throw new Error(data.error ?? `请求失败（${resp.status}）`);
+  return data;
+}
+
+/** 提交测试出口项目：服务端会重新运行隐藏验收，通过后才写入作品集。 */
+export async function submitTestingProject(
+  projectKey: string,
+  files: Record<string, string>,
+): Promise<{
+  ok: boolean;
+  submission?: TestingPortfolioSubmission;
+  portfolio?: TestingPortfolioResponse;
+  result?: RunResult;
+  error?: string;
+}> {
+  const resp = await fetch('/api/testing/portfolio', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ projectKey, files }),
+  });
+  const data = (await resp.json().catch(() => ({}))) as {
+    ok?: boolean;
+    submission?: TestingPortfolioSubmission;
+    portfolio?: TestingPortfolioResponse;
+    result?: RunResult;
+    error?: string;
+  };
+  if (!resp.ok) throw new Error(data.error ?? `提交失败（${resp.status}）`);
+  return { ...data, ok: Boolean(data.ok) };
+}
+
+/** 读取测试工程师就业证书核验结果。 */
+export async function fetchTestingCertificate(): Promise<TestingEmploymentCertificate> {
+  const resp = await fetch('/api/me/testing-certificate');
+  const data = (await resp.json().catch(() => ({}))) as TestingEmploymentCertificate & { error?: string };
+  if (!resp.ok) throw new Error(data.error ?? `请求失败（${resp.status}）`);
+  return data;
 }
 
 export interface ProjectPreviewStartOptions {

@@ -1,10 +1,11 @@
 /**
- * Monaco 本地打包配置（TS/JS + Python 基础高亮，按需裁剪其余语言以减小产物体积）。
+ * Monaco 本地打包配置（TS/JS + Python/Java 基础高亮，按需裁剪其余语言以减小产物体积）。
  * Python 轨道只需要基础语法高亮，不需要 LSP worker。
  */
 import * as monaco from 'monaco-editor/esm/vs/editor/editor.api';
 import 'monaco-editor/esm/vs/basic-languages/typescript/typescript.contribution';
 import 'monaco-editor/esm/vs/basic-languages/python/python.contribution';
+import 'monaco-editor/esm/vs/basic-languages/java/java.contribution';
 import 'monaco-editor/esm/vs/language/typescript/monaco.contribution';
 import { loader } from '@monaco-editor/react';
 import editorWorker from 'monaco-editor/esm/vs/editor/editor.worker?worker';

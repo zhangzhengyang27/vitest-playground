@@ -1,0 +1,371 @@
+/**
+ * Java / JUnit 5 运行器：把课时装配成 Maven 工程，在独立临时目录中执行
+ * `mvn test`，再解析 Surefire XML。
+ *
+ * 与 Vitest / pytest 一样，客户端只能提交实现代码；可见测试、隐藏测试、
+ * pom.xml 和文件名都由服务端课时数据决定。
+ */
+import { spawn } from 'node:child_process';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import type { ErrorMarker, Lesson, RunResult, TestCaseSummary } from '../../src/pages/vitest-learn/types';
+import { failResult, type RunContext, type RunnerAdapter } from './core';
+
+const ROOT = process.cwd();
+const RUNS_ROOT = path.join(ROOT, '.vitest-runs');
+const MAVEN_BIN = process.env.MAVEN_BIN || (process.platform === 'win32' ? 'mvn.cmd' : 'mvn');
+const MAVEN_REPO = process.env.MAVEN_REPO_LOCAL || path.join(os.homedir(), '.m2', 'repository');
+const JAVA_TIMEOUT = Number(process.env.JAVA_RUN_TIMEOUT || 120_000);
+const MAX_FILE_BYTES = 200_000;
+
+export const JAVA_POM = `<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+  <groupId>playground</groupId>
+  <artifactId>lesson</artifactId>
+  <version>1.0</version>
+  <properties>
+    <maven.compiler.release>21</maven.compiler.release>
+    <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+  </properties>
+  <dependencies>
+    <dependency>
+      <groupId>org.junit.jupiter</groupId>
+      <artifactId>junit-jupiter</artifactId>
+      <version>5.11.4</version>
+      <scope>test</scope>
+    </dependency>
+  </dependencies>
+  <build>
+    <plugins>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-surefire-plugin</artifactId>
+        <version>3.5.2</version>
+      </plugin>
+    </plugins>
+  </build>
+</project>
+`;
+
+/** 只允许默认包中的单个 public 类文件，避免用户提交路径穿越。 */
+export function sanitizeJavaFileName(name: unknown): string {
+  if (typeof name !== 'string' || !name || name.length > 120) {
+    throw new Error('非法 Java 文件名');
+  }
+  if (!/^[A-Za-z_$][A-Za-z0-9_$]*\.java$/.test(name)) {
+    throw new Error(`非法 Java 文件名: ${name}`);
+  }
+  return name;
+}
+
+/** Java 课时统一走 TDD：用户编辑入口类，grader 是可见 JUnit 测试。 */
+export function buildJavaLessonFiles(lesson: Lesson, userCode: string): Record<string, string> {
+  const entry = sanitizeJavaFileName(lesson.entry?.trim() || 'Lesson.java');
+  if (!lesson.grader?.trim()) {
+    throw new Error('Java 课时缺少可见 JUnit 测试');
+  }
+  const files: Record<string, string> = {
+    'pom.xml': JAVA_POM,
+    [`src/main/java/${entry}`]: userCode,
+    'src/test/java/LessonTest.java': lesson.grader,
+  };
+  if (lesson.hiddenGrader?.trim()) {
+    files['src/test/java/LessonHiddenTest.java'] = lesson.hiddenGrader;
+  }
+  for (const [name, content] of Object.entries(lesson.extraFiles ?? {})) {
+    const safe = sanitizeJavaFileName(name);
+    if (safe === entry) throw new Error('额外文件不能覆盖入口类');
+    files[`src/test/java/${safe}`] = content;
+  }
+  return files;
+}
+
+function xmlDecode(value: string): string {
+  return value
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"')
+    .replace(/&apos;/g, "'")
+    .replace(/&amp;/g, '&');
+}
+
+function xmlAttr(attrs: string, name: string): string {
+  const match = new RegExp(`${name}="([^"]*)"`).exec(attrs);
+  return match ? xmlDecode(match[1]) : '';
+}
+
+interface ParsedJavaTest {
+  tests: TestCaseSummary[];
+  markers: ErrorMarker[];
+}
+
+/** 解析 Surefire 的 TEST-*.xml；一个 testsuite 可能包含多个 testcase。 */
+export function parseSurefireXml(xml: string, entry = 'Lesson.java'): ParsedJavaTest {
+  const tests: TestCaseSummary[] = [];
+  const markers: ErrorMarker[] = [];
+  const caseRe = /<testcase\b([^>]*?)(?:\/>|>([\s\S]*?)<\/testcase>)/g;
+  let match: RegExpExecArray | null;
+  while ((match = caseRe.exec(xml))) {
+    const attrs = match[1] ?? '';
+    const body = match[2] ?? '';
+    const name = xmlAttr(attrs, 'name') || '未命名用例';
+    const className = xmlAttr(attrs, 'classname') || 'LessonTest';
+    const time = Number(xmlAttr(attrs, 'time') || '0');
+    const failed = body.includes('<failure') || body.includes('<error');
+    const skipped = body.includes('<skipped');
+    const status: TestCaseSummary['status'] = failed ? 'failed' : skipped ? 'skipped' : 'passed';
+    const file = `${className.split('.').pop() || className}.java`;
+    const lineMatch = new RegExp(`${entry.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}:(\\d+)`).exec(body);
+    const testLineMatch = new RegExp(`${file.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}:(\\d+)`).exec(body);
+    tests.push({
+      name,
+      status,
+      duration: Math.round(time * 1000),
+      file,
+      line: lineMatch ? Number(lineMatch[1]) : testLineMatch ? Number(testLineMatch[1]) : undefined,
+    });
+    if (failed) {
+      const failureMatch = /<(?:failure|error)\b([^>]*)>([\s\S]*?)<\/(?:failure|error)>/.exec(body);
+      const messageAttr = failureMatch ? xmlAttr(failureMatch[1], 'message') : '';
+      const stack = failureMatch ? xmlDecode(failureMatch[2]).trim() : '';
+      const message = (messageAttr || stack.split('\n').find((line) => line.trim()) || 'JUnit 用例失败')
+        .trim()
+        .slice(0, 240);
+      markers.push({
+        line: lineMatch ? Number(lineMatch[1]) : testLineMatch ? Number(testLineMatch[1]) : 1,
+        file: lineMatch ? entry : file,
+        message,
+      });
+    }
+  }
+  return { tests, markers };
+}
+
+function buildMavenEnv(runDir: string): NodeJS.ProcessEnv {
+  const env: NodeJS.ProcessEnv = {
+    PATH: process.env.PATH ?? '',
+    HOME: process.env.USERPROFILE ?? process.env.HOME ?? runDir,
+    USERPROFILE: process.env.USERPROFILE ?? '',
+    MAVEN_OPTS: process.env.MAVEN_OPTS ?? '',
+  };
+  for (const key of [
+    'SystemRoot',
+    'COMSPEC',
+    'PATHEXT',
+    'TEMP',
+    'TMP',
+    'APPDATA',
+    'LOCALAPPDATA',
+    'JAVA_HOME',
+    'MAVEN_HOME',
+    'M2_HOME',
+    'NUMBER_OF_PROCESSORS',
+    'PROCESSOR_ARCHITECTURE',
+    'OS',
+  ] as const) {
+    const value = process.env[key];
+    if (value) env[key] = value;
+  }
+  return env;
+}
+
+interface MavenRun {
+  stdout: string;
+  stderr: string;
+  code: number | null;
+  timedOut: boolean;
+  aborted: boolean;
+  error?: string;
+}
+
+function killProcessTree(pid: number) {
+  try {
+    if (process.platform === 'win32') {
+      spawn('taskkill', ['/pid', String(pid), '/T', '/F'], { stdio: 'ignore' });
+    } else {
+      process.kill(-pid, 'SIGKILL');
+    }
+  } catch {
+    // 进程可能已退出
+  }
+}
+
+function runMaven(runDir: string, signal?: AbortSignal): Promise<MavenRun> {
+  return new Promise((resolve) => {
+    const args = [
+      '-B',
+      '-q',
+      `-Dmaven.repo.local=${MAVEN_REPO}`,
+      '-Dmaven.test.failure.ignore=true',
+      'test',
+    ];
+    let child: ReturnType<typeof spawn>;
+    try {
+      child = spawn(MAVEN_BIN, args, {
+        cwd: runDir,
+        env: buildMavenEnv(runDir),
+        shell: process.platform === 'win32',
+        detached: process.platform !== 'win32',
+        stdio: ['ignore', 'pipe', 'pipe'],
+        windowsHide: true,
+      });
+    } catch (error) {
+      resolve({
+        stdout: '',
+        stderr: '',
+        code: null,
+        timedOut: false,
+        aborted: false,
+        error: error instanceof Error ? error.message : String(error),
+      });
+      return;
+    }
+
+    let stdout = '';
+    let stderr = '';
+    let timedOut = false;
+    let aborted = false;
+    let settled = false;
+    const finish = (result: MavenRun) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      signal?.removeEventListener('abort', onAbort);
+      resolve(result);
+    };
+    const onAbort = () => {
+      if (settled) return;
+      aborted = true;
+      if (child.pid) killProcessTree(child.pid);
+    };
+    const timer = setTimeout(() => {
+      timedOut = true;
+      if (child.pid) killProcessTree(child.pid);
+    }, JAVA_TIMEOUT);
+    signal?.addEventListener('abort', onAbort, { once: true });
+
+    child.stdout?.on('data', (chunk) => {
+      stdout += String(chunk);
+      if (stdout.length > 300_000) stdout = stdout.slice(-300_000);
+    });
+    child.stderr?.on('data', (chunk) => {
+      stderr += String(chunk);
+      if (stderr.length > 120_000) stderr = stderr.slice(-120_000);
+    });
+    child.on('error', (error) => {
+      finish({
+        stdout,
+        stderr,
+        code: null,
+        timedOut,
+        aborted,
+        error: error.message,
+      });
+    });
+    child.on('close', (code) => {
+      finish({ stdout, stderr, code, timedOut, aborted });
+    });
+  });
+}
+
+function parseReports(runDir: string, entry: string): ParsedJavaTest {
+  const reportDir = path.join(runDir, 'target', 'surefire-reports');
+  if (!fs.existsSync(reportDir)) return { tests: [], markers: [] };
+  const tests: TestCaseSummary[] = [];
+  const markers: ErrorMarker[] = [];
+  for (const name of fs.readdirSync(reportDir).filter((item) => item.endsWith('.xml'))) {
+    try {
+      const parsed = parseSurefireXml(fs.readFileSync(path.join(reportDir, name), 'utf-8'), entry);
+      tests.push(...parsed.tests);
+      markers.push(...parsed.markers);
+    } catch {
+      // 单个报告损坏不阻塞其它报告
+    }
+  }
+  return { tests, markers };
+}
+
+function formatResult(parsed: ParsedJavaTest, raw: MavenRun, entry: string): RunResult {
+  let passed = 0;
+  let failed = 0;
+  let pending = 0;
+  const lines = ['JUnit 5 Results', '================', ''];
+  for (const test of parsed.tests) {
+    if (test.status === 'passed') passed += 1;
+    else if (test.status === 'failed') failed += 1;
+    else pending += 1;
+    const icon = test.status === 'passed' ? '✓' : test.status === 'failed' ? '✗' : '○';
+    lines.push(`  ${icon} ${test.name}${test.duration !== undefined ? ` (${test.duration}ms)` : ''}`);
+  }
+  lines.push('', `通过: ${passed}  失败: ${failed}  跳过: ${pending}`);
+
+  const tail = `${raw.stdout}\n${raw.stderr}`.trim();
+  if (failed > 0 || parsed.tests.length === 0) {
+    lines.push('', '--- Maven 输出 ---', tail.slice(-5000) || '（无输出）');
+  }
+  const success = parsed.tests.length > 0 && failed === 0 && !raw.timedOut && !raw.aborted;
+  return {
+    success,
+    output: lines.join('\n'),
+    passed,
+    failed,
+    pending,
+    tests: parsed.tests,
+    markers: parsed.markers,
+  };
+}
+
+export const junitAdapter: RunnerAdapter = {
+  runtime: 'junit',
+  buildFiles: (ctx: RunContext) => buildJavaLessonFiles(ctx.lesson, ctx.userCode),
+  async run(ctx: RunContext): Promise<RunResult> {
+    const entry = sanitizeJavaFileName(ctx.lesson.entry?.trim() || 'Lesson.java');
+    const files = buildJavaLessonFiles(ctx.lesson, ctx.userCode);
+    for (const [name, content] of Object.entries(files)) {
+      if (Buffer.byteLength(content, 'utf-8') > MAX_FILE_BYTES) {
+        return failResult(`文件过大: ${name}`);
+      }
+    }
+
+    await fs.promises.mkdir(RUNS_ROOT, { recursive: true });
+    const runDir = await fs.promises.mkdtemp(path.join(RUNS_ROOT, 'java-'));
+    try {
+      for (const [name, content] of Object.entries(files)) {
+        const target = path.join(runDir, name);
+        await fs.promises.mkdir(path.dirname(target), { recursive: true });
+        await fs.promises.writeFile(target, content, 'utf-8');
+      }
+
+      const raw = await runMaven(runDir, ctx.signal);
+      if (raw.aborted) {
+        return { success: false, output: '已取消本次运行', passed: 0, failed: 0 };
+      }
+      if (raw.timedOut) {
+        return failResult(`Java 运行超过 ${Math.round(JAVA_TIMEOUT / 1000)} 秒，已终止。\n${raw.stdout.slice(-3000)}`);
+      }
+      if (raw.error) {
+        return failResult(
+          `无法启动 Maven（${MAVEN_BIN}）：${raw.error}\n请安装 JDK 21+ 与 Maven 3.9+，或设置 MAVEN_BIN / JAVA_HOME。`,
+        );
+      }
+
+      const parsed = parseReports(runDir, entry);
+      if (parsed.tests.length === 0) {
+        const detail = `${raw.stdout}\n${raw.stderr}`.trim().slice(-5000);
+        return {
+          ...failResult(
+            `JUnit 没有执行到用例（Maven 退出码 ${raw.code ?? 'null'}）。请检查类名、public 修饰符与测试文件。\n${detail}`,
+          ),
+          markers: [{ line: 1, file: entry, message: '编译或测试装配失败，请查看输出' }],
+        };
+      }
+      return formatResult(parsed, raw, entry);
+    } finally {
+      await fs.promises.rm(runDir, { recursive: true, force: true }).catch(() => undefined);
+    }
+  },
+};

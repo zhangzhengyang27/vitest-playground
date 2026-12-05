@@ -4,9 +4,11 @@ import {
   ArrowRightOutlined,
   CheckCircleOutlined,
   ClockCircleOutlined,
+  CloudUploadOutlined,
   CodeOutlined,
   CoffeeOutlined,
   ExperimentOutlined,
+  SafetyCertificateOutlined,
 } from '@ant-design/icons';
 import { useNavigate } from 'react-router-dom';
 import AppLayout from '../../components/AppLayout';
@@ -47,9 +49,9 @@ export default function TrackLandingPage({ trackKey }: { trackKey: TrackKey }) {
             '测试出口作为第二条产品线，不打断 Python 首发',
           ]
         : [
-            'Java 课程在 Python 容器、课程与项目验收跑通后再启动',
-            '先做 JUnit 5 核心，再扩展 Spring Boot + MySQL',
-            '不与 Python 轨道同时铺内容，避免两套运行时同时失控',
+            'Java 首批 12 节已开放：Java 基础 + JUnit 5 测试',
+            'JUnit 运行器使用本机 JDK 21+ 与 Maven，真实编译并执行测试',
+            'Spring Boot + MySQL 项目课仍在开发，不与 Python 轨道同时铺内容',
           ];
 
   usePageMeta(
@@ -156,7 +158,9 @@ export default function TrackLandingPage({ trackKey }: { trackKey: TrackKey }) {
               isMvpComplete
                 ? `${track.shortTitle}已有 ${totalLessons} 节可运行课程，覆盖 Python 基础、pytest、FastAPI、SQLAlchemy 与工程化；Capstone、独立 PostgreSQL 项目库、登录态预览与结业考试均已接入。`
                 : hasLessons
-                  ? `${track.shortTitle}已有 ${totalLessons} 节试点课可运行，使用 Python 3.13 + pytest 容器；完整 30 节 MVP 仍在开发中。`
+                  ? track.key === 'java'
+                    ? `${track.shortTitle}已有 ${totalLessons} 节试点课可运行，使用 Java 21 + Maven + JUnit 5；完整 30 节与 Spring Boot 项目仍在开发中。`
+                    : `${track.shortTitle}已有 ${totalLessons} 节试点课可运行，使用 Python 3.13 + pytest 容器；完整 30 节 MVP 仍在开发中。`
                   : `${track.shortTitle}的课程内容尚未开放。当前可以先学习 Vitest 实验室，后续会在同一条学习轨道中接入课时、项目与证书。`
             }
           />
@@ -297,8 +301,14 @@ export default function TrackLandingPage({ trackKey }: { trackKey: TrackKey }) {
               </div>
             </div>
             <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginTop: 16 }}>
+              <Button type="primary" icon={<CloudUploadOutlined />} onClick={() => navigate('/testing/portfolio')}>
+                打开测试出口作品集
+              </Button>
+              <Button icon={<SafetyCertificateOutlined />} onClick={() => navigate('/testing/certificate')}>
+                测试工程师就业证书
+              </Button>
               <Button onClick={() => navigate('/exam?track=vitest')}>参加测试结业考试</Button>
-              <Button onClick={() => navigate('/certificate?track=vitest')}>查看证书进度</Button>
+              <Button onClick={() => navigate('/certificate?track=vitest')}>查看结业证书</Button>
             </div>
           </Card>
         )}

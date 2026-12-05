@@ -193,6 +193,55 @@ export interface Track extends TrackMeta {
   chapters: Chapter[];
 }
 
+/** 测试出口作品集：服务端验收通过后保存的项目记录。 */
+export interface TestingPortfolioSubmission {
+  projectKey: string;
+  title: string;
+  submittedAt: number;
+  filesHash: string;
+  fileNames: string[];
+  report: ProjectAcceptanceReport;
+}
+
+export interface TestingPortfolioResponse {
+  submissions: TestingPortfolioSubmission[];
+  required: Array<{
+    key: string;
+    title: string;
+    description: string;
+    minReviewScore: number;
+  }>;
+  updatedAt: number;
+}
+
+export interface TestingCertificateProject {
+  key: string;
+  title: string;
+  description: string;
+  minReviewScore: number;
+  accepted: boolean;
+  reviewScore: number | null;
+  submittedAt: number | null;
+  status: 'accepted' | 'missing' | 'review-low';
+}
+
+export interface TestingEmploymentCertificate {
+  trackKey: 'vitest';
+  eligible: boolean;
+  total: number;
+  passed: number;
+  percent: number;
+  examScore: number;
+  examPassed: boolean;
+  projects: TestingCertificateProject[];
+  projectsAccepted: number;
+  projectsRequired: number;
+  reviewMinimum: number;
+  certificateId: string | null;
+  issuedAt: number | null;
+  learnerName?: string;
+}
+
 /** 单个文件的覆盖率（百分比 0-100；Unknown 时为 null） */
 export interface CoverageFile {
   file?: string;
