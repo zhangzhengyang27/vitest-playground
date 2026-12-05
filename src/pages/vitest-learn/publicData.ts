@@ -11,17 +11,17 @@ export const tracks: Track[] = [
     "key": "vitest",
     "title": "前端开发实验室",
     "shortTitle": "前端开发",
-    "description": "从 HTML、CSS、JavaScript、TypeScript、浏览器与 React，到前端工程化和 Vitest / Playwright 测试，一条完整的前端开发路线。",
+    "description": "从 HTML、CSS、JavaScript、TypeScript、浏览器与 React，到 React 进阶、Next.js、状态管理、Web 性能和 Vitest / Playwright 测试，一条完整的前端开发路线。",
     "route": "/testing",
     "language": "typescript",
     "runtime": "vitest",
     "status": "live",
-    "plannedLessons": 108,
+    "plannedLessons": 124,
     "accent": "#059669",
     "icon": "experiment",
     "highlights": [
-      "28 章 / 108 课",
-      "32 节前端基础",
+      "32 章 / 124 课",
+      "48 节前端基础",
       "76 节测试专项",
       "Vitest + Playwright + React"
     ],
@@ -33,7 +33,11 @@ export const tracks: Track[] = [
       "TypeScript",
       "浏览器与网络",
       "React 开发",
-      "工程化与性能",
+      "工程化与构建",
+      "React 进阶",
+      "Next.js 应用架构",
+      "状态管理与数据流",
+      "Web 性能与可观测性",
       "测试工程"
     ],
     "certificateTitle": "前端开发与测试工程证书",
@@ -884,13 +888,433 @@ export const tracks: Track[] = [
         "category": "foundation"
       },
       {
+        "key": "react-advanced",
+        "title": "第九章：React 进阶模式",
+        "description": "从自定义 Hook、Effect 清理、Context + Reducer 到错误边界，处理真实 React 应用里的状态与失败。",
+        "lessons": [
+          {
+            "key": "react-debounced-value",
+            "title": "9.1 自定义 Hook：useDebouncedValue",
+            "description": "把“延迟更新”封装成可复用 Hook。实现 useDebouncedValue，在 delay 毫秒内只有最后一次输入会写入返回值。",
+            "environment": "jsdom",
+            "code": "import { useEffect, useState } from 'react';\n\nexport function useDebouncedValue<T>(value: T, delay = 300): T {\n  const [debounced, setDebounced] = useState(value);\n  // TODO: value 变化后启动定时器，到期再 setDebounced；卸载或再次变化时清理\n  return debounced;\n}\n",
+            "grader": "import { afterEach, describe, expect, test, vi } from 'vitest';\nimport { act, renderHook } from '@testing-library/react';\nimport { useDebouncedValue } from './lesson';\n\ndescribe('useDebouncedValue', () => {\n  afterEach(() => vi.useRealTimers());\n\n  test('延迟到期后才更新值', () => {\n    vi.useFakeTimers();\n    const { result, rerender } = renderHook(({ value }) => useDebouncedValue(value, 300), {\n      initialProps: { value: 'a' },\n    });\n\n    expect(result.current).toBe('a');\n    rerender({ value: 'ab' });\n    expect(result.current).toBe('a');\n\n    act(() => vi.advanceTimersByTime(299));\n    expect(result.current).toBe('a');\n\n    act(() => vi.advanceTimersByTime(1));\n    expect(result.current).toBe('ab');\n  });\n});\n",
+            "tips": [
+              "Hook 名称必须以 use 开头，才能被 React 的规则检查识别",
+              "Effect 返回清理函数，下一次 effect 或卸载时会先执行它",
+              "假定时器测试要包在 act 里，让 React 处理状态更新"
+            ],
+            "quiz": [
+              {
+                "question": "useEffect 返回的函数什么时候执行？",
+                "options": [
+                  "组件首次渲染前",
+                  "依赖变化或组件卸载前",
+                  "每次 setState 后立即执行",
+                  "只在测试中执行"
+                ],
+                "answer": 1
+              }
+            ]
+          },
+          {
+            "key": "react-effect-fetch",
+            "title": "9.2 useEffect：请求取消与状态机",
+            "description": "异步请求离开页面后仍可能返回。实现 UserCard，用 AbortController 取消过期请求，并区分 loading、ready、error。",
+            "environment": "jsdom",
+            "code": "import { useEffect, useState, type FC } from 'react';\n\nexport interface UserState {\n  status: 'loading' | 'ready' | 'error';\n  name?: string;\n}\n\nexport const UserCard: FC<{\n  userId: string;\n  load: (id: string, signal: AbortSignal) => Promise<string>;\n}> = ({ userId, load }) => {\n  const [state, setState] = useState<UserState>({ status: 'loading' });\n  // TODO: 请求用户，组件卸载或 userId 变化时 abort 旧请求\n  return <p>{state.status === 'ready' ? state.name : state.status === 'error' ? '加载失败' : '加载中…'}</p>;\n};\n",
+            "grader": "import { describe, expect, test, vi } from 'vitest';\nimport { render, screen } from '@testing-library/react';\nimport { UserCard } from './lesson';\n\ndescribe('UserCard', () => {\n  test('加载成功后显示用户名，并传递 userId 与 signal', async () => {\n    const load = vi.fn(async () => 'Ada');\n    render(<UserCard userId=\"u1\" load={load} />);\n\n    expect(screen.getByText('加载中…')).toBeTruthy();\n    expect(await screen.findByText('Ada')).toBeTruthy();\n    expect(load).toHaveBeenCalledTimes(1);\n    expect(load.mock.calls[0][0]).toBe('u1');\n    expect(load.mock.calls[0][1]).toBeInstanceOf(AbortSignal);\n  });\n});\n",
+            "tips": [
+              "每次 Effect 创建自己的 AbortController，清理函数负责 abort",
+              "请求返回后先检查 signal.aborted，避免把过期结果写进新页面",
+              "loading / ready / error 是比多个布尔值更不容易出错的状态模型"
+            ],
+            "quiz": [
+              {
+                "question": "Effect 清理函数最适合用来做什么？",
+                "options": [
+                  "修改全局变量",
+                  "取消订阅、定时器或请求",
+                  "替代所有错误处理",
+                  "强制组件刷新"
+                ],
+                "answer": 1
+              }
+            ]
+          },
+          {
+            "key": "react-context-reducer",
+            "title": "9.3 Context + useReducer：购物车",
+            "description": "把跨层共享状态收进 Provider。实现 CartProvider 与 useCart，用 reducer 管理加入、移除和清空，并计算总价。",
+            "environment": "jsdom",
+            "code": "import { createContext, useContext, useReducer, type FC, type ReactNode } from 'react';\n\nexport interface CartItem {\n  id: string;\n  name: string;\n  price: number;\n  qty: number;\n}\n\ntype Action =\n  | { type: 'add'; item: Omit<CartItem, 'qty'> }\n  | { type: 'remove'; id: string }\n  | { type: 'clear' };\n\nexport function cartReducer(state: CartItem[], action: Action): CartItem[] {\n  // TODO: add 已存在时 qty+1；remove 按 id 删除；clear 清空\n  return state;\n}\n\ninterface CartValue {\n  items: CartItem[];\n  total: number;\n  add: (item: Omit<CartItem, 'qty'>) => void;\n  remove: (id: string) => void;\n  clear: () => void;\n}\n\nconst CartContext = createContext<CartValue | null>(null);\n\nexport const CartProvider: FC<{ children: ReactNode }> = ({ children }) => {\n  const [items, dispatch] = useReducer(cartReducer, []);\n  const total = 0;\n  return (\n    <CartContext.Provider\n      value={{\n        items,\n        total,\n        add: (item) => dispatch({ type: 'add', item }),\n        remove: (id) => dispatch({ type: 'remove', id }),\n        clear: () => dispatch({ type: 'clear' }),\n      }}\n    >\n      {children}\n    </CartContext.Provider>\n  );\n};\n\nexport function useCart(): CartValue {\n  const value = useContext(CartContext);\n  if (!value) throw new Error('useCart 必须在 CartProvider 内使用');\n  return value;\n}\n",
+            "grader": "import { describe, expect, test } from 'vitest';\nimport { fireEvent, render, screen } from '@testing-library/react';\nimport { CartProvider, useCart } from './lesson';\n\nconst Probe = () => {\n  const { total, items, add, remove } = useCart();\n  return (\n    <div>\n      <output data-testid=\"total\">{total}</output>\n      <span data-testid=\"count\">{items.reduce((sum, item) => sum + item.qty, 0)}</span>\n      <button onClick={() => add({ id: 'p1', name: '键盘', price: 100 })}>加入键盘</button>\n      <button onClick={() => remove('p1')}>移除键盘</button>\n    </div>\n  );\n};\n\ndescribe('购物车 Context', () => {\n  test('重复加入同一商品会累加数量与总价', () => {\n    render(<CartProvider><Probe /></CartProvider>);\n    fireEvent.click(screen.getByRole('button', { name: '加入键盘' }));\n    expect(screen.getByTestId('total').textContent).toBe('100');\n    fireEvent.click(screen.getByRole('button', { name: '加入键盘' }));\n    expect(screen.getByTestId('total').textContent).toBe('200');\n    expect(screen.getByTestId('count').textContent).toBe('2');\n    fireEvent.click(screen.getByRole('button', { name: '移除键盘' }));\n    expect(screen.getByTestId('total').textContent).toBe('0');\n  });\n});\n",
+            "tips": [
+              "reducer 只做纯计算，不直接改原数组",
+              "Provider 暴露 value 时把 dispatch 包成业务动作，组件不需要知道 action 细节",
+              "Context 默认 null，useCart 在 Provider 外使用时立刻报错"
+            ],
+            "quiz": [
+              {
+                "question": "useReducer 相比 useState 更适合什么场景？",
+                "options": [
+                  "只有一个布尔值",
+                  "多个相关状态与复杂更新规则",
+                  "纯样式计算",
+                  "发网络请求"
+                ],
+                "answer": 1
+              }
+            ]
+          },
+          {
+            "key": "react-error-boundary",
+            "title": "9.4 错误边界与恢复",
+            "description": "渲染阶段抛错会让整棵组件树白屏。实现 ErrorBoundary，展示兜底 UI，并在 resetKey 变化时尝试恢复。",
+            "environment": "jsdom",
+            "code": "import { Component, type ErrorInfo, type ReactNode } from 'react';\n\ninterface Props {\n  children: ReactNode;\n  fallback: ReactNode;\n  resetKey?: unknown;\n}\n\ninterface State {\n  hasError: boolean;\n}\n\nexport class ErrorBoundary extends Component<Props, State> {\n  state: State = { hasError: false };\n\n  static getDerivedStateFromError(): State {\n    return { hasError: true };\n  }\n\n  componentDidCatch(error: Error, info: ErrorInfo): void {\n    // TODO: 记录错误（error 与 info.componentStack）\n  }\n\n  componentDidUpdate(prevProps: Props): void {\n    // TODO: resetKey 变化时清除错误状态\n  }\n\n  render(): ReactNode {\n    // TODO: hasError 时渲染 fallback\n    return this.props.children;\n  }\n}\n",
+            "grader": "import { describe, expect, test, vi } from 'vitest';\nimport { render, screen } from '@testing-library/react';\nimport { ErrorBoundary } from './lesson';\n\nconst Boom = () => {\n  throw new Error('render failed');\n};\n\ndescribe('ErrorBoundary', () => {\n  test('子组件渲染抛错时展示 fallback', () => {\n    const spy = vi.spyOn(console, 'error').mockImplementation(() => {});\n    render(<ErrorBoundary fallback={<p>页面出错了</p>}><Boom /></ErrorBoundary>);\n    expect(screen.getByText('页面出错了')).toBeTruthy();\n    spy.mockRestore();\n  });\n});\n",
+            "tips": [
+              "错误边界只能捕获渲染、生命周期和子树构造阶段的错误",
+              "getDerivedStateFromError 负责切换 UI，componentDidCatch 负责记录日志",
+              "resetKey 是受控恢复入口，比在边界内部随意 setState 更可预测"
+            ],
+            "quiz": [
+              {
+                "question": "React 错误边界不能捕获哪类错误？",
+                "options": [
+                  "子组件渲染错误",
+                  "生命周期错误",
+                  "事件处理函数里的错误",
+                  "构造函数错误"
+                ],
+                "answer": 2
+              }
+            ]
+          }
+        ],
+        "category": "foundation"
+      },
+      {
+        "key": "nextjs-architecture",
+        "title": "第十章：Next.js 应用架构",
+        "description": "用可测试的纯函数理解 App Router：动态路由、searchParams、缓存标签与 metadata，把框架概念变成可验证的代码。",
+        "lessons": [
+          {
+            "key": "next-route-match",
+            "title": "10.1 App Router 动态路由匹配",
+            "description": "根据文件路由 pattern 解析 pathname。实现 matchRoute，支持 /blog/[slug] 与 /docs/[...rest] 两种动态段。",
+            "code": "export type RouteParams = Record<string, string>;\n\n/**\n * pattern 示例：/blog/[slug]、/docs/[...rest]、/about\n * 匹配成功返回参数对象，失败返回 null。\n */\nexport function matchRoute(pattern: string, pathname: string): RouteParams | null {\n  // TODO: 按 / 分段，处理 [slug] 和 [...rest]\n  return null;\n}\n",
+            "grader": "import { describe, expect, test } from 'vitest';\nimport { matchRoute } from './lesson';\n\ndescribe('matchRoute', () => {\n  test('动态段会提取为参数', () => {\n    expect(matchRoute('/blog/[slug]', '/blog/react')).toEqual({ slug: 'react' });\n  });\n\n  test('缺少动态段或静态段不一致时返回 null', () => {\n    expect(matchRoute('/blog/[slug]', '/blog')).toBeNull();\n    expect(matchRoute('/about', '/blog')).toBeNull();\n    expect(matchRoute('/about', '/about')).toEqual({});\n  });\n});\n",
+            "tips": [
+              "先把 pattern 与 pathname 都按 / 分段，再逐段比较，逻辑最直观",
+              "catch-all 段一旦匹配就消费剩余所有段，不能再要求长度相等",
+              "路径参数进入业务前要 decodeURIComponent"
+            ],
+            "quiz": [
+              {
+                "question": "App Router 中 `[...slug]` 表示？",
+                "options": [
+                  "可选动态段",
+                  "捕获剩余所有路径段",
+                  "静态段",
+                  "只匹配数字"
+                ],
+                "answer": 1
+              }
+            ]
+          },
+          {
+            "key": "next-search-params",
+            "title": "10.2 searchParams 规范化",
+            "description": "URL 参数永远不可信。实现 normalizeSearchParams，把字符串或字符串数组归一为稳定的分页、标签和排序状态。",
+            "code": "export interface SearchState {\n  page: number;\n  tag?: string;\n  sort: 'asc' | 'desc';\n}\n\nexport function normalizeSearchParams(\n  input: Record<string, string | string[] | undefined>,\n): SearchState {\n  // TODO: page 默认 1 并限制在 1..100；tag 取首项并 trim；sort 只接受 asc/desc\n  return { page: 1, sort: 'desc' };\n}\n",
+            "grader": "import { describe, expect, test } from 'vitest';\nimport { normalizeSearchParams } from './lesson';\n\ndescribe('normalizeSearchParams', () => {\n  test('读取并清洗分页、标签与排序', () => {\n    expect(normalizeSearchParams({ page: '2', tag: ' react ', sort: 'asc' })).toEqual({\n      page: 2,\n      tag: 'react',\n      sort: 'asc',\n    });\n  });\n\n  test('缺省值稳定', () => {\n    expect(normalizeSearchParams({})).toEqual({ page: 1, sort: 'desc' });\n  });\n});\n",
+            "tips": [
+              "searchParams 的值可能是 string、string[] 或缺失，先统一读取首项",
+              "分页要同时处理 NaN、负数和超大值，不能只做 parseInt",
+              "排序字段使用白名单，未知值回退到稳定默认值"
+            ],
+            "quiz": [
+              {
+                "question": "服务端组件读取 searchParams 时最应该做什么？",
+                "options": [
+                  "直接相信用户输入",
+                  "归一化并校验后再使用",
+                  "全部转成 any",
+                  "忽略所有参数"
+                ],
+                "answer": 1
+              }
+            ]
+          },
+          {
+            "key": "next-tag-cache",
+            "title": "10.3 缓存标签与失效",
+            "description": "增量缓存需要按标签失效。实现 createTaggedCache：相同 key 复用结果，invalidate(tag) 只清除关联条目。",
+            "code": "type Loader<T> = () => Promise<T>;\n\nexport function createTaggedCache() {\n  return {\n    async get<T>(key: string, tags: string[], loader: Loader<T>): Promise<T> {\n      // TODO: 命中缓存直接返回；并发请求同一 key 只执行一次 loader\n      return loader();\n    },\n    invalidate(tag: string): void {\n      // TODO: 删除包含该 tag 的缓存\n    },\n    size(): number {\n      return 0;\n    },\n  };\n}\n",
+            "grader": "import { describe, expect, test, vi } from 'vitest';\nimport { createTaggedCache } from './lesson';\n\ndescribe('createTaggedCache', () => {\n  test('相同 key 复用结果，按标签失效后重新加载', async () => {\n    const cache = createTaggedCache();\n    const load = vi.fn(async () => ({ title: '文章' }));\n\n    const first = await cache.get('post:1', ['posts'], load);\n    const second = await cache.get('post:1', ['posts'], load);\n    expect(first).toBe(second);\n    expect(load).toHaveBeenCalledTimes(1);\n\n    cache.invalidate('posts');\n    await cache.get('post:1', ['posts'], load);\n    expect(load).toHaveBeenCalledTimes(2);\n  });\n});\n",
+            "tips": [
+              "缓存 key 要包含资源身份，标签用于批量失效",
+              "同一 key 的并发请求要合并，否则缓存还没写入就会重复打后端",
+              "失效只删除匹配标签的条目，不要一有变化就清空全部"
+            ],
+            "quiz": [
+              {
+                "question": "Next.js 的 revalidateTag 主要解决什么问题？",
+                "options": [
+                  "路由跳转",
+                  "按标签让缓存数据失效",
+                  "生成 CSS",
+                  "编译 TypeScript"
+                ],
+                "answer": 1
+              }
+            ]
+          },
+          {
+            "key": "next-metadata",
+            "title": "10.4 Metadata 生成",
+            "description": "页面标题、描述和分享信息应该由数据统一生成。实现 buildMetadata，处理默认值、路径拼接、截断与 noIndex。",
+            "code": "export interface PageMetaInput {\n  title: string;\n  description?: string;\n  path?: string;\n  noIndex?: boolean;\n}\n\nexport interface PageMetadata {\n  title: string;\n  description: string;\n  openGraph: { title: string; description: string; url: string };\n  robots: { index: boolean; follow: boolean };\n}\n\nexport function buildMetadata(input: PageMetaInput, site = 'https://example.com'): PageMetadata {\n  // TODO: 补默认标题/描述，拼出规范化 URL，并根据 noIndex 设置 robots\n  return {\n    title: input.title,\n    description: input.description ?? '',\n    openGraph: { title: input.title, description: input.description ?? '', url: site },\n    robots: { index: true, follow: true },\n  };\n}\n",
+            "grader": "import { describe, expect, test } from 'vitest';\nimport { buildMetadata } from './lesson';\n\ndescribe('buildMetadata', () => {\n  test('生成标题、描述与规范化分享 URL', () => {\n    const meta = buildMetadata(\n      { title: ' 前端开发 ', description: '从 HTML 开始', path: '/testing' },\n      'https://example.com/',\n    );\n    expect(meta.title).toBe('前端开发');\n    expect(meta.description).toBe('从 HTML 开始');\n    expect(meta.openGraph.url).toBe('https://example.com/testing');\n    expect(meta.robots.index).toBe(true);\n  });\n\n  test('缺少描述时回退到标题', () => {\n    expect(buildMetadata({ title: '课程' }).description).toBe('课程');\n  });\n});\n",
+            "tips": [
+              "页面标题为空时要给兜底，避免生成空 title",
+              "描述过长会稀释搜索结果，通常截断到 120 字左右",
+              "path 可能带或不带前导 /，拼 URL 前统一规范化"
+            ],
+            "quiz": [
+              {
+                "question": "Next.js 的 metadata 主要在什么阶段生成？",
+                "options": [
+                  "浏览器点击时",
+                  "服务端渲染/生成页面时",
+                  "CSS 加载时",
+                  "数据库迁移时"
+                ],
+                "answer": 1
+              }
+            ]
+          }
+        ],
+        "category": "foundation"
+      },
+      {
+        "key": "state-management",
+        "title": "第十一章：状态管理与数据流",
+        "description": "从可订阅 Store、选择器、乐观更新到撤销历史，理解状态管理库背后的最小机制。",
+        "lessons": [
+          {
+            "key": "store-subscribe",
+            "title": "11.1 可订阅 Store",
+            "description": "状态管理库的核心不是魔法，而是 getState / setState / subscribe。实现一个带退订能力的极简 Store。",
+            "code": "export interface Store<T> {\n  getState(): T;\n  setState(next: T | ((prev: T) => T)): void;\n  subscribe(listener: (state: T) => void): () => void;\n}\n\nexport function createStore<T>(initial: T): Store<T> {\n  // TODO: 保存当前状态与监听器；setState 后通知所有订阅者\n  return {\n    getState: () => initial,\n    setState: () => {},\n    subscribe: () => () => {},\n  };\n}\n",
+            "grader": "import { describe, expect, test, vi } from 'vitest';\nimport { createStore } from './lesson';\n\ndescribe('createStore', () => {\n  test('setState 支持值或更新函数，并通知订阅者', () => {\n    const store = createStore({ count: 0 });\n    const listener = vi.fn();\n    const unsubscribe = store.subscribe(listener);\n\n    store.setState({ count: 1 });\n    expect(store.getState()).toEqual({ count: 1 });\n    expect(listener).toHaveBeenCalledWith({ count: 1 });\n\n    store.setState((prev) => ({ count: prev.count + 1 }));\n    expect(store.getState()).toEqual({ count: 2 });\n    expect(listener).toHaveBeenCalledTimes(2);\n\n    unsubscribe();\n    store.setState({ count: 9 });\n    expect(listener).toHaveBeenCalledTimes(2);\n  });\n});\n",
+            "tips": [
+              "Store 只负责保存状态和通知，不负责渲染",
+              "setState 支持函数式更新，避免异步更新时读到旧状态",
+              "subscribe 必须返回退订函数，否则组件卸载后会泄漏监听器"
+            ],
+            "quiz": [
+              {
+                "question": "发布订阅模式中，subscribe 通常返回什么？",
+                "options": [
+                  "最新状态",
+                  "退订函数",
+                  "Promise",
+                  "组件实例"
+                ],
+                "answer": 1
+              }
+            ]
+          },
+          {
+            "key": "store-selector",
+            "title": "11.2 选择器与变更通知",
+            "description": "组件只关心自己用到的一小段状态。实现 createSelector，只在选中的值变化时通知订阅者。",
+            "code": "interface Store<T> {\n  getState(): T;\n  setState(next: T): void;\n  subscribe(listener: (state: T) => void): () => void;\n}\n\nexport function createStore<T>(initial: T): Store<T> {\n  let state = initial;\n  const listeners = new Set<(state: T) => void>();\n  return {\n    getState: () => state,\n    setState(next) {\n      state = next;\n      listeners.forEach((listener) => listener(state));\n    },\n    subscribe(listener) {\n      listeners.add(listener);\n      return () => listeners.delete(listener);\n    },\n  };\n}\n\nexport function createSelector<T, S>(\n  store: Store<T>,\n  selector: (state: T) => S,\n  equals: (a: S, b: S) => boolean = Object.is,\n): { get(): S; subscribe(listener: (value: S) => void): () => void } {\n  // TODO: 只在 selector 结果变化时通知\n  return { get: () => selector(store.getState()), subscribe: () => () => {} };\n}\n",
+            "grader": "import { describe, expect, test, vi } from 'vitest';\nimport { createSelector, createStore } from './lesson';\n\ndescribe('createSelector', () => {\n  test('只关心 count 时，name 变化不触发通知', () => {\n    const store = createStore({ count: 0, name: 'a' });\n    const selectCount = createSelector(store, (state) => state.count);\n    const listener = vi.fn();\n    const unsubscribe = selectCount.subscribe(listener);\n\n    store.setState({ count: 0, name: 'b' });\n    expect(listener).not.toHaveBeenCalled();\n\n    store.setState({ count: 1, name: 'b' });\n    expect(listener).toHaveBeenCalledWith(1);\n    expect(selectCount.get()).toBe(1);\n\n    unsubscribe();\n    store.setState({ count: 2, name: 'b' });\n    expect(listener).toHaveBeenCalledTimes(1);\n  });\n});\n",
+            "tips": [
+              "选择器让组件只订阅需要的切片，减少无效渲染",
+              "比较函数默认用 Object.is；返回新对象时要传结构比较",
+              "selector 应该是纯函数，不要在 selector 里发请求或改状态"
+            ],
+            "quiz": [
+              {
+                "question": "选择器的主要价值是什么？",
+                "options": [
+                  "让状态变多",
+                  "只订阅关心的状态切片",
+                  "替代所有组件",
+                  "自动发请求"
+                ],
+                "answer": 1
+              }
+            ]
+          },
+          {
+            "key": "optimistic-update",
+            "title": "11.3 乐观更新与回滚",
+            "description": "先展示操作成功，再等服务端确认；失败则恢复旧状态。实现 optimisticUpdate，把三个阶段交给 onState 观察。",
+            "code": "export interface OptimisticResult<T> {\n  state: T;\n  rolledBack: boolean;\n  error?: unknown;\n}\n\nexport async function optimisticUpdate<T>(\n  current: T,\n  optimistic: T,\n  request: () => Promise<T>,\n  onState: (state: T) => void,\n): Promise<OptimisticResult<T>> {\n  // TODO: 先展示 optimistic；成功后展示服务端结果；失败恢复 current\n  return { state: current, rolledBack: false };\n}\n",
+            "grader": "import { describe, expect, test } from 'vitest';\nimport { optimisticUpdate } from './lesson';\n\ndescribe('optimisticUpdate', () => {\n  test('成功后依次展示乐观值与服务端结果', async () => {\n    const states: string[] = [];\n    const result = await optimisticUpdate('旧标题', '新标题', async () => '服务端标题', (state) => {\n      states.push(state);\n    });\n\n    expect(states).toEqual(['新标题', '服务端标题']);\n    expect(result.state).toBe('服务端标题');\n    expect(result.rolledBack).toBe(false);\n  });\n});\n",
+            "tips": [
+              "乐观更新要同时设计成功与失败路径，不能只考虑 happy path",
+              "服务端返回的数据通常比本地猜测更可信，成功后再以服务端为准",
+              "回滚时要恢复完整快照，避免只恢复部分字段造成状态撕裂"
+            ],
+            "quiz": [
+              {
+                "question": "乐观更新失败后最合理的动作是？",
+                "options": [
+                  "保持假成功",
+                  "回滚到操作前状态并提示",
+                  "刷新整个浏览器",
+                  "忽略错误"
+                ],
+                "answer": 1
+              }
+            ]
+          },
+          {
+            "key": "undo-history",
+            "title": "11.4 撤销与重做历史",
+            "description": "编辑器、表单和画布都需要撤销。实现 createHistory，用 past / present / future 管理时间线。",
+            "code": "export interface HistoryStore<T> {\n  getState(): T;\n  push(next: T): void;\n  undo(): T;\n  redo(): T;\n  readonly canUndo: boolean;\n  readonly canRedo: boolean;\n}\n\nexport function createHistory<T>(initial: T): HistoryStore<T> {\n  // TODO: 维护 past、present、future；新 push 会清空 redo\n  return {\n    getState: () => initial,\n    push: () => {},\n    undo: () => initial,\n    redo: () => initial,\n    canUndo: false,\n    canRedo: false,\n  };\n}\n",
+            "grader": "import { describe, expect, test } from 'vitest';\nimport { createHistory } from './lesson';\n\ndescribe('createHistory', () => {\n  test('push 后可撤销，撤销后可重做', () => {\n    const history = createHistory('A');\n    history.push('B');\n    history.push('C');\n    expect(history.getState()).toBe('C');\n\n    expect(history.undo()).toBe('B');\n    expect(history.undo()).toBe('A');\n    expect(history.canUndo).toBe(false);\n\n    expect(history.redo()).toBe('B');\n    expect(history.redo()).toBe('C');\n    expect(history.canRedo).toBe(false);\n  });\n});\n",
+            "tips": [
+              "past、present、future 三段式是撤销/重做最常见的数据结构",
+              "撤销后执行新操作，旧的 future 分支必须丢弃",
+              "如果历史会无限增长，需要设置上限或做快照压缩"
+            ],
+            "quiz": [
+              {
+                "question": "撤销后执行新操作，redo 栈应该？",
+                "options": [
+                  "保留",
+                  "清空",
+                  "倒序",
+                  "复制到 undo 栈"
+                ],
+                "answer": 1
+              }
+            ]
+          }
+        ],
+        "category": "foundation"
+      },
+      {
+        "key": "web-performance",
+        "title": "第十二章：Web 性能与可观测性",
+        "description": "把性能预算、可视区间、并发队列与错误上报写成可测试的纯逻辑，而不是上线后再猜。",
+        "lessons": [
+          {
+            "key": "perf-budget",
+            "title": "12.1 性能预算检查",
+            "description": "性能预算让“变慢”变成可阻断的规则。实现 checkPerformanceBudget，比较 LCP、CLS、INP 与预算并列出超标项。",
+            "code": "export interface WebVitals {\n  lcp: number;\n  cls: number;\n  inp: number;\n}\n\nexport type PerformanceBudget = WebVitals;\n\nexport interface BudgetViolation {\n  metric: keyof WebVitals;\n  value: number;\n  budget: number;\n  over: number;\n}\n\nexport function checkPerformanceBudget(\n  vitals: WebVitals,\n  budget: PerformanceBudget,\n): { passed: boolean; violations: BudgetViolation[] } {\n  // TODO: 找出超过预算的指标，over 为超出量\n  return { passed: true, violations: [] };\n}\n",
+            "grader": "import { describe, expect, test } from 'vitest';\nimport { checkPerformanceBudget } from './lesson';\n\ndescribe('checkPerformanceBudget', () => {\n  test('超过 LCP 预算时返回具体超标项', () => {\n    const result = checkPerformanceBudget(\n      { lcp: 3000, cls: 0.05, inp: 120 },\n      { lcp: 2500, cls: 0.1, inp: 200 },\n    );\n    expect(result.passed).toBe(false);\n    expect(result.violations).toEqual([{ metric: 'lcp', value: 3000, budget: 2500, over: 500 }]);\n  });\n\n  test('全部在预算内时通过', () => {\n    expect(\n      checkPerformanceBudget({ lcp: 2000, cls: 0.02, inp: 100 }, { lcp: 2500, cls: 0.1, inp: 200 }),\n    ).toEqual({ passed: true, violations: [] });\n  });\n});\n",
+            "tips": [
+              "预算应该是产品指标，不是“尽量快”这种无法验证的口号",
+              "边界值等于预算应视为通过，避免临界抖动导致误报",
+              "CLS 是小数，计算超出量时要控制精度"
+            ],
+            "quiz": [
+              {
+                "question": "LCP 主要衡量什么？",
+                "options": [
+                  "最大内容绘制时间",
+                  "累计布局偏移",
+                  "交互延迟",
+                  "代码体积"
+                ],
+                "answer": 0
+              }
+            ]
+          },
+          {
+            "key": "virtual-list-range",
+            "title": "12.2 虚拟列表可视区间",
+            "description": "长列表只渲染视口附近的项目。实现 getVisibleRange，根据滚动位置、行高与 overscan 计算 start/end。",
+            "code": "export interface RangeOptions {\n  scrollTop: number;\n  viewportHeight: number;\n  itemHeight: number;\n  total: number;\n  overscan?: number;\n}\n\nexport interface VisibleRange {\n  start: number;\n  end: number;\n}\n\nexport function getVisibleRange(options: RangeOptions): VisibleRange {\n  // TODO: end 为开区间，结果需要夹在 0..total\n  return { start: 0, end: 0 };\n}\n",
+            "grader": "import { describe, expect, test } from 'vitest';\nimport { getVisibleRange } from './lesson';\n\ndescribe('getVisibleRange', () => {\n  test('顶部视口包含 overscan', () => {\n    expect(\n      getVisibleRange({ scrollTop: 0, viewportHeight: 300, itemHeight: 50, total: 100, overscan: 2 }),\n    ).toEqual({ start: 0, end: 8 });\n  });\n\n  test('滚动后按行高换算区间', () => {\n    expect(\n      getVisibleRange({ scrollTop: 500, viewportHeight: 300, itemHeight: 50, total: 100, overscan: 2 }),\n    ).toEqual({ start: 8, end: 18 });\n  });\n});\n",
+            "tips": [
+              "start/end 使用左闭右开区间，slice(start, end) 刚好不重复",
+              "overscan 用来提前渲染视口上下的缓冲项，减少快速滚动白屏",
+              "所有结果都要 clamp 到合法范围，滚动越界不能产生负索引"
+            ],
+            "quiz": [
+              {
+                "question": "虚拟列表的核心目的是？",
+                "options": [
+                  "把所有 DOM 都渲染出来",
+                  "只渲染视口附近的项目",
+                  "增加图片数量",
+                  "取消滚动"
+                ],
+                "answer": 1
+              }
+            ]
+          },
+          {
+            "key": "task-queue",
+            "title": "12.3 并发任务队列",
+            "description": "批量上传、预加载和埋点不能无限并发。实现 createTaskQueue，限制同时运行的任务数并保持排队顺序。",
+            "code": "export interface TaskQueue {\n  add<T>(task: () => Promise<T>): Promise<T>;\n  readonly active: number;\n  readonly pending: number;\n}\n\nexport function createTaskQueue(limit: number): TaskQueue {\n  // TODO: 同时最多运行 limit 个任务，其余排队\n  return {\n    add: (task) => task(),\n    active: 0,\n    pending: 0,\n  };\n}\n",
+            "grader": "import { describe, expect, test } from 'vitest';\nimport { createTaskQueue } from './lesson';\n\ndescribe('createTaskQueue', () => {\n  test('限制并发并让第三个任务排队', async () => {\n    const queue = createTaskQueue(2);\n    const resolvers: Array<() => void> = [];\n    const make = (value: number) =>\n      new Promise<number>((resolve) => {\n        resolvers.push(() => resolve(value));\n      });\n\n    const first = queue.add(() => make(1));\n    const second = queue.add(() => make(2));\n    const third = queue.add(() => make(3));\n\n    expect(queue.active).toBe(2);\n    expect(queue.pending).toBe(1);\n\n    resolvers[0]();\n    await first;\n    expect(queue.active).toBe(2);\n    expect(queue.pending).toBe(0);\n\n    resolvers[1]();\n    resolvers[2]();\n    await Promise.all([second, third]);\n    expect(queue.active).toBe(0);\n  });\n});\n",
+            "tips": [
+              "active 统计正在执行的任务，pending 统计还没启动的任务",
+              "任务结束后必须先递减 active，再尝试启动下一个，否则队列会卡住",
+              "并发限制不是越多越好，要结合浏览器连接数、接口限流和内存"
+            ],
+            "quiz": [
+              {
+                "question": "并发队列中 pending 通常表示？",
+                "options": [
+                  "已完成任务数",
+                  "排队等待启动的任务数",
+                  "失败任务数",
+                  "最大并发数"
+                ],
+                "answer": 1
+              }
+            ]
+          },
+          {
+            "key": "error-normalizer",
+            "title": "12.4 错误归一化与上报",
+            "description": "上报系统不能收到十种不同形状的错误。实现 normalizeError，把 Error、字符串和未知对象统一成可聚合的报告。",
+            "code": "export interface ErrorReport {\n  name: string;\n  message: string;\n  stack?: string;\n  context: Record<string, unknown>;\n  fingerprint: string;\n}\n\nexport function normalizeError(\n  error: unknown,\n  context: Record<string, unknown> = {},\n): ErrorReport {\n  // TODO: 统一 name/message/stack，并生成稳定 fingerprint\n  return {\n    name: 'Error',\n    message: String(error),\n    context,\n    fingerprint: '',\n  };\n}\n",
+            "grader": "import { describe, expect, test } from 'vitest';\nimport { normalizeError } from './lesson';\n\ndescribe('normalizeError', () => {\n  test('Error 保留名称、消息、堆栈与上下文', () => {\n    const report = normalizeError(new Error('boom'), { route: '/checkout' });\n    expect(report.name).toBe('Error');\n    expect(report.message).toBe('boom');\n    expect(report.stack).toBeTruthy();\n    expect(report.context).toEqual({ route: '/checkout' });\n    expect(report.fingerprint).toMatch(/^[0-9a-f]+$/);\n  });\n\n  test('相同错误生成相同指纹，不同消息生成不同指纹', () => {\n    const first = normalizeError(new Error('boom'), { route: '/x' });\n    const second = normalizeError(new Error('boom'), { route: '/x' });\n    const other = normalizeError(new Error('other'), { route: '/x' });\n    expect(second.fingerprint).toBe(first.fingerprint);\n    expect(other.fingerprint).not.toBe(first.fingerprint);\n  });\n});\n",
+            "tips": [
+              "上报前统一错误形状，后端才能按 fingerprint 聚合而不是逐条刷屏",
+              "fingerprint 应基于错误类型、消息和关键上下文，不能包含随机数",
+              "context 只放排查所需的非敏感信息，令牌和密码绝不能上报"
+            ],
+            "quiz": [
+              {
+                "question": "错误 fingerprint 的主要用途是？",
+                "options": [
+                  "加密错误",
+                  "把同类错误聚合到一起",
+                  "修复代码",
+                  "替代堆栈"
+                ],
+                "answer": 1
+              }
+            ]
+          }
+        ],
+        "category": "foundation"
+      },
+      {
         "key": "basics",
-        "title": "第九章：Vitest 基础入门",
+        "title": "第十三章：Vitest 基础入门",
         "description": "了解 Vitest 的基本概念、环境配置和运行方式",
         "lessons": [
           {
             "key": "first-test",
-            "title": "9.1 第一个测试用例",
+            "title": "13.1 第一个测试用例",
             "description": "编写你的第一个 Vitest 测试",
             "code": "// Vitest 测试入门\n// test() 或 it() 用于定义测试用例\n\n// 待测试的加法函数\nfunction add(a, b) {\n  return a + b;\n}\n\n// 编写你的第一个测试\ntest('add function should return correct sum', () => {\n  expect(add(1, 2)).toBe(3);\n});\n\n// 尝试添加更多测试用例！\n// 1. 测试 add(0, 0) 应该等于 0\n// 2. 测试 add(-1, 1) 应该等于 0\n// 3. 测试 add(100, 200) 应该等于 300\n",
             "tips": [
@@ -924,7 +1348,7 @@ export const tracks: Track[] = [
           },
           {
             "key": "matchers-basic",
-            "title": "9.2 常用匹配器",
+            "title": "13.2 常用匹配器",
             "description": "学习各种断言匹配器的用法",
             "code": "// 常用匹配器示例\ntest('common matchers demo', () => {\n  // 1. 严格相等 toBe\n  expect(2 + 2).toBe(4);\n  expect('hello').toBe('hello');\n\n  // 2. 深度相等 toEqual（用于对象和数组）\n  expect({ name: 'Vitest' }).toEqual({ name: 'Vitest' });\n  expect([1, 2, 3]).toEqual([1, 2, 3]);\n\n  // 3. 真假判断\n  expect(null).toBeNull();\n  expect(undefined).toBeUndefined();\n  expect('').toBeFalsy();\n  expect(1).toBeTruthy();\n\n  // 4. 包含判断\n  expect('Hello Vitest').toContain('Vitest');\n  expect([1, 2, 3]).toContain(2);\n\n  // 5. 正则匹配\n  expect('hello world').toMatch(/hello/);\n\n  // 6. 数值比较\n  expect(10).toBeGreaterThan(5);\n  expect(3).toBeLessThan(10);\n});\n",
             "tips": [
@@ -936,7 +1360,7 @@ export const tracks: Track[] = [
           },
           {
             "key": "run-mode",
-            "title": "9.3 测试运行模式",
+            "title": "13.3 测试运行模式",
             "description": "了解 Vitest 的各种运行方式",
             "code": "// Vitest 运行模式\n// 在终端运行不同的命令体验效果\n\n// 运行所有测试（watch 模式，会监听文件变化）\n// vitest\n\n// 单次运行（CI/CD 常用）\n// vitest run\n\n// 指定文件运行\n// vitest run src/example.test.ts\n\n// UI 模式（可视化界面）\n// vitest --ui\n\n// 覆盖模式（不watch，只跑一次）\n// vitest --run\n\n// 只运行包含指定名称的测试\n// vitest -t \"add function\"\n\n// 下面用真实用例演示各种运行方式的效果\ndescribe('Vitest CLI Commands', () => {\n  test('vitest run - 单次运行测试', () => {\n    expect(true).toBe(true);\n  });\n\n  test('vitest -t \"demo\" 只运行匹配的测试', () => {\n    expect('demo').toContain('demo');\n  });\n});\n",
             "tips": [
@@ -951,12 +1375,12 @@ export const tracks: Track[] = [
       },
       {
         "key": "structure",
-        "title": "第十章：测试结构",
+        "title": "第十四章：测试结构",
         "description": "学习 describe、it、beforeEach 等测试组织结构",
         "lessons": [
           {
             "key": "describe-it",
-            "title": "10.1 describe 和 it",
+            "title": "14.1 describe 和 it",
             "description": "用 describe 分组测试，用 it 描述测试用例",
             "code": "// describe 用于将相关测试分组\n// it 是 test 的别名，语义更自然\n\ndescribe('Calculator', () => {\n  describe('add', () => {\n    it('should add two positive numbers', () => {\n      expect(1 + 2).toBe(3);\n    });\n\n    it('should handle negative numbers', () => {\n      expect(-1 + 1).toBe(0);\n    });\n  });\n\n  describe('subtract', () => {\n    it('should subtract two numbers', () => {\n      expect(5 - 3).toBe(2);\n    });\n  });\n});\n",
             "tips": [
@@ -968,7 +1392,7 @@ export const tracks: Track[] = [
           },
           {
             "key": "before-after",
-            "title": "10.2 生命周期钩子",
+            "title": "14.2 生命周期钩子",
             "description": "beforeEach/afterEach/beforeAll/afterAll 的使用",
             "code": "// 生命周期钩子在测试套件中执行\ndescribe('Lifecycle Hooks Demo', () => {\n  let counter = 0;\n\n  beforeAll(() => {\n    // 在所有测试之前执行一次\n    console.log('beforeAll - 首次执行');\n  });\n\n  beforeEach(() => {\n    // 在每个测试之前执行\n    counter += 1;\n    console.log('beforeEach - 重置状态');\n  });\n\n  afterEach(() => {\n    // 在每个测试之后执行\n    console.log('afterEach - 清理');\n  });\n\n  afterAll(() => {\n    // 在所有测试之后执行一次\n    console.log('afterAll - 全部结束');\n  });\n\n  test('first test', () => {\n    expect(counter).toBe(1);\n  });\n\n  test('second test', () => {\n    expect(counter).toBe(2);\n  });\n});\n",
             "tips": [
@@ -980,7 +1404,7 @@ export const tracks: Track[] = [
           },
           {
             "key": "skip-only",
-            "title": "10.3 跳过和专注测试",
+            "title": "14.3 跳过和专注测试",
             "description": "使用 skip、only、todo 控制测试执行",
             "code": "// 跳过某些测试，只运行特定的测试\n\ntest('always run this', () => {\n  expect(true).toBe(true);\n});\n\n// skip - 跳过这个测试\ntest.skip('skip this test', () => {\n  throw new Error('This should never run');\n});\n\n// only - 只运行这个测试（调试时很有用）\ntest.only('only this test runs', () => {\n  expect('focused').toBeTruthy();\n});\n\n// todo - 标记待实现的测试\ntest.todo('implement this later');\n",
             "tips": [
@@ -995,12 +1419,12 @@ export const tracks: Track[] = [
       },
       {
         "key": "mock",
-        "title": "第十一章：Mock 与 Stub",
+        "title": "第十五章：Mock 与 Stub",
         "description": "学习模拟函数、模块和方法监控",
         "lessons": [
           {
             "key": "vi-fn",
-            "title": "11.1 vi.fn() 模拟函数",
+            "title": "15.1 vi.fn() 模拟函数",
             "description": "创建和控制函数的调用行为",
             "code": "// vi.fn() 创建一个模拟函数\ntest('vi.fn() basics', () => {\n  // 创建模拟函数\n  const mockFn = vi.fn();\n\n  // 调用函数\n  mockFn('hello', 123);\n\n  // 检查调用次数\n  expect(mockFn).toHaveBeenCalledTimes(1);\n\n  // 检查调用参数\n  expect(mockFn).toHaveBeenCalledWith('hello', 123);\n\n  // 检查返回值\n  mockFn.mockReturnValue('mocked');\n  expect(mockFn()).toBe('mocked');\n});\n",
             "tips": [
@@ -1012,7 +1436,7 @@ export const tracks: Track[] = [
           },
           {
             "key": "vi-mock",
-            "title": "11.2 vi.mock() 模块模拟",
+            "title": "15.2 vi.mock() 模块模拟",
             "description": "模拟整个模块的导入",
             "code": "// vi.mock() 用于模拟整个模块\n// 注意：需要将模拟代码写在模块顶部\n\n// 假设我们有一个 API 模块\n// api.ts\n// export const fetchUser = (id) => fetch(`/api/users/${id}`);\n\n// 测试文件\nvi.mock('./api', () => ({\n  fetchUser: vi.fn().mockResolvedValue({ id: 1, name: 'Test' })\n}));\n\ntest('mocked fetchUser', async () => {\n  const { fetchUser } = await import('./api');\n  const user = await fetchUser(1);\n  expect(user.name).toBe('Test');\n});\n",
             "extraFiles": {
@@ -1027,7 +1451,7 @@ export const tracks: Track[] = [
           },
           {
             "key": "vi-spy",
-            "title": "11.3 vi.spyOn() 方法监控",
+            "title": "15.3 vi.spyOn() 方法监控",
             "description": "监听对象方法的调用",
             "code": "// vi.spyOn() 监听对象方法，不改变其行为\nconst obj = {\n  getName: () => 'original',\n  value: 42\n};\n\ntest('spyOn method', () => {\n  const spy = vi.spyOn(obj, 'getName');\n\n  // 调用方法\n  const result = obj.getName();\n\n  // 验证调用\n  expect(spy).toHaveBeenCalled();\n  expect(result).toBe('original'); // 原行为保持不变\n\n  // 修改实现\n  spy.mockReturnValue('mocked');\n  expect(obj.getName()).toBe('mocked');\n\n  // 恢复原实现\n  spy.mockRestore();\n  expect(obj.getName()).toBe('original');\n});\n",
             "tips": [
@@ -1039,7 +1463,7 @@ export const tracks: Track[] = [
           },
           {
             "key": "vi-clear",
-            "title": "11.4 清除和重置 Mock",
+            "title": "15.4 清除和重置 Mock",
             "description": "学习如何清理 mock 状态",
             "code": "// 清除和重置 mock\nconst mockFn = vi.fn();\n\ntest('clear mocks', () => {\n  mockFn('call 1');\n  mockFn('call 2');\n\n  expect(mockFn).toHaveBeenCalledTimes(2);\n\n  // 清除调用记录\n  mockFn.mockClear();\n\n  expect(mockFn).toHaveBeenCalledTimes(0);\n});\n",
             "tips": [
@@ -1054,12 +1478,12 @@ export const tracks: Track[] = [
       },
       {
         "key": "async",
-        "title": "第十二章：异步测试",
+        "title": "第十六章：异步测试",
         "description": "测试 Promise、async/await 和错误处理",
         "lessons": [
           {
             "key": "async-await",
-            "title": "12.1 async/await 测试",
+            "title": "16.1 async/await 测试",
             "description": "用 async/await 测试异步函数",
             "code": "// 使用 async/await 测试异步函数\nconst fetchData = () => Promise.resolve({ id: 1, name: 'Async' });\n\ntest('async function with await', async () => {\n  const data = await fetchData();\n  expect(data.name).toBe('Async');\n});\n\n// 使用 resolves/rejects 匹配器\ntest('async with resolves', async () => {\n  await expect(fetchData()).resolves.toEqual({ id: 1, name: 'Async' });\n});\n\n// 模拟异步数据\nconst fetchUser = (id) => Promise.resolve({ id, name: `User ${id}` });\n\ntest('fetch user', async () => {\n  const user = await fetchUser(42);\n  expect(user).toEqual({ id: 42, name: 'User 42' });\n});\n",
             "tips": [
@@ -1071,7 +1495,7 @@ export const tracks: Track[] = [
           },
           {
             "key": "promise-test",
-            "title": "12.2 Promise 链式测试",
+            "title": "16.2 Promise 链式测试",
             "description": "使用 .then().catch() 链式调用",
             "code": "// Promise 链式测试\nconst fetchData = () => Promise.resolve({ id: 1, name: 'Async' });\n\ntest('promise chain', () => {\n  return fetchData()\n    .then(data => {\n      expect(data.name).toBe('Async');\n      return data.id;\n    })\n    .then(id => {\n      expect(id).toBe(1);\n    });\n});\n\n// 使用 .rejects 测试错误\nconst fetchWithError = () => Promise.reject(new Error('Not found'));\n\ntest('promise rejection', () => {\n  return expect(fetchWithError()).rejects.toThrow('Not found');\n});\n",
             "tips": [
@@ -1083,7 +1507,7 @@ export const tracks: Track[] = [
           },
           {
             "key": "error-handling",
-            "title": "12.3 错误处理测试",
+            "title": "16.3 错误处理测试",
             "description": "测试同步和异步代码的错误抛出",
             "code": "// 测试错误抛出\nconst throwError = () => {\n  throw new Error('Sync error!');\n};\n\ntest('sync error', () => {\n  expect(throwError).toThrow('Sync error!');\n  expect(throwError).toThrowError(/sync/i);\n});\n\n// 异步错误处理\nconst asyncError = async () => {\n  throw new Error('Async error!');\n};\n\ntest('async error with rejects', async () => {\n  await expect(asyncError()).rejects.toThrow('Async error!');\n});\n",
             "tips": [
@@ -1098,12 +1522,12 @@ export const tracks: Track[] = [
       },
       {
         "key": "array-object",
-        "title": "第十三章：数组和对象测试",
+        "title": "第十七章：数组和对象测试",
         "description": "深度匹配器、嵌套对象和数组测试技巧",
         "lessons": [
           {
             "key": "deep-equal",
-            "title": "13.1 toEqual vs toBe",
+            "title": "17.1 toEqual vs toBe",
             "description": "深度相等与严格相等的区别",
             "code": "// toBe vs toEqual\ntest('toBe vs toEqual', () => {\n  const obj = { name: 'test' };\n\n  // toBe 使用 Object.is() - 比较引用\n  expect(obj).not.toBe({ name: 'test' }); // 不同引用\n\n  // toEqual 深度比较 - 递归检查每个属性\n  expect(obj).toEqual({ name: 'test' }); // 相同内容\n\n  // 数组也适用\n  const arr = [1, 2, 3];\n  expect(arr).not.toBe([1, 2, 3]);\n  expect(arr).toEqual([1, 2, 3]);\n\n  // 嵌套对象\n  const nested = { user: { name: 'Alice', age: 25 } };\n  expect(nested).toEqual({ user: { name: 'Alice', age: 25 } });\n});\n",
             "tips": [
@@ -1115,7 +1539,7 @@ export const tracks: Track[] = [
           },
           {
             "key": "array-matchers",
-            "title": "13.2 数组匹配器",
+            "title": "17.2 数组匹配器",
             "description": "测试数组长度、包含和部分匹配",
             "code": "// 数组匹配器\ntest('array matchers', () => {\n  const numbers = [1, 2, 3, 4, 5];\n  const users = [\n    { name: 'Alice', age: 25 },\n    { name: 'Bob', age: 30 }\n  ];\n\n  // 数组长度\n  expect(numbers).toHaveLength(5);\n\n  // 包含元素\n  expect(numbers).toContain(3);\n  expect(users).toContainEqual({ name: 'Alice', age: 25 });\n\n  // 包含（使用深度相等）\n  expect(numbers).toContain(3);\n\n  // 数组元素满足条件\n  expect(numbers).toEqual(\n    expect.arrayContaining([1, 2, 3])\n  );\n\n  // 对象数组成员\n  expect(users).toEqual(\n    expect.arrayContaining([\n      expect.objectContaining({ name: 'Alice' })\n    ])\n  );\n});\n",
             "tips": [
@@ -1127,7 +1551,7 @@ export const tracks: Track[] = [
           },
           {
             "key": "object-matchers",
-            "title": "13.3 对象匹配器",
+            "title": "17.3 对象匹配器",
             "description": "测试对象属性、部分匹配和扩展",
             "code": "// 对象匹配器\ntest('object matchers', () => {\n  const user = {\n    id: 1,\n    name: 'Alice',\n    email: 'alice@example.com',\n    age: 25,\n    address: {\n      city: 'Beijing',\n      zip: '100000'\n    }\n  };\n\n  // 对象部分匹配\n  expect(user).toEqual(\n    expect.objectContaining({\n      name: 'Alice',\n      age: 25\n    })\n  );\n\n  // 检查对象键\n  expect(user).toHaveProperty('id');\n  expect(user).toHaveProperty('address.city');\n\n  // 嵌套对象匹配\n  expect(user).toEqual(\n    expect.objectContaining({\n      address: expect.objectContaining({\n        city: 'Beijing'\n      })\n    })\n  );\n});\n",
             "tips": [
@@ -1139,7 +1563,7 @@ export const tracks: Track[] = [
           },
           {
             "key": "combined-matchers",
-            "title": "13.4 组合匹配器",
+            "title": "17.4 组合匹配器",
             "description": "组合使用多个匹配器",
             "code": "// 组合匹配器\ntest('combined matchers', () => {\n  const users = [\n    { id: 1, name: 'Alice', role: 'admin', active: true },\n    { id: 2, name: 'Bob', role: 'user', active: true },\n    { id: 3, name: 'Carol', role: 'user', active: false }\n  ];\n\n  // 数组 + 对象组合\n  expect(users).toEqual(\n    expect.arrayContaining([\n      expect.objectContaining({\n        role: 'admin',\n        active: true\n      })\n    ])\n  );\n\n  // 至少包含一个匹配\n  expect(users).toEqual(\n    expect.arrayContaining([\n      expect.objectContaining({ name: 'Alice' }),\n      expect.objectContaining({ name: 'Bob' })\n    ])\n  );\n});\n",
             "tips": [
@@ -1154,12 +1578,12 @@ export const tracks: Track[] = [
       },
       {
         "key": "timers",
-        "title": "第十四章：Timer 和 Fake Timers",
+        "title": "第十八章：Timer 和 Fake Timers",
         "description": "控制时间、模拟 setTimeout 和 setInterval",
         "lessons": [
           {
             "key": "fake-timers",
-            "title": "14.1 假时钟",
+            "title": "18.1 假时钟",
             "description": "使用 fake timers 控制时间",
             "code": "// fake timers - 假时钟\nbeforeEach(() => {\n  vi.useFakeTimers();\n});\n\nafterEach(() => {\n  vi.useRealTimers();\n});\n\ntest('fake timers basic', () => {\n  const callback = vi.fn();\n\n  setTimeout(callback, 1000);\n\n  // 时间未到，callback 未执行\n  expect(callback).not.toHaveBeenCalled();\n\n  // 快进 1 秒\n  vi.advanceTimersByTime(1000);\n\n  // callback 执行了\n  expect(callback).toHaveBeenCalled();\n});\n",
             "tips": [
@@ -1171,7 +1595,7 @@ export const tracks: Track[] = [
           },
           {
             "key": "setinterval",
-            "title": "14.2 setInterval 测试",
+            "title": "18.2 setInterval 测试",
             "description": "测试定时器循环",
             "code": "// setInterval 测试\nbeforeEach(() => {\n  vi.useFakeTimers();\n});\n\nafterEach(() => {\n  vi.useRealTimers();\n});\n\ntest('setInterval', () => {\n  const fn = vi.fn();\n  let count = 0;\n\n  const id = setInterval(() => {\n    count++;\n    fn();\n  }, 100);\n\n  // 快进 350ms，应该执行 3 次\n  vi.advanceTimersByTime(350);\n\n  expect(count).toBe(3);\n  expect(fn).toHaveBeenCalledTimes(3);\n\n  // 清除定时器\n  clearInterval(id);\n\n  // 再快进 500ms，不应该再执行\n  vi.advanceTimersByTime(500);\n  expect(fn).toHaveBeenCalledTimes(3);\n});\n",
             "tips": [
@@ -1183,7 +1607,7 @@ export const tracks: Track[] = [
           },
           {
             "key": "date-fake",
-            "title": "14.3 Date 对象假时钟",
+            "title": "18.3 Date 对象假时钟",
             "description": "模拟 Date.now() 和 Date 对象",
             "code": "// Date 假时钟\nbeforeEach(() => {\n  vi.useFakeTimers();\n});\n\nafterEach(() => {\n  vi.useRealTimers();\n});\n\ntest('fake Date', () => {\n  const now = new Date('2024-01-01T10:00:00Z');\n  vi.setSystemTime(now);\n\n  expect(Date.now()).toBe(now.getTime());\n  expect(new Date().toISOString()).toBe('2024-01-01T10:00:00.000Z');\n\n  // 快进 1 小时\n  vi.advanceTimersByTime(60 * 60 * 1000);\n\n  expect(Date.now()).toBe(now.getTime() + 60 * 60 * 1000);\n});\n",
             "tips": [
@@ -1198,12 +1622,12 @@ export const tracks: Track[] = [
       },
       {
         "key": "snapshot",
-        "title": "第十五章：Snapshot 测试",
+        "title": "第十九章：Snapshot 测试",
         "description": "快照测试用于 UI 和数据验证",
         "lessons": [
           {
             "key": "snapshot-basic",
-            "title": "15.1 基础快照",
+            "title": "19.1 基础快照",
             "description": "创建和使用快照",
             "code": "// 快照测试\ntest('snapshot basic', () => {\n  const user = {\n    id: 1,\n    name: 'Alice',\n    email: 'alice@example.com',\n    createdAt: new Date('2024-01-01')\n  };\n\n  // 首次运行会创建快照\n  expect(user).toMatchSnapshot();\n});\n\n// 内联快照\ntest('inline snapshot', () => {\n  const user = { name: 'Bob', age: 25 };\n\n  // 快照内容直接内联在断言处\n  expect(user).toMatchInlineSnapshot(`\n    {\n      \"age\": 25,\n      \"name\": \"Bob\",\n    }\n  `);\n});\n",
             "tips": [
@@ -1215,7 +1639,7 @@ export const tracks: Track[] = [
           },
           {
             "key": "snapshot-update",
-            "title": "15.2 更新快照",
+            "title": "19.2 更新快照",
             "description": "如何管理和更新快照",
             "code": "// 更新快照\n// 运行测试时添加 -u 或 --update 参数\n// vitest run -u\n\n// 在测试中更新单个快照\ntest('update specific snapshot', () => {\n  const data = { version: '2.0.0', features: ['a', 'b'] };\n\n  // 强制更新这个快照\n  expect(data).toMatchSnapshot({\n    version: '2.0.0',\n    features: ['a', 'b']\n  });\n});\n",
             "tips": [
@@ -1230,12 +1654,12 @@ export const tracks: Track[] = [
       },
       {
         "key": "advanced",
-        "title": "第十六章：高级测试技巧",
+        "title": "第二十章：高级测试技巧",
         "description": "测试配置、重复测试和自定义匹配器",
         "lessons": [
           {
             "key": "test-each",
-            "title": "16.1 参数化测试",
+            "title": "20.1 参数化测试",
             "description": "使用 test.each 运行多次相似测试",
             "code": "// 参数化测试\ndescribe('test.each', () => {\n  // 数组参数\n  test.each([\n    [1, 1, 2],\n    [2, 3, 5],\n    [0, 0, 0]\n  ])('add(%i, %i) should return %i', (a, b, expected) => {\n    expect(a + b).toBe(expected);\n  });\n\n  // 对象参数\n  test.each([\n    { a: 1, b: 2, expected: 3 },\n    { a: 0, b: 0, expected: 0 },\n    { a: -1, b: 1, expected: 0 }\n  ])('add object: $a + $b = $expected', ({ a, b, expected }) => {\n    expect(a + b).toBe(expected);\n  });\n});\n",
             "tips": [
@@ -1247,7 +1671,7 @@ export const tracks: Track[] = [
           },
           {
             "key": "custom-matchers",
-            "title": "16.2 自定义匹配器",
+            "title": "20.2 自定义匹配器",
             "description": "创建可重用的自定义断言",
             "code": "// 自定义匹配器（通过 expect.extend）\nexpect.extend({\n  toBeDivisibleBy(received, divisor) {\n    const pass = received % divisor === 0;\n    return {\n      pass,\n      message: () =>\n        pass\n          ? `${received} is divisible by ${divisor}`\n          : `${received} is not divisible by ${divisor}`\n    };\n  }\n});\n\ntest('custom matchers', () => {\n  expect(10).toBeDivisibleBy(5);\n  expect(10).not.toBeDivisibleBy(3);\n});\n",
             "tips": [
@@ -1259,7 +1683,7 @@ export const tracks: Track[] = [
           },
           {
             "key": "setup-teardown",
-            "title": "16.3 测试配置和隔离",
+            "title": "20.3 测试配置和隔离",
             "description": "全局设置和测试隔离策略",
             "code": "// 测试配置和隔离\nlet globalState;\n\ndescribe('isolated tests', () => {\n  // 每个测试前重置状态\n  beforeEach(() => {\n    // 重置全局状态\n    globalState = { count: 0 };\n  });\n\n  test('test 1', () => {\n    globalState.count++;\n    expect(globalState.count).toBe(1);\n  });\n\n  test('test 2 - isolated', () => {\n    // 因为 beforeEach 重置，所以是 0\n    expect(globalState.count).toBe(0);\n    globalState.count = 100;\n    expect(globalState.count).toBe(100);\n  });\n});\n",
             "tips": [
@@ -1274,12 +1698,12 @@ export const tracks: Track[] = [
       },
       {
         "key": "coverage-advanced",
-        "title": "第十七章：覆盖率与高级技巧",
+        "title": "第二十一章：覆盖率与高级技巧",
         "description": "掌握测试覆盖率、标签筛选、并发/重试、测试组织与 mock 进阶",
         "lessons": [
           {
             "key": "coverage-basics",
-            "title": "17.1 测试覆盖率",
+            "title": "21.1 测试覆盖率",
             "description": "运行测试后查看右下角「覆盖率（整体）」面板，了解哪些代码被测试覆盖。实现 isLeapYear 让所有断言通过。",
             "code": "// 运行后查看右下角「覆盖率（整体）」面板\nfunction isLeapYear(year: number): boolean {\n  // TODO: 实现闰年判断\n  // 规则：能被 4 整除但不能被 100 整除，或能被 400 整除\n  return false;\n}\n\ntest('闰年判断', () => {\n  expect(isLeapYear(2000)).toBe(true);\n  expect(isLeapYear(1900)).toBe(false);\n  expect(isLeapYear(2024)).toBe(true);\n  expect(isLeapYear(2023)).toBe(false);\n});\n",
             "tips": [
@@ -1290,7 +1714,7 @@ export const tracks: Track[] = [
           },
           {
             "key": "test-tags",
-            "title": "17.2 测试标签与筛选",
+            "title": "21.2 测试标签与筛选",
             "description": "用 test.skip / test.only / test.todo 控制运行范围；命令行可用 --testNamePattern 按名称筛选。",
             "code": "test('正常用例', () => {\n  expect(1 + 1).toBe(2);\n});\n\n// 跳过该用例（不计入失败）\ntest.skip('暂时跳过', () => {\n  expect(1).toBe(2);\n});\n\n// 标记待补，不运行但显示在报告中\ntest.todo('补充边界情况测试');\n\ntest.only('只运行我（其余被忽略）', () => {\n  expect('vitest'.length).toBe(6);\n});\n",
             "tips": [
@@ -1301,7 +1725,7 @@ export const tracks: Track[] = [
           },
           {
             "key": "concurrent",
-            "title": "17.3 并发测试",
+            "title": "21.3 并发测试",
             "description": "test.concurrent 让用例并行执行，加速 IO/异步密集型测试。用例之间必须互相独立。",
             "code": "function delay(ms: number) {\n  return new Promise((resolve) => setTimeout(resolve, ms));\n}\n\ntest.concurrent('任务 A', async () => {\n  await delay(20);\n  expect(1 + 1).toBe(2);\n});\n\ntest.concurrent('任务 B', async () => {\n  await delay(20);\n  expect('ab'.length).toBe(2);\n});\n\ntest.concurrent('任务 C', async () => {\n  await delay(20);\n  expect([1, 2, 3]).toHaveLength(3);\n});\n",
             "tips": [
@@ -1312,7 +1736,7 @@ export const tracks: Track[] = [
           },
           {
             "key": "retry-flaky",
-            "title": "17.4 重试不稳定测试",
+            "title": "21.4 重试不稳定测试",
             "description": "test(name, { retry: n }, fn) 在偶发失败时自动重试，适合对抗 flaky（不稳定）用例。",
             "code": "test('偶发失败，自动重试', { retry: 3 }, () => {\n  // 模拟一个约 50% 概率失败的不稳定断言\n  if (Math.random() > 0.5) {\n    throw new Error('网络抖动');\n  }\n  expect(true).toBe(true);\n});\n\ntest('稳定用例', () => {\n  expect(Math.max(1, 2, 3)).toBe(3);\n});\n",
             "tips": [
@@ -1323,7 +1747,7 @@ export const tracks: Track[] = [
           },
           {
             "key": "organization",
-            "title": "17.5 测试组织与钩子",
+            "title": "21.5 测试组织与钩子",
             "description": "用嵌套 describe 与 beforeEach/afterEach 组织用例，让结构清晰、状态可控。",
             "code": "describe('购物车', () => {\n  let cart: string[];\n\n  beforeEach(() => {\n    cart = [];\n  });\n\n  afterEach(() => {\n    cart = [];\n  });\n\n  describe('添加商品', () => {\n    test('添加后长度为 1', () => {\n      cart.push('apple');\n      expect(cart).toHaveLength(1);\n    });\n\n    test('可添加多个', () => {\n      cart.push('apple', 'banana');\n      expect(cart).toHaveLength(2);\n    });\n  });\n\n  describe('清空', () => {\n    test('重置后为空', () => {\n      cart.push('apple');\n      cart = [];\n      expect(cart).toHaveLength(0);\n    });\n  });\n});\n",
             "tips": [
@@ -1334,7 +1758,7 @@ export const tracks: Track[] = [
           },
           {
             "key": "mock-advanced",
-            "title": "17.6 mock 进阶：依次返回与时间控制",
+            "title": "21.6 mock 进阶：依次返回与时间控制",
             "description": "mockImplementationOnce 让 mock 每次调用返回不同值；useFakeTimers/useRealTimers 控制时间流逝。",
             "code": "import { vi } from 'vitest';\n\ntest('依次返回不同值', () => {\n  const fn = vi.fn();\n  fn.mockImplementationOnce(() => 1)\n    .mockImplementationOnce(() => 2)\n    .mockImplementationOnce(() => 3);\n\n  expect(fn()).toBe(1);\n  expect(fn()).toBe(2);\n  expect(fn()).toBe(3);\n});\n\ntest('控制时间流逝', () => {\n  vi.useFakeTimers();\n  const start = Date.now();\n  vi.advanceTimersByTime(1500);\n  expect(Date.now() - start).toBe(1500);\n  vi.useRealTimers(); // 用完恢复真实时间\n});\n",
             "tips": [
@@ -1345,7 +1769,7 @@ export const tracks: Track[] = [
           },
           {
             "key": "benchmark",
-            "title": "17.7 性能基准测试",
+            "title": "21.7 性能基准测试",
             "description": "用 bench() 测量函数耗时。开启基准模式后，vitest 以基准方式运行并报告均值与吞吐量。",
             "benchmark": true,
             "code": "import { bench, describe } from 'vitest';\n\nfunction sum(n: number) {\n  let s = 0;\n  for (let i = 0; i < n; i++) s += i;\n  return s;\n}\n\ndescribe('sum 性能', () => {\n  bench('累加 1000', () => {\n    sum(1000);\n  });\n\n  bench('累加 100000', () => {\n    sum(100000);\n  });\n});\n",
@@ -1360,12 +1784,12 @@ export const tracks: Track[] = [
       },
       {
         "key": "test-doubles",
-        "title": "第十八章：测试替身",
+        "title": "第二十二章：测试替身",
         "description": "学习 Dummy、Stub、Spy、Fake 四种测试替身",
         "lessons": [
           {
             "key": "dummy",
-            "title": "18.1 Dummy（虚设对象）",
+            "title": "22.1 Dummy（虚设对象）",
             "description": "只作为参数填充物，不使用其值",
             "code": "// Dummy - 虚设对象\n// 只作为参数传递，不关心其实际内容\n\nfunction sendEmail(to, subject, user) {\n  console.log('Sending email to ' + user.email);\n}\n\n// Dummy 使用示例\ntest('sendEmail with dummy', () => {\n  const message = {\n    to: 'test@example.com',\n    subject: 'Welcome',\n    body: 'Hello!'\n  };\n\n  // user 对象只是占位，不使用其属性\n  const dummyUser = {};\n\n  // 不会报错，因为不关心 user 的内容\n  sendEmail(message.to, message.subject, dummyUser);\n});\n\ntest('dummy as placeholder', () => {\n  // Dummy 只填充参数，不使用\n  function greet(name, config) {\n    return 'Hello, ' + name;\n  }\n\n  const dummyConfig = {};\n  expect(greet('World', dummyConfig)).toBe('Hello, World');\n});\n",
             "tips": [
@@ -1377,7 +1801,7 @@ export const tracks: Track[] = [
           },
           {
             "key": "stub",
-            "title": "18.2 Stub（存根）",
+            "title": "22.2 Stub（存根）",
             "description": "提供固定返回值，替代真实依赖",
             "code": "// Stub - 存根\n// 提供预设的返回值，替代真实依赖\n\n// 数据库模块\nconst db = {\n  getUserEmail: vi.fn().mockReturnValue('test@example.com')\n};\n\nfunction sendWelcomeEmail(userId) {\n  const email = db.getUserEmail(userId);\n  return 'Welcome email sent to: ' + email;\n}\n\ntest('Stub returns fixed value', () => {\n  const result = sendWelcomeEmail(1);\n\n  expect(result).toBe('Welcome email sent to: test@example.com');\n  expect(db.getUserEmail).toHaveBeenCalledWith(1);\n});\n",
             "tips": [
@@ -1389,7 +1813,7 @@ export const tracks: Track[] = [
           },
           {
             "key": "spy",
-            "title": "18.3 Spy（监视器）",
+            "title": "22.3 Spy（监视器）",
             "description": "监控函数调用，不改变原行为",
             "code": "// Spy - 监视器\n// 监控函数是否被调用，保留原实现\n\nconst calculator = {\n  add: (a, b) => a + b,\n  multiply: (a, b) => a * b\n};\n\ntest('spy on method', () => {\n  // 用 spyOn 监控方法\n  const spy = vi.spyOn(calculator, 'add');\n\n  // 调用原方法\n  const result = calculator.add(2, 3);\n\n  // 验证被调用\n  expect(spy).toHaveBeenCalled();\n  expect(spy).toHaveBeenCalledWith(2, 3);\n\n  // 结果仍然是原始值\n  expect(result).toBe(5);\n\n  // 可以修改实现\n  spy.mockReturnValue(100);\n  expect(calculator.add(1, 1)).toBe(100);\n\n  // 恢复原实现\n  spy.mockRestore();\n  expect(calculator.add(2, 3)).toBe(5);\n});\n",
             "tips": [
@@ -1401,7 +1825,7 @@ export const tracks: Track[] = [
           },
           {
             "key": "fake",
-            "title": "18.4 Fake（伪对象）",
+            "title": "22.4 Fake（伪对象）",
             "description": "有简化实现的真实对象",
             "code": "// Fake - 伪对象\n// 有简化实现的真实对象，用于需要状态或复杂交互的场景\n\n// 真实的 Socket 连接（需要 TCP 服务器）\nclass RealSocket {\n  connect() { /* 连接逻辑 */ }\n  send(data) { /* 发送逻辑 */ }\n  on(event, callback) { /* 监听逻辑 */ }\n}\n\n// Fake Socket（测试用，有完整实现但不连接真实服务器）\nclass FakeSocket {\n  constructor() {\n    this.listeners = new Map();\n    this.messages = [];\n  }\n\n  connect() {\n    console.log('Fake: connected');\n  }\n\n  send(data) {\n    this.messages.push(data);\n  }\n\n  on(event, callback) {\n    if (!this.listeners.has(event)) {\n      this.listeners.set(event, []);\n    }\n    this.listeners.get(event).push(callback);\n  }\n\n  // 测试用的辅助方法\n  trigger(event, data) {\n    const callbacks = this.listeners.get(event) || [];\n    callbacks.forEach(cb => cb(data));\n  }\n\n  getMessages() {\n    return this.messages;\n  }\n}\n\ntest('FakeSocket for testing', () => {\n  const socket = new FakeSocket();\n  const receivedMessages = [];\n\n  socket.on('message', (data) => {\n    receivedMessages.push(data);\n  });\n\n  // 模拟接收消息\n  socket.trigger('message', 'Hello from server');\n  socket.trigger('message', 'Another message');\n\n  expect(receivedMessages).toEqual(['Hello from server', 'Another message']);\n  expect(socket.getMessages()).toEqual([]);\n});\n",
             "tips": [
@@ -1413,7 +1837,7 @@ export const tracks: Track[] = [
           },
           {
             "key": "test-doubles-summary",
-            "title": "18.5 测试替身对比",
+            "title": "22.5 测试替身对比",
             "description": "四种测试替身的适用场景总结",
             "code": "// 四种测试替身对比\n\n// 1. Dummy - 只作为参数\nconst dummyUser = {};\n\n// 2. Stub - 提供固定返回值\nconst stubFn = vi.fn(() => 'fixed value');\n\n// 3. Spy - 监控调用，保留原行为\nconst obj = {\n  method: () => 'original'\n};\n\n// 4. Fake - 有简化实现的真实对象\nclass FakeDB {\n  constructor() {\n    this.data = new Map();\n  }\n\n  save(key, value) {\n    this.data.set(key, value);\n  }\n  get(key) {\n    return this.data.get(key);\n  }\n}\n\ntest('test doubles summary', () => {\n  // Stub：返回固定值\n  expect(stubFn()).toBe('fixed value');\n\n  // Spy：监控调用，保留原行为\n  const spy = vi.spyOn(obj, 'method');\n  expect(obj.method()).toBe('original');\n  expect(spy).toHaveBeenCalled();\n  spy.mockRestore();\n\n  // Fake：有状态的简化实现\n  const db = new FakeDB();\n  db.save('k', 'v');\n  expect(db.get('k')).toBe('v');\n\n  // Dummy：只是占位参数，不关心内容\n  expect(dummyUser).toBeDefined();\n});\n\n// 选择原则\n// - 只关心是否调用：Spy\n// - 需要固定返回值：Stub\n// - 需要状态或复杂交互：Fake\n// - 只是填充参数：Dummy\n",
             "tips": [
@@ -1429,12 +1853,12 @@ export const tracks: Track[] = [
       },
       {
         "key": "fixture",
-        "title": "第十九章：测试数据构建",
+        "title": "第二十三章：测试数据构建",
         "description": "学习如何构建可重用的测试数据",
         "lessons": [
           {
             "key": "implicit-inline",
-            "title": "19.1 隐式 vs 内联 Fixture",
+            "title": "23.1 隐式 vs 内联 Fixture",
             "description": "对比硬编码和内联数据的方式",
             "code": "// 隐式 Fixture - 硬编码数据\n// 问题：数据分散，难以维护\ndescribe('Bad Fixture Examples', () => {\n  it('test 1', () => {\n    const user = { name: 'Alice', age: 25, email: 'alice@test.com' };\n    // 使用 user...\n  });\n\n  it('test 2', () => {\n    const user = { name: 'Bob', age: 30, email: 'bob@test.com' };\n    // 使用 user...\n  });\n\n  // 问题：每个测试都定义一遍，数据不一致风险\n});\n\n// 内联 Fixture - 每个测试单独创建\ndescribe('Inline Fixture', () => {\n  it('adds active todo', () => {\n    const todo = {\n      title: 'Test todo',\n      content: 'Test content',\n      state: 'active'  // 每次都写一遍\n    };\n    // 使用 todo...\n  });\n\n  it('adds completed todo', () => {\n    const todo = {\n      title: 'Done todo',\n      content: 'Done content',\n      state: 'completed'  // 重复代码\n    };\n    // 使用 todo...\n  });\n});\n",
             "tips": [
@@ -1446,7 +1870,7 @@ export const tracks: Track[] = [
           },
           {
             "key": "factory-function",
-            "title": "19.2 工厂函数",
+            "title": "23.2 工厂函数",
             "description": "使用工厂函数创建可配置的测试数据",
             "code": "// 工厂函数 - 封装数据创建逻辑\n\n// 简单工厂函数\nfunction createUser(name) {\n  return {\n    id: Date.now(),\n    name,\n    email: name.toLowerCase() + '@example.com',\n    role: 'user'\n  };\n}\n\n// 带参数的工厂函数\nfunction createUserWithRole(name, role) {\n  return {\n    id: Date.now(),\n    name,\n    email: name.toLowerCase() + '@example.com',\n    role\n  };\n}\n\ndescribe('Factory Function Pattern', () => {\n  test('creates user with defaults', () => {\n    const user = createUser('Alice');\n\n    expect(user.name).toBe('Alice');\n    expect(user.email).toBe('alice@example.com');\n    expect(user.role).toBe('user');\n  });\n\n  test('creates user with custom role', () => {\n    const admin = createUserWithRole('Bob', 'admin');\n    const guest = createUserWithRole('Carol', 'guest');\n\n    expect(admin.role).toBe('admin');\n    expect(guest.role).toBe('guest');\n  });\n});\n",
             "tips": [
@@ -1458,7 +1882,7 @@ export const tracks: Track[] = [
           },
           {
             "key": "factory-sequence",
-            "title": "19.3 序列工厂函数",
+            "title": "23.3 序列工厂函数",
             "description": "创建具有唯一标识的测试数据",
             "code": "// 序列工厂 - 自动生成唯一 ID\n\nlet userIdCounter = 0;\nlet emailCounter = 0;\n\nfunction createTestUser(overrides) {\n  const id = ++userIdCounter;\n  return {\n    id,\n    name: 'User' + id,\n    email: 'user' + (++emailCounter) + '@test.com',\n    role: 'user',\n    ...overrides\n  };\n}\n\ndescribe('Sequence Factory', () => {\n  beforeEach(() => {\n    userIdCounter = 0;\n    emailCounter = 0;\n  });\n\n  test('generates unique ids', () => {\n    const user1 = createTestUser();\n    const user2 = createTestUser();\n    const user3 = createTestUser();\n\n    expect(user1.id).toBe(1);\n    expect(user2.id).toBe(2);\n    expect(user3.id).toBe(3);\n  });\n\n  test('generates unique emails', () => {\n    const user1 = createTestUser();\n    const user2 = createTestUser();\n\n    expect(user1.email).toBe('user1@test.com');\n    expect(user2.email).toBe('user2@test.com');\n  });\n});\n",
             "tips": [
@@ -1473,12 +1897,12 @@ export const tracks: Track[] = [
       },
       {
         "key": "vitest-vs-jest",
-        "title": "第二十章：Vitest 与 Jest 对比",
+        "title": "第二十四章：Vitest 与 Jest 对比",
         "description": "了解 Vitest 与 Jest 的异同",
         "lessons": [
           {
             "key": "syntax-comparison",
-            "title": "20.1 语法对比",
+            "title": "24.1 语法对比",
             "description": "Vitest 和 Jest 语法的相似之处",
             "code": "// Vitest 和 Jest 语法几乎完全一致\n// 以下代码在两者中都正常工作\n\n// 基本测试\ntest('basic test', () => {\n  expect(1 + 1).toBe(2);\n});\n\n// 使用 describe 分组\ndescribe('Math', () => {\n  it('adds numbers', () => {\n    expect(1 + 2).toBe(3);\n  });\n});\n\n// 生命周期钩子\nbeforeEach(() => {\n  // 初始化\n});\n\nafterEach(() => {\n  // 清理\n});\n\n// 常用匹配器语法一致，实际使用时需写在 test 内并先定义变量：\n// expect(value).toBe(expected);\n// expect(value).toEqual(expected);\n// expect(value).toContain(item);\n// expect(value).toThrow();\n",
             "tips": [
@@ -1490,7 +1914,7 @@ export const tracks: Track[] = [
           },
           {
             "key": "migration-guide",
-            "title": "20.2 Jest 迁移到 Vitest",
+            "title": "24.2 Jest 迁移到 Vitest",
             "description": "从 Jest 迁移到 Vitest 的指南",
             "code": "// Jest 到 Vitest 迁移检查清单\n\n// 1. Mock 函数\n// Jest: jest.fn()  ->  Vitest: vi.fn()\n// Jest: jest.spyOn() ->  Vitest: vi.spyOn()\n\n// Vitest 写法\nconst mockFn = vi.fn();\n\n// 2. Mock 模块\n// Jest: jest.mock()  ->  Vitest: vi.mock()\n\n// 3. 恢复 Mock\n// Jest: jest.restoreAllMocks()  ->  Vitest: vi.restoreAllMocks()\n\n// 4. 定时器\n// Jest: jest.useFakeTimers()  ->  Vitest: vi.useFakeTimers()\n// Jest: jest.runAllTimers()  ->  Vitest: vi.runAllTimers()\n\ntest('vitest 版 mock API', () => {\n  mockFn('a');\n  expect(mockFn).toHaveBeenCalledWith('a');\n\n  const spy = vi.spyOn({ greet: () => 'hi' }, 'greet');\n  expect(spy).not.toHaveBeenCalled();\n  spy.mockRestore();\n});\n",
             "extraFiles": {
@@ -1505,7 +1929,7 @@ export const tracks: Track[] = [
           },
           {
             "key": "why-vitest",
-            "title": "20.3 为什么选择 Vitest",
+            "title": "24.3 为什么选择 Vitest",
             "description": "Vitest 的优势和使用场景",
             "code": "// Vitest 的优势\n\n/*\n1. 极速启动\n   - 基于 Vite，按需编译\n   - 冷启动比 Jest 快 10-20 倍\n\n2. 优秀的开发体验\n   - 热模块替换 (HMR)\n   - 文件监视模式，开箱即用\n\n3. 原生 TypeScript 支持\n   - 无需额外配置\n   - 类型检查自动完成\n\n4. 兼容 Jest API\n   - 迁移成本低\n   - 社区资源丰富\n\n5. 与 Vite 生态集成\n   - 统一的配置体系\n   - 共享插件系统\n*/\n\n// 使用场景\ndescribe('When to Use Vitest', () => {\n  test('Vite 项目首选', () => {\n    // Vite 项目直接使用 Vitest\n    expect(true).toBe(true);\n  });\n\n  test('需要快速反馈的 TDD', () => {\n    // Vitest 的 watch 模式更快\n    expect(true).toBe(true);\n  });\n\n  test('TypeScript 项目', () => {\n    // 原生支持，无需额外配置\n    expect(true).toBe(true);\n  });\n});\n",
             "tips": [
@@ -1520,12 +1944,12 @@ export const tracks: Track[] = [
       },
       {
         "key": "test-strategy",
-        "title": "第二十一章：测试策略",
+        "title": "第二十五章：测试策略",
         "description": "状态验证、行为验证与测试风格",
         "lessons": [
           {
             "key": "state-vs-behavior",
-            "title": "21.1 状态验证 vs 行为验证",
+            "title": "25.1 状态验证 vs 行为验证",
             "description": "两种验证方式的选择",
             "code": "// 状态验证 - 检查对象的最终状态\nclass Counter {\n  constructor() {\n    this.count = 0;\n  }\n\n  increment() {\n    this.count++;\n  }\n\n  getCount() {\n    return this.count;\n  }\n}\n\ntest('state verification', () => {\n  const counter = new Counter();\n\n  counter.increment();\n  counter.increment();\n\n  // 验证最终状态\n  expect(counter.getCount()).toBe(2);\n});\n\n// 行为验证 - 检查方法是否被调用\nclass Service {\n  constructor(notifier) {\n    this.notifier = notifier;\n  }\n\n  notify(message) {\n    this.notifier.send(message);\n  }\n}\n\ntest('behavior verification', () => {\n  const notifier = { send: vi.fn() };\n  const service = new Service(notifier);\n\n  service.notify('hello');\n\n  // 验证行为（方法调用）\n  expect(notifier.send).toHaveBeenCalledWith('hello');\n});\n",
             "tips": [
@@ -1537,7 +1961,7 @@ export const tracks: Track[] = [
           },
           {
             "key": "solitary-sociable",
-            "title": "21.2 独居测试 vs 群居测试",
+            "title": "25.2 独居测试 vs 群居测试",
             "description": "Mock 所有依赖 vs 使用真实依赖",
             "code": "// ===== 待测试的业务类 =====\nclass RealInventoryService {\n  checkStock(productId) {\n    return productId > 0;\n  }\n}\n\nclass RealEmailService {\n  sendEmail(to, subject) {\n    return true;\n  }\n}\n\nclass OrderProcessor {\n  constructor(inventory, email) {\n    this.inventory = inventory;\n    this.email = email;\n    this.lastOrder = null;\n  }\n\n  processOrder(productId, quantity, email) {\n    if (!this.inventory.checkStock(productId)) {\n      throw new Error('Out of stock');\n    }\n    this.email.sendEmail(email, 'Order confirmed');\n    this.lastOrder = { productId, quantity };\n    return this.lastOrder;\n  }\n\n  getLastOrder() {\n    return this.lastOrder;\n  }\n}\n\n// 独居测试 (Solitary) - Mock 所有依赖\ndescribe('Solitary Testing', () => {\n  test('processes order with mocks', () => {\n    // Mock 所有依赖\n    const emailService = { sendEmail: vi.fn() };\n    const inventoryService = { checkStock: vi.fn().mockReturnValue(true) };\n\n    // 使用 Mock 的服务\n    const processor = new OrderProcessor(inventoryService, emailService);\n\n    processor.processOrder(1, 2, 'test@example.com');\n\n    // 验证行为\n    expect(emailService.sendEmail).toHaveBeenCalled();\n    expect(inventoryService.checkStock).toHaveBeenCalledWith(1);\n  });\n});\n\n// 群居测试 (Sociable) - 使用真实依赖\ndescribe('Sociable Testing', () => {\n  test('processes order with real services', () => {\n    // 使用真实服务（无外部 I/O，运行快）\n    const emailService = new RealEmailService();\n    const inventoryService = new RealInventoryService();\n\n    const processor = new OrderProcessor(inventoryService, emailService);\n\n    processor.processOrder(1, 2, 'test@example.com');\n\n    // 验证最终结果\n    expect(processor.getLastOrder()).toBeDefined();\n    expect(processor.getLastOrder().productId).toBe(1);\n  });\n});\n",
             "tips": [
@@ -1549,7 +1973,7 @@ export const tracks: Track[] = [
           },
           {
             "key": "what-not-to-test",
-            "title": "21.3 不需要测试的代码",
+            "title": "25.3 不需要测试的代码",
             "description": "识别不需要测试的代码",
             "code": "// 不需要测试的代码类型\n\n// 1. 简单的 Getter/Setter\nclass User {\n  constructor(name) {\n    this._name = name;\n  }\n\n  // 只是转发，没有逻辑\n  get name() { return this._name; }\n  set name(value) { this._name = value; }\n}\n\n// 2. 第三方库的简单包装\n// 如果只是转发调用，不测试\n// function isEqual(a, b) {\n//   return _.isEqual(a, b);  // 测试 lodash 还是 isEqual？\n// }\n\n// 3. 明显不重要的代码\nfunction log(message) {\n  console.log(message);  // console 测试没有意义\n}\n\n// 4. 已经被其他测试覆盖\n// 单元测试 + 集成测试覆盖同一功能\n\n// 有实际逻辑的代码才需要测试\nfunction isAdult(age) {\n  return age >= 18;\n}\n\ntest('只测试有逻辑的代码', () => {\n  expect(isAdult(18)).toBe(true);\n  expect(isAdult(17)).toBe(false);\n});\n",
             "tips": [
@@ -1565,12 +1989,12 @@ export const tracks: Track[] = [
       },
       {
         "key": "tdd-practice",
-        "title": "第二十二章：TDD 实战演练",
+        "title": "第二十六章：TDD 实战演练",
         "description": "红—绿—重构：先看会失败的测试，再写实现让它通过，并用隐藏校验验证你是否真的掌握",
         "lessons": [
           {
             "key": "tdd-fizzbuzz",
-            "title": "22.1 TDD：实现 FizzBuzz",
+            "title": "26.1 TDD：实现 FizzBuzz",
             "description": "经典 TDD 练习。先阅读下方给定的测试用例，然后在编辑器中实现 fizzBuzz，让它全部通过。",
             "code": "// TDD 练习：实现 fizzBuzz\n// 规则：\n// - 能同时被 3 和 5 整除 -> 'FizzBuzz'\n// - 能被 3 整除        -> 'Fizz'\n// - 能被 5 整除        -> 'Buzz'\n// - 否则返回数字本身（字符串形式）\nexport function fizzBuzz(n: number): string {\n  // TODO: 实现你的逻辑\n  return String(n);\n}\n",
             "grader": "import { fizzBuzz } from './lesson';\n\ndescribe('fizzBuzz', () => {\n  test('非 3/5 倍数返回数字本身', () => {\n    expect(fizzBuzz(1)).toBe('1');\n    expect(fizzBuzz(2)).toBe('2');\n    expect(fizzBuzz(4)).toBe('4');\n  });\n\n  test('3 的倍数返回 Fizz', () => {\n    expect(fizzBuzz(3)).toBe('Fizz');\n    expect(fizzBuzz(6)).toBe('Fizz');\n  });\n\n  test('5 的倍数返回 Buzz', () => {\n    expect(fizzBuzz(5)).toBe('Buzz');\n    expect(fizzBuzz(10)).toBe('Buzz');\n  });\n\n  test('15 的倍数返回 FizzBuzz', () => {\n    expect(fizzBuzz(15)).toBe('FizzBuzz');\n    expect(fizzBuzz(30)).toBe('FizzBuzz');\n  });\n});\n",
@@ -1604,7 +2028,7 @@ export const tracks: Track[] = [
           },
           {
             "key": "tdd-anagram",
-            "title": "22.2 TDD：判断变位词",
+            "title": "26.2 TDD：判断变位词",
             "description": "实现 isAnagram(a, b)：判断两个字符串是否为变位词（组成字母与数量相同、顺序可不同）。忽略大小写与空格。",
             "code": "// TDD 练习：实现 isAnagram\n// 判断两个字符串是否为变位词（组成字母相同、数量相同，顺序可不同）\n// 忽略大小写，忽略空格\nexport function isAnagram(a: string, b: string): boolean {\n  // TODO: 实现你的逻辑\n  return false;\n}\n",
             "grader": "import { isAnagram } from './lesson';\n\ndescribe('isAnagram', () => {\n  test('是变位词', () => {\n    expect(isAnagram('listen', 'silent')).toBe(true);\n    expect(isAnagram('rail safety', 'fairy tales')).toBe(true);\n  });\n\n  test('不是变位词', () => {\n    expect(isAnagram('hello', 'world')).toBe(false);\n    expect(isAnagram('a', 'aa')).toBe(false);\n  });\n\n  test('忽略大小写与空格', () => {\n    expect(isAnagram('Tom Marvolo Riddle', 'I am Lord Voldemort')).toBe(true);\n  });\n});\n",
@@ -1628,7 +2052,7 @@ export const tracks: Track[] = [
           },
           {
             "key": "tdd-leapyear",
-            "title": "22.3 TDD：判断闰年",
+            "title": "26.3 TDD：判断闰年",
             "description": "实现 isLeapYear(year)：闰年规则——能被 400 整除，或能被 4 整除但不能被 100 整除。",
             "code": "// TDD 练习：实现 isLeapYear\n// 闰年规则：\n// - 能被 400 整除           -> true\n// - 能被 100 整除（但非400） -> false\n// - 能被 4 整除              -> true\n// - 其他                     -> false\nexport function isLeapYear(year: number): boolean {\n  // TODO: 实现你的逻辑\n  return false;\n}\n",
             "grader": "import { isLeapYear } from './lesson';\n\ndescribe('isLeapYear', () => {\n  test('能被 400 整除是闰年', () => {\n    expect(isLeapYear(2000)).toBe(true);\n    expect(isLeapYear(1600)).toBe(true);\n  });\n\n  test('能被 100 但不能被 400 整除不是闰年', () => {\n    expect(isLeapYear(1900)).toBe(false);\n    expect(isLeapYear(2100)).toBe(false);\n  });\n\n  test('能被 4 整除但不能被 100 整除是闰年', () => {\n    expect(isLeapYear(2024)).toBe(true);\n    expect(isLeapYear(2020)).toBe(true);\n  });\n\n  test('不能被 4 整除不是闰年', () => {\n    expect(isLeapYear(2023)).toBe(false);\n    expect(isLeapYear(2021)).toBe(false);\n  });\n});\n",
@@ -1652,7 +2076,7 @@ export const tracks: Track[] = [
           },
           {
             "key": "tdd-palindrome",
-            "title": "22.4 TDD：判断回文",
+            "title": "26.4 TDD：判断回文",
             "description": "实现 isPalindrome(s)：判断字符串是否为回文（正读反读一致），忽略大小写与非字母数字字符。",
             "code": "// TDD 练习：实现 isPalindrome\n// 判断字符串是否为回文（正读反读一致）\n// 忽略大小写，忽略非字母数字字符\nexport function isPalindrome(s: string): boolean {\n  // TODO: 实现你的逻辑\n  return false;\n}\n",
             "grader": "import { isPalindrome } from './lesson';\n\ndescribe('isPalindrome', () => {\n  test('是回文', () => {\n    expect(isPalindrome('level')).toBe(true);\n    expect(isPalindrome('racecar')).toBe(true);\n    expect(isPalindrome('A man a plan a canal Panama')).toBe(true);\n  });\n\n  test('不是回文', () => {\n    expect(isPalindrome('hello')).toBe(false);\n    expect(isPalindrome('abc')).toBe(false);\n  });\n\n  test('忽略大小写与符号', () => {\n    expect(isPalindrome('Noon')).toBe(true);\n    expect(isPalindrome('Able was I ere I saw Elba')).toBe(true);\n  });\n});\n",
@@ -1676,7 +2100,7 @@ export const tracks: Track[] = [
           },
           {
             "key": "tdd-caesar",
-            "title": "22.5 TDD：凯撒密码",
+            "title": "26.5 TDD：凯撒密码",
             "description": "实现 caesarCipher(str, shift)：把英文字母向前平移 shift 位。只平移字母、保留大小写、非字母字符原样保留；平移越过 z 回到 a；shift 可为负数。",
             "code": "// TDD 练习：实现 caesarCipher\n// 凯撒密码：把英文字母向前平移 shift 位\n// 规则：只平移字母，保留大小写；非字母字符原样保留；\n//       平移超过 z 回到 a；shift 可为负数（反向平移）\nexport function caesarCipher(str: string, shift: number): string {\n  // TODO: 实现你的逻辑\n  return str;\n}\n",
             "grader": "import { caesarCipher } from './lesson';\n\ndescribe('caesarCipher', () => {\n  test('向后平移', () => {\n    expect(caesarCipher('abc', 1)).toBe('bcd');\n    expect(caesarCipher('xyz', 1)).toBe('yza');\n  });\n\n  test('保留大小写', () => {\n    expect(caesarCipher('ABC', 1)).toBe('BCD');\n    expect(caesarCipher('AbC', 2)).toBe('CdE');\n  });\n\n  test('非字母字符原样保留', () => {\n    expect(caesarCipher('a b!', 1)).toBe('b c!');\n    expect(caesarCipher('Hello, World!', 3)).toBe('Khoor, Zruog!');\n  });\n\n  test('负数 shift 反向平移', () => {\n    expect(caesarCipher('bcd', -1)).toBe('abc');\n  });\n});\n",
@@ -1703,12 +2127,12 @@ export const tracks: Track[] = [
       },
       {
         "key": "react-testing",
-        "title": "第二十三章：React 组件测试（jsdom）",
+        "title": "第二十七章：React 组件测试（jsdom）",
         "description": "在 jsdom 环境中用 @testing-library/react 测试 React 组件：渲染、交互与受控输入。课时已给定测试，请你实现组件让它通过。",
         "lessons": [
           {
             "key": "rt-greeting",
-            "title": "23.1 渲染组件",
+            "title": "27.1 渲染组件",
             "description": "实现 Greeting 组件：接收 name 属性，渲染 <h1>Hello, {name}!</h1>。用 render + getByText 验证。",
             "environment": "jsdom",
             "code": "import { type FC } from 'react';\n\nexport const Greeting: FC<{ name: string }> = ({ name }) => {\n  // TODO: 返回 <h1>Hello, {name}!</h1>\n  return null;\n};\n",
@@ -1733,7 +2157,7 @@ export const tracks: Track[] = [
           },
           {
             "key": "rt-counter",
-            "title": "23.2 状态与事件",
+            "title": "27.2 状态与事件",
             "description": "实现 Counter 组件：渲染一个按钮，文字为 \"count is {n}\"（n 初始 0），点击按钮 n+1。用 fireEvent 触发点击。",
             "environment": "jsdom",
             "code": "import { useState, type FC } from 'react';\n\nexport const Counter: FC = () => {\n  const [count, setCount] = useState(0);\n  // TODO: 渲染 <button>，文字为 `count is ${count}`\n  //       点击时 setCount(count + 1)\n  return null;\n};\n",
@@ -1758,7 +2182,7 @@ export const tracks: Track[] = [
           },
           {
             "key": "rt-mirror",
-            "title": "23.3 受控输入",
+            "title": "27.3 受控输入",
             "description": "实现 Mirror 组件：渲染一个 <input> 和一个 <p>，让 <p> 实时显示 input 的当前值（受控组件）。",
             "environment": "jsdom",
             "code": "import { useState, type FC } from 'react';\n\nexport const Mirror: FC = () => {\n  const [value, setValue] = useState('');\n  // TODO: 渲染 <input>（受控）与 <p>，\n  //       <p> 实时显示 input 的当前值\n  return null;\n};\n",
@@ -1786,12 +2210,12 @@ export const tracks: Track[] = [
       },
       {
         "key": "tdd-advanced",
-        "title": "第二十四章：TDD 进阶实战",
+        "title": "第二十八章：TDD 进阶实战",
         "description": "更多经典 TDD kata：罗马数字、有效括号。测试已给出，请实现让它们通过。",
         "lessons": [
           {
             "key": "roman",
-            "title": "24.1 TDD：罗马数字",
+            "title": "28.1 TDD：罗马数字",
             "description": "实现 toRoman(n)，把阿拉伯数字（1-3999）转成罗马数字。测试已给出，请实现让它们通过。",
             "code": "export function toRoman(n: number): string {\n  // TODO: 实现阿拉伯数字 -> 罗马数字\n  return '';\n}\n",
             "grader": "import { toRoman } from './lesson';\n\ndescribe('toRoman', () => {\n  test('基本符号', () => {\n    expect(toRoman(1)).toBe('I');\n    expect(toRoman(5)).toBe('V');\n    expect(toRoman(10)).toBe('X');\n    expect(toRoman(50)).toBe('L');\n    expect(toRoman(100)).toBe('C');\n    expect(toRoman(500)).toBe('D');\n    expect(toRoman(1000)).toBe('M');\n  });\n\n  test('组合与减法', () => {\n    expect(toRoman(4)).toBe('IV');\n    expect(toRoman(9)).toBe('IX');\n    expect(toRoman(40)).toBe('XL');\n    expect(toRoman(90)).toBe('XC');\n    expect(toRoman(400)).toBe('CD');\n    expect(toRoman(900)).toBe('CM');\n  });\n\n  test('综合', () => {\n    expect(toRoman(1994)).toBe('MCMXCIV');\n    expect(toRoman(2024)).toBe('MMXXIV');\n    expect(toRoman(3999)).toBe('MMMCMXCIX');\n  });\n});\n",
@@ -1803,7 +2227,7 @@ export const tracks: Track[] = [
           },
           {
             "key": "valid-parens",
-            "title": "24.2 TDD：有效括号",
+            "title": "28.2 TDD：有效括号",
             "description": "实现 isValid(s)，判断括号串是否合法（(), [], {} 三种，且正确嵌套）。测试已给出。",
             "code": "export function isValid(s: string): boolean {\n  // TODO: 用栈判断括号是否匹配\n  return false;\n}\n",
             "grader": "import { isValid } from './lesson';\n\ndescribe('isValid', () => {\n  test('有效', () => {\n    expect(isValid('()')).toBe(true);\n    expect(isValid('()[]{}')).toBe(true);\n    expect(isValid('([])')).toBe(true);\n    expect(isValid('{[]}')).toBe(true);\n  });\n\n  test('无效', () => {\n    expect(isValid('(')).toBe(false);\n    expect(isValid(')(')).toBe(false);\n    expect(isValid('([)]')).toBe(false);\n    expect(isValid('{')).toBe(false);\n  });\n});\n",
@@ -1818,12 +2242,12 @@ export const tracks: Track[] = [
       },
       {
         "key": "quality-lab",
-        "title": "第二十五章：测试质量实验室",
+        "title": "第二十九章：测试质量实验室",
         "description": "测试全绿不等于测试有效：用变异测试和 AI 测试审阅，练“发现坏测试”的能力。",
         "lessons": [
           {
             "key": "mutation-basics",
-            "title": "25.1 变异测试：测试真的能发现回归吗？",
+            "title": "29.1 变异测试：测试真的能发现回归吗？",
             "description": "先让测试全绿，再运行变异测试；补断言，把存活的变异体逐个杀死。",
             "code": "import { describe, test, expect } from 'vitest';\nimport { add, isAdult, isPositive } from './calculator';\n\ndescribe('calculator', () => {\n  test('add', () => {\n    expect(add(1, 2)).toBe(3);\n  });\n\n  test('isAdult', () => {\n    expect(isAdult(20)).toBe(true);\n  });\n\n  test('isPositive', () => {\n    expect(isPositive(1)).toBe(true);\n  });\n});\n",
             "mutation": {
@@ -1841,7 +2265,7 @@ export const tracks: Track[] = [
           },
           {
             "key": "mutation-boundaries",
-            "title": "25.2 变异测试：边界与逻辑组合",
+            "title": "29.2 变异测试：边界与逻辑组合",
             "description": "折扣函数有多个分支和组合条件；用变异测试找出没被杀死的逻辑漏洞。",
             "code": "import { describe, test, expect } from 'vitest';\nimport { discount } from './pricing';\n\ndescribe('discount', () => {\n  test('会员满 100 打八折', () => {\n    expect(discount(100, true)).toBe(80);\n  });\n\n  test('非会员不满 100 原价', () => {\n    expect(discount(50, false)).toBe(50);\n  });\n});\n",
             "mutation": {
@@ -1859,7 +2283,7 @@ export const tracks: Track[] = [
           },
           {
             "key": "mutation-branches",
-            "title": "25.3 变异测试：把每个 return 都逼出来",
+            "title": "29.3 变异测试：把每个 return 都逼出来",
             "description": "密码校验有多个提前返回；用变异测试检查你是不是只测了“合法密码”。",
             "code": "import { describe, test, expect } from 'vitest';\nimport { validatePassword } from './password';\n\ndescribe('validatePassword', () => {\n  test('合法密码', () => {\n    expect(validatePassword('Abcdef12')).toBe(true);\n  });\n});\n",
             "mutation": {
@@ -1877,7 +2301,7 @@ export const tracks: Track[] = [
           },
           {
             "key": "review-happy-path",
-            "title": "25.4 AI 测试审阅：只测 happy path",
+            "title": "29.4 AI 测试审阅：只测 happy path",
             "description": "AI 写的测试能跑绿，但只验证了“函数被调用过”。找出它漏掉的关键问题。",
             "code": "import { describe, test, expect } from 'vitest';\nimport { divide } from './calculator';\n\ndescribe('divide', () => {\n  test('works', () => {\n    const result = divide(10, 2);\n    expect(result).toBeDefined();\n  });\n});\n",
             "extraFiles": {
@@ -1911,7 +2335,7 @@ export const tracks: Track[] = [
           },
           {
             "key": "review-overmock",
-            "title": "25.5 AI 测试审阅：过度 mock",
+            "title": "29.5 AI 测试审阅：过度 mock",
             "description": "AI 把依赖全部 mock 掉，然后断言 mock 被调用；这测试到底验证了什么？",
             "code": "import { describe, test, expect, vi } from 'vitest';\nimport { UserService } from './user-service';\n\ntest('getUser', async () => {\n  const repo = {\n    findById: vi.fn().mockResolvedValue({ id: 1, name: 'Ada' }),\n  };\n  const service = new UserService(repo);\n\n  const user = await service.getUser(1);\n\n  expect(repo.findById).toHaveBeenCalledWith(1);\n  expect(user).toEqual({ id: 1, name: 'Ada' });\n});\n",
             "extraFiles": {
@@ -1945,7 +2369,7 @@ export const tracks: Track[] = [
           },
           {
             "key": "review-snapshot",
-            "title": "25.6 AI 测试审阅：快照太宽",
+            "title": "29.6 AI 测试审阅：快照太宽",
             "description": "一个 toMatchSnapshot 覆盖整个 DOM，看起来省事，为什么它是坏测试？",
             "environment": "jsdom",
             "code": "import { render } from '@testing-library/react';\nimport { expect, test } from 'vitest';\nimport { UserCard } from './UserCard';\n\ntest('UserCard', () => {\n  const { container } = render(<UserCard name=\"Ada\" role=\"admin\" />);\n  expect(container).toMatchSnapshot();\n});\n",
@@ -1983,12 +2407,12 @@ export const tracks: Track[] = [
       },
       {
         "key": "projects",
-        "title": "第二十六章：项目实战：多文件与作品集",
+        "title": "第三十章：项目实战：多文件与作品集",
         "description": "从单文件练习走到多文件项目：购物车、异步 API 客户端、React 列表组件，每个都能写进作品集。",
         "lessons": [
           {
             "key": "project-cart",
-            "title": "26.1 项目 1：购物车计价（多文件）",
+            "title": "30.1 项目 1：购物车计价（多文件）",
             "description": "实现 calculateTotal：数量校验、会员折扣、两位小数。测试会同时 import 你的实现、类型和商品目录。",
             "code": "import type { CartItem } from './types';\n\n/**\n * 计算购物车总价。\n * 规则：\n * - 空购物车返回 0\n * - quantity <= 0 抛错\n * - 会员在商品小计基础上打 9 折\n * - 结果保留两位小数（四舍五入到分）\n */\nexport function calculateTotal(items: CartItem[], isMember = false): number {\n  // TODO: 在这里实现\n  return 0;\n}\n",
             "grader": "import { describe, test, expect } from 'vitest';\nimport { calculateTotal } from './lesson';\nimport { PRODUCTS } from './catalog';\nimport type { CartItem } from './types';\n\nconst [keyboard, mouse] = PRODUCTS;\n\ndescribe('calculateTotal（多文件项目）', () => {\n  test('空购物车返回 0', () => {\n    expect(calculateTotal([])).toBe(0);\n  });\n\n  test('按数量累加商品小计', () => {\n    const items: CartItem[] = [\n      { product: keyboard, quantity: 2 },\n      { product: mouse, quantity: 1 },\n    ];\n    expect(calculateTotal(items)).toBe(keyboard.price * 2 + mouse.price);\n  });\n\n  test('会员打 9 折并保留两位小数', () => {\n    const items: CartItem[] = [{ product: keyboard, quantity: 1 }];\n    expect(calculateTotal(items, true)).toBe(Math.round(keyboard.price * 0.9 * 100) / 100);\n  });\n\n  test('非法数量抛错', () => {\n    expect(() => calculateTotal([{ product: keyboard, quantity: 0 }])).toThrow();\n    expect(() => calculateTotal([{ product: keyboard, quantity: -1 }])).toThrow();\n  });\n});\n",
@@ -2004,7 +2428,7 @@ export const tracks: Track[] = [
           },
           {
             "key": "project-api",
-            "title": "26.2 项目 2：异步 API 客户端（依赖注入）",
+            "title": "30.2 项目 2：异步 API 客户端（依赖注入）",
             "description": "实现 fetchUser：校验 id、调用注入的 HttpClient、把 404 原样抛给调用方。测试用 fake client，不联网。",
             "code": "import type { HttpClient } from './http';\n\nexport interface User {\n  id: number;\n  name: string;\n}\n\n/**\n * 通过注入的 HttpClient 获取用户。\n * - id 必须是正整数，否则抛错且不应发起请求\n * - 请求路径：/users/{id}\n * - 404 等错误原样抛给调用方\n */\nexport async function fetchUser(client: HttpClient, id: number): Promise<User> {\n  // TODO: 在这里实现\n  throw new Error('not implemented');\n}\n",
             "grader": "import { describe, test, expect, vi } from 'vitest';\nimport { fetchUser } from './lesson';\nimport type { HttpClient } from './http';\n\nfunction fakeClient(result: unknown): HttpClient {\n  return { get: vi.fn().mockResolvedValue(result) } as unknown as HttpClient;\n}\n\ndescribe('fetchUser（依赖注入）', () => {\n  test('调用 /users/:id 并返回用户', async () => {\n    const client = fakeClient({ id: 1, name: 'Ada' });\n    await expect(fetchUser(client, 1)).resolves.toEqual({ id: 1, name: 'Ada' });\n    expect(client.get).toHaveBeenCalledWith('/users/1');\n  });\n\n  test('非法 id 不发请求', async () => {\n    const client = fakeClient({});\n    await expect(fetchUser(client, 0)).rejects.toThrow();\n    await expect(fetchUser(client, -1)).rejects.toThrow();\n    expect(client.get).not.toHaveBeenCalled();\n  });\n\n  test('404 原样抛出', async () => {\n    const client = { get: vi.fn().mockRejectedValue(new Error('404')) } as unknown as HttpClient;\n    await expect(fetchUser(client, 2)).rejects.toThrow('404');\n  });\n});\n",
@@ -2019,7 +2443,7 @@ export const tracks: Track[] = [
           },
           {
             "key": "project-react",
-            "title": "26.3 项目 3：React 待办列表（组件 + 多文件）",
+            "title": "30.3 项目 3：React 待办列表（组件 + 多文件）",
             "description": "实现 TodoList：渲染、切换完成状态、空状态。测试用 Testing Library 按用户可见行为查询。",
             "code": "import { useState } from 'react';\nimport type { Todo } from './types';\nimport { TodoItem } from './TodoItem';\n\nexport function TodoList({ initial = [] }: { initial?: Todo[] }) {\n  // TODO: 用 useState 管理 todos，渲染 TodoItem，并处理切换\n  return <div>TodoList</div>;\n}\n",
             "grader": "import { afterEach, describe, test, expect } from 'vitest';\nimport { cleanup, fireEvent, render, screen } from '@testing-library/react';\nimport { TodoList } from './lesson';\nimport type { Todo } from './types';\n\nafterEach(cleanup);\n\nconst todos: Todo[] = [\n  { id: '1', text: '写测试', done: false },\n  { id: '2', text: '写实现', done: true },\n];\n\ndescribe('TodoList（React 组件）', () => {\n  test('渲染所有待办', () => {\n    render(<TodoList initial={todos} />);\n    expect(screen.getByText('写测试')).toBeTruthy();\n    expect(screen.getByText('写实现')).toBeTruthy();\n  });\n\n  test('点击复选框切换完成状态', () => {\n    render(<TodoList initial={todos} />);\n    const checkbox = screen.getByRole('checkbox', { name: '写测试' }) as HTMLInputElement;\n    expect(checkbox.checked).toBe(false);\n    fireEvent.click(checkbox);\n    expect(checkbox.checked).toBe(true);\n  });\n\n  test('空列表显示提示', () => {\n    render(<TodoList initial={[]} />);\n    expect(screen.getByText('暂无待办')).toBeTruthy();\n  });\n});\n",
@@ -2039,12 +2463,12 @@ export const tracks: Track[] = [
       },
       {
         "key": "quality-gates",
-        "title": "第二十七章：测试出口与质量门禁",
+        "title": "第三十一章：测试出口与质量门禁",
         "description": "用契约测试、MSW、可控时钟、可访问性查询和 CI 质量门禁，把零散测试能力收束成可交付的测试工程实践。",
         "lessons": [
           {
             "key": "contract-fetch",
-            "title": "27.1 API 契约测试：替换 fetch",
+            "title": "31.1 API 契约测试：替换 fetch",
             "description": "用 vi.stubGlobal 替换全局 fetch，验证请求路径、响应结构和错误状态，不联网也能测 API 客户端。",
             "code": "type Todo = { id: number; title: string; done: boolean };\n\nasync function fetchTodo(id: number): Promise<Todo> {\n  const response = await fetch('/api/todos/' + id);\n  if (!response.ok) throw new Error('HTTP ' + response.status);\n  return response.json() as Promise<Todo>;\n}\n\ntest('请求路径和成功响应符合契约', async () => {\n  const mockFetch = vi.fn().mockResolvedValue({\n    ok: true,\n    status: 200,\n    json: async () => ({ id: 1, title: '写测试', done: false }),\n  });\n  vi.stubGlobal('fetch', mockFetch);\n\n  await expect(fetchTodo(1)).resolves.toEqual({ id: 1, title: '写测试', done: false });\n  expect(mockFetch).toHaveBeenCalledWith('/api/todos/1');\n\n  vi.unstubAllGlobals();\n});\n",
             "tips": [
@@ -2067,7 +2491,7 @@ export const tracks: Track[] = [
           },
           {
             "key": "flaky-clock",
-            "title": "27.2 消除 flaky：用假时钟固定时间",
+            "title": "31.2 消除 flaky：用假时钟固定时间",
             "description": "用 vi.useFakeTimers + setSystemTime 固定 now，验证 TTL 边界，避免真实时间导致的偶发失败。",
             "code": "function isExpired(createdAt: number, ttlMs: number, now = Date.now()): boolean {\n  return now - createdAt >= ttlMs;\n}\n\ntest('TTL 未到时不应过期', () => {\n  vi.useFakeTimers();\n  vi.setSystemTime(new Date('2026-01-01T00:00:00Z'));\n\n  const createdAt = Date.now();\n  expect(isExpired(createdAt, 1000)).toBe(false);\n\n  vi.useRealTimers();\n});\n",
             "tips": [
@@ -2090,7 +2514,7 @@ export const tracks: Track[] = [
           },
           {
             "key": "a11y-role",
-            "title": "27.3 可访问性查询：按角色找元素",
+            "title": "31.3 可访问性查询：按角色找元素",
             "description": "用 getByRole 和可访问名称测试按钮；当按钮文字变化或结构变化时，测试仍然表达用户意图。",
             "code": "import { render, screen } from '@testing-library/react';\n\nfunction SearchButton({ label = '搜索', disabled = false }: { label?: string; disabled?: boolean }) {\n  return <button disabled={disabled}>{label}</button>;\n}\n\ntest('按钮有可访问名称', () => {\n  render(<SearchButton />);\n  expect(screen.getByRole('button', { name: '搜索' })).toBeTruthy();\n});\n",
             "environment": "jsdom",
@@ -2114,7 +2538,7 @@ export const tracks: Track[] = [
           },
           {
             "key": "msw-fetch",
-            "title": "27.4 MSW：用 Service Worker 拦截真实 fetch",
+            "title": "31.4 MSW：用 Service Worker 拦截真实 fetch",
             "description": "用 msw/node 的 setupServer 拦截真实 fetch，按 URL 返回可控响应，让 API 客户端测试不再依赖后端。",
             "code": "import { afterAll, afterEach, beforeAll, expect, test } from 'vitest';\nimport { http, HttpResponse } from 'msw';\nimport { setupServer } from 'msw/node';\n\ntype Todo = { id: number; title: string; done: boolean };\n\nconst API = 'http://localhost/api';\n\nasync function fetchTodo(id: number): Promise<Todo> {\n  const response = await fetch(API + '/todos/' + id);\n  if (!response.ok) throw new Error('HTTP ' + response.status);\n  return response.json() as Promise<Todo>;\n}\n\nconst server = setupServer(\n  http.get(API + '/todos/1', () => HttpResponse.json({ id: 1, title: '写测试', done: false })),\n);\n\nbeforeAll(() => server.listen({ onUnhandledRequest: 'error' }));\nafterEach(() => server.resetHandlers());\nafterAll(() => server.close());\n\ntest('MSW 返回可控的任务响应', async () => {\n  await expect(fetchTodo(1)).resolves.toEqual({ id: 1, title: '写测试', done: false });\n});\n",
             "tips": [
@@ -2137,7 +2561,7 @@ export const tracks: Track[] = [
           },
           {
             "key": "msw-errors",
-            "title": "27.5 MSW：网络错误与 HTTP 状态码",
+            "title": "31.5 MSW：网络错误与 HTTP 状态码",
             "description": "用 HttpResponse.error 和状态码模拟断网、500，验证 API 客户端在失败路径上的错误处理。",
             "code": "import { afterAll, afterEach, beforeAll, expect, test } from 'vitest';\nimport { http, HttpResponse } from 'msw';\nimport { setupServer } from 'msw/node';\n\nconst API = 'http://localhost/api';\n\nasync function fetchTodo(id: number): Promise<unknown> {\n  const response = await fetch(API + '/todos/' + id);\n  if (!response.ok) throw new Error('HTTP ' + response.status);\n  return response.json();\n}\n\nconst server = setupServer(\n  http.get(API + '/todos/1', () => HttpResponse.json({ id: 1, title: '正常', done: false })),\n);\n\nbeforeAll(() => server.listen({ onUnhandledRequest: 'error' }));\nafterEach(() => server.resetHandlers());\nafterAll(() => server.close());\n\ntest('正常响应仍可读取', async () => {\n  await expect(fetchTodo(1)).resolves.toEqual({ id: 1, title: '正常', done: false });\n});\n",
             "tips": [
@@ -2160,7 +2584,7 @@ export const tracks: Track[] = [
           },
           {
             "key": "msw-request",
-            "title": "27.6 MSW：断言请求体与鉴权头",
+            "title": "31.6 MSW：断言请求体与鉴权头",
             "description": "在 handler 里读取 request.json 和 Authorization，同时验证请求怎么发、响应怎么回。",
             "code": "import { afterAll, afterEach, beforeAll, expect, test } from 'vitest';\nimport { http, HttpResponse } from 'msw';\nimport { setupServer } from 'msw/node';\n\nconst API = 'http://localhost/api';\n\nasync function createTodo(title: string, token: string) {\n  const response = await fetch(API + '/todos', {\n    method: 'POST',\n    headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },\n    body: JSON.stringify({ title }),\n  });\n  if (!response.ok) throw new Error('HTTP ' + response.status);\n  return response.json() as Promise<{ id: number; title: string; done: boolean }>;\n}\n\nconst server = setupServer(\n  http.post(API + '/todos', async ({ request }) => {\n    const auth = request.headers.get('authorization');\n    const body = await request.json() as { title: string };\n    if (auth !== 'Bearer test-token') {\n      return HttpResponse.json({ detail: 'unauthorized' }, { status: 401 });\n    }\n    return HttpResponse.json({ id: 1, title: body.title, done: false }, { status: 201 });\n  }),\n);\n\nbeforeAll(() => server.listen({ onUnhandledRequest: 'error' }));\nafterEach(() => server.resetHandlers());\nafterAll(() => server.close());\n\ntest('创建任务会带上 JSON 请求体', async () => {\n  await expect(createTodo('写测试', 'test-token')).resolves.toEqual({ id: 1, title: '写测试', done: false });\n});\n",
             "tips": [
@@ -2183,7 +2607,7 @@ export const tracks: Track[] = [
           },
           {
             "key": "ci-gate",
-            "title": "27.7 CI 质量门禁：什么时候阻断合并",
+            "title": "31.7 CI 质量门禁：什么时候阻断合并",
             "description": "把覆盖率、失败用例和 flaky 重试写成可测试的决策函数，明确什么情况必须阻断流水线。",
             "code": "type QualityReport = {\n  coverage: number;\n  failed: number;\n  flaky: number;\n};\n\nfunction shouldBlockBuild(report: QualityReport): boolean {\n  return report.failed > 0 || report.coverage < 80 || report.flaky > 0;\n}\n\ntest('全部达标时允许合并', () => {\n  expect(shouldBlockBuild({ coverage: 85, failed: 0, flaky: 0 })).toBe(false);\n});\n",
             "tips": [
@@ -2209,12 +2633,12 @@ export const tracks: Track[] = [
       },
       {
         "key": "playwright-e2e",
-        "title": "第二十八章：Playwright E2E 测试",
+        "title": "第三十二章：Playwright E2E 测试",
         "description": "用真实 Chromium 驱动页面：定位器、表单交互、筛选状态与网络拦截，建立从单元测试到端到端测试的完整链路。",
         "lessons": [
           {
             "key": "e2e-first",
-            "title": "28.1 第一个 E2E：打开页面并断言",
+            "title": "32.1 第一个 E2E：打开页面并断言",
             "description": "用 page.goto 打开夹具站点，通过 role 和 test id 定位元素，让真实浏览器替你验证页面。",
             "runtime": "playwright",
             "entry": "lesson.spec.ts",
@@ -2240,7 +2664,7 @@ export const tracks: Track[] = [
           },
           {
             "key": "e2e-form",
-            "title": "28.2 表单交互：填写、提交与状态同步",
+            "title": "32.2 表单交互：填写、提交与状态同步",
             "description": "模拟真实用户输入新任务，验证列表数量、统计文案和输入框清空这些联动结果。",
             "runtime": "playwright",
             "entry": "lesson.spec.ts",
@@ -2266,7 +2690,7 @@ export const tracks: Track[] = [
           },
           {
             "key": "e2e-filter",
-            "title": "28.3 定位器与筛选：用角色和状态断言",
+            "title": "32.3 定位器与筛选：用角色和状态断言",
             "description": "点击全部 / 未完成 / 已完成筛选，结合 toHaveCount 与 aria-pressed 验证页面状态，而不是只数 DOM 节点。",
             "runtime": "playwright",
             "entry": "lesson.spec.ts",
@@ -2292,7 +2716,7 @@ export const tracks: Track[] = [
           },
           {
             "key": "e2e-network",
-            "title": "28.4 网络拦截：用 page.route 控制后端",
+            "title": "32.4 网络拦截：用 page.route 控制后端",
             "description": "不依赖真实后端，用 page.route 直接返回成功和 500 响应，验证页面在可控数据下的渲染与错误提示。",
             "runtime": "playwright",
             "entry": "lesson.spec.ts",

@@ -1,9 +1,9 @@
 # TestLab 测试实验室
 
-> 在浏览器里真实运行测试的全栈开发学习平台。三条学习轨道共用代码编辑器、项目验收、考试与证书体系：前端开发（HTML/CSS/JavaScript/TypeScript/React/工程化 + Vitest/Playwright）、Python 全栈（pytest / FastAPI / SQLAlchemy）、Java 全栈（Java 21 / JUnit 5 / Mockito / Maven）。
+> 在浏览器里真实运行测试的全栈开发学习平台。三条学习轨道共用代码编辑器、项目验收、考试与证书体系：前端开发（HTML/CSS/JavaScript/TypeScript/React/React 进阶/Next.js/状态管理/性能 + Vitest/Playwright）、Python 全栈（pytest / FastAPI / SQLAlchemy）、Java 全栈（Java 21 / JUnit 5 / Mockito / Maven）。
 
 ## 它是什么
-TestLab 测试实验室（vitest-playground）是一个面向工程师与前端初学者的桌面学习工作台。前端轨道先打 HTML、CSS、JavaScript、TypeScript、浏览器、React 与工程化基础，再进入 Vitest / Playwright 测试专项；与纯文档不同，它把“编辑器 + 真实测试运行器”放在浏览器里，用户改代码就能拿到通过/失败、覆盖率、逐用例耗时与失败行内定位。
+TestLab 测试实验室（vitest-playground）是一个面向工程师与前端初学者的桌面学习工作台。前端轨道先打 HTML、CSS、JavaScript、TypeScript、浏览器、React、React 进阶、Next.js、状态管理与性能基础，再进入 Vitest / Playwright 测试专项；与纯文档不同，它把“编辑器 + 真实测试运行器”放在浏览器里，用户改代码就能拿到通过/失败、覆盖率、逐用例耗时与失败行内定位。
 
 ## 核心能力
 - 真实 Vitest 运行：多文件、vi.mock、快照、覆盖率与本地完全一致；离线可用（只要本机 pnpm install 过）。
@@ -14,7 +14,7 @@ TestLab 测试实验室（vitest-playground）是一个面向工程师与前端�
 - 课程搜索与标签筛选、全局进度总览、代码导出。
 
 ## 多轨道入口
-- [前端开发实验室](https://vitest-playground.zhangzhengyang.com/testing)：28 章 / 108 课，32 节 HTML/CSS/JavaScript/TypeScript/React/工程化基础 + 76 节 Vitest/Playwright 测试专项，含 MSW、E2E、测试出口与质量门禁。
+- [前端开发实验室](https://vitest-playground.zhangzhengyang.com/testing)：32 章 / 124 课，48 节 HTML/CSS/JavaScript/TypeScript/React/React 进阶/Next.js/状态管理/性能基础 + 76 节 Vitest/Playwright 测试专项，含 MSW、E2E、测试出口与质量门禁。
 - [Python 全栈实验室](https://vitest-playground.zhangzhengyang.com/python)：4 章 30 节 MVP 已开放，覆盖 Python 基础、pytest、FastAPI、SQLAlchemy 与工程化。
 - [Python Capstone 项目工作区](https://vitest-playground.zhangzhengyang.com/python/project)：多文件编辑、本地保存、服务端隐藏验收；项目使用独立 PostgreSQL database 与账号，连接串只在服务端注入；登录用户可启动独立 API 预览，空闲自动停止。
 - [Python 结业考试与证书](https://vitest-playground.zhangzhengyang.com/exam?track=python)：从 Python 基础、pytest、FastAPI、PostgreSQL 与工程化题库随机抽 10 题，80 分通过；证书按轨道核验 30 节进度与考试成绩。
@@ -22,7 +22,7 @@ TestLab 测试实验室（vitest-playground）是一个面向工程师与前端�
 - [组件库测试项目](https://vitest-playground.zhangzhengyang.com/testing/project/vitest-component-library)：Button 组件项目，隐藏注入 4 个 happy-dom 验收用例，验证变体、禁用和点击语义。
 - [API 契约项目](https://vitest-playground.zhangzhengyang.com/testing/project/vitest-api-contract)：Todo API 客户端，隐藏注入 4 个 MSW 验收用例，验证查询参数、POST JSON、错误映射和网络失败。
 - [测试出口作品集](https://vitest-playground.zhangzhengyang.com/testing/portfolio)：三个项目通过服务端隐藏验收后收录，记录验收明细、代码审查与文件哈希。
-- [测试工程师就业证书](https://vitest-playground.zhangzhengyang.com/testing/certificate)：在 Vitest 测试专项 76 课 + 考试 80 分基础上，要求三个项目代码审查 ≥80，服务端核验；前端基础 32 节不计入该证书。
+- [测试工程师就业证书](https://vitest-playground.zhangzhengyang.com/testing/certificate)：在 Vitest 测试专项 76 课 + 考试 80 分基础上，要求三个项目代码审查 ≥80，服务端核验；前端基础 48 节不计入该证书。
 - [Java 全栈实验室](https://vitest-playground.zhangzhengyang.com/java)：6 章 30 节 MVP 已开放，Java 21 基础、集合、OOP、函数式、JUnit 5 与 Mockito；默认优先使用一次性 Docker 容器离线运行 Maven，未构建镜像时回退本机 JDK/Maven。
 - [Java Spring Boot Capstone](https://vitest-playground.zhangzhengyang.com/java/project)：图书管理 API，Spring Boot 3.4 + Spring Data JPA + MySQL 8.4，10 文件 starter、8 项服务端隐藏验收、独立数据库与预览。
 - [Java 后端项目证书](https://vitest-playground.zhangzhengyang.com/java/project/certificate)：Java 30 节 + 考试 80 分 + 项目验收 8/8 + 代码审查 ≥80，服务端核验后生成 `VP-JAVA-` 证书。
@@ -41,9 +41,9 @@ TestLab 测试实验室（vitest-playground）是一个面向工程师与前端�
 - [函数式与常用类](https://vitest-playground.zhangzhengyang.com/java/java-functional)：5 节，lambda、Stream、Optional 与 java.time。
 - [JUnit 5 进阶](https://vitest-playground.zhangzhengyang.com/java/java-junit-advanced)：4 节，生命周期、嵌套测试、Mockito 与 assertAll。
 
-## 课程大纲（28 章 / 108 课）
+## 课程大纲（32 章 / 124 课）
 
-### 前端开发基础（32 节）
+### 前端开发基础（48 节）
 - [HTML 语义与可访问性](https://vitest-playground.zhangzhengyang.com/vitest-learn/html-foundations)：页面骨架、文章结构、登录表单、数据表格。
 - [CSS 布局与设计系统](https://vitest-playground.zhangzhengyang.com/vitest-learn/css-layout)：盒模型、Flex、Grid、主题变量。
 - [JavaScript 核心](https://vitest-playground.zhangzhengyang.com/vitest-learn/javascript-core)：分组、字符串清洗、闭包、不可变更新。
@@ -52,31 +52,35 @@ TestLab 测试实验室（vitest-playground）是一个面向工程师与前端�
 - [浏览器与网络](https://vitest-playground.zhangzhengyang.com/vitest-learn/browser-network)：URL、fetch 错误处理、本地存储、事件委托。
 - [React 开发基础](https://vitest-playground.zhangzhengyang.com/vitest-learn/react-foundations)：props、状态、受控表单、列表与空状态。
 - [前端工程化与性能](https://vitest-playground.zhangzhengyang.com/vitest-learn/frontend-engineering)：环境变量、防抖、节流、请求缓存。
+- [React 进阶模式](https://vitest-playground.zhangzhengyang.com/vitest-learn/react-advanced)：自定义 Hook、请求取消与状态机、Context + useReducer、错误边界。
+- [Next.js 应用架构](https://vitest-playground.zhangzhengyang.com/vitest-learn/nextjs-architecture)：App Router 动态路由、searchParams 规范化、缓存标签、Metadata 生成。
+- [状态管理与数据流](https://vitest-playground.zhangzhengyang.com/vitest-learn/state-management)：可订阅 Store、选择器、乐观更新、撤销/重做。
+- [Web 性能与可观测性](https://vitest-playground.zhangzhengyang.com/vitest-learn/web-performance)：性能预算、虚拟列表、并发队列、错误归一化与上报。
 
 ### 测试专项（76 节）
-- [第九章：Vitest 基础入门](https://vitest-playground.zhangzhengyang.com/vitest-learn/basics)：第一个测试用例、常用匹配器、测试运行模式。
-- [第十章：测试结构](https://vitest-playground.zhangzhengyang.com/vitest-learn/structure)：describe/it、生命周期钩子、跳过与专注测试。
-- [第十一章：Mock 与 Stub](https://vitest-playground.zhangzhengyang.com/vitest-learn/mock)：vi.fn()、vi.mock()、vi.spyOn()、清除与重置 Mock。
-- [第十二章：异步测试](https://vitest-playground.zhangzhengyang.com/vitest-learn/async)：async/await、Promise 链式、错误处理测试。
-- [第十三章：数组和对象测试](https://vitest-playground.zhangzhengyang.com/vitest-learn/array-object)：toEqual vs toBe、数组/对象匹配器、组合匹配器。
-- [第十四章：Timer 和 Fake Timers](https://vitest-playground.zhangzhengyang.com/vitest-learn/timers)：假时钟、setInterval 测试、Date 对象假时钟。
-- [第十五章：Snapshot 测试](https://vitest-playground.zhangzhengyang.com/vitest-learn/snapshot)：基础快照、更新快照。
-- [第十六章：高级测试技巧](https://vitest-playground.zhangzhengyang.com/vitest-learn/advanced)：参数化测试、自定义匹配器、测试配置与隔离。
-- [第十七章：覆盖率与高级技巧](https://vitest-playground.zhangzhengyang.com/vitest-learn/coverage-advanced)：测试覆盖率、标签与筛选、并发测试、重试、mock 进阶、性能基准。
-- [第十八章：测试替身](https://vitest-playground.zhangzhengyang.com/vitest-learn/test-doubles)：Dummy/Stub/Spy/Fake 及对比。
-- [第十九章：测试数据构建](https://vitest-playground.zhangzhengyang.com/vitest-learn/fixture)：隐式 vs 内联 Fixture、工厂函数、序列工厂。
-- [第二十章：Vitest 与 Jest 对比](https://vitest-playground.zhangzhengyang.com/vitest-learn/vitest-vs-jest)：语法对比、Jest 迁移到 Vitest、为什么选 Vitest。
-- [第二十一章：测试策略](https://vitest-playground.zhangzhengyang.com/vitest-learn/test-strategy)：状态验证 vs 行为验证、独居测试 vs 群居测试、不需要测试的代码。
-- [第二十二章：TDD 实战演练](https://vitest-playground.zhangzhengyang.com/vitest-learn/tdd-practice)：FizzBuzz、变位词、闰年、回文、凯撒密码。
-- [第二十三章：React 组件测试（jsdom）](https://vitest-playground.zhangzhengyang.com/vitest-learn/react-testing)：渲染组件、状态与事件、受控输入（happy-dom）。
-- [第二十四章：TDD 进阶实战](https://vitest-playground.zhangzhengyang.com/vitest-learn/tdd-advanced)：罗马数字、有效括号。
-- [第二十五章：测试质量实验室](https://vitest-playground.zhangzhengyang.com/vitest-learn/quality-lab)：AI 测试审阅、变异测试与测试质量判断。
-- [第二十六章：项目实战：多文件与作品集](https://vitest-playground.zhangzhengyang.com/vitest-learn/projects)：购物车、异步 API 客户端、React 待办列表。
-- [第二十七章：测试出口与质量门禁](https://vitest-playground.zhangzhengyang.com/vitest-learn/quality-gates)：API 契约测试、假时钟、可访问性角色查询、MSW 请求模拟与 CI 质量门禁。
-- [第二十八章：Playwright E2E 测试](https://vitest-playground.zhangzhengyang.com/vitest-learn/playwright-e2e)：真实 Chromium 打开页面、表单交互、筛选定位与 page.route 网络拦截。
+- [第十三章：Vitest 基础入门](https://vitest-playground.zhangzhengyang.com/vitest-learn/basics)：第一个测试用例、常用匹配器、测试运行模式。
+- [第十四章：测试结构](https://vitest-playground.zhangzhengyang.com/vitest-learn/structure)：describe/it、生命周期钩子、跳过与专注测试。
+- [第十五章：Mock 与 Stub](https://vitest-playground.zhangzhengyang.com/vitest-learn/mock)：vi.fn()、vi.mock()、vi.spyOn()、清除与重置 Mock。
+- [第十六章：异步测试](https://vitest-playground.zhangzhengyang.com/vitest-learn/async)：async/await、Promise 链式、错误处理测试。
+- [第十七章：数组和对象测试](https://vitest-playground.zhangzhengyang.com/vitest-learn/array-object)：toEqual vs toBe、数组/对象匹配器、组合匹配器。
+- [第十八章：Timer 和 Fake Timers](https://vitest-playground.zhangzhengyang.com/vitest-learn/timers)：假时钟、setInterval 测试、Date 对象假时钟。
+- [第十九章：Snapshot 测试](https://vitest-playground.zhangzhengyang.com/vitest-learn/snapshot)：基础快照、更新快照。
+- [第二十章：高级测试技巧](https://vitest-playground.zhangzhengyang.com/vitest-learn/advanced)：参数化测试、自定义匹配器、测试配置与隔离。
+- [第二十一章：覆盖率与高级技巧](https://vitest-playground.zhangzhengyang.com/vitest-learn/coverage-advanced)：测试覆盖率、标签与筛选、并发测试、重试、mock 进阶、性能基准。
+- [第二十二章：测试替身](https://vitest-playground.zhangzhengyang.com/vitest-learn/test-doubles)：Dummy/Stub/Spy/Fake 及对比。
+- [第二十三章：测试数据构建](https://vitest-playground.zhangzhengyang.com/vitest-learn/fixture)：隐式 vs 内联 Fixture、工厂函数、序列工厂。
+- [第二十四章：Vitest 与 Jest 对比](https://vitest-playground.zhangzhengyang.com/vitest-learn/vitest-vs-jest)：语法对比、Jest 迁移到 Vitest、为什么选 Vitest。
+- [第二十五章：测试策略](https://vitest-playground.zhangzhengyang.com/vitest-learn/test-strategy)：状态验证 vs 行为验证、独居测试 vs 群居测试、不需要测试的代码。
+- [第二十六章：TDD 实战演练](https://vitest-playground.zhangzhengyang.com/vitest-learn/tdd-practice)：FizzBuzz、变位词、闰年、回文、凯撒密码。
+- [第二十七章：React 组件测试（jsdom）](https://vitest-playground.zhangzhengyang.com/vitest-learn/react-testing)：渲染组件、状态与事件、受控输入（happy-dom）。
+- [第二十八章：TDD 进阶实战](https://vitest-playground.zhangzhengyang.com/vitest-learn/tdd-advanced)：罗马数字、有效括号。
+- [第二十九章：测试质量实验室](https://vitest-playground.zhangzhengyang.com/vitest-learn/quality-lab)：AI 测试审阅、变异测试与测试质量判断。
+- [第三十章：项目实战：多文件与作品集](https://vitest-playground.zhangzhengyang.com/vitest-learn/projects)：购物车、异步 API 客户端、React 待办列表。
+- [第三十一章：测试出口与质量门禁](https://vitest-playground.zhangzhengyang.com/vitest-learn/quality-gates)：API 契约测试、假时钟、可访问性角色查询、MSW 请求模拟与 CI 质量门禁。
+- [第三十二章：Playwright E2E 测试](https://vitest-playground.zhangzhengyang.com/vitest-learn/playwright-e2e)：真实 Chromium 打开页面、表单交互、筛选定位与 page.route 网络拦截。
 
 ## 适合谁
-零基础到进阶的前端开发者：想系统学习 HTML/CSS/JavaScript/TypeScript/React、补齐工程化能力，或进一步掌握 Vitest、Playwright、TDD、覆盖率与质量门禁的人。
+零基础到进阶的前端开发者：想系统学习 HTML/CSS/JavaScript/TypeScript/React、补齐 React 进阶、Next.js、状态管理与性能能力，或进一步掌握 Vitest、Playwright、TDD、覆盖率与质量门禁的人。
 
 ## 如何运行（自部署）
 1. pnpm install

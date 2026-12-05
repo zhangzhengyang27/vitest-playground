@@ -36,7 +36,7 @@ docker build -f docker/Dockerfile.python-runner -t vitest-playground-python-runn
 
 ### Playwright E2E 运行链路（新增）
 
-- 课程：`src/content/tracks/vitest.ts` 第二十章 `playwright-e2e`，4 节（首个 E2E、表单交互、筛选定位、`page.route` 网络拦截），课时 `runtime: 'playwright'`。
+- 课程：`src/content/tracks/vitest.ts` 第三十二章 `playwright-e2e`，4 节（首个 E2E、表单交互、筛选定位、`page.route` 网络拦截），课时 `runtime: 'playwright'`。
 - 运行时：`server/runner/playwrightRunner.ts`，`POST /api/run` 按课时 runtime 分派。每次运行创建 `.vitest-runs/e2e-*` 独立目录和一个一次性本地夹具 HTTP 服务，再用 `@playwright/test` + 本机 Chromium 执行 `lesson.spec.ts`。
 - 夹具：`server/fixtures/e2e/todo-board.html`，含任务列表、添加表单、全部/未完成/已完成筛选与 `/api/todos` 默认数据；HTML 只在服务端读取，客户端只拿到 `e2eFixture` key。
 - 结果：解析 Playwright JSON reporter，返回逐用例状态、耗时、失败文件与行号；超时 60s 强制结束进程组，运行结束删除目录。
@@ -237,7 +237,7 @@ VITEST_RUNNER_MODE=docker + /api/run-vitest
 pnpm tsc
 pnpm test                 # 单元与集成测试
 pnpm test:browser         # 2 tests（真实 Chromium）
-pnpm check:lessons        # 前端开发 108 课，0 failed
+pnpm check:lessons        # 前端开发 124 课，0 failed
 pnpm build                # 含 gen:data 与 gen:sitemap
 ```
 
