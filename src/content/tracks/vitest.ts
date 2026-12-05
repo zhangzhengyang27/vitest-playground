@@ -5481,4 +5481,249 @@ export function TodoItem({ todo, onToggle }: { todo: Todo; onToggle: (id: string
       },
     ],
   },
+  // ========== 第十九章：测试工程师出口 ==========
+  {
+    key: 'quality-gates',
+    title: '第十九章：测试出口与质量门禁',
+    description: '用契约测试、可控时钟、可访问性查询和 CI 质量门禁，把零散测试能力收束成可交付的测试工程实践。',
+    lessons: [
+      {
+        key: 'contract-fetch',
+        title: '19.1 API 契约测试：替换 fetch',
+        description: '用 vi.stubGlobal 替换全局 fetch，验证请求路径、响应结构和错误状态，不联网也能测 API 客户端。',
+        code: `type Todo = { id: number; title: string; done: boolean };
+
+async function fetchTodo(id: number): Promise<Todo> {
+  const response = await fetch('/api/todos/' + id);
+  if (!response.ok) throw new Error('HTTP ' + response.status);
+  return response.json() as Promise<Todo>;
+}
+
+test('请求路径和成功响应符合契约', async () => {
+  const mockFetch = vi.fn().mockResolvedValue({
+    ok: true,
+    status: 200,
+    json: async () => ({ id: 1, title: '写测试', done: false }),
+  });
+  vi.stubGlobal('fetch', mockFetch);
+
+  await expect(fetchTodo(1)).resolves.toEqual({ id: 1, title: '写测试', done: false });
+  expect(mockFetch).toHaveBeenCalledWith('/api/todos/1');
+
+  vi.unstubAllGlobals();
+});
+`,
+        solution: `import { afterEach, test, expect, vi } from 'vitest';
+
+type Todo = { id: number; title: string; done: boolean };
+
+async function fetchTodo(id: number): Promise<Todo> {
+  const response = await fetch('/api/todos/' + id);
+  if (!response.ok) throw new Error('HTTP ' + response.status);
+  return response.json() as Promise<Todo>;
+}
+
+afterEach(() => vi.unstubAllGlobals());
+
+test('请求路径和成功响应符合契约', async () => {
+  const mockFetch = vi.fn().mockResolvedValue({
+    ok: true,
+    status: 200,
+    json: async () => ({ id: 1, title: '写测试', done: false }),
+  });
+  vi.stubGlobal('fetch', mockFetch);
+
+  await expect(fetchTodo(1)).resolves.toEqual({ id: 1, title: '写测试', done: false });
+  expect(mockFetch).toHaveBeenCalledWith('/api/todos/1');
+});
+
+test('404 必须变成可识别的错误', async () => {
+  vi.stubGlobal('fetch', vi.fn().mockResolvedValue({
+    ok: false,
+    status: 404,
+    json: async () => ({ detail: 'not found' }),
+  }));
+
+  await expect(fetchTodo(99)).rejects.toThrow('HTTP 404');
+});
+`,
+        tips: [
+          '全局 fetch 是外部依赖，测试前替换、测试后恢复，避免污染其他用例',
+          '契约测试同时验证“请求怎么发”和“响应怎么解析”',
+          '错误状态码要显式断言，不能只测 happy path',
+        ],
+        quiz: [
+          {
+            question: '为什么契约测试要替换 fetch？',
+            options: ['让测试依赖真实网络', '让外部依赖可控、快速且可重复', '让生产代码不需要错误处理', '为了增加测试文件行数'],
+            answer: 1,
+          },
+        ],
+      },
+      {
+        key: 'flaky-clock',
+        title: '19.2 消除 flaky：用假时钟固定时间',
+        description: '用 vi.useFakeTimers + setSystemTime 固定 now，验证 TTL 边界，避免真实时间导致的偶发失败。',
+        code: `function isExpired(createdAt: number, ttlMs: number, now = Date.now()): boolean {
+  return now - createdAt >= ttlMs;
+}
+
+test('TTL 未到时不应过期', () => {
+  vi.useFakeTimers();
+  vi.setSystemTime(new Date('2026-01-01T00:00:00Z'));
+
+  const createdAt = Date.now();
+  expect(isExpired(createdAt, 1000)).toBe(false);
+
+  vi.useRealTimers();
+});
+`,
+        solution: `import { afterEach, test, expect, vi } from 'vitest';
+
+function isExpired(createdAt: number, ttlMs: number, now = Date.now()): boolean {
+  return now - createdAt >= ttlMs;
+}
+
+afterEach(() => vi.useRealTimers());
+
+test('TTL 边界：刚好到期算过期', () => {
+  vi.useFakeTimers();
+  vi.setSystemTime(new Date('2026-01-01T00:00:00Z'));
+  const createdAt = Date.now();
+
+  expect(isExpired(createdAt, 1000)).toBe(false);
+  expect(isExpired(createdAt - 1000, 1000)).toBe(true);
+  expect(isExpired(createdAt - 999, 1000)).toBe(false);
+});
+
+test('推进假时钟后 TTL 生效', () => {
+  vi.useFakeTimers();
+  vi.setSystemTime(new Date('2026-01-01T00:00:00Z'));
+  const createdAt = Date.now();
+
+  vi.advanceTimersByTime(1000);
+  expect(isExpired(createdAt, 1000)).toBe(true);
+});
+`,
+        tips: [
+          '真实时间、随机数、网络是 flaky 的三大来源，测试里都要可控',
+          'setSystemTime 固定起点，advanceTimersByTime 推进到期边界',
+          'afterEach 恢复真实时钟，避免影响后续测试',
+        ],
+        quiz: [
+          {
+            question: '测试 TTL 时最稳妥的时间策略是？',
+            options: ['真实等待 1 秒', '固定系统时间并推进假时钟', '把 TTL 改成 0', '只测一次，失败就重跑'],
+            answer: 1,
+          },
+        ],
+      },
+      {
+        key: 'a11y-role',
+        title: '19.3 可访问性查询：按角色找元素',
+        description: '用 getByRole 和可访问名称测试按钮；当按钮文字变化或结构变化时，测试仍然表达用户意图。',
+        code: `import { render, screen } from '@testing-library/react';
+
+function SearchButton({ label = '搜索', disabled = false }: { label?: string; disabled?: boolean }) {
+  return <button disabled={disabled}>{label}</button>;
+}
+
+test('按钮有可访问名称', () => {
+  render(<SearchButton />);
+  expect(screen.getByRole('button', { name: '搜索' })).toBeTruthy();
+});
+`,
+        solution: `import { afterEach, test, expect } from 'vitest';
+import { cleanup, render, screen } from '@testing-library/react';
+
+function SearchButton({ label = '搜索', disabled = false }: { label?: string; disabled?: boolean }) {
+  return <button disabled={disabled}>{label}</button>;
+}
+
+afterEach(cleanup);
+
+test('按钮有可访问名称', () => {
+  render(<SearchButton />);
+  expect(screen.getByRole('button', { name: '搜索' })).toBeTruthy();
+});
+
+test('禁用状态可被辅助技术感知', () => {
+  render(<SearchButton disabled />);
+  const button = screen.getByRole('button', { name: '搜索' }) as HTMLButtonElement;
+  expect(button.disabled).toBe(true);
+});
+`,
+        environment: 'jsdom',
+        tips: [
+          '优先 getByRole，而不是依赖 class 或 DOM 层级',
+          '可访问名称来自文字、aria-label 或 aria-labelledby',
+          '断言禁用状态可以直接读 button.disabled，避免依赖额外匹配器',
+        ],
+        quiz: [
+          {
+            question: '为什么组件测试优先使用 getByRole？',
+            options: ['它比 getByText 更快', '它按用户和辅助技术的语义查询，结构变化时更稳', '它只能查按钮', '它不需要渲染组件'],
+            answer: 1,
+          },
+        ],
+      },
+      {
+        key: 'ci-gate',
+        title: '19.4 CI 质量门禁：什么时候阻断合并',
+        description: '把覆盖率、失败用例和 flaky 重试写成可测试的决策函数，明确什么情况必须阻断流水线。',
+        code: `type QualityReport = {
+  coverage: number;
+  failed: number;
+  flaky: number;
+};
+
+function shouldBlockBuild(report: QualityReport): boolean {
+  return report.failed > 0 || report.coverage < 80 || report.flaky > 0;
+}
+
+test('全部达标时允许合并', () => {
+  expect(shouldBlockBuild({ coverage: 85, failed: 0, flaky: 0 })).toBe(false);
+});
+`,
+        solution: `import { test, expect } from 'vitest';
+
+type QualityReport = {
+  coverage: number;
+  failed: number;
+  flaky: number;
+};
+
+function shouldBlockBuild(report: QualityReport): boolean {
+  return report.failed > 0 || report.coverage < 80 || report.flaky > 0;
+}
+
+test('全部达标时允许合并', () => {
+  expect(shouldBlockBuild({ coverage: 85, failed: 0, flaky: 0 })).toBe(false);
+});
+
+test('失败、低覆盖率和 flaky 都必须阻断', () => {
+  expect(shouldBlockBuild({ coverage: 85, failed: 1, flaky: 0 })).toBe(true);
+  expect(shouldBlockBuild({ coverage: 79, failed: 0, flaky: 0 })).toBe(true);
+  expect(shouldBlockBuild({ coverage: 85, failed: 0, flaky: 1 })).toBe(true);
+});
+
+test('覆盖率边界 80 分不阻断', () => {
+  expect(shouldBlockBuild({ coverage: 80, failed: 0, flaky: 0 })).toBe(false);
+});
+`,
+        tips: [
+          '质量门禁要写成纯函数，才能被单元测试覆盖',
+          '失败用例、覆盖率阈值和 flaky 是三类不同信号',
+          '边界值（80）要单独测，避免 off-by-one',
+        ],
+        quiz: [
+          {
+            question: '质量门禁最适合怎样实现？',
+            options: ['写死在 CI YAML 里，无法测试', '抽成纯函数并为边界写单元测试', '只在发版前人工检查', '只看覆盖率一个数字'],
+            answer: 1,
+          },
+        ],
+      },
+    ],
+  },
 ];

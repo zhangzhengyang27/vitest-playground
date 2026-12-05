@@ -559,6 +559,36 @@
     <priority>0.7</priority>
   </url>
   <url>
+    <loc>https://vitest-playground.zhangzhengyang.com/vitest-learn/quality-gates</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://vitest-playground.zhangzhengyang.com/vitest-learn/quality-gates/contract-fetch</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://vitest-playground.zhangzhengyang.com/vitest-learn/quality-gates/flaky-clock</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://vitest-playground.zhangzhengyang.com/vitest-learn/quality-gates/a11y-role</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://vitest-playground.zhangzhengyang.com/vitest-learn/quality-gates/ci-gate</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
     <loc>https://vitest-playground.zhangzhengyang.com/python/python-basics</loc>
     <lastmod>2026-12-05</lastmod>
     <changefreq>weekly</changefreq>
