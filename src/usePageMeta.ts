@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
+import { BRAND_TITLE } from './brand';
 
-const DEFAULT_TITLE = 'Vitest 可视化学习平台 | 交互式前端单元测试教程';
+const DEFAULT_TITLE = BRAND_TITLE;
 const SITE_ORIGIN = 'https://vitest-playground.zhangzhengyang.com';
 
 function ensureMeta(attr: 'name' | 'property', key: string, content: string) {

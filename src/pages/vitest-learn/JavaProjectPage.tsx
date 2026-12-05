@@ -305,7 +305,7 @@ export default function JavaProjectPage() {
             >
               {submitted ? '服务端已收录' : passed ? '本地验收已通过' : 'Java Capstone · Spring Boot + JPA + MySQL'}
             </Tag>
-            <h1 style={{ margin: '12px 0 8px', fontSize: 'clamp(26px, 4vw, 34px)', color: '#111827' }}>
+            <h1 style={{ margin: '12px 0 8px', fontSize: '32px', color: '#111827' }}>
               {javaLibraryProject.title}
             </h1>
             <p style={{ margin: 0, color: '#4b5563', lineHeight: 1.8 }}>{javaLibraryProject.description}</p>

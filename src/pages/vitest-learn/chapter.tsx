@@ -59,7 +59,7 @@ const LessonPage: React.FC = () => {
   const currentLessonIndex = chapter?.lessons.findIndex((l) => l.key === effectiveLessonKey) ?? 0;
   const currentLesson = chapter?.lessons[currentLessonIndex];
 
-  // 逐路由 SEO：动态设置页面标题（如「第三章：Mock 与 Stub | Vitest 可视化学习平台」）
+  // 逐路由 SEO：动态设置页面标题（如「第三章：Mock 与 Stub | TestLab 测试实验室」）
   const lessonJsonLd = useMemo(() => {
     if (!currentLesson || !chapter) return null;
     return {
@@ -72,14 +72,14 @@ const LessonPage: React.FC = () => {
       inLanguage: 'zh-CN',
       isPartOf: {
         '@type': 'Course',
-        name: 'Vitest 实验室',
+        name: '前端测试实验室',
         description: chapter.description,
       },
     };
   }, [chapter, currentLesson]);
 
   usePageMeta(
-    currentLesson?.title ? `${currentLesson.title} | Vitest 可视化学习平台` : undefined,
+    currentLesson?.title ? `${currentLesson.title} | TestLab 测试实验室` : undefined,
     currentLesson?.description,
     lessonJsonLd,
   );

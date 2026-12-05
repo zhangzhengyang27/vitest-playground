@@ -4,7 +4,7 @@
 
 ## 项目简介
 
-**Vitest 可视化学习平台**（`vitest-playground`）：基于 Vite + React + 真实 Vitest 的交互式前端单元测试学习网站。用户在浏览器内编写/运行测试，页面用**本机真实安装的 Vitest** 实时跑测试并返回结构化结果。
+**TestLab 测试实验室**（仓库仍名 `vitest-playground`）：基于 Vite + React + 真实 Vitest / pytest / JUnit 5 的交互式全栈测试学习网站。用户在浏览器内编写/运行测试，页面用**本机真实安装的测试运行器**实时跑测试并返回结构化结果。前端为桌面工作台布局（固定侧边栏，不兼容移动端）。
 
 站点域名：`https://vitest-playground.zhangzhengyang.com`
 
@@ -146,7 +146,7 @@ src/
   main.tsx, app.tsx        # 入口与路由（/、/vitest-learn/:chapterKey、/vitest-learn/:chapterKey/:lessonKey、/progress）
   usePageMeta.ts           # 逐路由动态 title/description（零依赖）
   theme/                    # 主题 Provider
-  components/AppLayout.tsx  # 通用布局
+  components/AppLayout.tsx  # 桌面工作台壳层（固定侧边栏 + 顶部状态条）
   pages/vitest-learn/
     index.tsx              # 首页（课程中心）
     chapter.tsx            # 课时页（LessonPage），useRealVitest 在此驱动运行

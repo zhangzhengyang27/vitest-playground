@@ -133,7 +133,7 @@ export default function TestingPortfolioPage() {
           <div style={{ display: 'flex', justifyContent: 'space-between', gap: 24, flexWrap: 'wrap' }}>
             <div style={{ maxWidth: 680 }}>
               <Tag color="blue" icon={<CloudUploadOutlined />}>服务端复验的作品集</Tag>
-              <h1 style={{ margin: '12px 0 8px', fontSize: 'clamp(28px, 4vw, 36px)', color: '#111827' }}>
+              <h1 style={{ margin: '12px 0 8px', fontSize: '34px', color: '#111827' }}>
                 测试出口作品集
               </h1>
               <Paragraph style={{ margin: 0, color: '#4b5563', lineHeight: 1.9, fontSize: 15 }}>

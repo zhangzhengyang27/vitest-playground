@@ -1,4 +1,4 @@
-import { Button, Card, Tag } from 'antd';
+import { Progress } from 'antd';
 import {
   ArrowRightOutlined,
   CodeOutlined,
@@ -8,7 +8,9 @@ import {
 import { useNavigate } from 'react-router-dom';
 import { TRACK_CATALOG } from './trackCatalog';
 import { tracks } from './publicData';
+import { isLessonPassed } from './progress';
 import type { TrackMeta } from './types';
+import styles from './welcome.module.css';
 
 const ICONS: Record<TrackMeta['icon'], React.ReactNode> = {
   experiment: <ExperimentOutlined />,
@@ -20,89 +22,102 @@ export default function LearningTracks() {
   const navigate = useNavigate();
 
   return (
-    <section style={{ margin: '0 0 32px' }}>
-      <div
-        style={{
-          display: 'flex',
-          alignItems: 'baseline',
-          justifyContent: 'space-between',
-          gap: 12,
-          marginBottom: 16,
-        }}
-      >
-        <h2 style={{ margin: 0, fontSize: 24, color: '#111827' }}>学习轨道</h2>
-        <span style={{ color: '#6b7280', fontSize: 13 }}>一个底座，多条就业出口</span>
+    <section id="tracks" className={styles.trackSection}>
+      <div className={styles.trackSectionHeader}>
+        <h2 className={styles.trackSectionTitle}>选择一条学习轨道</h2>
+        <span className={styles.trackSectionHint}>一个工作台，三种技术栈，三条就业出口</span>
       </div>
 
-      <div
-        style={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))',
-          gap: 16,
-        }}
-      >
+      <div className={styles.trackGrid}>
         {TRACK_CATALOG.map((track) => {
           const actualTrack = tracks.find((item) => item.key === track.key);
-          const actualLessons = actualTrack?.chapters.reduce((sum, chapter) => sum + chapter.lessons.length, 0) ?? 0;
+          const actualLessons =
+            actualTrack?.chapters.reduce((sum, chapter) => sum + chapter.lessons.length, 0) ?? 0;
+          const passed =
+            actualTrack?.chapters.reduce(
+              (sum, chapter) =>
+                sum +
+                chapter.lessons.filter((lesson) => isLessonPassed(chapter.key, lesson.key, track.key))
+                  .length,
+              0,
+            ) ?? 0;
+          const percent = actualLessons ? Math.round((passed / actualLessons) * 100) : 0;
           const hasLessons = actualLessons > 0;
           const isMvpComplete = hasLessons && actualLessons >= track.plannedLessons;
+          const statusLabel = isMvpComplete
+            ? track.key === 'vitest'
+              ? '完整开放'
+              : '30 课 MVP'
+            : hasLessons
+              ? '试点开放'
+              : '路线预览';
+
           return (
-          <Card
-            key={track.key}
-            hoverable
-            onClick={() => navigate(track.route)}
-            style={{ borderTop: `3px solid ${track.accent}`, cursor: 'pointer' }}
-            styles={{ body: { padding: 20 } }}
-          >
-            <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 12 }}>
-              <span
-                style={{
-                  width: 36,
-                  height: 36,
-                  borderRadius: 10,
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  background: `${track.accent}14`,
-                  color: track.accent,
-                  fontSize: 18,
-                }}
-              >
-                {ICONS[track.icon]}
-              </span>
-              <div style={{ minWidth: 0 }}>
-                <div style={{ fontWeight: 700, fontSize: 16, color: '#111827' }}>{track.title}</div>
-                <div style={{ fontSize: 12, color: '#9ca3af' }}>
-                  {track.language === 'typescript'
-                    ? 'TypeScript'
-                    : track.language === 'python'
-                      ? 'Python'
-                      : 'Java'}{' '}
-                  · {hasLessons ? `${actualLessons} 课` : `${track.plannedLessons} 课规划`}
+            <article
+              key={track.key}
+              className={styles.trackCard}
+              style={{ borderTopColor: track.accent }}
+              onClick={() => navigate(track.route)}
+              role="button"
+              tabIndex={0}
+              onKeyDown={(event) => event.key === 'Enter' && navigate(track.route)}
+            >
+              <div className={styles.trackCardTop}>
+                <span
+                  className={styles.trackIcon}
+                  style={{ color: track.accent, background: `${track.accent}16` }}
+                >
+                  {ICONS[track.icon]}
+                </span>
+                <div className={styles.trackHeading}>
+                  <h3 className={styles.trackTitle}>{track.shortTitle}</h3>
+                  <div className={styles.trackMeta}>
+                    {track.language === 'typescript'
+                      ? 'TypeScript'
+                      : track.language === 'python'
+                        ? 'Python'
+                        : 'Java'}{' '}
+                    · {actualLessons || track.plannedLessons} 课
+                  </div>
                 </div>
               </div>
-            </div>
 
-            <p style={{ minHeight: 44, margin: '0 0 14px', color: '#6b7280', lineHeight: 1.7 }}>
-              {track.description}
-            </p>
+              <p className={styles.trackDesc}>{track.description}</p>
 
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
-              <Tag color={track.status === 'live' ? 'success' : isMvpComplete ? 'success' : hasLessons ? 'processing' : 'warning'}>
-                {track.status === 'live' ? '可学习' : isMvpComplete ? 'MVP 开放' : hasLessons ? '试点开放' : '即将上线'}
-              </Tag>
-              <Button
-                type="link"
-                style={{ paddingInline: 0, color: track.accent }}
-                onClick={(event) => {
-                  event.stopPropagation();
-                  navigate(track.route);
-                }}
-              >
-                {track.status === 'live' ? '进入实验室' : isMvpComplete ? '进入 30 课' : hasLessons ? '查看试点' : '查看路线'} <ArrowRightOutlined />
-              </Button>
-            </div>
-          </Card>
+              <div className={styles.trackTags}>
+                {track.highlights.slice(0, 2).map((highlight) => (
+                  <span key={highlight} className={styles.trackTag}>
+                    {highlight}
+                  </span>
+                ))}
+              </div>
+
+              <div className={styles.trackFoot}>
+                <div className={styles.trackProgressRow}>
+                  <Progress
+                    percent={percent}
+                    size="small"
+                    showInfo={false}
+                    strokeColor={track.accent}
+                    className={styles.trackProgressBar}
+                  />
+                  <span className={styles.trackProgressText}>
+                    {passed}/{actualLessons || track.plannedLessons}
+                  </span>
+                </div>
+                <div className={styles.trackActionRow}>
+                  <span
+                    className={styles.trackStatus}
+                    style={{ color: track.accent, background: `${track.accent}12` }}
+                  >
+                    {statusLabel}
+                  </span>
+                  <span className={styles.trackEnter}>
+                    进入轨道 <ArrowRightOutlined />
+                  </span>
+                </div>
+              </div>
+            </article>
           );
         })}
       </div>

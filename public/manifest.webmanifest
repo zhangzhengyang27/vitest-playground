@@ -1,17 +1,17 @@
 {
-  "name": "Vitest 实验室 · 可视化学习平台",
-  "short_name": "Vitest 实验室",
-  "description": "浏览器内运行真实 Vitest 的交互式前端测试学习平台。",
+  "name": "TestLab 测试实验室 · 全栈测试学习平台",
+  "short_name": "TestLab",
+  "description": "在浏览器里真实运行 Vitest、pytest 与 JUnit 5 的全栈测试学习平台。",
   "lang": "zh-CN",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#0b1020",
-  "theme_color": "#0b1020",
+  "background_color": "#0b1220",
+  "theme_color": "#0b1220",
   "icons": [
     {
       "src": "/favicon.png",
-      "sizes": "512x422",
+      "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     }

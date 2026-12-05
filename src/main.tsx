@@ -7,7 +7,32 @@ import './index.css';
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <ConfigProvider locale={zhCN}>
+    <ConfigProvider
+      locale={zhCN}
+      theme={{
+        token: {
+          colorPrimary: '#059669',
+          colorInfo: '#059669',
+          colorSuccess: '#059669',
+          colorText: '#0f172a',
+          colorTextSecondary: '#64748b',
+          colorBorder: '#e2e8f0',
+          colorBgLayout: '#f3f5f7',
+          borderRadius: 10,
+          fontFamily:
+            "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'PingFang SC', 'Microsoft YaHei', sans-serif",
+        },
+        components: {
+          Button: {
+            controlHeightLG: 44,
+            fontWeight: 600,
+          },
+          Card: {
+            borderRadiusLG: 14,
+          },
+        },
+      }}
+    >
       <App />
     </ConfigProvider>
   </StrictMode>,

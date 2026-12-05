@@ -82,7 +82,7 @@ const ProgressPage: React.FC = () => {
   }, []);
 
   usePageMeta(
-    '学习进度 | Vitest 可视化学习平台',
+    '学习进度 | TestLab 测试实验室',
     '查看你在各学习轨道的整体与分章进度、成就徽章，支持进度导出与重置。',
   );
 
@@ -164,7 +164,7 @@ const ProgressPage: React.FC = () => {
         <div className={styles.totalProgress}>
           <Progress
             percent={overallPercent}
-            strokeColor={{ '0%': '#2563eb', '100%': '#7c3aed' }}
+            strokeColor={{ '0%': '#059669', '100%': '#0d9488' }}
           />
           <div style={{ marginTop: 16, display: 'flex', gap: 8, flexWrap: 'wrap' }}>
             <Button icon={<ReloadOutlined />} onClick={handleReset}>
@@ -195,7 +195,7 @@ const ProgressPage: React.FC = () => {
                   <div style={{ fontSize: 13, opacity: 0.7 }}>
                     {g.xp} XP · 距离下一级还差 {lv.need - lv.into} XP
                   </div>
-                  <Progress percent={lv.percent} showInfo={false} strokeColor="#7c3aed" />
+                  <Progress percent={lv.percent} showInfo={false} strokeColor="#0d9488" />
                 </div>
                 <div>
                   <div style={{ fontSize: 13, opacity: 0.7 }}>连续学习</div>
@@ -237,7 +237,7 @@ const ProgressPage: React.FC = () => {
               type="circle"
               size={96}
               percent={weekly.percent}
-              strokeColor={weekly.done ? '#16a34a' : '#7c3aed'}
+              strokeColor={weekly.done ? '#16a34a' : '#0d9488'}
               format={() => (
                 <span style={{ fontSize: 16, fontWeight: 700 }}>
                   {weekly.completed}/{weekly.goal}
@@ -278,8 +278,8 @@ const ProgressPage: React.FC = () => {
                         fontSize: 12,
                         fontWeight: 600,
                         color: day.active ? '#fff' : 'inherit',
-                        background: day.active ? '#7c3aed' : 'rgba(148, 163, 184, 0.16)',
-                        border: day.today ? '2px solid #2563eb' : '2px solid transparent',
+                        background: day.active ? '#0d9488' : 'rgba(148, 163, 184, 0.16)',
+                        border: day.today ? '2px solid #059669' : '2px solid transparent',
                         boxSizing: 'border-box',
                       }}
                     >
@@ -436,7 +436,7 @@ const ProgressPage: React.FC = () => {
                 <Progress
                   percent={c.percent}
                   size="small"
-                  strokeColor={c.allDone ? '#7c3aed' : '#2563eb'}
+                  strokeColor={c.allDone ? '#0d9488' : '#059669'}
                   showInfo={false}
                   className={styles.chapterProgress}
                 />

@@ -1,174 +1,395 @@
-/* 全局设计 token（与 welcome/chapter 共享） */
+/* 桌面端工作台壳层：固定侧边栏 + 顶部状态条 */
 .layout {
   min-height: 100vh;
-  background: #f6f7f9;
+  min-width: 1180px;
+  background: #f3f5f7;
+  color: #0f172a;
+}
+
+.sidebar {
+  position: fixed;
+  inset: 0 auto 0 0;
+  z-index: 200;
+  width: 248px;
   display: flex;
   flex-direction: column;
-  overflow-x: hidden;
-}
-
-/* ===== 顶部导航 ===== */
-.topbar {
-  position: sticky;
-  top: 0;
-  z-index: 100;
-  background: rgba(255, 255, 255, 0.92);
-  backdrop-filter: blur(12px);
-  border-bottom: 1px solid #e5e7eb;
-}
-
-.topbarInner {
-  max-width: 1240px;
-  margin: 0 auto;
-  padding: 0 24px;
-  height: 56px;
-  display: flex;
-  align-items: center;
-  gap: 32px;
+  padding: 22px 14px 14px;
+  box-sizing: border-box;
+  color: #cbd5e1;
+  background:
+    radial-gradient(circle at 12% 0%, rgba(52, 211, 153, 0.16), transparent 34%),
+    #0b1220;
+  border-right: 1px solid rgba(255, 255, 255, 0.06);
 }
 
 .brand {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 11px;
+  padding: 0 8px;
   cursor: pointer;
   user-select: none;
 }
 
-.brandIcon {
-  width: 30px;
-  height: 30px;
-  border-radius: 8px;
-  background: linear-gradient(135deg, #2563eb 0%, #7c3aed 100%);
-  color: #fff;
-  font-size: 15px;
+.brandMark {
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  color: #052e28;
+  font-size: 19px;
+  background: linear-gradient(135deg, #6ee7b7, #10b981);
+  box-shadow: 0 8px 22px rgba(16, 185, 129, 0.28);
+}
+
+.brandText {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.1;
 }
 
 .brandName {
-  font-size: 16px;
+  color: #f8fafc;
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: 0.2px;
+}
+
+.brandSub {
+  margin-top: 4px;
+  color: #7c8ba1;
+  font-size: 11px;
+  letter-spacing: 2px;
+}
+
+.sidebarScroll {
+  flex: 1;
+  min-height: 0;
+  margin-top: 26px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.12) transparent;
+}
+
+.sideSection + .sideSection {
+  margin-top: 26px;
+}
+
+.sideLabel {
+  padding: 0 10px;
+  margin-bottom: 8px;
+  color: #5f7089;
+  font-size: 10px;
   font-weight: 700;
-  color: #1f2937;
-  letter-spacing: 0.5px;
+  letter-spacing: 1.6px;
 }
 
 .nav {
   display: flex;
-  align-items: center;
-  gap: 4px;
-  flex: 1;
-  min-width: 0;
-  overflow-x: auto;
-  scrollbar-width: none;
-
-  &::-webkit-scrollbar {
-    display: none;
-  }
+  flex-direction: column;
+  gap: 3px;
 }
 
 .navItem {
-  display: inline-flex;
+  position: relative;
+  width: 100%;
+  height: 40px;
+  display: flex;
   align-items: center;
-  gap: 6px;
-  padding: 6px 14px;
-  border-radius: 8px;
+  gap: 10px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: #94a3b8;
   font-size: 13px;
-  color: #6b7280;
+  text-align: left;
   cursor: pointer;
-  transition: all 0.15s;
-  flex-shrink: 0;
+  transition:
+    color 0.15s ease,
+    background 0.15s ease;
+}
 
-  &:hover {
-    color: #2563eb;
-    background: #eff6ff;
-  }
+.navItem:hover {
+  color: #f1f5f9;
+  background: rgba(255, 255, 255, 0.06);
 }
 
 .navItemActive {
-  color: #2563eb;
-  font-weight: 600;
-  background: #eff6ff;
+  color: #d1fae5;
+  background: rgba(52, 211, 153, 0.12);
 }
 
-.topbarRight {
+.navItemActive:hover {
+  color: #ecfdf5;
+  background: rgba(52, 211, 153, 0.15);
+}
+
+.navIcon {
+  width: 18px;
+  display: inline-flex;
+  justify-content: center;
+  font-size: 15px;
+}
+
+.navDot {
+  width: 6px;
+  height: 6px;
+  margin-left: auto;
+  border-radius: 50%;
+  background: #34d399;
+  box-shadow: 0 0 0 4px rgba(52, 211, 153, 0.12);
+}
+
+.trackList {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.trackItem {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 10px;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  background: transparent;
+  color: #94a3b8;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color 0.15s ease,
+    background 0.15s ease;
+}
+
+.trackItem:hover {
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.trackItemActive {
+  background: rgba(255, 255, 255, 0.07);
+  border-color: rgba(255, 255, 255, 0.09);
+}
+
+.trackIcon {
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9px;
+  font-size: 15px;
+}
+
+.trackInfo {
+  min-width: 0;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.trackInfo strong {
+  overflow: hidden;
+  color: #dbe4ef;
+  font-size: 12.5px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.trackInfo small {
+  color: #64748b;
+  font-size: 10.5px;
+}
+
+.trackAccent {
+  width: 3px;
+  height: 26px;
+  flex-shrink: 0;
+  border-radius: 4px;
+  opacity: 0.7;
+}
+
+.sideNote {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 24px 8px 0;
+  padding-top: 16px;
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
+  color: #64748b;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.accountCard {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 12px;
+  padding: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 13px;
+  background: rgba(255, 255, 255, 0.04);
+  color: #cbd5e1;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.accountCard:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.accountCardActive {
+  border-color: rgba(52, 211, 153, 0.36);
+  background: rgba(52, 211, 153, 0.1);
+}
+
+.avatar {
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #334155, #1e293b);
+  color: #e2e8f0;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.accountInfo {
+  min-width: 0;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.accountInfo strong {
+  overflow: hidden;
+  color: #e2e8f0;
+  font-size: 12.5px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.accountInfo small {
+  color: #64748b;
+  font-size: 10.5px;
+}
+
+.accountArrow {
+  color: #64748b;
+  font-size: 10px;
+}
+
+.main {
+  min-width: 0;
+  min-height: 100vh;
+  margin-left: 248px;
+  display: flex;
+  flex-direction: column;
+}
+
+.contextbar {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  height: 64px;
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  padding: 0 36px;
+  box-sizing: border-box;
+  background: rgba(255, 255, 255, 0.9);
+  border-bottom: 1px solid #e5e9ef;
+  backdrop-filter: blur(14px);
+}
+
+.breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  color: #64748b;
+  font-size: 12.5px;
+  white-space: nowrap;
+}
+
+.breadcrumb :global(.anticon) {
+  color: #b0bac8;
+  font-size: 9px;
+}
+
+.breadcrumbBrand {
+  color: #0f172a;
+  font-weight: 700;
+}
+
+.contextStats {
+  min-width: 0;
+  margin-left: auto;
   display: flex;
   align-items: center;
   gap: 12px;
-  flex-shrink: 0;
 }
 
-.progressTag {
-  font-size: 12px;
-  color: #4b5563;
-  border-radius: 20px;
-  background: #f3f4f6;
-  border: 1px solid #e5e7eb;
+.trackProgress {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-right: 14px;
+  border-right: 1px solid #e5e9ef;
+}
+
+.trackProgressLabel {
+  color: #475569;
+  font-size: 11.5px;
+  font-weight: 600;
+  white-space: nowrap;
 }
 
 .progressBar {
-  width: 120px;
+  width: 108px;
   margin-inline-end: 0;
 }
 
-/* ===== 内容容器 ===== */
+.streakTag,
+.xpTag {
+  margin-inline-end: 0;
+  border-radius: 999px;
+  font-size: 11.5px;
+  line-height: 22px;
+}
+
+.streakTag {
+  color: #475569;
+  background: #f8fafc;
+  border-color: #e2e8f0;
+}
+
+.xpTag {
+  color: #ecfdf5;
+  background: #0f172a;
+  border-color: #0f172a;
+}
+
 .content {
   flex: 1;
   width: 100%;
-  max-width: 1240px;
+  max-width: 1440px;
   margin: 0 auto;
-  padding: 24px;
+  padding: 32px 36px 56px;
   box-sizing: border-box;
-}
-
-@media (max-width: 1100px) {
-  .xpTag {
-    display: none;
-  }
-}
-
-@media (max-width: 767px) {
-  .topbarInner {
-    padding: 0 12px;
-    gap: 8px;
-    height: 52px;
-  }
-
-  .brand {
-    flex-shrink: 0;
-  }
-
-  .brandName {
-    font-size: 15px;
-  }
-
-  .nav {
-    display: none;
-  }
-
-  .topbarRight {
-    margin-left: auto;
-    gap: 6px;
-  }
-
-  .progressTag {
-    display: none;
-  }
-
-  .streakTag {
-    display: none;
-  }
-
-  .xpTag {
-    display: none;
-  }
-
-  .progressBar {
-    width: 52px;
-  }
-
-  .content {
-    padding: 12px;
-  }
 }

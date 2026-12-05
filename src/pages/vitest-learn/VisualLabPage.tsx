@@ -59,7 +59,7 @@ export default function VisualLabPage() {
   const diffRef = useRef<HTMLCanvasElement>(null);
 
   usePageMeta(
-    '视觉回归实验室 | Vitest 可视化学习平台',
+    '视觉回归实验室 | TestLab 测试实验室',
     '在浏览器里演示视觉回归：两版 UI 的 Canvas 像素 diff、阈值与差异高亮。',
   );
 

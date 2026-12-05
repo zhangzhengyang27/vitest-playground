@@ -1,9 +1,9 @@
-# Vitest 可视化学习平台
+# TestLab 测试实验室
 
-> 基于 Vite + React + 真实 Vitest 与 Playwright 的交互式前端测试学习平台。内置 Monaco 代码编辑器，浏览器内实时运行真实 Vitest / Chromium E2E，边写边测，系统掌握前端单元测试、TDD 与端到端测试；同时提供 Python 全栈 30 节 MVP（pytest / FastAPI / SQLAlchemy）与 Java 30 节 MVP（Java 21 / JUnit 5 / Mockito / Maven）。
+> 在浏览器里真实运行 Vitest、pytest 与 JUnit 5 的全栈测试学习平台。三条学习轨道共用代码编辑器、项目验收、考试与证书体系：前端测试（Vitest / Playwright）、Python 全栈（pytest / FastAPI / SQLAlchemy）、Java 全栈（Java 21 / JUnit 5 / Mockito / Maven）。
 
 ## 它是什么
-Vitest 可视化学习平台（vitest-playground）是一个面向前端工程师与测试初学者的在线教程。与纯文档不同，它把"编辑器 + 真实测试运行器"放在浏览器里：用户改代码，平台通过本地 Vite 服务端的中间件 /api/run-vitest 用本机真实安装的 Vitest 运行测试，并把结构化结果（通过/失败、覆盖率、逐用例耗时、失败行内定位）返回页面。无需在本地另开终端即可学习 Vitest。
+TestLab 测试实验室（vitest-playground）是一个面向工程师与测试初学者的桌面学习工作台。与纯文档不同，它把“编辑器 + 真实测试运行器”放在浏览器里：用户改代码，平台通过本地 Node 服务的中间件调用真实 Vitest / pytest / JUnit 5 运行测试，并把结构化结果（通过/失败、覆盖率、逐用例耗时、失败行内定位）返回页面。无需在本地另开终端即可学习测试。
 
 ## 核心能力
 - 真实 Vitest 运行：多文件、vi.mock、快照、覆盖率与本地完全一致；离线可用（只要本机 pnpm install 过）。
@@ -14,7 +14,7 @@ Vitest 可视化学习平台（vitest-playground）是一个面向前端工程�
 - 课程搜索与标签筛选、全局进度总览、代码导出。
 
 ## 多轨道入口
-- [Vitest 实验室](https://vitest-playground.zhangzhengyang.com/testing)：20 章 / 76 课，当前完整可学习，含 MSW、Playwright E2E、测试出口与质量门禁专题。
+- [前端测试实验室](https://vitest-playground.zhangzhengyang.com/testing)：20 章 / 76 课，当前完整可学习，含 MSW、Playwright E2E、测试出口与质量门禁专题。
 - [Python 全栈实验室](https://vitest-playground.zhangzhengyang.com/python)：4 章 30 节 MVP 已开放，覆盖 Python 基础、pytest、FastAPI、SQLAlchemy 与工程化。
 - [Python Capstone 项目工作区](https://vitest-playground.zhangzhengyang.com/python/project)：多文件编辑、本地保存、服务端隐藏验收；项目使用独立 PostgreSQL database 与账号，连接串只在服务端注入；登录用户可启动独立 API 预览，空闲自动停止。
 - [Python 结业考试与证书](https://vitest-playground.zhangzhengyang.com/exam?track=python)：从 Python 基础、pytest、FastAPI、PostgreSQL 与工程化题库随机抽 10 题，80 分通过；证书按轨道核验 30 节进度与考试成绩。

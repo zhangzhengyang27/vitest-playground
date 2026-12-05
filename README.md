@@ -1,6 +1,6 @@
-# Vitest 可视化学习平台
+# TestLab 测试实验室
 
-一个交互式的 Vitest 测试框架学习平台，通过左侧导航 + 右侧代码编辑器 + 实时测试运行的方式，让你边学边练。
+一个面向桌面端的全栈测试学习工作台：固定侧边栏 + 代码编辑器 + 真实 Vitest / pytest / JUnit 5 运行器，三条学习轨道共用项目验收、考试与证书体系，让你边学边练。
 
 ## 2026-12 新增能力
 
@@ -23,7 +23,8 @@
 - **Vitest 测试出口课程**：第十九章 7 节（API 契约测试、假时钟消除 flaky、可访问性角色查询、MSW 拦截/错误/请求断言、CI 质量门禁），第二十章 4 节 Playwright E2E（首个浏览器测试、表单交互、筛选定位、page.route 网络拦截），当前 20 章 / 76 课。
 - **Playwright E2E 运行链路**：`POST /api/run` 按课时 `runtime: 'playwright'` 分派；服务端为每次运行启动一次性夹具站点，用 `@playwright/test` 驱动真实 Chromium，解析 JSON reporter 返回逐用例结果与失败行号。需要本机已安装 Chromium（`pnpm exec playwright install chromium`）。
 - **Vitest 浏览器模式**：真实 Chromium 组件测试（`pnpm test:browser`，与课程 E2E 运行链路相互独立）。
-- **视觉回归实验室**、**PWA/移动端**、**Docker 隔离运行器**、**课时级 SEO**。
+- **桌面工作台改版**：固定侧边栏 + 顶部状态条，移除移动端响应式分支；站点品牌从 Vitest 单轨升级为 TestLab 测试实验室，前端轨道更名为“前端测试实验室”。
+- **视觉回归实验室**、**PWA/桌面工作台**、**Docker 隔离运行器**、**课时级 SEO**。
 
 完整说明与验收命令见 [`docs/guides/2026-12-05-new-features.md`](docs/guides/2026-12-05-new-features.md)。
 

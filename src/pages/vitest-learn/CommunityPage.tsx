@@ -142,7 +142,7 @@ export default function CommunityPage() {
   const [likeBusy, setLikeBusy] = useState<Record<string, boolean>>({});
 
   usePageMeta(
-    '学习社区 | Vitest 可视化学习平台',
+    '学习社区 | TestLab 测试实验室',
     '参与每周测试挑战，分享你的 Vitest 学习笔记、坏测试案例与变异测试得分。',
   );
 

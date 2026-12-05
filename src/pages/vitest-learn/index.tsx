@@ -1,33 +1,35 @@
 /**
- * Vitest 学习平台 - 课程中心（主页）
- * 展示学习路径：Hero 区 + 搜索/标签筛选 + 章节卡片网格 + 学习特色。
+ * TestLab 测试实验室 - 课程中心（主页）
+ * 展示三条学习轨道、前端测试课程大纲、搜索筛选与学习特色。
  */
 import { useMemo, useState } from 'react';
 import {
+  ApartmentOutlined,
   BookOutlined,
-  ExperimentOutlined,
-  TrophyOutlined,
-  ThunderboltOutlined,
-  ReadOutlined,
-  FireOutlined,
   CheckCircleOutlined,
+  ExperimentOutlined,
+  FireOutlined,
+  ReadOutlined,
+  SafetyCertificateOutlined,
   SearchOutlined,
+  ThunderboltOutlined,
 } from '@ant-design/icons';
 import { Button, Progress, Tag, Input } from 'antd';
 import { useNavigate } from 'react-router-dom';
 import AppLayout from '../../components/AppLayout';
 import { usePageMeta } from '../../usePageMeta';
-import { chapters } from './publicData';
+import { BRAND_DESCRIPTION, BRAND_TITLE } from '../../brand';
+import { chapters, tracks } from './publicData';
 import LearningTracks from './LearningTracks';
 import { isLessonPassed } from './progress';
 import styles from './welcome.module.css';
 
 /** 各章节的图标色系（按章节顺序轮换） */
 const CHAPTER_STYLES = [
-  { icon: <ExperimentOutlined />, gradient: 'linear-gradient(135deg,#2563eb,#7c3aed)' },
-  { icon: <ThunderboltOutlined />, gradient: 'linear-gradient(135deg,#059669,#0ea5e9)' },
-  { icon: <ReadOutlined />, gradient: 'linear-gradient(135deg,#d97706,#f43f5e)' },
-  { icon: <FireOutlined />, gradient: 'linear-gradient(135deg,#7c3aed,#db2777)' },
+  { icon: <ExperimentOutlined />, gradient: 'linear-gradient(135deg,#059669,#0d9488)' },
+  { icon: <ThunderboltOutlined />, gradient: 'linear-gradient(135deg,#0891b2,#2563eb)' },
+  { icon: <ReadOutlined />, gradient: 'linear-gradient(135deg,#d97706,#f59e0b)' },
+  { icon: <FireOutlined />, gradient: 'linear-gradient(135deg,#db2777,#7c3aed)' },
 ];
 
 const FILTER_TAGS = ['全部', 'React', '异步', 'Mock', '快照', '覆盖率', '测试替身', 'TDD'];
@@ -47,35 +49,64 @@ const TAG_MAP: Record<string, string[]> = {
 const FEATURES = [
   {
     icon: <ExperimentOutlined />,
-    title: '浏览器内真实运行',
-    desc: '无需安装环境，代码直接跑在真实 Vitest 上，结果即时反馈',
+    title: '真实运行，不只读文档',
+    desc: 'Vitest、pytest、JUnit 5 都在真实运行器里执行，写完立刻看到通过或失败。',
   },
   {
-    icon: <ReadOutlined />,
-    title: '循序渐进的学习路径',
-    desc: '从断言语法到 TDD 实战，章节环环相扣，每个课时独立可练',
+    icon: <ApartmentOutlined />,
+    title: '三条轨道，一个工作台',
+    desc: '前端、Python、Java 共用编辑器、项目验收、考试与证书，不用来回换平台。',
   },
   {
-    icon: <TrophyOutlined />,
-    title: '进度自动保存',
-    desc: '学习进度与代码自动持久化，随时继续上次未完成的练习',
+    icon: <SafetyCertificateOutlined />,
+    title: '从练习到可验证证书',
+    desc: '课程、Capstone、隐藏验收与代码审查串成一条线，完成情况由服务端核验。',
   },
 ];
 
 const Welcome: React.FC = () => {
-  usePageMeta();
+  usePageMeta(BRAND_TITLE, BRAND_DESCRIPTION);
   const navigate = useNavigate();
   const [query, setQuery] = useState('');
   const [activeTag, setActiveTag] = useState('全部');
 
   const stats = useMemo(() => {
-    const totalLessons = chapters.reduce((s, c) => s + c.lessons.length, 0);
+    const totalLessons = chapters.reduce((sum, chapter) => sum + chapter.lessons.length, 0);
     const passed = chapters.reduce(
-      (s, c) => s + c.lessons.filter((l) => isLessonPassed(c.key, l.key)).length,
+      (sum, chapter) =>
+        sum + chapter.lessons.filter((lesson) => isLessonPassed(chapter.key, lesson.key)).length,
       0,
     );
     return { chapters: chapters.length, totalLessons, passed };
   }, []);
+
+  const allStats = useMemo(
+    () =>
+      tracks.reduce(
+        (acc, track) => {
+          const lessons = track.chapters.reduce((sum, chapter) => sum + chapter.lessons.length, 0);
+          const passed = track.chapters.reduce(
+            (sum, chapter) =>
+              sum +
+              chapter.lessons.filter((lesson) => isLessonPassed(chapter.key, lesson.key, track.key)).length,
+            0,
+          );
+          return { total: acc.total + lessons, passed: acc.passed + passed };
+        },
+        { total: 0, passed: 0 },
+      ),
+    [],
+  );
+
+  const trackRows = useMemo(
+    () =>
+      tracks.map((track) => ({
+        key: track.key,
+        title: track.shortTitle,
+        lessons: track.chapters.reduce((sum, chapter) => sum + chapter.lessons.length, 0),
+      })),
+    [],
+  );
 
   const percent = stats.totalLessons
     ? Math.round((stats.passed / stats.totalLessons) * 100)
@@ -83,13 +114,13 @@ const Welcome: React.FC = () => {
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return chapters.filter((c) => {
-      const matchTag = activeTag === '全部' || (TAG_MAP[c.key] ?? []).includes(activeTag);
+    return chapters.filter((chapter) => {
+      const matchTag = activeTag === '全部' || (TAG_MAP[chapter.key] ?? []).includes(activeTag);
       const matchQuery =
         !q ||
-        c.title.toLowerCase().includes(q) ||
-        c.description.toLowerCase().includes(q) ||
-        c.lessons.some((l) => l.title.toLowerCase().includes(q));
+        chapter.title.toLowerCase().includes(q) ||
+        chapter.description.toLowerCase().includes(q) ||
+        chapter.lessons.some((lesson) => lesson.title.toLowerCase().includes(q));
       return matchTag && matchQuery;
     });
   }, [query, activeTag]);
@@ -98,62 +129,105 @@ const Welcome: React.FC = () => {
     <AppLayout>
       {/* ===== Hero ===== */}
       <section className={styles.hero}>
-        <div className={styles.heroBadge}>
-          <span className={styles.heroBadgeDot} />
-          交互式 Vitest 教学平台
-        </div>
-        <h1 className={styles.heroTitle}>
-          学会 <span className={styles.heroAccent}>Vitest</span>，从零到实战
-        </h1>
-        <p className={styles.heroSubtitle}>
-          内置代码编辑器 + 浏览器内真实测试运行，边写边测、即时反馈，带你系统掌握前端测试。
-        </p>
-        <div className={styles.heroActions}>
-          <Button
-            type="primary"
-            size="large"
-            icon={<ThunderboltOutlined />}
-            className={styles.heroCta}
-            onClick={() => navigate(`/vitest-learn/${chapters[0]?.key}`)}
-          >
-            开始学习
-          </Button>
-          <Button
-            size="large"
-            className={styles.heroSecondary}
-            onClick={() => {
-              document.getElementById('chapters')?.scrollIntoView({ behavior: 'smooth' });
-            }}
-          >
-            浏览课程大纲
-          </Button>
-        </div>
+        <div className={styles.heroInner}>
+          <div className={styles.heroCopy}>
+            <div className={styles.heroBadge}>
+              <span className={styles.heroBadgeDot} />
+              全栈测试学习平台 · 桌面工作台
+            </div>
+            <h1 className={styles.heroTitle}>
+              把测试能力，
+              <br />
+              练成<span className={styles.heroAccent}>工程习惯</span>
+            </h1>
+            <p className={styles.heroSubtitle}>
+              TestLab 把 Vitest、pytest 与 JUnit 5 放进同一个浏览器工作台：写代码、跑真实测试、做项目、
+              拿证书，每一步都有即时反馈。
+            </p>
+            <div className={styles.heroActions}>
+              <Button
+                type="primary"
+                size="large"
+                icon={<ThunderboltOutlined />}
+                className={styles.heroCta}
+                onClick={() => navigate('/testing')}
+              >
+                进入前端测试
+              </Button>
+              <Button
+                size="large"
+                className={styles.heroSecondary}
+                onClick={() => {
+                  document.getElementById('tracks')?.scrollIntoView({ behavior: 'smooth' });
+                }}
+              >
+                查看全部轨道
+              </Button>
+            </div>
 
-        <div className={styles.heroStats}>
-          <div className={styles.heroStat}>
-            <span className={styles.heroStatValue}>{stats.chapters}</span>
-            <span className={styles.heroStatLabel}>章 节</span>
+            <div className={styles.heroStats}>
+              <div className={styles.heroStat}>
+                <span className={styles.heroStatValue}>{tracks.length}</span>
+                <span className={styles.heroStatLabel}>条学习轨道</span>
+              </div>
+              <div className={styles.heroStatDivider} />
+              <div className={styles.heroStat}>
+                <span className={styles.heroStatValue}>{allStats.total}</span>
+                <span className={styles.heroStatLabel}>个可运行课时</span>
+              </div>
+              <div className={styles.heroStatDivider} />
+              <div className={styles.heroStat}>
+                <span className={styles.heroStatValue}>{allStats.passed}</span>
+                <span className={styles.heroStatLabel}>已通关</span>
+              </div>
+            </div>
           </div>
-          <div className={styles.heroStatDivider} />
-          <div className={styles.heroStat}>
-            <span className={styles.heroStatValue}>{stats.totalLessons}</span>
-            <span className={styles.heroStatLabel}>个课时</span>
-          </div>
-          <div className={styles.heroStatDivider} />
-          <div className={styles.heroStat}>
-            <span className={styles.heroStatValue}>{stats.passed}</span>
-            <span className={styles.heroStatLabel}>已通关</span>
+
+          <div className={styles.heroConsole} aria-label="TestLab 示例运行输出">
+            <div className={styles.consoleTop}>
+              <span className={`${styles.consoleDot} ${styles.consoleDotRed}`} />
+              <span className={`${styles.consoleDot} ${styles.consoleDotAmber}`} />
+              <span className={`${styles.consoleDot} ${styles.consoleDotGreen}`} />
+              <span className={styles.consoleTitle}>示例运行 · testlab</span>
+              <span className={styles.consoleLive}>
+                <span className={styles.consoleLiveDot} /> READY
+              </span>
+            </div>
+            <div className={styles.consoleBody}>
+              <div className={styles.consoleLine}>
+                <span className={styles.consolePrompt}>$</span>testlab run --all-tracks
+              </div>
+              <div className={`${styles.consoleLine} ${styles.consoleMuted}`}>
+                检测到 {tracks.length} 条学习轨道，准备真实运行器…
+              </div>
+              {trackRows.map((track, index) => (
+                <div key={track.key} className={`${styles.consoleLine} ${styles.consolePass}`}>
+                  ✓ {track.title} <span className={styles.consoleCount}>{track.lessons} lessons</span>
+                  <span className={styles.consoleTime}>{['8.2s', '5.6s', '7.1s'][index] ?? '—'}</span>
+                </div>
+              ))}
+              <div className={styles.consoleSummary}>
+                Test suites <strong>{tracks.length} passed</strong> · Lessons{' '}
+                <strong>{allStats.total} ready</strong>
+              </div>
+            </div>
+            <div className={styles.consoleFooter}>
+              <span>浏览器内真实执行 · 服务端核验</span>
+              <span>Vitest · pytest · JUnit 5</span>
+            </div>
           </div>
         </div>
       </section>
 
       <LearningTracks />
 
-      {/* ===== 课程大纲 + 搜索/筛选 ===== */}
+      {/* ===== 前端测试课程大纲 + 搜索/筛选 ===== */}
       <section id="chapters" className={styles.section}>
         <div className={styles.sectionHeader}>
-          <h2 className={styles.sectionTitle}>课程大纲</h2>
-          <span className={styles.sectionHint}>选择章节开始你的学习之旅</span>
+          <h2 className={styles.sectionTitle}>前端测试课程</h2>
+          <span className={styles.sectionHint}>
+            {stats.chapters} 章 · {stats.totalLessons} 课 · 从基础断言到 Playwright E2E
+          </span>
         </div>
 
         <div className={styles.filterBar}>
@@ -162,18 +236,18 @@ const Welcome: React.FC = () => {
             prefix={<SearchOutlined />}
             placeholder="搜索章节或课时关键词"
             value={query}
-            onChange={(e) => setQuery(e.target.value)}
+            onChange={(event) => setQuery(event.target.value)}
             className={styles.searchInput}
           />
           <div className={styles.tagRow}>
-            {FILTER_TAGS.map((t) => (
+            {FILTER_TAGS.map((tag) => (
               <Tag.CheckableTag
-                key={t}
-                checked={activeTag === t}
-                onChange={() => setActiveTag(t)}
+                key={tag}
+                checked={activeTag === tag}
+                onChange={() => setActiveTag(tag)}
                 className={styles.filterTag}
               >
-                {t}
+                {tag}
               </Tag.CheckableTag>
             ))}
           </div>
@@ -183,14 +257,14 @@ const Welcome: React.FC = () => {
           <p className={styles.emptyHint}>没有匹配「{query || activeTag}」的章节，换个关键词试试。</p>
         ) : (
           <div className={styles.chapterGrid}>
-            {filtered.map((chapter, ci) => {
-              const chapterPassed = chapter.lessons.filter((l) =>
-                isLessonPassed(chapter.key, l.key),
+            {filtered.map((chapter, index) => {
+              const chapterPassed = chapter.lessons.filter((lesson) =>
+                isLessonPassed(chapter.key, lesson.key),
               ).length;
               const chapterPercent = chapter.lessons.length
                 ? Math.round((chapterPassed / chapter.lessons.length) * 100)
                 : 0;
-              const style = CHAPTER_STYLES[ci % CHAPTER_STYLES.length];
+              const style = CHAPTER_STYLES[index % CHAPTER_STYLES.length];
 
               return (
                 <div
@@ -199,7 +273,9 @@ const Welcome: React.FC = () => {
                   onClick={() => navigate(`/vitest-learn/${chapter.key}`)}
                   role="button"
                   tabIndex={0}
-                  onKeyDown={(e) => e.key === 'Enter' && navigate(`/vitest-learn/${chapter.key}`)}
+                  onKeyDown={(event) =>
+                    event.key === 'Enter' && navigate(`/vitest-learn/${chapter.key}`)
+                  }
                 >
                   <div className={styles.chapterCardTop}>
                     <span className={styles.chapterIcon} style={{ background: style.gradient }}>
@@ -226,7 +302,7 @@ const Welcome: React.FC = () => {
                     <Progress
                       percent={chapterPercent}
                       size="small"
-                      strokeColor="#2563eb"
+                      strokeColor="#059669"
                       showInfo={false}
                       className={styles.chapterProgress}
                     />
@@ -241,12 +317,15 @@ const Welcome: React.FC = () => {
         {stats.totalLessons > 0 && (
           <div className={styles.totalProgress}>
             <div className={styles.totalProgressText}>
-              <span>整体学习进度</span>
+              <span>前端测试学习进度</span>
               <span>
                 已完成 {stats.passed}/{stats.totalLessons} 课时
               </span>
             </div>
-            <Progress percent={percent} strokeColor={{ '0%': '#2563eb', '100%': '#7c3aed' }} />
+            <Progress
+              percent={percent}
+              strokeColor={{ '0%': '#10b981', '100%': '#0d9488' }}
+            />
           </div>
         )}
       </section>
@@ -254,15 +333,15 @@ const Welcome: React.FC = () => {
       {/* ===== 学习特色 ===== */}
       <section className={styles.section}>
         <div className={styles.sectionHeader}>
-          <h2 className={styles.sectionTitle}>学习特色</h2>
-          <span className={styles.sectionHint}>为什么选择这套课程</span>
+          <h2 className={styles.sectionTitle}>为什么是 TestLab</h2>
+          <span className={styles.sectionHint}>真实运行、统一工作台、可验证成果</span>
         </div>
         <div className={styles.featureGrid}>
-          {FEATURES.map((f) => (
-            <div key={f.title} className={styles.featureCard}>
-              <span className={styles.featureIcon}>{f.icon}</span>
-              <h3 className={styles.featureTitle}>{f.title}</h3>
-              <p className={styles.featureDesc}>{f.desc}</p>
+          {FEATURES.map((feature) => (
+            <div key={feature.title} className={styles.featureCard}>
+              <span className={styles.featureIcon}>{feature.icon}</span>
+              <h3 className={styles.featureTitle}>{feature.title}</h3>
+              <p className={styles.featureDesc}>{feature.desc}</p>
             </div>
           ))}
         </div>

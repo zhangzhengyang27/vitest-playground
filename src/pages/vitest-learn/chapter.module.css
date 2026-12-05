@@ -79,12 +79,12 @@
   width: 250px;
   flex-shrink: 0;
   position: sticky;
-  top: 72px;
+  top: 80px;
   background: #fff;
   border: 1px solid #e5e7eb;
   border-radius: 14px;
   padding: 16px 14px;
-  max-height: calc(100vh - 96px);
+  max-height: calc(100vh - 104px);
   display: flex;
   flex-direction: column;
 }
@@ -104,9 +104,9 @@
 
 .sidebarCount {
   font-size: 12px;
-  color: #2563eb;
+  color: #059669;
   font-weight: 600;
-  background: #eff6ff;
+  background: #ecfdf5;
   border-radius: 20px;
   padding: 2px 10px;
 }
@@ -160,11 +160,11 @@
 }
 
 .lessonItemActive {
-  background: #eff6ff;
-  border-color: #bfdbfe;
+  background: #ecfdf5;
+  border-color: #a7f3d0;
 
   &:hover {
-    background: #eff6ff;
+    background: #ecfdf5;
   }
 
   .lessonItemTitle {
@@ -188,7 +188,7 @@
 }
 
 .lessonIndexActive {
-  background: #2563eb;
+  background: #059669;
   color: #fff;
 }
 
@@ -210,7 +210,7 @@
 
 .lessonItemArrow {
   font-size: 10px;
-  color: #2563eb;
+  color: #059669;
   flex-shrink: 0;
 }
 
@@ -269,11 +269,11 @@
 /* 学习提示 */
 .tips {
   border-radius: 12px;
-  border: 1px solid #dbeafe;
+  border: 1px solid #d1fae5;
   background: #f0f6ff;
 
   :global(.ant-alert-icon) {
-    color: #2563eb;
+    color: #059669;
   }
 }
 
@@ -317,7 +317,7 @@
   width: 34px;
   height: 34px;
   border-radius: 10px;
-  background: linear-gradient(135deg, #2563eb 0%, #7c3aed 100%);
+  background: linear-gradient(135deg, #059669 0%, #7c3aed 100%);
   color: #fff;
   font-size: 15px;
   flex-shrink: 0;
@@ -558,7 +558,7 @@
   width: 18px;
   height: 18px;
   margin-right: 6px;
-  background: #2563eb;
+  background: #059669;
   color: #fff;
   border-radius: 50%;
   font-size: 11px;
@@ -593,111 +593,5 @@
   h2 {
     margin-bottom: 24px;
     color: #6b7280;
-  }
-}
-
-/* ---- 响应式 ---- */
-@media (max-width: 991px) {
-  .workbench {
-    flex-direction: column;
-  }
-
-  .sidebar {
-    position: static;
-    width: 100%;
-    max-height: none;
-  }
-
-  .lessonList {
-    flex-direction: row;
-    flex-wrap: wrap;
-    overflow-x: auto;
-  }
-
-  .lessonItem {
-    flex-shrink: 0;
-  }
-
-  .chapterOverview {
-    flex-direction: column;
-    align-items: flex-start;
-    text-align: left;
-    padding: 16px;
-  }
-
-  .chapterOverviewRight {
-    flex-direction: row;
-    align-items: center;
-    gap: 16px;
-  }
-}
-
-@media (max-width: 767px) {
-  .chapterTitle {
-    font-size: 18px;
-    overflow-wrap: anywhere;
-    white-space: normal;
-  }
-
-  .chapterDesc {
-    font-size: 12px;
-    overflow-wrap: anywhere;
-    white-space: normal;
-  }
-
-  .chapterOverview {
-    width: 100%;
-    max-width: 100%;
-    box-sizing: border-box;
-  }
-
-  .chapterOverviewLeft {
-    width: 100%;
-    max-width: 100%;
-  }
-
-  .workbench,
-  .sidebar,
-  .practiceCard {
-    width: 100%;
-    max-width: 100%;
-    box-sizing: border-box;
-  }
-
-  /* 移动端课时列表改为纵向，避免横向列表把标题截断 */
-  .lessonList {
-    flex-direction: column;
-    flex-wrap: nowrap;
-    overflow: visible;
-  }
-
-  .lessonItem {
-    flex-shrink: 1;
-    width: 100%;
-  }
-
-  .practiceCard {
-    padding: 14px;
-  }
-
-  .practiceHeader {
-    gap: 10px;
-  }
-
-  .solutionToggle {
-    padding: 10px;
-  }
-
-  .solutionToggle :global(.ant-space) {
-    justify-content: center;
-  }
-
-  .navigation {
-    flex-wrap: wrap;
-    justify-content: center;
-  }
-
-  .resultOutput {
-    font-size: 11px;
   }
 }

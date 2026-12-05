@@ -1,38 +1,69 @@
 /**
- * 全局应用布局：顶部导航 + 全局进度 + 内容容器。
- * 所有页面通过该布局获得统一的品牌头部、导航和页面骨架。
+ * 全局应用布局：桌面端固定侧边栏 + 顶部状态条 + 内容工作区。
+ * 站点按桌面工作台设计，不再提供移动端折叠导航。
  */
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
-import { Progress, Tag, Button } from 'antd';
+import { Progress, Tag } from 'antd';
 import {
-  ThunderboltOutlined,
-  HomeOutlined,
-  ReadOutlined,
+  AppstoreOutlined,
   BarChartOutlined,
-  BulbOutlined,
+  CheckCircleFilled,
+  CloudSyncOutlined,
+  CodeOutlined,
+  CoffeeOutlined,
+  ExperimentOutlined,
   FireOutlined,
+  RightOutlined,
   SafetyCertificateOutlined,
   TeamOutlined,
-  ExperimentOutlined,
   UserOutlined,
 } from '@ant-design/icons';
 import { tracks } from '../pages/vitest-learn/publicData';
+import { TRACK_CATALOG } from '../pages/vitest-learn/trackCatalog';
 import {
   currentStreak,
   isLessonPassed,
   levelInfo,
   loadGamification,
 } from '../pages/vitest-learn/progress';
-import { useTheme } from '../theme';
 import { useAuth } from '../pages/vitest-learn/auth';
 import { useCloudProgressSync } from '../pages/vitest-learn/useCloudProgress';
+import { BRAND_NAME, BRAND_NAME_CN } from '../brand';
 import styles from './appLayout.module.css';
+
+const TRACK_ICONS = {
+  experiment: <ExperimentOutlined />,
+  python: <CodeOutlined />,
+  java: <CoffeeOutlined />,
+};
+
+const PAGE_LABELS: Array<[string, string]> = [
+  ['/testing/project', '测试出口项目'],
+  ['/testing/portfolio', '测试作品集'],
+  ['/testing/certificate', '测试工程师证书'],
+  ['/testing', '前端测试实验室'],
+  ['/python/project', 'Python Capstone'],
+  ['/python', 'Python 全栈实验室'],
+  ['/java/project/certificate', 'Java 项目证书'],
+  ['/java/project', 'Java Capstone'],
+  ['/java', 'Java 全栈实验室'],
+  ['/vitest-learn', '前端测试工作台'],
+  ['/progress', '学习进度'],
+  ['/certificate', '证书与认证'],
+  ['/exam', '结业考试'],
+  ['/community', '学习社区'],
+  ['/visual-lab', '视觉回归实验室'],
+  ['/account', '账号与云同步'],
+];
+
+function pageLabel(pathname: string) {
+  return PAGE_LABELS.find(([prefix]) => pathname.startsWith(prefix))?.[1] ?? '课程中心';
+}
 
 const AppLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const navigate = useNavigate();
   const location = useLocation();
-  const inChapter = location.pathname.startsWith('/vitest-learn/') || location.pathname.startsWith('/python/');
   const progressTrack = new URLSearchParams(location.search).get('track');
   const trackScopedPage = ['/progress', '/exam', '/certificate'].includes(location.pathname);
   const activeTrackKey: 'vitest' | 'python' | 'java' = location.pathname.startsWith('/python')
@@ -43,7 +74,7 @@ const AppLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
         ? (progressTrack as 'vitest' | 'python' | 'java')
         : 'vitest';
   const activeChapters = tracks.find((track) => track.key === activeTrackKey)?.chapters ?? [];
-  const { theme, toggle } = useTheme();
+  const activeTrackMeta = TRACK_CATALOG.find((track) => track.key === activeTrackKey) ?? TRACK_CATALOG[0];
   const { user } = useAuth();
   useCloudProgressSync();
   const [version, setVersion] = useState(0);
@@ -59,16 +90,17 @@ const AppLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   }, []);
 
   const total = useMemo(
-    () => activeChapters.reduce((sum, c) => sum + c.lessons.length, 0),
+    () => activeChapters.reduce((sum, chapter) => sum + chapter.lessons.length, 0),
     [activeChapters],
   );
   const passed = useMemo(
     () =>
       activeChapters.reduce(
-        (sum, c) => sum + c.lessons.filter((l) => isLessonPassed(c.key, l.key, activeTrackKey)).length,
+        (sum, chapter) =>
+          sum + chapter.lessons.filter((lesson) => isLessonPassed(chapter.key, lesson.key, activeTrackKey)).length,
         0,
       ),
-    // version 用于在通关后刷新顶栏统计
+    // version 用于在通关后刷新侧边栏与顶部统计
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [version, activeChapters, activeTrackKey],
   );
@@ -77,105 +109,197 @@ const AppLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const level = levelInfo(gamification.xp);
   const streak = currentStreak();
 
+  const trackStats = useMemo(
+    () =>
+      TRACK_CATALOG.map((track) => {
+        const chapters = tracks.find((item) => item.key === track.key)?.chapters ?? [];
+        const lessonTotal = chapters.reduce((sum, chapter) => sum + chapter.lessons.length, 0);
+        const lessonPassed = chapters.reduce(
+          (sum, chapter) =>
+            sum + chapter.lessons.filter((lesson) => isLessonPassed(chapter.key, lesson.key, track.key)).length,
+          0,
+        );
+        return { ...track, lessonTotal, lessonPassed };
+      }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [version],
+  );
+
+  const page = pageLabel(location.pathname);
+  const courseActive =
+    location.pathname === '/' ||
+    (location.pathname.startsWith('/testing') && location.pathname !== '/testing/certificate') ||
+    location.pathname.startsWith('/python') ||
+    (location.pathname.startsWith('/java') && location.pathname !== '/java/project/certificate') ||
+    location.pathname.startsWith('/vitest-learn');
+  const certificateActive =
+    location.pathname === '/exam' ||
+    location.pathname === '/certificate' ||
+    location.pathname === '/testing/certificate' ||
+    location.pathname === '/java/project/certificate';
+
+  const navItems = [
+    {
+      key: 'courses',
+      label: '课程中心',
+      icon: <AppstoreOutlined />,
+      active: courseActive,
+      onClick: () => navigate('/'),
+    },
+    {
+      key: 'progress',
+      label: '学习进度',
+      icon: <BarChartOutlined />,
+      active: location.pathname === '/progress',
+      onClick: () => navigate(activeTrackKey === 'vitest' ? '/progress' : `/progress?track=${activeTrackKey}`),
+    },
+    {
+      key: 'certificate',
+      label: '证书与认证',
+      icon: <SafetyCertificateOutlined />,
+      active: certificateActive,
+      onClick: () => navigate(activeTrackKey === 'vitest' ? '/certificate' : `/certificate?track=${activeTrackKey}`),
+    },
+    {
+      key: 'community',
+      label: '学习社区',
+      icon: <TeamOutlined />,
+      active: location.pathname === '/community',
+      onClick: () => navigate('/community'),
+    },
+    {
+      key: 'visual',
+      label: '视觉回归',
+      icon: <ExperimentOutlined />,
+      active: location.pathname === '/visual-lab',
+      onClick: () => navigate('/visual-lab'),
+    },
+  ];
+
   return (
     <div className={styles.layout}>
-      <header className={styles.topbar}>
-        <div className={styles.topbarInner}>
-          <div
-            className={styles.brand}
-            onClick={() => navigate('/')}
-            role="button"
-            tabIndex={0}
-            onKeyDown={(e) => e.key === 'Enter' && navigate('/')}
-          >
-            <span className={styles.brandIcon}>
-              <ThunderboltOutlined />
-            </span>
-            <span className={styles.brandName}>Vitest 实验室</span>
+      <aside className={styles.sidebar}>
+        <div
+          className={styles.brand}
+          onClick={() => navigate('/')}
+          role="button"
+          tabIndex={0}
+          onKeyDown={(event) => event.key === 'Enter' && navigate('/')}
+        >
+          <span className={styles.brandMark}>
+            <CheckCircleFilled />
+          </span>
+          <span className={styles.brandText}>
+            <span className={styles.brandName}>{BRAND_NAME}</span>
+            <span className={styles.brandSub}>{BRAND_NAME_CN}</span>
+          </span>
+        </div>
+
+        <div className={styles.sidebarScroll}>
+          <div className={styles.sideSection}>
+            <div className={styles.sideLabel}>工作台</div>
+            <nav className={styles.nav}>
+              {navItems.map((item) => (
+                <button
+                  key={item.key}
+                  type="button"
+                  className={`${styles.navItem} ${item.active ? styles.navItemActive : ''}`}
+                  onClick={item.onClick}
+                  aria-current={item.active ? 'page' : undefined}
+                >
+                  <span className={styles.navIcon}>{item.icon}</span>
+                  <span>{item.label}</span>
+                  {item.active && <span className={styles.navDot} />}
+                </button>
+              ))}
+            </nav>
           </div>
 
-          <nav className={styles.nav}>
-            <span
-              className={`${styles.navItem} ${
-                !inChapter && location.pathname !== '/progress' ? styles.navItemActive : ''
-              }`}
-              onClick={() => navigate('/')}
-            >
-              <HomeOutlined /> 课程中心
-            </span>
-            <span
-              className={`${styles.navItem} ${
-                location.pathname === '/progress' ? styles.navItemActive : ''
-              }`}
-              onClick={() => navigate(activeTrackKey === 'vitest' ? '/progress' : `/progress?track=${activeTrackKey}`)}
-            >
-              <BarChartOutlined /> 学习进度
-            </span>
-            <span
-              className={`${styles.navItem} ${
-                location.pathname === '/certificate' ? styles.navItemActive : ''
-              }`}
-              onClick={() => navigate(activeTrackKey === 'vitest' ? '/certificate' : `/certificate?track=${activeTrackKey}`)}
-            >
-              <SafetyCertificateOutlined /> 证书
-            </span>
-            <span
-              className={`${styles.navItem} ${
-                location.pathname === '/community' ? styles.navItemActive : ''
-              }`}
-              onClick={() => navigate('/community')}
-            >
-              <TeamOutlined /> 社区
-            </span>
-            <span
-              className={`${styles.navItem} ${
-                location.pathname === '/visual-lab' ? styles.navItemActive : ''
-              }`}
-              onClick={() => navigate('/visual-lab')}
-            >
-              <ExperimentOutlined /> 视觉回归
-            </span>
-            {inChapter && (
-              <span className={`${styles.navItem} ${styles.navItemActive}`}>
-                <ReadOutlined /> 学习工作台
-              </span>
-            )}
-          </nav>
+          <div className={styles.sideSection}>
+            <div className={styles.sideLabel}>学习轨道</div>
+            <div className={styles.trackList}>
+              {trackStats.map((track) => {
+                const active = activeTrackKey === track.key;
+                return (
+                  <button
+                    key={track.key}
+                    type="button"
+                    className={`${styles.trackItem} ${active ? styles.trackItemActive : ''}`}
+                    onClick={() => navigate(track.route)}
+                  >
+                    <span
+                      className={styles.trackIcon}
+                      style={{ color: track.accent, background: `${track.accent}18` }}
+                    >
+                      {TRACK_ICONS[track.icon]}
+                    </span>
+                    <span className={styles.trackInfo}>
+                      <strong>{track.shortTitle}</strong>
+                      <small>
+                        {track.lessonPassed}/{track.lessonTotal} 课
+                      </small>
+                    </span>
+                    <span className={styles.trackAccent} style={{ background: track.accent }} />
+                  </button>
+                );
+              })}
+            </div>
+          </div>
 
-          <div className={styles.topbarRight}>
-            <Button
-              type="text"
-              icon={<UserOutlined />}
-              onClick={() => navigate('/account')}
-              title={user ? `账号：${user.name}` : '登录 / 注册'}
-              style={{ maxWidth: 110, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}
-            >
-              {user ? user.name : '登录'}
-            </Button>
-            <Button
-              type="text"
-              icon={<BulbOutlined />}
-              onClick={toggle}
-              title={theme === 'dark' ? '切换到亮色主题' : '切换到暗色主题'}
-            />
-            <Tag className={styles.progressTag}>已完成 {passed}/{total} 课时</Tag>
+          <div className={styles.sideNote}>
+            <CloudSyncOutlined />
+            <span>进度与 XP 在登录后自动同步</span>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          className={`${styles.accountCard} ${
+            location.pathname === '/account' ? styles.accountCardActive : ''
+          }`}
+          onClick={() => navigate('/account')}
+        >
+          <span className={styles.avatar}>{user ? user.name.slice(0, 1).toUpperCase() : <UserOutlined />}</span>
+          <span className={styles.accountInfo}>
+            <strong>{user ? user.name : '本机访客'}</strong>
+            <small>{user ? '账号数据已同步' : '登录后跨设备继续'}</small>
+          </span>
+          <RightOutlined className={styles.accountArrow} />
+        </button>
+      </aside>
+
+      <div className={styles.main}>
+        <header className={styles.contextbar}>
+          <div className={styles.breadcrumb}>
+            <span className={styles.breadcrumbBrand}>{BRAND_NAME}</span>
+            <RightOutlined />
+            <span>{page}</span>
+          </div>
+
+          <div className={styles.contextStats}>
+            <div className={styles.trackProgress}>
+              <span className={styles.trackProgressLabel}>
+                {activeTrackMeta.shortTitle} {passed}/{total}
+              </span>
+              <Progress
+                percent={percent}
+                size="small"
+                showInfo={false}
+                strokeColor={activeTrackMeta.accent}
+                className={styles.progressBar}
+              />
+            </div>
             <Tag className={styles.streakTag} icon={<FireOutlined />}>
               连学 {streak} 天
             </Tag>
-            <Tag className={styles.xpTag} color="blue">
+            <Tag className={styles.xpTag}>
               Lv.{level.level} · {gamification.xp} XP
             </Tag>
-            <Progress
-              percent={percent}
-              size="small"
-              className={styles.progressBar}
-              strokeColor="#2563eb"
-            />
           </div>
-        </div>
-      </header>
+        </header>
 
-      <main className={styles.content}>{children}</main>
+        <main className={styles.content}>{children}</main>
+      </div>
     </div>
   );
 };

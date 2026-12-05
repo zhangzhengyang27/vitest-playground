@@ -9,9 +9,9 @@ import type { Chapter, Track } from './types';
 export const tracks: Track[] = [
   {
     "key": "vitest",
-    "title": "Vitest 实验室",
-    "shortTitle": "Vitest",
-    "description": "从断言、Mock、异步到 TDD、质量实验室与 Playwright E2E，系统掌握前端测试。",
+    "title": "前端测试实验室",
+    "shortTitle": "前端测试",
+    "description": "用真实 Vitest 与 Playwright 练前端测试：断言、Mock、异步、TDD、覆盖率、变异测试与质量门禁。",
     "route": "/testing",
     "language": "typescript",
     "runtime": "vitest",

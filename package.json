@@ -4,7 +4,7 @@
   "version": "0.1.0",
   "type": "module",
   "packageManager": "pnpm@10.34.5",
-  "description": "Vitest 可视化学习平台 —— 基于 Vite + React + Vitest 的轻量 playground",
+  "description": "TestLab 测试实验室 —— 真实运行 Vitest / pytest / JUnit 5 的全栈测试学习平台",
   "scripts": {
     "gen:data": "node --experimental-strip-types scripts/gen-public-data.ts",
     "gen:sitemap": "node --experimental-strip-types scripts/gen-sitemap.ts",

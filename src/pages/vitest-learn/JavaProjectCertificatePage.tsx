@@ -89,7 +89,7 @@ export default function JavaProjectCertificatePage() {
           }}
         >
           <Tag color="gold" icon={<SafetyCertificateOutlined />}>服务端核验</Tag>
-          <h1 style={{ margin: '12px 0 8px', fontSize: 'clamp(28px, 4vw, 38px)', color: '#111827' }}>
+          <h1 style={{ margin: '12px 0 8px', fontSize: '36px', color: '#111827' }}>
             Java 后端项目证书
           </h1>
           <Paragraph style={{ maxWidth: 720, margin: 0, color: '#4b5563', lineHeight: 1.9, fontSize: 15 }}>
@@ -174,7 +174,7 @@ export default function JavaProjectCertificatePage() {
                 <div style={{ textAlign: 'center' }}>
                   <SafetyCertificateOutlined style={{ fontSize: 34, color: '#b45309' }} />
                   <div style={{ marginTop: 8, letterSpacing: 6, color: '#92400e', fontSize: 13 }}>JAVA BACKEND PROJECT</div>
-                  <h2 style={{ margin: '12px 0 6px', fontSize: 'clamp(26px, 4vw, 34px)', color: '#111827' }}>
+                  <h2 style={{ margin: '12px 0 6px', fontSize: '32px', color: '#111827' }}>
                     Java 后端项目证书
                   </h2>
                   <Text type="secondary">Spring Boot + JPA + MySQL · 服务端核验</Text>

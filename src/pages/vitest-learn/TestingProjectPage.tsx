@@ -277,7 +277,7 @@ export default function TestingProjectPage() {
             <Tag color={submitted ? 'success' : passed ? 'processing' : 'default'} icon={passed ? <CheckCircleOutlined /> : undefined}>
               {submitted ? '已进入作品集' : passed ? '验收已通过' : '测试出口项目 · 服务端验收'}
             </Tag>
-            <h1 style={{ margin: '12px 0 8px', fontSize: 'clamp(26px, 4vw, 34px)', color: '#111827' }}>
+            <h1 style={{ margin: '12px 0 8px', fontSize: '32px', color: '#111827' }}>
               {project.title}
             </h1>
             <p style={{ margin: 0, color: '#4b5563', lineHeight: 1.8 }}>{project.description}</p>
