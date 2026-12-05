@@ -197,7 +197,7 @@ VITEST_RUNNER_MODE=docker + /api/run-vitest
 pnpm tsc
 pnpm test                 # 单元与集成测试
 pnpm test:browser         # 2 tests（真实 Chromium）
-pnpm check:lessons        # 69 lessons，0 failed
+pnpm check:lessons        # 72 lessons，0 failed
 pnpm build
 ```
 

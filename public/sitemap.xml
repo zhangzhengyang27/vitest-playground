@@ -589,6 +589,24 @@
     <priority>0.7</priority>
   </url>
   <url>
+    <loc>https://vitest-playground.zhangzhengyang.com/vitest-learn/quality-gates/msw-fetch</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://vitest-playground.zhangzhengyang.com/vitest-learn/quality-gates/msw-errors</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://vitest-playground.zhangzhengyang.com/vitest-learn/quality-gates/msw-request</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
     <loc>https://vitest-playground.zhangzhengyang.com/vitest-learn/quality-gates/ci-gate</loc>
     <lastmod>2026-12-05</lastmod>
     <changefreq>monthly</changefreq>

@@ -13,7 +13,7 @@ Vitest 可视化学习平台（vitest-playground）是一个面向前端工程�
 - 课程搜索与标签筛选、全局进度总览、代码导出。
 
 ## 多轨道入口
-- [Vitest 实验室](https://vitest-playground.zhangzhengyang.com/testing)：19 章 / 69 课，当前完整可学习，含测试出口与质量门禁专题。
+- [Vitest 实验室](https://vitest-playground.zhangzhengyang.com/testing)：19 章 / 72 课，当前完整可学习，含 MSW、测试出口与质量门禁专题。
 - [Python 全栈实验室](https://vitest-playground.zhangzhengyang.com/python)：4 章 30 节 MVP 已开放，覆盖 Python 基础、pytest、FastAPI、SQLAlchemy 与工程化。
 - [Python Capstone 项目工作区](https://vitest-playground.zhangzhengyang.com/python/project)：多文件编辑、本地保存、服务端隐藏验收；项目使用独立 PostgreSQL database 与账号，连接串只在服务端注入；登录用户可启动独立 API 预览，空闲自动停止。
 - [Python 结业考试与证书](https://vitest-playground.zhangzhengyang.com/exam?track=python)：从 Python 基础、pytest、FastAPI、PostgreSQL 与工程化题库随机抽 10 题，80 分通过；证书按轨道核验 30 节进度与考试成绩。
@@ -45,7 +45,7 @@ Vitest 可视化学习平台（vitest-playground）是一个面向前端工程�
 - [第十六章：TDD 进阶实战](https://vitest-playground.zhangzhengyang.com/vitest-learn/tdd-advanced)：罗马数字、有效括号。
 - [测试质量实验室](https://vitest-playground.zhangzhengyang.com/vitest-learn/quality-lab)：AI 测试审阅、变异测试与测试质量判断。
 - [项目实战：多文件与作品集](https://vitest-playground.zhangzhengyang.com/vitest-learn/projects)：购物车、异步 API 客户端、React 待办列表。
-- [第十九章：测试出口与质量门禁](https://vitest-playground.zhangzhengyang.com/vitest-learn/quality-gates)：API 契约测试、假时钟、可访问性角色查询与 CI 质量门禁。
+- [第十九章：测试出口与质量门禁](https://vitest-playground.zhangzhengyang.com/vitest-learn/quality-gates)：API 契约测试、假时钟、可访问性角色查询、MSW 请求模拟与 CI 质量门禁。
 
 ## 适合谁
 零基础到进阶的前端开发者：想系统学习单元测试、从 Jest 迁移到 Vitest、用 TDD 方式刷题，或把 React 组件测试纳入工作流的人。

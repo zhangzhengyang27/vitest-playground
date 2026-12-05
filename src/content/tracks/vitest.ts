@@ -5485,7 +5485,7 @@ export function TodoItem({ todo, onToggle }: { todo: Todo; onToggle: (id: string
   {
     key: 'quality-gates',
     title: '第十九章：测试出口与质量门禁',
-    description: '用契约测试、可控时钟、可访问性查询和 CI 质量门禁，把零散测试能力收束成可交付的测试工程实践。',
+    description: '用契约测试、MSW、可控时钟、可访问性查询和 CI 质量门禁，把零散测试能力收束成可交付的测试工程实践。',
     lessons: [
       {
         key: 'contract-fetch',
@@ -5668,8 +5668,250 @@ test('禁用状态可被辅助技术感知', () => {
         ],
       },
       {
+        key: 'msw-fetch',
+        title: '19.4 MSW：用 Service Worker 拦截真实 fetch',
+        description: '用 msw/node 的 setupServer 拦截真实 fetch，按 URL 返回可控响应，让 API 客户端测试不再依赖后端。',
+        code: `import { afterAll, afterEach, beforeAll, expect, test } from 'vitest';
+import { http, HttpResponse } from 'msw';
+import { setupServer } from 'msw/node';
+
+type Todo = { id: number; title: string; done: boolean };
+
+const API = 'http://localhost/api';
+
+async function fetchTodo(id: number): Promise<Todo> {
+  const response = await fetch(API + '/todos/' + id);
+  if (!response.ok) throw new Error('HTTP ' + response.status);
+  return response.json() as Promise<Todo>;
+}
+
+const server = setupServer(
+  http.get(API + '/todos/1', () => HttpResponse.json({ id: 1, title: '写测试', done: false })),
+);
+
+beforeAll(() => server.listen({ onUnhandledRequest: 'error' }));
+afterEach(() => server.resetHandlers());
+afterAll(() => server.close());
+
+test('MSW 返回可控的任务响应', async () => {
+  await expect(fetchTodo(1)).resolves.toEqual({ id: 1, title: '写测试', done: false });
+});
+`,
+        solution: `import { afterAll, afterEach, beforeAll, expect, test } from 'vitest';
+import { http, HttpResponse } from 'msw';
+import { setupServer } from 'msw/node';
+
+type Todo = { id: number; title: string; done: boolean };
+
+const API = 'http://localhost/api';
+
+async function fetchTodo(id: number): Promise<Todo> {
+  const response = await fetch(API + '/todos/' + id);
+  if (!response.ok) throw new Error('HTTP ' + response.status);
+  return response.json() as Promise<Todo>;
+}
+
+const server = setupServer(
+  http.get(API + '/todos/1', () => HttpResponse.json({ id: 1, title: '写测试', done: false })),
+);
+
+beforeAll(() => server.listen({ onUnhandledRequest: 'error' }));
+afterEach(() => server.resetHandlers());
+afterAll(() => server.close());
+
+test('MSW 返回可控的任务响应', async () => {
+  await expect(fetchTodo(1)).resolves.toEqual({ id: 1, title: '写测试', done: false });
+});
+
+test('按 id 返回不同数据', async () => {
+  server.use(
+    http.get(API + '/todos/2', () => HttpResponse.json({ id: 2, title: '写实现', done: true })),
+  );
+  await expect(fetchTodo(2)).resolves.toEqual({ id: 2, title: '写实现', done: true });
+});
+`,
+        tips: [
+          'MSW 在网络层拦截请求，生产代码不需要为测试改写成依赖注入',
+          'beforeAll 启动 server，afterEach 重置 handler，afterAll 关闭 server',
+          'onUnhandledRequest: "error" 能抓出遗漏的请求，而不是静默访问真实网络',
+        ],
+        quiz: [
+          {
+            question: 'MSW 与 vi.mock 的核心区别是？',
+            options: ['MSW 只能 mock 模块', 'MSW 在网络层拦截请求，代码不需要改造成本', 'MSW 不需要启动 server', 'MSW 只能用于浏览器'],
+            answer: 1,
+          },
+        ],
+      },
+      {
+        key: 'msw-errors',
+        title: '19.5 MSW：网络错误与 HTTP 状态码',
+        description: '用 HttpResponse.error 和状态码模拟断网、500，验证 API 客户端在失败路径上的错误处理。',
+        code: `import { afterAll, afterEach, beforeAll, expect, test } from 'vitest';
+import { http, HttpResponse } from 'msw';
+import { setupServer } from 'msw/node';
+
+const API = 'http://localhost/api';
+
+async function fetchTodo(id: number): Promise<unknown> {
+  const response = await fetch(API + '/todos/' + id);
+  if (!response.ok) throw new Error('HTTP ' + response.status);
+  return response.json();
+}
+
+const server = setupServer(
+  http.get(API + '/todos/1', () => HttpResponse.json({ id: 1, title: '正常', done: false })),
+);
+
+beforeAll(() => server.listen({ onUnhandledRequest: 'error' }));
+afterEach(() => server.resetHandlers());
+afterAll(() => server.close());
+
+test('正常响应仍可读取', async () => {
+  await expect(fetchTodo(1)).resolves.toEqual({ id: 1, title: '正常', done: false });
+});
+`,
+        solution: `import { afterAll, afterEach, beforeAll, expect, test } from 'vitest';
+import { http, HttpResponse } from 'msw';
+import { setupServer } from 'msw/node';
+
+const API = 'http://localhost/api';
+
+async function fetchTodo(id: number): Promise<unknown> {
+  const response = await fetch(API + '/todos/' + id);
+  if (!response.ok) throw new Error('HTTP ' + response.status);
+  return response.json();
+}
+
+const server = setupServer(
+  http.get(API + '/todos/1', () => HttpResponse.json({ id: 1, title: '正常', done: false })),
+);
+
+beforeAll(() => server.listen({ onUnhandledRequest: 'error' }));
+afterEach(() => server.resetHandlers());
+afterAll(() => server.close());
+
+test('正常响应仍可读取', async () => {
+  await expect(fetchTodo(1)).resolves.toEqual({ id: 1, title: '正常', done: false });
+});
+
+test('500 被转换成带状态码的错误', async () => {
+  server.use(http.get(API + '/todos/1', () => HttpResponse.json({ detail: 'boom' }, { status: 500 })));
+  await expect(fetchTodo(1)).rejects.toThrow('HTTP 500');
+});
+
+test('网络错误也会被拒绝', async () => {
+  server.use(http.get(API + '/todos/1', () => HttpResponse.error()));
+  await expect(fetchTodo(1)).rejects.toThrow();
+});
+`,
+        tips: [
+          '失败路径和 happy path 一样重要，500、404、断网都要有可读错误',
+          'server.use 只覆盖当前用例，resetHandlers 后恢复默认 handler',
+          'HttpResponse.error 模拟网络层失败，适合测重试和降级',
+        ],
+        quiz: [
+          {
+            question: '测完 500 响应后为什么要 resetHandlers？',
+            options: ['让 MSW 卸载', '清除当前用例的临时 handler，避免污染后续用例', '重置真实服务器', '让 fetch 变成同步'],
+            answer: 1,
+          },
+        ],
+      },
+      {
+        key: 'msw-request',
+        title: '19.6 MSW：断言请求体与鉴权头',
+        description: '在 handler 里读取 request.json 和 Authorization，同时验证请求怎么发、响应怎么回。',
+        code: `import { afterAll, afterEach, beforeAll, expect, test } from 'vitest';
+import { http, HttpResponse } from 'msw';
+import { setupServer } from 'msw/node';
+
+const API = 'http://localhost/api';
+
+async function createTodo(title: string, token: string) {
+  const response = await fetch(API + '/todos', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
+    body: JSON.stringify({ title }),
+  });
+  if (!response.ok) throw new Error('HTTP ' + response.status);
+  return response.json() as Promise<{ id: number; title: string; done: boolean }>;
+}
+
+const server = setupServer(
+  http.post(API + '/todos', async ({ request }) => {
+    const auth = request.headers.get('authorization');
+    const body = await request.json() as { title: string };
+    if (auth !== 'Bearer test-token') {
+      return HttpResponse.json({ detail: 'unauthorized' }, { status: 401 });
+    }
+    return HttpResponse.json({ id: 1, title: body.title, done: false }, { status: 201 });
+  }),
+);
+
+beforeAll(() => server.listen({ onUnhandledRequest: 'error' }));
+afterEach(() => server.resetHandlers());
+afterAll(() => server.close());
+
+test('创建任务会带上 JSON 请求体', async () => {
+  await expect(createTodo('写测试', 'test-token')).resolves.toEqual({ id: 1, title: '写测试', done: false });
+});
+`,
+        solution: `import { afterAll, afterEach, beforeAll, expect, test } from 'vitest';
+import { http, HttpResponse } from 'msw';
+import { setupServer } from 'msw/node';
+
+const API = 'http://localhost/api';
+
+async function createTodo(title: string, token: string) {
+  const response = await fetch(API + '/todos', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
+    body: JSON.stringify({ title }),
+  });
+  if (!response.ok) throw new Error('HTTP ' + response.status);
+  return response.json() as Promise<{ id: number; title: string; done: boolean }>;
+}
+
+const server = setupServer(
+  http.post(API + '/todos', async ({ request }) => {
+    const auth = request.headers.get('authorization');
+    const body = await request.json() as { title: string };
+    if (auth !== 'Bearer test-token') {
+      return HttpResponse.json({ detail: 'unauthorized' }, { status: 401 });
+    }
+    return HttpResponse.json({ id: 1, title: body.title, done: false }, { status: 201 });
+  }),
+);
+
+beforeAll(() => server.listen({ onUnhandledRequest: 'error' }));
+afterEach(() => server.resetHandlers());
+afterAll(() => server.close());
+
+test('创建任务会带上 JSON 请求体', async () => {
+  await expect(createTodo('写测试', 'test-token')).resolves.toEqual({ id: 1, title: '写测试', done: false });
+});
+
+test('缺失或错误 token 返回 401', async () => {
+  await expect(createTodo('写测试', 'wrong-token')).rejects.toThrow('HTTP 401');
+});
+`,
+        tips: [
+          'handler 里的 request 是标准 Request，可以读 header、body 和方法',
+          '鉴权和请求体断言放在同一层，避免只测响应不测请求',
+          '返回 201 等非 200 成功状态时，用 response.ok 判断而不是 status === 200',
+        ],
+        quiz: [
+          {
+            question: 'handler 中读取 JSON 请求体的正确方式是？',
+            options: ['request.body', 'await request.json()', 'request.headers.body', 'JSON.parse(request)'],
+            answer: 1,
+          },
+        ],
+      },
+      {
         key: 'ci-gate',
-        title: '19.4 CI 质量门禁：什么时候阻断合并',
+        title: '19.7 CI 质量门禁：什么时候阻断合并',
         description: '把覆盖率、失败用例和 flaky 重试写成可测试的决策函数，明确什么情况必须阻断流水线。',
         code: `type QualityReport = {
   coverage: number;

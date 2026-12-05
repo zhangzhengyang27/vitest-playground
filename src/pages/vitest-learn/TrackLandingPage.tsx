@@ -42,8 +42,8 @@ export default function TrackLandingPage({ trackKey }: { trackKey: TrackKey }) {
         ]
       : track.key === 'vitest'
         ? [
-            '保持现有 19 章 / 69 课与证书不回归',
-            '补 Playwright、MSW 和更多测试项目，形成完整测试出口',
+            '保持现有 19 章 / 72 课与证书不回归',
+            '已补 MSW、CI 质量门禁和测试出口项目，继续补 Playwright E2E',
             '测试出口作为第二条产品线，不打断 Python 首发',
           ]
         : [
@@ -262,7 +262,7 @@ export default function TrackLandingPage({ trackKey }: { trackKey: TrackKey }) {
           <Card
             style={{ marginTop: 24, borderColor: '#bfdbfe' }}
             title="测试出口项目：CI 质量门禁"
-            extra={<Tag color="blue">69 课后实战</Tag>}
+            extra={<Tag color="blue">72 课后实战</Tag>}
           >
             <p style={{ margin: '0 0 14px', color: '#4b5563', lineHeight: 1.8 }}>
               在文件树里实现可被 CI 调用的质量门禁，运行服务端隐藏 Vitest 验收测试，通过后生成验收报告与代码审查。
