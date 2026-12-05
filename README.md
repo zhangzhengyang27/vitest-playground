@@ -15,8 +15,9 @@
 - **Python 全栈 30 节 MVP**：`/python` 已开放 4 章 30 课（Python 基础、pytest、FastAPI/数据、工程化与 Capstone）。服务端在一次性 Docker 容器中运行 Python 3.13 + pytest，支持可见测试、隐藏测试、覆盖率与失败定位；构建镜像：`docker build -f docker/Dockerfile.python-runner -t vitest-playground-python-runner:latest .` 完成后可参加 Python 结业考试并生成按轨道核验的证书。
 - **Capstone 项目工作区**：`/python/project` 提供 `app.py`、`test_app.py`、`README.md` 文件树、本地保存/重置、服务端 8 项隐藏验收和本地提交记录；项目使用独立 PostgreSQL database 与账号，连接串只在服务端注入，启动：`docker compose -f docker/docker-compose.project-db.yml up -d`。登录用户可启动独立 API 预览，空闲 15 分钟自动停止；验收后生成可下载的 Markdown 报告与项目代码审查结果。
 - **测试出口项目**：`/testing/project` 提供 CI 质量门禁项目，服务端隐藏注入 6 个 Vitest 验收用例，覆盖失败用例、覆盖率、flaky、耗时与多原因聚合；`/testing/project/vitest-component-library` 提供组件库 Button 项目，隐藏注入 4 个 happy-dom 验收用例；`/testing/project/vitest-api-contract` 提供 API 契约客户端，隐藏注入 4 个 MSW 验收用例。三个项目都输出验收报告与代码审查。
-- **Vitest 测试出口首批课程**：第十九章 7 节（API 契约测试、假时钟消除 flaky、可访问性角色查询、MSW 拦截/错误/请求断言、CI 质量门禁），当前 19 章 / 72 课。
-- **Playwright 浏览器模式**：真实 Chromium 组件测试（`pnpm test:browser`）。
+- **Vitest 测试出口课程**：第十九章 7 节（API 契约测试、假时钟消除 flaky、可访问性角色查询、MSW 拦截/错误/请求断言、CI 质量门禁），第二十章 4 节 Playwright E2E（首个浏览器测试、表单交互、筛选定位、page.route 网络拦截），当前 20 章 / 76 课。
+- **Playwright E2E 运行链路**：`POST /api/run` 按课时 `runtime: 'playwright'` 分派；服务端为每次运行启动一次性夹具站点，用 `@playwright/test` 驱动真实 Chromium，解析 JSON reporter 返回逐用例结果与失败行号。需要本机已安装 Chromium（`pnpm exec playwright install chromium`）。
+- **Vitest 浏览器模式**：真实 Chromium 组件测试（`pnpm test:browser`，与课程 E2E 运行链路相互独立）。
 - **视觉回归实验室**、**PWA/移动端**、**Docker 隔离运行器**、**课时级 SEO**。
 
 完整说明与验收命令见 [`docs/guides/2026-12-05-new-features.md`](docs/guides/2026-12-05-new-features.md)。
@@ -127,6 +128,7 @@ pnpm dev
 - react-router-dom v7（路由）
 - Monaco Editor（代码编辑器，本地打包，含行号/补全/暗色主题）
 - Vitest 4 + @testing-library/react（测试）
+- @playwright/test + Chromium（课程 E2E 运行链路）
 - MSW 2（课程中的 API 请求模拟，仅在服务端沙箱运行）
 - `@vitest/coverage-v8`（覆盖率）
 - 服务端运行器（见 `vitestServerRunner.ts`）：在本机沙箱目录用「项目已安装的 vitest」真实运行用户代码
@@ -136,6 +138,7 @@ pnpm dev
 ## 核心能力
 
 - **真实 Vitest 运行**：浏览器把代码 POST 到本地 Vite 中间件的 `/api/run-vitest`，由服务端在沙箱目录用真实 Vitest 运行（多文件、`vi.mock`、快照、覆盖率等行为与本地一致），结果结构化返回。
+- **真实 Playwright E2E**：第二十章课时通过通用 `/api/run` 分派，服务端启动一次性夹具站点并用 `@playwright/test` 驱动本机 Chromium，结果包含逐用例耗时与失败行号。
 - **真代码编辑器**：Monaco 替代原 textarea，支持行号、语法高亮、自动补全、括号匹配、`Ctrl/Cmd+Enter` 运行，并支持**明暗主题切换**。
 - **覆盖率可视化**：开启 `--coverage` 后，结果面板展示整体与分文件的行/分支/函数覆盖率。
 - **失败行内定位**：测试失败时，编辑器会在对应行显示红色波浪线（Monaco markers）并附错误信息。
@@ -153,8 +156,8 @@ pnpm dev
 ## 运行注意
 
 - 页面仍设置了跨域隔离头（`Cross-Origin-Embedder-Policy: require-corp` 与 `Cross-Origin-Opener-Policy: same-origin`），主要用于 Monaco Worker 同源加载与一致性，并非运行 Vitest 所必需。
-- 首次运行测试时，若本机 `node_modules` 未安装 `vitest` 等依赖，请先执行 `pnpm install`；依赖就绪后即可离线运行。
+- 首次运行测试时，若本机 `node_modules` 未安装 `vitest` 等依赖，请先执行 `pnpm install`；Playwright E2E 课时还需要 `pnpm exec playwright install chromium`。依赖就绪后即可离线运行。
 - 运行器会在本机执行用户代码，仅适用于本地学习工具。
 
 > 说明：本项目已从 Ant Design Pro（Umi Max）模板剥离，仅保留 antd 组件库。
-> 测试执行引擎为本地服务端内的真实 Vitest（见 `src/pages/vitest-learn/runner.ts` 与 `vitestServerRunner.ts`）。
+> 测试执行引擎为本地服务端内的真实 Vitest 与 Playwright（见 `src/pages/vitest-learn/runner.ts`、`vitestServerRunner.ts`、`server/runner/playwrightRunner.ts`）。

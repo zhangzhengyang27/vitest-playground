@@ -192,6 +192,31 @@ const FILTER = new Set(process.argv.slice(2));
 for (const chapter of chapters) {
   for (const lesson of chapter.lessons) {
     if (FILTER.size && !FILTER.has(lesson.key)) continue;
+    if (lesson.runtime === 'playwright') {
+      // Playwright 课时由专用 Chromium 运行链路验证（tests/playwright-runner.test.ts），
+      // 这里不把 E2E 测试误送进 Vitest；仍做语法门禁，防止课程代码转义损坏。
+      const sources: Array<[string, string, 'ts' | 'tsx']> = [
+        ['code', lesson.code, 'ts'],
+        ...(lesson.solution?.trim() ? [['solution', lesson.solution, 'ts'] as [string, string, 'ts']] : []),
+      ];
+      const bad = sources
+        .map(([label, src, ld]) => ({ label, err: checkSyntax(src, ld) }))
+        .filter((x) => x.err !== null);
+      if (bad.length) {
+        failedCount++;
+        const line = `[FAIL] ${chapter.key}/${lesson.key} Playwright 语法门禁\n        ${bad
+          .map((b) => `${b.label}: ${b.err}`)
+          .join('\n        ')}`;
+        results.push(line);
+        console.log(line);
+      } else {
+        syntaxOkCount++;
+        const line = `[SYN] ${chapter.key}/${lesson.key}（Playwright 课时：语法门禁通过 ${sources.length} 个源，真实 Chromium 由 pnpm test 覆盖）`;
+        results.push(line);
+        console.log(line);
+      }
+      continue;
+    }
     if (!lesson.solution?.trim()) {
       // 无 solution 的课时：不实测运行，但过语法门禁——抓转义/抄录损坏
       // （历史真实缺陷形态：模板字符串少闭合导致整段答案损坏）

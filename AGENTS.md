@@ -30,6 +30,7 @@
 - Capstone 项目工作区在 `/python/project`：starter 在 `src/content/projects/python-task-api.ts`，服务端验收与参考实现只在 `server/projects/taskApiProject.ts`；运行入口为 `POST /api/project-run`，文件走 allowlist 校验，验收测试强制服务端覆盖。项目数据库由 `server/projects/database.ts` 管理，使用 `docker/docker-compose.project-db.yml` 的独立 PostgreSQL 实例，每项目独立 database/role，`DATABASE_URL` 只注入容器。`buildProjectReport` 只读取 `test_acceptance.py` 的结果，避免用户同名测试覆盖验收项；`buildProjectReview` 提供静态代码审查规则（连接串、错误处理、自有测试、README）。
 - 测试出口项目在 `/testing/project` 与 `/testing/project/:projectKey`：质量门禁 starter 在 `src/content/projects/vitest-quality-gate.ts`，组件库 starter 在 `src/content/projects/vitest-component-library.ts`，API 契约 starter 在 `src/content/projects/vitest-api-contract.ts`；服务端隐藏验收与参考实现只在 `server/projects/qualityGateProject.ts`；`POST /api/project-run` 按 projectKey 分派到 Vitest 沙箱，验收报告只统计各项目 `acceptancePath` 的结果，代码审查按项目分别检查门禁规则、Button 语义或 API 客户端契约。
 - MSW 2.x 放在 `dependencies` 供课程用户代码在服务端沙箱 `import 'msw/node'`；它不会进入前端 bundle。修改 MSW 主版本前先确认与 `@vitest/mocker` 的 peer 范围兼容。
+- Playwright E2E 课时在 `src/content/tracks/vitest.ts` 的第二十章，`runtime: 'playwright'`、`e2eFixture` 指向 `server/fixtures/e2e/*.html`。`server/runner/playwrightRunner.ts` 为每次运行启动一次性夹具 HTTP 服务，在 `.vitest-runs/e2e-*` 里用 `@playwright/test` 驱动本机 Chromium，解析 JSON reporter；浏览器路径由 `chromium.executablePath()` 显式传入，部署机需先 `pnpm exec playwright install chromium`。课时页统一走 `/api/run`，不要再假设只有 Vitest。
 - 项目预览在 `server/projects/preview.ts`：`POST /api/project-preview/start|stop`，按登录用户 + 项目 key 启动 uvicorn 容器，Node 反向代理隐藏容器端口；预览仅当前登录账号可访问，空闲 15 分钟回收。
 - 考试题库在 `examBank.ts`（Vitest 与 Python），服务端 `exam.ts` 按 `?track=` 随机组卷、判分；证书在 `certificate.ts`，按 `track:chapter:lesson` 核验服务端进度与考试成绩。
 
@@ -54,13 +55,14 @@
 
 - 构建：Vite 6、TypeScript 6、@vitejs/plugin-react
 - 前端：React 19、react-router-dom 7、antd 6 + @ant-design/icons、@monaco-editor/react + monaco-editor
-- 测试：vitest 4 + happy-dom（组件/环境）、@vitest/coverage-v8、@vitest/ui
+- 测试：vitest 4 + happy-dom（组件/环境）、@playwright/test + Chromium（课程 E2E）、@vitest/coverage-v8、@vitest/ui
 - 包管理器：**pnpm**（Node ≥ 22）。**不要提交 `package-lock.json`**，只用 `pnpm-lock.yaml`。
 
 ## 常用命令
 
 ```bash
 pnpm install          # 安装依赖（含 vitest，测试运行所必需）
+pnpm exec playwright install chromium  # Playwright E2E 课程所需浏览器
 pnpm dev              # 开发服务器 :8000（已注入 COEP/COOP 头）
 pnpm build            # 生产构建到 dist/
 pnpm preview          # 预览构建产物 :8000（同样挂载 /api/run-vitest）
@@ -96,7 +98,8 @@ $env:PYTHON_PROJECT_CHECK='1'; pnpm vitest run tests/python-project.test.ts
 index.html                 # 入口；含 SEO/OG/JSON-LD 元信息
 vite.config.ts             # 插件（含 /api/run-vitest 中间件）、manualChunks、COEP/COOP 头、allowedHosts
 vitestServerRunner.ts      # 服务端 Vitest 运行器（替代 WebContainer）
-server/runner/             # 通用运行入口、Vitest/Python 适配器
+server/runner/             # 通用运行入口、Vitest/Python/Playwright 适配器
+server/fixtures/e2e/       # Playwright 课时夹具站点（只由服务端读取）
 docker/Dockerfile.python-runner # Python 3.13 + pytest 沙箱镜像
 src/content/tracks/        # 按轨道拆分的课程数据（vitest/python/java）
 .vitest-runs/              # 运行临时目录根（每次运行独立 run-<rand> 子目录，跑完即删，已 gitignore）

@@ -150,6 +150,8 @@ export interface Lesson {
   entry?: string;
   /** 是否为本课收集覆盖率；默认由运行时决定 */
   coverage?: boolean;
+  /** Playwright 课时的夹具页面 key（服务端 fixture，不下发 HTML） */
+  e2eFixture?: string;
   /** 变异测试课型：用户编辑测试，源文件由服务端提供 */
   mutation?: MutationConfig;
   /** AI 生成测试审阅课型 */
@@ -164,7 +166,7 @@ export interface Chapter {
 }
 
 export type TrackKey = 'vitest' | 'python' | 'java';
-export type TrackRuntime = 'vitest' | 'pytest' | 'junit';
+export type TrackRuntime = 'vitest' | 'pytest' | 'junit' | 'playwright';
 export type TrackStatus = 'live' | 'coming-soon';
 
 /** 产品入口的公开元信息；不包含课时答案，可安全进入客户端 bundle。 */

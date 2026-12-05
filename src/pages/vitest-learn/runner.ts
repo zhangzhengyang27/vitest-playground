@@ -266,11 +266,16 @@ export async function submitReview(
 
 /**
  * React Hook：供课时页面调用。
+ * 统一走通用 /api/run，服务端按“轨道 / 课时覆盖 runtime”选择 Vitest、pytest
+ * 或 Playwright，课时页不需要感知具体运行器。
  */
 export function useRealVitest() {
   const [isReady] = useState(true);
 
-  const runCode = useCallback((opts: RunOptions): Promise<RunResult> => runVitest(opts), []);
+  const runCode = useCallback(
+    (opts: RunOptions): Promise<RunResult> => runLesson({ ...opts, trackKey: 'vitest' }),
+    [],
+  );
 
   return { runCode, isReady };
 }

@@ -34,6 +34,15 @@ docker build -f docker/Dockerfile.python-runner -t vitest-playground-python-runn
 - Capstone 工作区：`/python/project`，支持 `app.py` / `test_app.py` / `README.md` 文件树、本地保存/重置、服务端隐藏验收与本地提交记录；接口 `POST /api/project-run`，项目使用独立 PostgreSQL database/role（`docker/docker-compose.project-db.yml`），`DATABASE_URL` 只在服务端注入容器。登录用户可启动 `POST /api/project-preview/start`，按用户隔离 uvicorn 容器并代理 `/api/project-preview/<project>/`，空闲 15 分钟自动停止；预览端口不直接暴露给浏览器。验收响应附带面向学习者的 `report`（8 个验收项、环境与耗时），页面可下载 Markdown。报告还包含静态代码审查：FastAPI 入口、环境变量连接串、硬编码密码、404 错误处理、自有测试数量与 README 完整度。
 - Python 结业考试：`examBank.ts` 已加入 15 道 Python 基础、pytest、FastAPI、SQLAlchemy 与工程化题目，`/api/exam?track=python` 随机抽 10 题、80 分通过；`/certificate?track=python` 由服务端核验 30 节进度与考试成绩，证书页支持 Vitest/Python 轨道切换。
 
+### Playwright E2E 运行链路（新增）
+
+- 课程：`src/content/tracks/vitest.ts` 第二十章 `playwright-e2e`，4 节（首个 E2E、表单交互、筛选定位、`page.route` 网络拦截），课时 `runtime: 'playwright'`。
+- 运行时：`server/runner/playwrightRunner.ts`，`POST /api/run` 按课时 runtime 分派。每次运行创建 `.vitest-runs/e2e-*` 独立目录和一个一次性本地夹具 HTTP 服务，再用 `@playwright/test` + 本机 Chromium 执行 `lesson.spec.ts`。
+- 夹具：`server/fixtures/e2e/todo-board.html`，含任务列表、添加表单、全部/未完成/已完成筛选与 `/api/todos` 默认数据；HTML 只在服务端读取，客户端只拿到 `e2eFixture` key。
+- 结果：解析 Playwright JSON reporter，返回逐用例状态、耗时、失败文件与行号；超时 60s 强制结束进程组，运行结束删除目录。
+- 验证：`pnpm test` 中 `tests/playwright-runner.test.ts` 会真实启动 Chromium 跑 4 节参考答案；`pnpm check:lessons` 对 Playwright 课时只做语法门禁。
+- 环境：部署机需安装 Chromium：`pnpm exec playwright install chromium`。`pnpm test:browser` 是 Vitest 浏览器模式，不是这条课程 E2E 链路。
+
 ## 2. 14 项清单状态
 
 | # | 能力 | 状态 | 入口/文件 |

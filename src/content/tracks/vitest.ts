@@ -5968,4 +5968,202 @@ test('覆盖率边界 80 分不阻断', () => {
       },
     ],
   },
+  {
+    key: 'playwright-e2e',
+    title: '第二十章：Playwright E2E 测试',
+    description: '用真实 Chromium 驱动页面：定位器、表单交互、筛选状态与网络拦截，建立从单元测试到端到端测试的完整链路。',
+    lessons: [
+      {
+        key: 'e2e-first',
+        title: '20.1 第一个 E2E：打开页面并断言',
+        description: '用 page.goto 打开夹具站点，通过 role 和 test id 定位元素，让真实浏览器替你验证页面。',
+        runtime: 'playwright',
+        entry: 'lesson.spec.ts',
+        e2eFixture: 'todo-board',
+        code: `import { test, expect } from '@playwright/test';
+
+test('打开任务看板', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.getByRole('heading', { name: '任务看板' })).toBeVisible();
+});
+`,
+        solution: `import { test, expect } from '@playwright/test';
+
+test('打开任务看板并读取初始数据', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.getByRole('heading', { name: '任务看板' })).toBeVisible();
+  await expect(page.getByTestId('summary')).toHaveText('共 2 项 · 未完成 1 项');
+  await expect(page.getByTestId('todo-item')).toHaveCount(2);
+  await expect(page.getByText('阅读测试文档')).toBeVisible();
+});
+`,
+        tips: [
+          'page.goto(\'/\') 会使用服务端注入的 baseURL，不需要写死 localhost 端口',
+          '优先用 getByRole 这类面向用户的定位器，样式类名和 DOM 层级都容易变',
+          'E2E 断言会自动等待，元素稍晚出现时不要急着加 sleep',
+        ],
+        quiz: [
+          {
+            question: 'Playwright 中 page.goto(\'/\') 的 baseURL 来自哪里？',
+            options: ['浏览器地址栏', 'playwright.config 的 use.baseURL', '测试文件的 import 路径', '服务端自动写死为 8000'],
+            answer: 1,
+          },
+        ],
+      },
+      {
+        key: 'e2e-form',
+        title: '20.2 表单交互：填写、提交与状态同步',
+        description: '模拟真实用户输入新任务，验证列表数量、统计文案和输入框清空这些联动结果。',
+        runtime: 'playwright',
+        entry: 'lesson.spec.ts',
+        e2eFixture: 'todo-board',
+        code: `import { test, expect } from '@playwright/test';
+
+test('新增任务后出现在列表中', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('textbox', { name: '新任务' }).fill('学习 Playwright');
+  await page.getByRole('button', { name: '添加' }).click();
+  await expect(page.getByText('学习 Playwright')).toBeVisible();
+});
+`,
+        solution: `import { test, expect } from '@playwright/test';
+
+test('新增任务后列表和统计同步更新', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('textbox', { name: '新任务' }).fill('学习 Playwright');
+  await page.getByRole('button', { name: '添加' }).click();
+  await expect(page.getByTestId('todo-item')).toHaveCount(3);
+  await expect(page.getByText('学习 Playwright')).toBeVisible();
+  await expect(page.getByTestId('summary')).toHaveText('共 3 项 · 未完成 2 项');
+  await expect(page.getByRole('textbox', { name: '新任务' })).toHaveValue('');
+});
+
+test('空标题会给出错误提示', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: '添加' }).click();
+  await expect(page.getByTestId('error')).toHaveText('任务标题不能为空');
+});
+`,
+        tips: [
+          'fill 会先清空再输入；输入框已有内容时不要用 type 逐字追加',
+          '提交后同时断言列表数量、统计文案和输入框状态，避免只测到一半',
+          '错误路径也要覆盖：空标题、后端失败都能暴露真实交互问题',
+        ],
+        quiz: [
+          {
+            question: '要验证“新增任务后输入框被清空”，最直接的断言是？',
+            options: ['toHaveCount(0)', 'toHaveValue(\'\')', 'toBeVisible()', 'toHaveURL()'],
+            answer: 1,
+          },
+        ],
+      },
+      {
+        key: 'e2e-filter',
+        title: '20.3 定位器与筛选：用角色和状态断言',
+        description: '点击全部 / 未完成 / 已完成筛选，结合 toHaveCount 与 aria-pressed 验证页面状态，而不是只数 DOM 节点。',
+        runtime: 'playwright',
+        entry: 'lesson.spec.ts',
+        e2eFixture: 'todo-board',
+        code: `import { test, expect } from '@playwright/test';
+
+test('未完成筛选只显示未完成任务', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: '未完成' }).click();
+  await expect(page.getByTestId('todo-item')).toHaveCount(1);
+});
+`,
+        solution: `import { test, expect } from '@playwright/test';
+
+test('未完成与已完成筛选互斥', async ({ page }) => {
+  await page.goto('/');
+
+  await page.getByRole('button', { name: '未完成' }).click();
+  await expect(page.getByTestId('todo-item')).toHaveCount(1);
+  await expect(page.getByText('阅读测试文档')).toBeVisible();
+  await expect(page.getByRole('button', { name: '未完成' })).toHaveAttribute('aria-pressed', 'true');
+
+  await page.getByRole('button', { name: '已完成' }).click();
+  await expect(page.getByTestId('todo-item')).toHaveCount(1);
+  await expect(page.getByText('写第一个 E2E')).toBeVisible();
+
+  await page.getByRole('button', { name: '全部' }).click();
+  await expect(page.getByTestId('todo-item')).toHaveCount(2);
+});
+`,
+        tips: [
+          'getByRole + name 比 CSS 选择器更接近用户视角，也更容易发现可访问性问题',
+          'toHaveCount 适合断言列表规模，断言具体内容仍要用可见文本或 locator',
+          'aria-pressed 能表达筛选按钮的选中状态，比额外加 active 类名更稳定',
+        ],
+        quiz: [
+          {
+            question: '断言页面上正好有 2 个任务项，最合适的 API 是？',
+            options: ['toHaveText(2)', 'toHaveCount(2)', 'toBe(2)', 'toHaveValue(2)'],
+            answer: 1,
+          },
+        ],
+      },
+      {
+        key: 'e2e-network',
+        title: '20.4 网络拦截：用 page.route 控制后端',
+        description: '不依赖真实后端，用 page.route 直接返回成功和 500 响应，验证页面在可控数据下的渲染与错误提示。',
+        runtime: 'playwright',
+        entry: 'lesson.spec.ts',
+        e2eFixture: 'todo-board',
+        code: `import { test, expect } from '@playwright/test';
+
+test('用 page.route 模拟后端返回', async ({ page }) => {
+  await page.route('**/api/todos', async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({ items: [{ id: 9, title: '来自 Mock 的任务', done: false }] }),
+    });
+  });
+
+  await page.goto('/');
+  await expect(page.getByText('来自 Mock 的任务')).toBeVisible();
+});
+`,
+        solution: `import { test, expect } from '@playwright/test';
+
+test('用 page.route 模拟后端返回', async ({ page }) => {
+  await page.route('**/api/todos', async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({ items: [{ id: 9, title: '来自 Mock 的任务', done: false }] }),
+    });
+  });
+
+  await page.goto('/');
+  await expect(page.getByText('来自 Mock 的任务')).toBeVisible();
+  await expect(page.getByText('阅读测试文档')).toHaveCount(0);
+  await expect(page.getByTestId('summary')).toHaveText('共 1 项 · 未完成 1 项');
+});
+
+test('后端 500 时展示错误提示', async ({ page }) => {
+  await page.route('**/api/todos', (route) =>
+    route.fulfill({ status: 500, contentType: 'application/json', body: '{"detail":"boom"}' }),
+  );
+
+  await page.goto('/');
+  await expect(page.getByTestId('error')).toHaveText('加载任务失败');
+});
+`,
+        tips: [
+          'page.route 拦截的是浏览器发出的请求，不是 Node 进程里的 fetch',
+          '先注册路由再 goto，否则首个请求可能已经打到真实夹具服务',
+          '成功分支和 500/断网分支都测，才能确认错误态不是“碰巧能显示”',
+        ],
+        quiz: [
+          {
+            question: 'page.route(\'**/api/todos\') 主要用来做什么？',
+            options: ['修改测试文件', '拦截浏览器请求并返回可控响应', '启动真实后端', '生成覆盖率报告'],
+            answer: 1,
+          },
+        ],
+      },
+    ],
+  },
 ];

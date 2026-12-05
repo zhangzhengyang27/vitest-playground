@@ -11,17 +11,17 @@ export const tracks: Track[] = [
     "key": "vitest",
     "title": "Vitest 实验室",
     "shortTitle": "Vitest",
-    "description": "从断言、Mock、异步到 TDD 与质量实验室，系统掌握前端测试。",
+    "description": "从断言、Mock、异步到 TDD、质量实验室与 Playwright E2E，系统掌握前端测试。",
     "route": "/testing",
     "language": "typescript",
     "runtime": "vitest",
     "status": "live",
-    "plannedLessons": 72,
+    "plannedLessons": 76,
     "accent": "#2563eb",
     "icon": "experiment",
     "highlights": [
-      "19 章 / 72 课",
-      "真实 Vitest 运行",
+      "20 章 / 76 课",
+      "真实 Vitest 与 Playwright",
       "TDD、覆盖率、变异测试",
       "MSW 与质量门禁"
     ],
@@ -30,7 +30,8 @@ export const tracks: Track[] = [
       "组件与异步",
       "Mock 与测试替身",
       "TDD 与质量实验室",
-      "测试出口与质量门禁"
+      "测试出口与质量门禁",
+      "Playwright E2E"
     ],
     "certificateTitle": "前端测试与质量工程证书",
     "examKey": "vitest",
@@ -1333,6 +1334,117 @@ export const tracks: Track[] = [
                   "抽成纯函数并为边界写单元测试",
                   "只在发版前人工检查",
                   "只看覆盖率一个数字"
+                ],
+                "answer": 1
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "key": "playwright-e2e",
+        "title": "第二十章：Playwright E2E 测试",
+        "description": "用真实 Chromium 驱动页面：定位器、表单交互、筛选状态与网络拦截，建立从单元测试到端到端测试的完整链路。",
+        "lessons": [
+          {
+            "key": "e2e-first",
+            "title": "20.1 第一个 E2E：打开页面并断言",
+            "description": "用 page.goto 打开夹具站点，通过 role 和 test id 定位元素，让真实浏览器替你验证页面。",
+            "runtime": "playwright",
+            "entry": "lesson.spec.ts",
+            "e2eFixture": "todo-board",
+            "code": "import { test, expect } from '@playwright/test';\n\ntest('打开任务看板', async ({ page }) => {\n  await page.goto('/');\n  await expect(page.getByRole('heading', { name: '任务看板' })).toBeVisible();\n});\n",
+            "tips": [
+              "page.goto('/') 会使用服务端注入的 baseURL，不需要写死 localhost 端口",
+              "优先用 getByRole 这类面向用户的定位器，样式类名和 DOM 层级都容易变",
+              "E2E 断言会自动等待，元素稍晚出现时不要急着加 sleep"
+            ],
+            "quiz": [
+              {
+                "question": "Playwright 中 page.goto('/') 的 baseURL 来自哪里？",
+                "options": [
+                  "浏览器地址栏",
+                  "playwright.config 的 use.baseURL",
+                  "测试文件的 import 路径",
+                  "服务端自动写死为 8000"
+                ],
+                "answer": 1
+              }
+            ]
+          },
+          {
+            "key": "e2e-form",
+            "title": "20.2 表单交互：填写、提交与状态同步",
+            "description": "模拟真实用户输入新任务，验证列表数量、统计文案和输入框清空这些联动结果。",
+            "runtime": "playwright",
+            "entry": "lesson.spec.ts",
+            "e2eFixture": "todo-board",
+            "code": "import { test, expect } from '@playwright/test';\n\ntest('新增任务后出现在列表中', async ({ page }) => {\n  await page.goto('/');\n  await page.getByRole('textbox', { name: '新任务' }).fill('学习 Playwright');\n  await page.getByRole('button', { name: '添加' }).click();\n  await expect(page.getByText('学习 Playwright')).toBeVisible();\n});\n",
+            "tips": [
+              "fill 会先清空再输入；输入框已有内容时不要用 type 逐字追加",
+              "提交后同时断言列表数量、统计文案和输入框状态，避免只测到一半",
+              "错误路径也要覆盖：空标题、后端失败都能暴露真实交互问题"
+            ],
+            "quiz": [
+              {
+                "question": "要验证“新增任务后输入框被清空”，最直接的断言是？",
+                "options": [
+                  "toHaveCount(0)",
+                  "toHaveValue('')",
+                  "toBeVisible()",
+                  "toHaveURL()"
+                ],
+                "answer": 1
+              }
+            ]
+          },
+          {
+            "key": "e2e-filter",
+            "title": "20.3 定位器与筛选：用角色和状态断言",
+            "description": "点击全部 / 未完成 / 已完成筛选，结合 toHaveCount 与 aria-pressed 验证页面状态，而不是只数 DOM 节点。",
+            "runtime": "playwright",
+            "entry": "lesson.spec.ts",
+            "e2eFixture": "todo-board",
+            "code": "import { test, expect } from '@playwright/test';\n\ntest('未完成筛选只显示未完成任务', async ({ page }) => {\n  await page.goto('/');\n  await page.getByRole('button', { name: '未完成' }).click();\n  await expect(page.getByTestId('todo-item')).toHaveCount(1);\n});\n",
+            "tips": [
+              "getByRole + name 比 CSS 选择器更接近用户视角，也更容易发现可访问性问题",
+              "toHaveCount 适合断言列表规模，断言具体内容仍要用可见文本或 locator",
+              "aria-pressed 能表达筛选按钮的选中状态，比额外加 active 类名更稳定"
+            ],
+            "quiz": [
+              {
+                "question": "断言页面上正好有 2 个任务项，最合适的 API 是？",
+                "options": [
+                  "toHaveText(2)",
+                  "toHaveCount(2)",
+                  "toBe(2)",
+                  "toHaveValue(2)"
+                ],
+                "answer": 1
+              }
+            ]
+          },
+          {
+            "key": "e2e-network",
+            "title": "20.4 网络拦截：用 page.route 控制后端",
+            "description": "不依赖真实后端，用 page.route 直接返回成功和 500 响应，验证页面在可控数据下的渲染与错误提示。",
+            "runtime": "playwright",
+            "entry": "lesson.spec.ts",
+            "e2eFixture": "todo-board",
+            "code": "import { test, expect } from '@playwright/test';\n\ntest('用 page.route 模拟后端返回', async ({ page }) => {\n  await page.route('**/api/todos', async (route) => {\n    await route.fulfill({\n      status: 200,\n      contentType: 'application/json',\n      body: JSON.stringify({ items: [{ id: 9, title: '来自 Mock 的任务', done: false }] }),\n    });\n  });\n\n  await page.goto('/');\n  await expect(page.getByText('来自 Mock 的任务')).toBeVisible();\n});\n",
+            "tips": [
+              "page.route 拦截的是浏览器发出的请求，不是 Node 进程里的 fetch",
+              "先注册路由再 goto，否则首个请求可能已经打到真实夹具服务",
+              "成功分支和 500/断网分支都测，才能确认错误态不是“碰巧能显示”"
+            ],
+            "quiz": [
+              {
+                "question": "page.route('**/api/todos') 主要用来做什么？",
+                "options": [
+                  "修改测试文件",
+                  "拦截浏览器请求并返回可控响应",
+                  "启动真实后端",
+                  "生成覆盖率报告"
                 ],
                 "answer": 1
               }

@@ -1,19 +1,20 @@
 # Vitest 可视化学习平台
 
-> 基于 Vite + React + 真实 Vitest 的交互式前端测试学习平台。内置 Monaco 代码编辑器，浏览器内实时运行真实 Vitest，边写边测，系统掌握前端单元测试与 TDD；同时提供 Python 全栈 30 节 MVP（pytest / FastAPI / SQLAlchemy）。
+> 基于 Vite + React + 真实 Vitest 与 Playwright 的交互式前端测试学习平台。内置 Monaco 代码编辑器，浏览器内实时运行真实 Vitest / Chromium E2E，边写边测，系统掌握前端单元测试、TDD 与端到端测试；同时提供 Python 全栈 30 节 MVP（pytest / FastAPI / SQLAlchemy）。
 
 ## 它是什么
 Vitest 可视化学习平台（vitest-playground）是一个面向前端工程师与测试初学者的在线教程。与纯文档不同，它把"编辑器 + 真实测试运行器"放在浏览器里：用户改代码，平台通过本地 Vite 服务端的中间件 /api/run-vitest 用本机真实安装的 Vitest 运行测试，并把结构化结果（通过/失败、覆盖率、逐用例耗时、失败行内定位）返回页面。无需在本地另开终端即可学习 Vitest。
 
 ## 核心能力
 - 真实 Vitest 运行：多文件、vi.mock、快照、覆盖率与本地完全一致；离线可用（只要本机 pnpm install 过）。
+- 真实 Playwright E2E：Playwright 课时在一次性夹具站点上用 @playwright/test 驱动本机 Chromium，返回逐用例结果与失败行号。
 - 真代码编辑器：Monaco，支持行号、补全、明暗主题、Ctrl/Cmd+Enter 运行。
 - 覆盖率可视化、失败用例在编辑器对应行标红并附错误、逐用例耗时。
 - 进度持久化（localStorage）、知识小测、TDD 自动批改（可见 grader + 隐藏 hiddenGrader）、多文件预览、自动重跑、性能基准（vitest bench）。
 - 课程搜索与标签筛选、全局进度总览、代码导出。
 
 ## 多轨道入口
-- [Vitest 实验室](https://vitest-playground.zhangzhengyang.com/testing)：19 章 / 72 课，当前完整可学习，含 MSW、测试出口与质量门禁专题。
+- [Vitest 实验室](https://vitest-playground.zhangzhengyang.com/testing)：20 章 / 76 课，当前完整可学习，含 MSW、Playwright E2E、测试出口与质量门禁专题。
 - [Python 全栈实验室](https://vitest-playground.zhangzhengyang.com/python)：4 章 30 节 MVP 已开放，覆盖 Python 基础、pytest、FastAPI、SQLAlchemy 与工程化。
 - [Python Capstone 项目工作区](https://vitest-playground.zhangzhengyang.com/python/project)：多文件编辑、本地保存、服务端隐藏验收；项目使用独立 PostgreSQL database 与账号，连接串只在服务端注入；登录用户可启动独立 API 预览，空闲自动停止。
 - [Python 结业考试与证书](https://vitest-playground.zhangzhengyang.com/exam?track=python)：从 Python 基础、pytest、FastAPI、PostgreSQL 与工程化题库随机抽 10 题，80 分通过；证书按轨道核验 30 节进度与考试成绩。
@@ -28,7 +29,7 @@ Vitest 可视化学习平台（vitest-playground）是一个面向前端工程�
 - [FastAPI 与数据](https://vitest-playground.zhangzhengyang.com/python/python-fastapi)：8 节，HTTP、Pydantic、错误处理、SQL 与 SQLAlchemy。
 - [工程化与 Capstone](https://vitest-playground.zhangzhengyang.com/python/python-engineering)：8 节，配置、日志、鉴权、分页、Dockerfile、CI 与任务 API。
 
-## 课程大纲（19 章）
+## 课程大纲（20 章）
 - [第一章：Vitest 基础入门](https://vitest-playground.zhangzhengyang.com/vitest-learn/basics)：第一个测试用例、常用匹配器、测试运行模式。
 - [第二章：测试结构](https://vitest-playground.zhangzhengyang.com/vitest-learn/structure)：describe/it、生命周期钩子、跳过与专注测试。
 - [第三章：Mock 与 Stub](https://vitest-playground.zhangzhengyang.com/vitest-learn/mock)：vi.fn()、vi.mock()、vi.spyOn()、清除与重置 Mock。
@@ -48,14 +49,16 @@ Vitest 可视化学习平台（vitest-playground）是一个面向前端工程�
 - [测试质量实验室](https://vitest-playground.zhangzhengyang.com/vitest-learn/quality-lab)：AI 测试审阅、变异测试与测试质量判断。
 - [项目实战：多文件与作品集](https://vitest-playground.zhangzhengyang.com/vitest-learn/projects)：购物车、异步 API 客户端、React 待办列表。
 - [第十九章：测试出口与质量门禁](https://vitest-playground.zhangzhengyang.com/vitest-learn/quality-gates)：API 契约测试、假时钟、可访问性角色查询、MSW 请求模拟与 CI 质量门禁。
+- [第二十章：Playwright E2E 测试](https://vitest-playground.zhangzhengyang.com/vitest-learn/playwright-e2e)：真实 Chromium 打开页面、表单交互、筛选定位与 page.route 网络拦截。
 
 ## 适合谁
 零基础到进阶的前端开发者：想系统学习单元测试、从 Jest 迁移到 Vitest、用 TDD 方式刷题，或把 React 组件测试纳入工作流的人。
 
 ## 如何运行（自部署）
 1. pnpm install
-2. pnpm dev（开发）或 pnpm preview（预览，含 /api/run-vitest 中间件）
-3. 注意：测试运行依赖本地 Vite 服务端，纯静态托管无法运行测试；部署时需以 pnpm preview 或带该中间件的 Node 服务方式运行，并配置跨域隔离头（COEP/COOP）。
+2. pnpm exec playwright install chromium（Playwright E2E 课时需要）
+3. pnpm dev（开发）或 pnpm preview（预览，含 /api/run-vitest 中间件）
+4. 注意：测试运行依赖本地 Vite 服务端，纯静态托管无法运行测试；部署时需以 pnpm preview 或带该中间件的 Node 服务方式运行，并配置跨域隔离头（COEP/COOP）。
 
 ## 技术栈
 Vite 6、React 19、antd v6、react-router-dom v7、Monaco Editor（本地打包，TS/JS + Python 高亮）、Vitest 4、@testing-library/react、@vitest/coverage-v8；Python 轨道使用 Python 3.13 + pytest + Docker 隔离。

@@ -13,6 +13,7 @@ import { runWithSlot } from '../../vitestServerRunner';
 import { failResult, type RunnerAdapter } from './core';
 import { pytestAdapter } from './pytestRunner';
 import { vitestAdapter } from './vitestAdapter';
+import { playwrightAdapter } from './playwrightRunner';
 
 export interface RunLessonBody {
   trackKey: unknown;
@@ -36,6 +37,7 @@ export function findTrackLesson(
 const ADAPTERS: Partial<Record<string, RunnerAdapter>> = {
   vitest: vitestAdapter,
   pytest: pytestAdapter,
+  playwright: playwrightAdapter,
 };
 
 function sendJson(res: ServerResponse, status: number, payload: unknown) {

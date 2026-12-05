@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>任务看板 · E2E 实验室</title>
+    <style>
+      :root {
+        color-scheme: light;
+        font-family: "Segoe UI", "Microsoft YaHei", system-ui, sans-serif;
+        background: #f5f7fb;
+        color: #172033;
+      }
+      * { box-sizing: border-box; }
+      body { margin: 0; min-height: 100vh; display: grid; place-items: start center; padding: 40px 20px; }
+      main { width: min(640px, 100%); background: #fff; border: 1px solid #e5e7eb; border-radius: 18px; padding: 28px; box-shadow: 0 18px 40px rgb(15 23 42 / 8%); }
+      h1 { margin: 0 0 6px; font-size: 28px; }
+      .summary { margin: 0 0 20px; color: #64748b; }
+      form { display: flex; gap: 10px; align-items: end; margin-bottom: 18px; }
+      label { display: grid; gap: 6px; flex: 1; font-size: 13px; color: #475569; }
+      input { border: 1px solid #cbd5e1; border-radius: 9px; padding: 10px 12px; font: inherit; }
+      input:focus { outline: 2px solid #bfdbfe; border-color: #2563eb; }
+      button { border: 1px solid #cbd5e1; background: #fff; border-radius: 9px; padding: 9px 14px; font: inherit; cursor: pointer; }
+      button[type="submit"] { background: #2563eb; border-color: #2563eb; color: #fff; }
+      .filters { display: flex; gap: 8px; margin-bottom: 16px; }
+      .filters button[aria-pressed="true"] { background: #172033; border-color: #172033; color: #fff; }
+      ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+      li { display: flex; align-items: center; gap: 10px; border: 1px solid #e2e8f0; border-radius: 10px; padding: 12px 14px; }
+      li input { width: 18px; height: 18px; }
+      li span { flex: 1; }
+      li[data-done="true"] span { color: #94a3b8; text-decoration: line-through; }
+      .empty, .error { padding: 14px; border-radius: 10px; background: #f8fafc; color: #64748b; }
+      .error { background: #fef2f2; color: #b91c1c; }
+      .hint { margin: 18px 0 0; color: #94a3b8; font-size: 12px; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>任务看板</h1>
+      <p class="summary" data-testid="summary">加载中...</p>
+
+      <form id="todo-form">
+        <label for="new-todo">
+          新任务
+          <input id="new-todo" name="title" placeholder="输入任务标题" autocomplete="off" />
+        </label>
+        <button type="submit">添加</button>
+      </form>
+
+      <div class="filters" role="group" aria-label="筛选任务">
+        <button type="button" data-filter="all" aria-pressed="true">全部</button>
+        <button type="button" data-filter="active" aria-pressed="false">未完成</button>
+        <button type="button" data-filter="done" aria-pressed="false">已完成</button>
+      </div>
+
+      <p id="error" class="error" data-testid="error" hidden></p>
+      <p id="empty" class="empty" data-testid="empty" hidden>还没有任务</p>
+      <ul data-testid="todo-list" aria-label="任务列表"></ul>
+      <p class="hint">这是平台内置的 E2E 夹具页面，测试数据由一次性本地服务提供。</p>
+    </main>
+
+    <script>
+      const state = { items: [], filter: 'all' };
+      const form = document.querySelector('#todo-form');
+      const input = document.querySelector('#new-todo');
+      const list = document.querySelector('[data-testid="todo-list"]');
+      const summary = document.querySelector('[data-testid="summary"]');
+      const empty = document.querySelector('[data-testid="empty"]');
+      const error = document.querySelector('[data-testid="error"]');
+
+      function visibleItems() {
+        if (state.filter === 'active') return state.items.filter((item) => !item.done);
+        if (state.filter === 'done') return state.items.filter((item) => item.done);
+        return state.items;
+      }
+
+      function render() {
+        const items = visibleItems();
+        list.replaceChildren();
+        for (const item of items) {
+          const li = document.createElement('li');
+          li.dataset.testid = 'todo-item';
+          li.dataset.done = String(item.done);
+
+          const checkbox = document.createElement('input');
+          checkbox.type = 'checkbox';
+          checkbox.checked = item.done;
+          checkbox.setAttribute('aria-label', '完成任务 ' + item.title);
+          checkbox.addEventListener('change', () => {
+            item.done = checkbox.checked;
+            render();
+          });
+
+          const label = document.createElement('span');
+          label.textContent = item.title;
+          li.append(checkbox, label);
+          list.append(li);
+        }
+
+        const done = state.items.filter((item) => item.done).length;
+        summary.textContent = '共 ' + state.items.length + ' 项 · 未完成 ' + (state.items.length - done) + ' 项';
+        empty.hidden = items.length > 0;
+        for (const button of document.querySelectorAll('[data-filter]')) {
+          button.setAttribute('aria-pressed', String(button.dataset.filter === state.filter));
+        }
+      }
+
+      function showError(message) {
+        error.textContent = message;
+        error.hidden = false;
+      }
+
+      form.addEventListener('submit', (event) => {
+        event.preventDefault();
+        const title = input.value.trim();
+        if (!title) {
+          showError('任务标题不能为空');
+          return;
+        }
+        error.hidden = true;
+        state.items.push({ id: Date.now(), title, done: false });
+        input.value = '';
+        render();
+      });
+
+      for (const button of document.querySelectorAll('[data-filter]')) {
+        button.addEventListener('click', () => {
+          state.filter = button.dataset.filter;
+          render();
+        });
+      }
+
+      fetch('/api/todos')
+        .then((response) => {
+          if (!response.ok) throw new Error('HTTP ' + response.status);
+          return response.json();
+        })
+        .then((data) => {
+          state.items = Array.isArray(data.items) ? data.items : [];
+          render();
+        })
+        .catch(() => showError('加载任务失败'));
+    </script>
+  </body>
+</html>

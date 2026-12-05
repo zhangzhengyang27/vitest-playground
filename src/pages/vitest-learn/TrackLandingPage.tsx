@@ -42,8 +42,8 @@ export default function TrackLandingPage({ trackKey }: { trackKey: TrackKey }) {
         ]
       : track.key === 'vitest'
         ? [
-            '保持现有 19 章 / 72 课与证书不回归',
-            '已补 MSW、CI 质量门禁和测试出口项目，继续补 Playwright E2E',
+            '保持现有 76 课与证书不回归',
+            '已补 Playwright E2E、MSW、CI 质量门禁和测试出口项目',
             '测试出口作为第二条产品线，不打断 Python 首发',
           ]
         : [
