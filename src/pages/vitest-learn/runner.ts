@@ -64,6 +64,34 @@ export async function runLesson(opts: LessonRunOptions): Promise<RunResult> {
   }
 }
 
+export interface ProjectRunOptions {
+  projectKey: string;
+  files: Record<string, string>;
+  signal?: AbortSignal;
+}
+
+/** Capstone 项目运行：提交多文件，验收测试由服务端注入。 */
+export async function runProject(opts: ProjectRunOptions): Promise<RunResult> {
+  try {
+    const resp = await fetch('/api/project-run', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ projectKey: opts.projectKey, files: opts.files }),
+      signal: opts.signal,
+    });
+    if (!resp.ok) {
+      return { success: false, output: `服务端返回 ${resp.status}`, passed: 0, failed: 1 };
+    }
+    return (await resp.json()) as RunResult;
+  } catch (e: unknown) {
+    if (e instanceof DOMException && e.name === 'AbortError') {
+      return { success: false, output: '已取消本次运行', passed: 0, failed: 0 };
+    }
+    const msg = e instanceof Error ? e.message : String(e);
+    return { success: false, output: `无法连接运行服务: ${msg}（请确认开发服务器已启动）`, passed: 0, failed: 1 };
+  }
+}
+
 export async function runVitest(opts: RunOptions): Promise<RunResult> {
   try {
     const resp = await fetch('/api/run-vitest', {

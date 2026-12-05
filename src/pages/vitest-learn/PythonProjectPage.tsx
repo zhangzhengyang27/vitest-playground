@@ -1,0 +1,266 @@
+/**
+ * Python Capstone 项目工作区（本地 MVP）。
+ *
+ * 文件内容保存在 localStorage；运行验收走 /api/project-run，
+ * 服务端注入隐藏验收测试并在一次性 Docker 容器中执行。
+ * PostgreSQL 项目库与云同步在后续 Phase 4 接入。
+ */
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { Alert, Breadcrumb, Button, Card, Tag, Typography, message } from 'antd';
+import {
+  ArrowLeftOutlined,
+  CheckCircleOutlined,
+  CloudUploadOutlined,
+  FolderOutlined,
+  PlayCircleOutlined,
+  ReloadOutlined,
+  SaveOutlined,
+} from '@ant-design/icons';
+import AppLayout from '../../components/AppLayout';
+import { usePageMeta } from '../../usePageMeta';
+import { pythonTaskApiProject } from '../../content/projects/python-task-api';
+import CodeEditor from './CodeEditor';
+import { runProject } from './runner';
+import type { TestResult } from './types';
+
+const { Text } = Typography;
+const STORAGE_KEY = 'python-task-api-project-v1';
+const PASSED_KEY = 'python-task-api-passed-v1';
+const SUBMITTED_KEY = 'python-task-api-submitted-v1';
+
+function loadFiles(): Record<string, string> {
+  const starter = { ...pythonTaskApiProject.files };
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return starter;
+    const saved = JSON.parse(raw) as Record<string, unknown>;
+    for (const [name, value] of Object.entries(saved)) {
+      if (pythonTaskApiProject.allowedFiles.includes(name) && typeof value === 'string') {
+        starter[name] = value;
+      }
+    }
+  } catch {
+    // 本地存档损坏时回退 starter，不阻塞页面。
+  }
+  return starter;
+}
+
+export default function PythonProjectPage() {
+  const navigate = useNavigate();
+  const [files, setFiles] = useState<Record<string, string>>(loadFiles);
+  const [selectedFile, setSelectedFile] = useState(pythonTaskApiProject.entry);
+  const [result, setResult] = useState<TestResult>({ status: 'idle', output: '' });
+  const [passed, setPassed] = useState(() => localStorage.getItem(PASSED_KEY) === '1');
+  const [submitted, setSubmitted] = useState(() => localStorage.getItem(SUBMITTED_KEY) === '1');
+  const abortRef = useRef<AbortController | null>(null);
+
+  usePageMeta(
+    `${pythonTaskApiProject.title} | Python 全栈实验室`,
+    pythonTaskApiProject.description,
+  );
+
+  useEffect(() => () => abortRef.current?.abort(), []);
+
+  const handleFileChange = useCallback((value: string) => {
+    setFiles((previous) => ({ ...previous, [selectedFile]: value }));
+  }, [selectedFile]);
+
+  const handleSave = useCallback(() => {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(files));
+    message.success('项目文件已保存到本地');
+  }, [files]);
+
+  const handleReset = useCallback(() => {
+    abortRef.current?.abort();
+    setFiles({ ...pythonTaskApiProject.files });
+    setSelectedFile(pythonTaskApiProject.entry);
+    setResult({ status: 'idle', output: '' });
+    setPassed(false);
+    setSubmitted(false);
+    localStorage.removeItem(STORAGE_KEY);
+    localStorage.removeItem(PASSED_KEY);
+    localStorage.removeItem(SUBMITTED_KEY);
+    message.info('已恢复 Capstone starter');
+  }, []);
+
+  const handleRun = useCallback(() => {
+    abortRef.current?.abort();
+    const controller = new AbortController();
+    abortRef.current = controller;
+    setResult({ status: 'running', output: '正在启动 Python 3.13 + pytest 验收容器...\n' });
+    runProject({ projectKey: pythonTaskApiProject.key, files, signal: controller.signal })
+      .then((runResult) => {
+        if (controller.signal.aborted) return;
+        if (runResult.output.includes('已取消')) {
+          setResult({ status: 'idle', output: runResult.output });
+          return;
+        }
+        setResult({
+          status: runResult.success ? 'success' : 'error',
+          output: runResult.output,
+          passed: runResult.passed,
+          failed: runResult.failed,
+          tests: runResult.tests,
+          markers: runResult.markers,
+          coverage: runResult.coverage,
+        });
+        if (runResult.success) {
+          setPassed(true);
+          localStorage.setItem(PASSED_KEY, '1');
+          message.success('Capstone 验收通过！');
+        } else {
+          message.error(runResult.failed > 0 ? '还有验收用例未通过' : '验收运行失败');
+        }
+      })
+      .catch((error: Error) => {
+        if (controller.signal.aborted) return;
+        setResult({ status: 'error', output: `运行错误: ${error.message}`, passed: 0, failed: 1 });
+      });
+  }, [files]);
+
+  const handleCancel = useCallback(() => {
+    abortRef.current?.abort();
+    setResult({ status: 'idle', output: '已取消本次运行' });
+  }, []);
+
+  const handleSubmit = useCallback(() => {
+    if (!passed) {
+      message.warning('先运行验收并全部通过，再提交项目');
+      return;
+    }
+    localStorage.setItem(SUBMITTED_KEY, '1');
+    setSubmitted(true);
+    message.success('项目已提交（本地 MVP 记录）');
+  }, [passed]);
+
+  const isMarkdown = selectedFile.endsWith('.md');
+  const selectedContent = files[selectedFile] ?? '';
+  const errorMarkers = result.markers?.filter((marker) => !marker.file || marker.file === selectedFile);
+
+  return (
+    <AppLayout>
+      <Breadcrumb
+        style={{ marginBottom: 16 }}
+        items={[
+          { title: <a onClick={() => navigate('/')}>课程中心</a> },
+          { title: <a onClick={() => navigate('/python')}>Python 全栈</a> },
+          { title: 'Capstone 项目' },
+        ]}
+      />
+
+      <section
+        style={{
+          padding: '28px 24px',
+          borderRadius: 16,
+          border: '1px solid #d1fae5',
+          background: 'linear-gradient(135deg, #ecfdf5, #ffffff 60%)',
+        }}
+      >
+        <div style={{ display: 'flex', justifyContent: 'space-between', gap: 16, flexWrap: 'wrap' }}>
+          <div style={{ maxWidth: 760 }}>
+            <Tag color={submitted ? 'success' : passed ? 'processing' : 'default'} icon={passed ? <CheckCircleOutlined /> : undefined}>
+              {submitted ? '已提交' : passed ? '验收已通过' : 'Capstone 项目工作区 · 本地 MVP'}
+            </Tag>
+            <h1 style={{ margin: '12px 0 8px', fontSize: 'clamp(26px, 4vw, 34px)', color: '#111827' }}>
+              {pythonTaskApiProject.title}
+            </h1>
+            <p style={{ margin: 0, color: '#4b5563', lineHeight: 1.8 }}>{pythonTaskApiProject.description}</p>
+          </div>
+          <div style={{ display: 'flex', gap: 8, alignItems: 'flex-start', flexWrap: 'wrap' }}>
+            <Button icon={<ArrowLeftOutlined />} onClick={() => navigate('/python')}>返回轨道</Button>
+            <Button icon={<SaveOutlined />} onClick={handleSave}>保存</Button>
+            <Button icon={<ReloadOutlined />} onClick={handleReset}>重置</Button>
+            <Button type="primary" icon={<PlayCircleOutlined />} onClick={handleRun}>运行验收</Button>
+            <Button
+              type={submitted ? 'default' : 'primary'}
+              icon={<CloudUploadOutlined />}
+              disabled={submitted}
+              onClick={handleSubmit}
+              style={{ background: submitted ? undefined : '#059669', borderColor: submitted ? undefined : '#059669' }}
+            >
+              {submitted ? '已提交' : '提交项目'}
+            </Button>
+          </div>
+        </div>
+      </section>
+
+      <Alert
+        style={{ marginTop: 18 }}
+        type="info"
+        showIcon
+        title="验收标准"
+        description="服务端会隐藏注入 8 个 pytest 用例：健康检查、创建、列表过滤、分页、详情、更新、404、删除。当前使用内存仓库，PostgreSQL 项目库与预览代理在 Phase 4 接入。"
+      />
+
+      <div className="python-project-grid" style={{ display: 'grid', gridTemplateColumns: 'minmax(180px, 220px) minmax(0, 1fr)', gap: 16, marginTop: 18 }}>
+        <Card size="small" title={<span><FolderOutlined /> 文件树</span>} styles={{ body: { padding: 10 } }}>
+          <div style={{ display: 'grid', gap: 6 }}>
+            {Object.keys(files).map((name) => (
+              <button
+                key={name}
+                type="button"
+                onClick={() => setSelectedFile(name)}
+                style={{
+                  textAlign: 'left',
+                  padding: '9px 10px',
+                  borderRadius: 8,
+                  border: `1px solid ${name === selectedFile ? '#a7f3d0' : '#e5e7eb'}`,
+                  background: name === selectedFile ? '#ecfdf5' : '#fff',
+                  color: name === selectedFile ? '#047857' : '#374151',
+                  cursor: 'pointer',
+                  fontWeight: name === selectedFile ? 600 : 400,
+                }}
+              >
+                {name}
+              </button>
+            ))}
+          </div>
+          <Text type="secondary" style={{ display: 'block', marginTop: 12, fontSize: 12, lineHeight: 1.7 }}>
+            保存和重置影响本地文件；运行验收始终使用服务端隐藏测试。
+          </Text>
+        </Card>
+
+        <div style={{ minWidth: 0 }}>
+          {isMarkdown ? (
+            <Card size="small" title={selectedFile} styles={{ body: { padding: 0 } }}>
+              <pre
+                style={{
+                  margin: 0,
+                  padding: 18,
+                  minHeight: 420,
+                  background: '#0b1020',
+                  color: '#e5e7eb',
+                  overflow: 'auto',
+                  whiteSpace: 'pre-wrap',
+                  lineHeight: 1.8,
+                  fontSize: 13,
+                }}
+              >
+                {selectedContent}
+              </pre>
+            </Card>
+          ) : (
+            <CodeEditor
+              key={selectedFile}
+              value={selectedContent}
+              onChange={handleFileChange}
+              onRun={handleRun}
+              result={result}
+              fileName={selectedFile}
+              language="python"
+              errorMarkers={errorMarkers}
+              onCancel={handleCancel}
+            />
+          )}
+          <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, marginTop: 12, flexWrap: 'wrap' }}>
+            <Text type="secondary">
+              {result.status === 'success' ? '验收通过；可以提交项目。' : result.status === 'error' ? '查看失败用例与行内标记。' : '修改 app.py 后点击运行验收。'}
+            </Text>
+            <Text type="secondary">项目文件仅保存在本机 localStorage</Text>
+          </div>
+        </div>
+      </div>
+    </AppLayout>
+  );
+}

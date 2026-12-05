@@ -31,6 +31,7 @@ docker build -f docker/Dockerfile.python-runner -t vitest-playground-python-runn
 - 运行时：`server/runner/pytestRunner.ts`，在一次性 Docker 容器中运行 Python 3.13 + pytest；镜像同时包含 FastAPI、Pydantic、HTTPX、SQLAlchemy，非 root、无网络、限内存/CPU/进程数。
 - 装配：`src/content/tracks/python.ts` 中 `grader` 为可见测试、`hiddenGrader` 为隐藏测试；答案与隐藏测试不下发客户端；`coverage: true` 的课时会解析 pytest-cov JSON。
 - 验证：30 节课的 starter 必须失败、solution 必须通过（含隐藏测试）。
+- Capstone 工作区：`/python/project`，支持 `app.py` / `test_app.py` / `README.md` 文件树、本地保存/重置、服务端隐藏验收与本地提交记录；接口 `POST /api/project-run`，当前使用内存仓库，PostgreSQL 与预览代理后续接入。
 
 ## 2. 14 项清单状态
 

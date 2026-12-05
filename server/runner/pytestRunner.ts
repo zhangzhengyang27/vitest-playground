@@ -220,7 +220,7 @@ async function writeFiles(runDir: string, files: Record<string, string>) {
   }
 }
 
-function commandArgs(ctx: RunContext, entry: string): string[] {
+function commandArgs(entry: string, coverage: boolean, testName?: string): string[] {
   const args = [
     '-m',
     'pytest',
@@ -231,8 +231,8 @@ function commandArgs(ctx: RunContext, entry: string): string[] {
     '--json-report',
     '--json-report-file=result.json',
   ];
-  if (ctx.testName) args.push('-k', ctx.testName);
-  if (ctx.lesson.coverage === true) {
+  if (testName) args.push('-k', testName);
+  if (coverage) {
     const module = entry.replace(/\.py$/i, '').replace(/\//g, '.');
     args.push(`--cov=${module}`, '--cov-report=json:coverage.json');
   }
@@ -368,18 +368,31 @@ async function makeRunDir(): Promise<string> {
   return fs.promises.mkdtemp(path.join(RUNS_ROOT, 'pytest-'));
 }
 
-/** 执行一次 pytest；目录生命周期完全归属本次调用。 */
-export async function runPytestContainer(
+export interface PythonRunOptions {
+  /** 用户代码入口，默认 lesson.py */
+  entry?: string;
+  coverage?: boolean;
+  testName?: string;
+  signal?: AbortSignal;
+}
+
+/** 通用 pytest 文件执行：项目工作区与课时运行共用同一套 Docker 沙箱。 */
+export async function runPythonFiles(
   files: Record<string, string>,
-  ctx: RunContext,
+  options: PythonRunOptions = {},
   timeoutMs = DEFAULT_RUN_TIMEOUT,
 ): Promise<RunResult> {
   const effectiveTimeout = Math.min(timeoutMs, DEFAULT_RUN_TIMEOUT);
   const runDir = await makeRunDir();
+  const entry = options.entry?.trim() || 'lesson.py';
   try {
     await writeFiles(runDir, files);
-    const entry = ctx.lesson.entry?.trim() || 'lesson.py';
-    const res = await spawnContainer(runDir, commandArgs(ctx, entry), effectiveTimeout, ctx.signal);
+    const res = await spawnContainer(
+      runDir,
+      commandArgs(entry, options.coverage === true, options.testName),
+      effectiveTimeout,
+      options.signal,
+    );
     if (res.error) {
       return failResult(
         `启动 Python 沙箱失败: ${res.error}\n（请先构建镜像：docker build -f docker/Dockerfile.python-runner -t vitest-playground-python-runner:latest .）`,
@@ -392,7 +405,7 @@ export async function runPytestContainer(
     const resultPath = path.join(runDir, 'result.json');
     if (fs.existsSync(resultPath)) {
       const result = parsePytestJson(fs.readFileSync(resultPath, 'utf-8'), res.stdout, res.code ?? 1, entry);
-      const coverage = ctx.lesson.coverage === true ? readPytestCoverage(runDir) : undefined;
+      const coverage = options.coverage === true ? readPytestCoverage(runDir) : undefined;
       return coverage ? { ...result, coverage } : result;
     }
     if (res.code === 125) {
@@ -404,6 +417,24 @@ export async function runPytestContainer(
   } finally {
     await fs.promises.rm(runDir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
   }
+}
+
+/** 执行一次课时 pytest；目录生命周期完全归属本次调用。 */
+export async function runPytestContainer(
+  files: Record<string, string>,
+  ctx: RunContext,
+  timeoutMs = DEFAULT_RUN_TIMEOUT,
+): Promise<RunResult> {
+  return runPythonFiles(
+    files,
+    {
+      entry: ctx.lesson.entry?.trim() || 'lesson.py',
+      coverage: ctx.lesson.coverage === true,
+      testName: ctx.testName,
+      signal: ctx.signal,
+    },
+    timeoutMs,
+  );
 }
 
 export const pytestAdapter: RunnerAdapter = {

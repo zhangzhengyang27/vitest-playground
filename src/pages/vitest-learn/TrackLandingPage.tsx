@@ -225,6 +225,21 @@ export default function TrackLandingPage({ trackKey }: { trackKey: TrackKey }) {
           </Card>
         )}
 
+        {track.key === 'python' && isMvpComplete && (
+          <Card
+            style={{ marginTop: 24, borderColor: '#a7f3d0' }}
+            title="Capstone 项目工作区"
+            extra={<Tag color="success">30 节后实战</Tag>}
+          >
+            <p style={{ margin: '0 0 14px', color: '#4b5563', lineHeight: 1.8 }}>
+              在文件树里编辑任务管理 API，运行服务端隐藏验收测试，通过后提交项目。当前为本地 MVP，真实 PostgreSQL 与预览代理在 Phase 4 接入。
+            </p>
+            <Button type="primary" onClick={() => navigate('/python/project')} style={{ background: track.accent, borderColor: track.accent }}>
+              进入 Capstone 项目 <ArrowRightOutlined />
+            </Button>
+          </Card>
+        )}
+
         {isLive && (
           <Card style={{ marginTop: 24 }} title="这个轨道现在能做什么">
             <div style={{ display: 'grid', gap: 10, color: '#4b5563', lineHeight: 1.8 }}>

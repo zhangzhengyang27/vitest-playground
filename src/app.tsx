@@ -9,6 +9,7 @@ import VisualLabPage from './pages/vitest-learn/VisualLabPage';
 import AccountPage from './pages/vitest-learn/AccountPage';
 import TrackLandingPage from './pages/vitest-learn/TrackLandingPage';
 import PythonLessonPage from './pages/vitest-learn/PythonLessonPage';
+import PythonProjectPage from './pages/vitest-learn/PythonProjectPage';
 import { ThemeProvider } from './theme';
 import { AuthProvider } from './pages/vitest-learn/auth';
 
@@ -24,6 +25,10 @@ const router = createBrowserRouter([
   {
     path: '/python',
     element: <TrackLandingPage trackKey="python" />,
+  },
+  {
+    path: '/python/project',
+    element: <PythonProjectPage />,
   },
   {
     path: '/python/:chapterKey',
