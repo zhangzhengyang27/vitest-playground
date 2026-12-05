@@ -128,6 +128,7 @@ $env:JAVA_CURRICULUM_CHECK='1'; $env:JAVA_RUNNER_MODE='docker'; pnpm vitest run 
 ```
 index.html                 # 入口；含 SEO/OG/JSON-LD 元信息
 vite.config.ts             # 插件（含 /api/run-vitest 中间件）、manualChunks、COEP/COOP 头、allowedHosts
+progressStore.ts           # 登录用户进度与游戏化快照（.data/users/<id>/*.json）及 API
 vitestServerRunner.ts      # 服务端 Vitest 运行器（替代 WebContainer）
 server/runner/             # 通用运行入口、Vitest/Python/Playwright/Java 适配器
 server/testingPortfolio.ts # 测试出口作品集服务端记录与提交复验
@@ -160,7 +161,8 @@ src/
     types.ts               # Lesson / Chapter / RunResult / Quiz 等类型
     runner.ts              # 前端请求 /api/run-vitest 的客户端
     monacoSetup.ts         # Monaco 仅加载 TS/JS 语言（体积优化）
-    progress.ts            # 进度持久化（localStorage）
+    progress.ts            # 进度与游戏化数据（localStorage）
+    useCloudProgress.ts    # 登录后进度/XP/周目标拉取、合并与自动上传
     Quiz.tsx               # 知识小测组件
 public/
   favicon.png              # 512×422，暗色 V 勾 logo（无水印）

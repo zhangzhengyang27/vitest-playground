@@ -8,8 +8,7 @@ import { handleProjectPreview } from './server/projects/preview';
 import { handleAiHint } from './aiTutor';
 import { handleRunMutation } from './mutationEngine';
 import { handleReview } from './reviewEngine';
-import { handleProgressSync } from './progressStore';
-import { handleUserProgress } from './progressStore';
+import { handleProgressSync, handleUserGamification, handleUserProgress } from './progressStore';
 import { handleAuth } from './auth';
 import { handleExam, handleMyExamResult } from './exam';
 import { handleCommunity } from './communityStore';
@@ -58,6 +57,9 @@ function vitestRunnerMiddleware() {
       });
       server.middlewares.use('/api/me/progress', (req, res, next) => {
         handleUserProgress(req, res).catch(next);
+      });
+      server.middlewares.use('/api/me/gamification', (req, res, next) => {
+        handleUserGamification(req, res).catch(next);
       });
       server.middlewares.use('/api/me/exam-result', (req, res, next) => {
         handleMyExamResult(req, res).catch(next);
@@ -123,6 +125,9 @@ function vitestRunnerMiddleware() {
       });
       server.middlewares.use('/api/me/progress', (req, res, next) => {
         handleUserProgress(req, res).catch(next);
+      });
+      server.middlewares.use('/api/me/gamification', (req, res, next) => {
+        handleUserGamification(req, res).catch(next);
       });
       server.middlewares.use('/api/me/exam-result', (req, res, next) => {
         handleMyExamResult(req, res).catch(next);

@@ -3,7 +3,7 @@ import { generateMutants } from '../mutationEngine';
 import { gradeReview } from '../reviewEngine';
 import { buildHintMessages, fallbackHint } from '../aiTutor';
 import { findLesson } from '../vitestServerRunner';
-import { isValidSyncCode, sanitizeProgress } from '../progressStore';
+import { isValidSyncCode, sanitizeGamification, sanitizeProgress } from '../progressStore';
 import { EXAM_BANK, EXAM_BANKS, pickExamQuestions } from '../examBank';
 import { evaluateCertificate } from '../certificate';
 import { chapters, tracks } from '../src/pages/vitest-learn/publicData';
@@ -217,5 +217,12 @@ describe('匿名云同步', () => {
     expect(sanitizeProgress([])).toBeNull();
     expect(sanitizeProgress({ a: 1 })).toEqual({ a: 1 });
     expect(sanitizeProgress({ big: 'x'.repeat(300 * 1024) })).toBeNull();
+  });
+
+  it('拒绝非对象或超大 gamification', () => {
+    expect(sanitizeGamification(null)).toBeNull();
+    expect(sanitizeGamification([])).toBeNull();
+    expect(sanitizeGamification({ xp: 20 })).toEqual({ xp: 20 });
+    expect(sanitizeGamification({ big: 'x'.repeat(70 * 1024) })).toBeNull();
   });
 });

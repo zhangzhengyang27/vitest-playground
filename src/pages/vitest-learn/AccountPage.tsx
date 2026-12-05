@@ -1,4 +1,4 @@
-/** 账号页：注册/登录/退出 + 登录用户的云端进度。 */
+/** 账号页：注册/登录/退出 + 登录用户的云端进度与游戏化数据。 */
 import { useEffect, useState } from 'react';
 import { Alert, Button, Card, Form, Input, List, Modal, Space, Tabs, Tag, Typography, message } from 'antd';
 import { CloudSyncOutlined, LoginOutlined, LogoutOutlined, SafetyOutlined, UserOutlined } from '@ant-design/icons';
@@ -6,7 +6,7 @@ import { useNavigate } from 'react-router-dom';
 import AppLayout from '../../components/AppLayout';
 import { usePageMeta } from '../../usePageMeta';
 import { useAuth } from './auth';
-import { loadProgress, saveProgress, type ProgressMap } from './progress';
+import { loadGamification, loadProgress, mergeGamification, saveGamification, saveProgress, type ProgressMap } from './progress';
 import styles from './welcome.module.css';
 
 const { Paragraph, Text } = Typography;
@@ -24,6 +24,7 @@ const ACTION_LABEL: Record<string, string> = {
   'account.logout': '退出登录',
   'account.password_changed': '修改密码',
   'progress.sync': '同步进度',
+  'gamification.sync': '同步游戏化数据',
   'exam.submit': '提交考试',
   'community.post': '发布社区帖子',
   'community.delete': '删除社区帖子',
@@ -38,7 +39,7 @@ export default function AccountPage() {
   const [pwdBusy, setPwdBusy] = useState(false);
   const [audit, setAudit] = useState<AuditEvent[]>([]);
 
-  usePageMeta('账号与云同步 | Vitest 可视化学习平台', '注册账号，把学习进度同步到服务端，跨设备继续学习。');
+  usePageMeta('账号与云同步 | Vitest 可视化学习平台', '注册账号，把学习进度、XP、连学与每周目标同步到服务端，跨设备继续学习。');
 
   const loadAudit = async () => {
     if (!user) {
@@ -106,13 +107,25 @@ export default function AccountPage() {
   const upload = async () => {
     setSyncing(true);
     try {
-      const resp = await fetch('/api/me/progress', {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ progress: loadProgress() }),
-      });
-      if (!resp.ok) throw new Error((await resp.json().catch(() => ({}))).error ?? '上传失败');
-      message.success('进度已上传到账号');
+      const [progressResp, gamificationResp] = await Promise.all([
+        fetch('/api/me/progress', {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ progress: loadProgress() }),
+        }),
+        fetch('/api/me/gamification', {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ gamification: loadGamification() }),
+        }),
+      ]);
+      if (!progressResp.ok) {
+        throw new Error((await progressResp.json().catch(() => ({}))).error ?? '上传进度失败');
+      }
+      if (!gamificationResp.ok) {
+        throw new Error((await gamificationResp.json().catch(() => ({}))).error ?? '上传游戏化数据失败');
+      }
+      message.success('进度与游戏化数据已上传到账号');
     } catch (e) {
       message.error(e instanceof Error ? e.message : '上传失败');
     } finally {
@@ -123,12 +136,21 @@ export default function AccountPage() {
   const download = async () => {
     setSyncing(true);
     try {
-      const resp = await fetch('/api/me/progress');
-      if (!resp.ok) throw new Error((await resp.json().catch(() => ({}))).error ?? '恢复失败');
-      const data = (await resp.json()) as { progress?: Record<string, unknown> };
-      saveProgress((data.progress ?? {}) as ProgressMap);
-      window.dispatchEvent(new Event('vitest-gamification-updated'));
-      message.success('已从账号恢复进度');
+      const [progressResp, gamificationResp] = await Promise.all([
+        fetch('/api/me/progress'),
+        fetch('/api/me/gamification'),
+      ]);
+      if (!progressResp.ok) {
+        throw new Error((await progressResp.json().catch(() => ({}))).error ?? '恢复进度失败');
+      }
+      if (!gamificationResp.ok) {
+        throw new Error((await gamificationResp.json().catch(() => ({}))).error ?? '恢复游戏化数据失败');
+      }
+      const progressData = (await progressResp.json()) as { progress?: Record<string, unknown> };
+      saveProgress((progressData.progress ?? {}) as ProgressMap);
+      const gamificationData = (await gamificationResp.json()) as { gamification?: unknown };
+      saveGamification(mergeGamification(loadGamification(), gamificationData.gamification));
+      message.success('已从账号恢复进度与游戏化数据');
     } catch (e) {
       message.error(e instanceof Error ? e.message : '恢复失败');
     } finally {
@@ -209,10 +231,10 @@ export default function AccountPage() {
               </Space>
               <Space wrap>
                 <Button type="primary" icon={<CloudSyncOutlined />} loading={syncing} onClick={upload}>
-                  上传本机进度到账号
+                  上传本机数据到账号
                 </Button>
                 <Button icon={<CloudSyncOutlined />} loading={syncing} onClick={download}>
-                  从账号恢复进度
+                  从账号恢复数据
                 </Button>
                 <Button icon={<SafetyOutlined />} onClick={() => setPwdOpen(true)}>
                   修改密码
@@ -230,7 +252,8 @@ export default function AccountPage() {
                 </Button>
               </Space>
               <Text type="secondary">
-                进度保存在服务端 `.data/users/&lt;id&gt;/progress.json`；登录后通关课时会自动上传，换浏览器可恢复。
+                进度与游戏化数据分别保存在服务端 `.data/users/&lt;id&gt;/progress.json` 与
+                `gamification.json`；登录后通关课时、XP 或每周目标变化会自动上传，换浏览器可恢复。
               </Text>
             </Space>
           </Card>

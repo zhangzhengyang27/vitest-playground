@@ -499,6 +499,11 @@
   white-space: nowrap;
 }
 
+.weeklyGoalBody {
+  flex: 1;
+  min-width: 220px;
+}
+
 @media (max-width: 1200px) {
   .badgeGrid {
     grid-template-columns: repeat(3, 1fr);
@@ -508,5 +513,12 @@
 @media (max-width: 768px) {
   .badgeGrid {
     grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 767px) {
+  .weeklyGoalBody {
+    flex-basis: 100%;
+    min-width: 0;
   }
 }

@@ -104,6 +104,8 @@ export interface Gamification {
   awarded: string[];
   /** 用户偏好的每周目标，跨周保留 */
   weeklyGoal: WeeklyGoal;
+  /** 每周目标最后修改时间；多设备合并时以较新的修改为准 */
+  weeklyGoalUpdatedAt: number;
   /** 当前周的周一日期（YYYY-MM-DD） */
   weekKey: string;
   /** 本周已完成的唯一课时 id */
@@ -119,6 +121,7 @@ const EMPTY_GAMIFICATION: Gamification = {
   activeDays: [],
   awarded: [],
   weeklyGoal: DEFAULT_WEEKLY_GOAL,
+  weeklyGoalUpdatedAt: 0,
   weekKey: '',
   weekLessons: [],
   weeklyGoalAwarded: false,
@@ -144,39 +147,121 @@ function normalizeWeeklyGoal(value: unknown): WeeklyGoal {
   return WEEKLY_GOAL_OPTIONS.includes(value as WeeklyGoal) ? (value as WeeklyGoal) : DEFAULT_WEEKLY_GOAL;
 }
 
+function isPlainRecord(value: unknown): value is Record<string, unknown> {
+  return Boolean(value) && typeof value === 'object' && !Array.isArray(value);
+}
+
+function stringList(value: unknown, limit: number): string[] {
+  if (!Array.isArray(value)) return [];
+  return value.filter((item): item is string => typeof item === 'string').slice(-limit);
+}
+
+/** 把本地/服务端快照规范化；跨周数据自动归零，旧版 `chapter:lesson` id 自动迁移。 */
+export function normalizeGamification(input: unknown, date = new Date()): Gamification {
+  const raw = isPlainRecord(input) ? input : EMPTY_GAMIFICATION;
+  const awarded = stringList(raw.awarded, 500).map((id) =>
+    id.split(':').length === 2 ? `vitest:${id}` : id,
+  );
+  const weekKey = weekStartKey(date);
+  const sameWeek = raw.weekKey === weekKey;
+  const weekLessons = sameWeek ? stringList(raw.weekLessons, 100) : [];
+  return {
+    xp: Number.isFinite(raw.xp) ? Math.max(0, Number(raw.xp)) : 0,
+    streak: Number.isFinite(raw.streak) ? Math.max(0, Number(raw.streak)) : 0,
+    lastActiveDate: typeof raw.lastActiveDate === 'string' ? raw.lastActiveDate : '',
+    activeDays: stringList(raw.activeDays, 90),
+    awarded,
+    weeklyGoal: normalizeWeeklyGoal(raw.weeklyGoal),
+    weeklyGoalUpdatedAt: Number.isFinite(raw.weeklyGoalUpdatedAt)
+      ? Math.max(0, Number(raw.weeklyGoalUpdatedAt))
+      : 0,
+    weekKey,
+    weekLessons,
+    weeklyGoalAwarded: sameWeek && raw.weeklyGoalAwarded === true,
+  };
+}
+
 export function loadGamification(): Gamification {
   try {
-    const raw = JSON.parse(localStorage.getItem(GAMIFICATION_KEY) || '{}') as Partial<Gamification>;
-    const awarded = Array.isArray(raw.awarded)
-      ? raw.awarded.slice(-500).map((id) => (id.split(':').length === 2 ? `vitest:${id}` : id))
-      : [];
-    const weekKey = weekStartKey();
-    const sameWeek = raw.weekKey === weekKey;
-    const weekLessons =
-      sameWeek && Array.isArray(raw.weekLessons)
-        ? raw.weekLessons.filter((id): id is string => typeof id === 'string').slice(-100)
-        : [];
-    return {
-      xp: Number.isFinite(raw.xp) ? Number(raw.xp) : 0,
-      streak: Number.isFinite(raw.streak) ? Number(raw.streak) : 0,
-      lastActiveDate: typeof raw.lastActiveDate === 'string' ? raw.lastActiveDate : '',
-      activeDays: Array.isArray(raw.activeDays) ? raw.activeDays.slice(-90) : [],
-      awarded,
-      weeklyGoal: normalizeWeeklyGoal(raw.weeklyGoal),
-      weekKey,
-      weekLessons,
-      weeklyGoalAwarded: sameWeek && raw.weeklyGoalAwarded === true,
-    };
+    return normalizeGamification(JSON.parse(localStorage.getItem(GAMIFICATION_KEY) || '{}'));
   } catch {
-    return { ...EMPTY_GAMIFICATION, weekKey: weekStartKey() };
+    return normalizeGamification(null);
   }
 }
 
-function saveGamification(g: Gamification): void {
+export function saveGamification(g: Gamification): void {
   localStorage.setItem(GAMIFICATION_KEY, JSON.stringify(g));
   if (typeof window !== 'undefined') {
     window.dispatchEvent(new Event('vitest-gamification-updated'));
   }
+}
+
+function streakFromActiveDays(days: string[], date: Date): number {
+  const set = new Set(days);
+  const cursor = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+  if (!set.has(todayKey(cursor))) cursor.setDate(cursor.getDate() - 1);
+  let count = 0;
+  while (count < days.length && set.has(todayKey(cursor))) {
+    count += 1;
+    cursor.setDate(cursor.getDate() - 1);
+  }
+  return count;
+}
+
+/**
+ * 合并本机与服务端游戏化快照。
+ * - 已发 XP 的课时、活跃日、本周课时取并集，避免换设备丢记录；
+ * - 每周目标以最后修改时间较新的设备为准；
+ * - 周目标奖励最多发一次，XP 至少覆盖“已发课时 × 20 + 本周奖励”；
+ * - 跨周旧数据由 normalizeGamification 自动丢弃。
+ */
+export function mergeGamification(
+  localInput: Gamification,
+  remoteInput: unknown,
+  date = new Date(),
+): Gamification {
+  const local = normalizeGamification(localInput, date);
+  const hasRemote = isPlainRecord(remoteInput) && Object.keys(remoteInput).length > 0;
+  const remote = hasRemote ? normalizeGamification(remoteInput, date) : null;
+  const activeDays = [...new Set([...local.activeDays, ...(remote?.activeDays ?? [])])].sort().slice(-90);
+  const awarded = [...new Set([...local.awarded, ...(remote?.awarded ?? [])])].slice(-500);
+  const weekLessons = [...new Set([...local.weekLessons, ...(remote?.weekLessons ?? [])])].slice(-100);
+
+  let weeklyGoal = local.weeklyGoal;
+  let weeklyGoalUpdatedAt = local.weeklyGoalUpdatedAt;
+  if (remote) {
+    const remoteTs = remote.weeklyGoalUpdatedAt;
+    if (remoteTs > weeklyGoalUpdatedAt) {
+      weeklyGoal = remote.weeklyGoal;
+      weeklyGoalUpdatedAt = remoteTs;
+    } else if (remoteTs === 0 && weeklyGoalUpdatedAt === 0 && local.weeklyGoal === DEFAULT_WEEKLY_GOAL) {
+      // 新设备刚登录、本地还没改过目标时，优先沿用账号上已有的非默认目标
+      weeklyGoal = remote.weeklyGoal;
+    }
+  }
+
+  const merged: Gamification = {
+    xp: Math.max(local.xp, remote?.xp ?? 0),
+    streak: activeDays.length > 0 ? streakFromActiveDays(activeDays, date) : Math.max(local.streak, remote?.streak ?? 0),
+    lastActiveDate:
+      [...local.activeDays, ...(remote?.activeDays ?? [])].sort().at(-1) ||
+      [local.lastActiveDate, remote?.lastActiveDate ?? ''].sort().at(-1) ||
+      '',
+    activeDays,
+    awarded,
+    weeklyGoal,
+    weeklyGoalUpdatedAt,
+    weekKey: weekStartKey(date),
+    weekLessons,
+    weeklyGoalAwarded: local.weeklyGoalAwarded || (remote?.weeklyGoalAwarded ?? false),
+  };
+
+  applyWeeklyGoalBonus(merged);
+  merged.xp = Math.max(
+    merged.xp,
+    merged.awarded.length * 20 + (merged.weeklyGoalAwarded ? WEEKLY_BONUS_XP : 0),
+  );
+  return merged;
 }
 
 function dayDiff(a: string, b: string): number {
@@ -258,7 +343,11 @@ export function weeklyProgress(): WeeklyProgress {
 /** 修改每周目标；若修改后已经达标，也补发本周目标奖励。 */
 export function setWeeklyGoal(goal: number): WeeklyProgress {
   const g = loadGamification();
-  g.weeklyGoal = normalizeWeeklyGoal(goal);
+  const next = normalizeWeeklyGoal(goal);
+  if (next !== g.weeklyGoal) {
+    g.weeklyGoal = next;
+    g.weeklyGoalUpdatedAt = Date.now();
+  }
   applyWeeklyGoalBonus(g);
   saveGamification(g);
   return weeklyProgress();

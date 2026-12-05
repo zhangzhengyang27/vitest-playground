@@ -86,7 +86,7 @@ docker build -f docker/Dockerfile.python-runner -t vitest-playground-python-runn
 | 7 | 多文件项目/毕设 | 已落地 3 个多文件项目课 | `projects` 章节 |
 | 8 | 账号 + 云端进度 + 分享链接 | 账号注册/登录 + 用户进度；匿名分享码保留 | `auth.ts`、`/account`、`/api/auth/*`、`/api/me/progress` |
 | 9 | 证书/章节考试 | 服务端题库 + 一次性会话 + 服务端判分；Vitest/Python/Java 三轨道；Java 后端项目证书 | `/exam`、`examBank.ts`、`exam.ts`、`certificate.ts`、`server/javaProjectCertificate.ts`、`/api/exam` |
-| 10 | 游戏化 streak/XP/每周目标 | 已落地；每周 3/5/7 课目标，按不同课时计数，达标 +50 XP | `progress.ts`、顶栏、进度页 |
+| 10 | 游戏化 streak/XP/每周目标 | 已落地；每周 3/5/7 课目标，按不同课时计数，达标 +50 XP；登录后云同步 | `progress.ts`、`useCloudProgress.ts`、顶栏、进度页 |
 | 11 | 浏览器模式/视觉回归 | Canvas 像素 diff + Playwright 真实浏览器测试 | `/visual-lab`、`vitest.browser.config.ts`、`tests/browser` |
 | 12 | 隔离沙箱/并发扩容 | Docker 隔离运行镜像 + 原有 2 并发/8 排队 | `docker/Dockerfile.runner`、`VITEST_RUNNER_MODE` |
 | 13 | 移动端/PWA | 已落地 | `manifest.webmanifest`、`sw.js`、响应式 CSS |
@@ -163,8 +163,8 @@ VITEST_RUNNER_MODE=docker + /api/run-vitest
 - 注册：昵称 + 邮箱 + 8-72 位密码；密码用 `scrypt` + 随机 salt 哈希，服务端不存明文。
 - 会话：HMAC-SHA256 签名的 HttpOnly Cookie，7 天过期；`AUTH_SECRET` 未配置时自动生成 `.data/auth-secret`。
 - 修改密码：校验当前密码后递增 `sessionVersion` 并换发当前会话，其它旧会话立即失效。
-- 存储：`.data/users.json`（用户）与 `.data/users/<id>/progress.json`（进度/考试结果），均已 gitignore。
-- 自动同步：登录时拉取服务端进度补全本地；之后课时通关/XP 变化延迟 1.2 秒自动 PUT。登录当下不会用旧本机数据覆盖服务端。
+- 存储：`.data/users.json`（用户）与 `.data/users/<id>/progress.json`（进度/考试结果）、`.data/users/<id>/gamification.json`（XP/连学/每周目标），均已 gitignore。
+- 自动同步：登录时拉取服务端进度与游戏化快照；课时、已发 XP 的课时、活跃日、本周课时取并集，每周目标按最后修改时间合并；之后课时通关/XP/周目标变化延迟 1.2 秒自动 PUT。登录当下不会用旧本机数据覆盖服务端。
 - 审计：`.data/audit.log`（JSON Lines），账号页展示最近 20 条登录、改密、同步、考试、社区操作。
 - API：
   - `POST /api/auth/register` `{name,email,password}`
@@ -173,6 +173,7 @@ VITEST_RUNNER_MODE=docker + /api/run-vitest
   - `POST /api/auth/logout`
   - `GET /api/auth/me`
   - `GET/PUT /api/me/progress`（必须登录）
+  - `GET/PUT /api/me/gamification`（必须登录，XP/连续学习/每周目标快照）
   - `GET /api/me/audit`（必须登录）
 - 社区管理员：`COMMUNITY_ADMIN_EMAILS` 指定邮箱白名单，`/api/auth/me` 的 `isAdmin` 由服务端按邮箱计算，前端只用于显示审核入口。
 - 匿名同步码仍保留：`.data/progress/<CODE>.json`，`GET/PUT /api/progress?code=ABC234`，分享链接 `/progress?code=ABC234`。知道码即可读写，只适合临时分享。
@@ -264,6 +265,10 @@ curl -b /tmp/vp-cookies.txt -X PUT http://localhost:8000/api/me/progress \
   -H "Content-Type: application/json" \
   -d '{"progress":{"basics:first-test":{"status":"passed"}}}'
 curl -b /tmp/vp-cookies.txt http://localhost:8000/api/me/progress
+curl -b /tmp/vp-cookies.txt -X PUT http://localhost:8000/api/me/gamification \
+  -H "Content-Type: application/json" \
+  -d '{"gamification":{"xp":20,"streak":1,"lastActiveDate":"2026-12-05","activeDays":["2026-12-05"],"awarded":["vitest:basics:first-test"],"weeklyGoal":3,"weeklyGoalUpdatedAt":0,"weekKey":"2026-11-30","weekLessons":["vitest:basics:first-test"],"weeklyGoalAwarded":false}}'
+curl -b /tmp/vp-cookies.txt http://localhost:8000/api/me/gamification
 curl -b /tmp/vp-cookies.txt http://localhost:8000/api/me/certificate
 curl -b /tmp/vp-cookies.txt http://localhost:8000/api/me/audit
 curl -b /tmp/vp-cookies.txt -X POST http://localhost:8000/api/auth/change-password \

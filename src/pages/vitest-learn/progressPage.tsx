@@ -244,7 +244,7 @@ const ProgressPage: React.FC = () => {
                 </span>
               )}
             />
-            <div style={{ flex: 1, minWidth: 220 }}>
+            <div className={styles.weeklyGoalBody}>
               <div style={{ fontSize: 15, fontWeight: 600, marginBottom: 4 }}>
                 {weekly.done ? (
                   <>
@@ -300,7 +300,7 @@ const ProgressPage: React.FC = () => {
           title={user ? `已登录：${user.name}` : '登录后可跨设备同步进度'}
           description={
             user
-              ? '账号进度保存在服务端，换浏览器登录即可恢复；匿名同步码仍可作为临时分享方式。'
+              ? '账号进度、XP、连续学习与每周目标保存在服务端，换浏览器登录即可恢复；匿名同步码仍可作为临时分享方式。'
               : '账号使用 HttpOnly 会话 Cookie 与 scrypt 密码哈希；匿名同步码则是“知道码即可读写”的临时方案。'
           }
           action={

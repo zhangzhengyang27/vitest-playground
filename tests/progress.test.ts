@@ -11,6 +11,8 @@ import {
   weeklyProgress,
   setWeeklyGoal,
   weekStartKey,
+  normalizeGamification,
+  mergeGamification,
 } from '../src/pages/vitest-learn/progress';
 
 describe('computeBadges（成就徽章进度模型）', () => {
@@ -183,8 +185,103 @@ describe('每周学习目标', () => {
     );
     const g = loadGamification();
     expect(g.weeklyGoal).toBe(5);
+    expect(g.weeklyGoalUpdatedAt).toBe(0);
     expect(g.weekLessons).toEqual([]);
     expect(g.weeklyGoalAwarded).toBe(false);
     expect(g.weekKey).toBe('2026-11-30');
+  });
+});
+
+describe('游戏化云同步合并', () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date('2026-12-05T10:00:00'));
+    clearProgress();
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  test('合并两端已发 XP 的课时，XP 不因换设备丢失', () => {
+    const local = normalizeGamification({
+      xp: 40,
+      awarded: ['vitest:basics:one', 'vitest:basics:two'],
+      weeklyGoal: 7,
+    });
+    const remote = {
+      xp: 40,
+      awarded: ['vitest:basics:three', 'vitest:basics:four'],
+      weeklyGoal: 7,
+    };
+    const merged = mergeGamification(local, remote);
+    expect(merged.awarded).toEqual([
+      'vitest:basics:one',
+      'vitest:basics:two',
+      'vitest:basics:three',
+      'vitest:basics:four',
+    ]);
+    expect(merged.xp).toBe(80);
+  });
+
+  test('合并活跃日并按最近日期重算连续学习', () => {
+    const local = normalizeGamification({
+      activeDays: ['2026-12-03', '2026-12-04'],
+      lastActiveDate: '2026-12-04',
+      streak: 2,
+    });
+    const remote = {
+      activeDays: ['2026-12-04', '2026-12-05'],
+      lastActiveDate: '2026-12-05',
+      streak: 2,
+    };
+    const merged = mergeGamification(local, remote);
+    expect(merged.activeDays).toEqual(['2026-12-03', '2026-12-04', '2026-12-05']);
+    expect(merged.lastActiveDate).toBe('2026-12-05');
+    expect(merged.streak).toBe(3);
+  });
+
+  test('每周目标以最后修改时间较新的设备为准', () => {
+    const local = normalizeGamification({ weeklyGoal: 7, weeklyGoalUpdatedAt: 200 });
+    const remote = { weeklyGoal: 3, weeklyGoalUpdatedAt: 100 };
+    expect(mergeGamification(local, remote).weeklyGoal).toBe(7);
+
+    const newerRemote = { weeklyGoal: 3, weeklyGoalUpdatedAt: 300 };
+    expect(mergeGamification(local, newerRemote).weeklyGoal).toBe(3);
+  });
+
+  test('新设备默认目标不会覆盖账号上已有的非默认目标', () => {
+    const local = normalizeGamification({});
+    const remote = { weeklyGoal: 7 };
+    expect(mergeGamification(local, remote).weeklyGoal).toBe(7);
+  });
+
+  test('跨周的远程完成数不计入本周，周目标奖励只发一次', () => {
+    const local = normalizeGamification({
+      xp: 40,
+      awarded: ['vitest:basics:one', 'vitest:basics:two'],
+      weeklyGoal: 3,
+      weekKey: '2026-11-30',
+      weekLessons: ['vitest:basics:one', 'vitest:basics:two'],
+    });
+    const remote = {
+      xp: 20,
+      awarded: ['vitest:basics:one', 'vitest:basics:two', 'vitest:basics:three'],
+      weekKey: '2026-11-23',
+      weekLessons: ['vitest:basics:old'],
+      weeklyGoal: 3,
+    };
+    const merged = mergeGamification(local, remote);
+    expect(merged.weekLessons).toEqual(['vitest:basics:one', 'vitest:basics:two']);
+    expect(merged.weeklyGoalAwarded).toBe(false);
+
+    const reached = mergeGamification(merged, {
+      ...remote,
+      weekKey: '2026-11-30',
+      weekLessons: ['vitest:basics:three'],
+    });
+    expect(reached.weeklyGoalAwarded).toBe(true);
+    expect(reached.xp).toBe(110); // 3 个课时 * 20 + 本周目标 50
+    expect(mergeGamification(reached, remote).xp).toBe(110);
   });
 });
