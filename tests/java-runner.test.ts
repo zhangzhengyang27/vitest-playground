@@ -5,13 +5,13 @@ import { getTrackChapters } from '../src/pages/vitest-learn/tracks.server';
 const javaChapters = getTrackChapters('java');
 const javaLessons = javaChapters.flatMap((chapter) => chapter.lessons);
 const ALL = process.env.JAVA_CURRICULUM_CHECK === '1';
-const SAMPLE_KEYS = ['hello', 'arrays', 'exception-test'];
+const SAMPLE_KEYS = ['hello', 'arrays', 'exception-test', 'stream-map', 'mockito'];
 const sampleLessons = javaLessons.filter((lesson) => SAMPLE_KEYS.includes(lesson.key));
 
 describe('Java 课程与装配', () => {
-  it('首批 12 节、2 章，全部为 JUnit TDD 课时', () => {
-    expect(javaChapters).toHaveLength(2);
-    expect(javaLessons).toHaveLength(12);
+  it('30 节、6 章，全部为 JUnit TDD 课时', () => {
+    expect(javaChapters).toHaveLength(6);
+    expect(javaLessons).toHaveLength(30);
     for (const lesson of javaLessons) {
       expect(lesson.grader).toBeTruthy();
       expect(lesson.hiddenGrader).toBeTruthy();
@@ -24,6 +24,7 @@ describe('Java 课程与装配', () => {
     const lesson = javaLessons.find((item) => item.key === 'hello')!;
     const files = buildJavaLessonFiles(lesson, lesson.code);
     expect(files['pom.xml']).toContain('junit-jupiter');
+    expect(files['pom.xml']).toContain('mockito-junit-jupiter');
     expect(files['src/main/java/Lesson.java']).toContain('class Lesson');
     expect(files['src/test/java/LessonTest.java']).toContain('class LessonTest');
     expect(files['src/test/java/LessonHiddenTest.java']).toContain('class LessonHiddenTest');

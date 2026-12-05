@@ -49,9 +49,9 @@ export default function TrackLandingPage({ trackKey }: { trackKey: TrackKey }) {
             '测试出口作为第二条产品线，不打断 Python 首发',
           ]
         : [
-            'Java 首批 12 节已开放：Java 基础 + JUnit 5 测试',
-            'JUnit 运行器使用本机 JDK 21+ 与 Maven，真实编译并执行测试',
-            'Spring Boot + MySQL 项目课仍在开发，不与 Python 轨道同时铺内容',
+            'Java 30 节 MVP 已开放：基础、集合、OOP、函数式与 JUnit 5 进阶',
+            'JUnit 运行器使用本机 JDK 21+ 与 Maven，JUnit 5 + Mockito 真实编译并执行测试',
+            'Spring Boot + MySQL 项目课仍在开发，第一批项目验收完成后再扩项目课',
           ];
 
   usePageMeta(
@@ -149,14 +149,16 @@ export default function TrackLandingPage({ trackKey }: { trackKey: TrackKey }) {
             showIcon
             title={
               isMvpComplete
-                ? '30 节 Python MVP 已开放'
+                ? `${track.shortTitle} 30 节 MVP 已开放`
                 : hasLessons
                   ? '试点课时已开放'
                   : '这是产品路线预览'
             }
             description={
               isMvpComplete
-                ? `${track.shortTitle}已有 ${totalLessons} 节可运行课程，覆盖 Python 基础、pytest、FastAPI、SQLAlchemy 与工程化；Capstone、独立 PostgreSQL 项目库、登录态预览与结业考试均已接入。`
+                ? track.key === 'java'
+                  ? `${track.shortTitle}已有 ${totalLessons} 节可运行课程，覆盖 Java 基础、集合与泛型、面向对象、函数式、JUnit 5 与 Mockito；结业考试与证书已接入，Spring Boot 项目课仍在开发。`
+                  : `${track.shortTitle}已有 ${totalLessons} 节可运行课程，覆盖 Python 基础、pytest、FastAPI、SQLAlchemy 与工程化；Capstone、独立 PostgreSQL 项目库、登录态预览与结业考试均已接入。`
                 : hasLessons
                   ? track.key === 'java'
                     ? `${track.shortTitle}已有 ${totalLessons} 节试点课可运行，使用 Java 21 + Maven + JUnit 5；完整 30 节与 Spring Boot 项目仍在开发中。`
@@ -258,6 +260,24 @@ export default function TrackLandingPage({ trackKey }: { trackKey: TrackKey }) {
                 参加 Python 结业考试
               </Button>
               <Button onClick={() => navigate('/certificate?track=python')}>查看证书进度</Button>
+            </div>
+          </Card>
+        )}
+
+        {track.key === 'java' && isMvpComplete && (
+          <Card
+            style={{ marginTop: 24, borderColor: '#fde68a' }}
+            title="Java 结业考试与证书"
+            extra={<Tag color="gold">30 节后认证</Tag>}
+          >
+            <p style={{ margin: '0 0 14px', color: '#4b5563', lineHeight: 1.8 }}>
+              服务端从 15 道 Java 题库随机抽取 10 题，覆盖集合、OOP、函数式、JUnit 5 与 Mockito，80 分通过；全部 30 节通过后可生成按 Java 轨道核验的结业证书。
+            </p>
+            <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+              <Button type="primary" onClick={() => navigate('/exam?track=java')}>
+                参加 Java 结业考试
+              </Button>
+              <Button onClick={() => navigate('/certificate?track=java')}>查看证书进度</Button>
             </div>
           </Card>
         )}

@@ -474,14 +474,14 @@ MVP 的单文件练习可以只使用临时目录；**项目课直接使用 Post
 
 **目标**：复制 Python 已验证的底座，不重新设计产品。
 
-> 2026-12-05 进展：`runtime: 'junit'` + Maven/Surefire 运行器已落地；首批 2 章 12 节（Java 基础 8 + JUnit 5 测试 4）与 `/java` 课时页已开放，12 节参考答案已全量真实运行通过。当前使用本机 JDK 21+ / Maven，尚未做容器镜像。
+> 2026-12-05 进展：`runtime: 'junit'` + Maven/Surefire 运行器已落地；Java 30 节 MVP（6 章：基础、JUnit 5、集合、OOP、函数式、JUnit 5 进阶）与 `/java` 课时页已开放，30 节参考答案已全量真实运行通过；Java 15 道题库、结业考试与按轨道证书已接入。当前使用本机 JDK 21+ / Maven，尚未做容器镜像。
 
-- [ ] Java 基础 25～30 节（首批 8 节已落地）。
-- [x] JUnit 5 + Mockito 课时 runner（JUnit 5 已落地，Mockito 待补）。
+- [x] Java 基础 25～30 节（30 节 MVP 已落地）。
+- [x] JUnit 5 + Mockito 课时 runner（JUnit 5 生命周期、嵌套测试、Mockito 已落地）。
 - [ ] Spring Boot + JPA + MySQL 项目课。
 - [ ] Maven 离线缓存、镜像构建、JVM 资源配额。
 - [ ] Java 项目课验收与预览。
-- [ ] Java 证书、考试、SEO（首批课时 SEO 已随 sitemap 生成）。
+- [x] Java 证书、考试、SEO（15 道题库、80 分通过、证书按 30 节核验，课时深链已进 sitemap）。
 
 **退出标准**：Java 30 节 MVP + 1 个项目可运行；Python 轨道不受影响。
 

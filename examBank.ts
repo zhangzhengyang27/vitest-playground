@@ -158,7 +158,7 @@ export const EXAM_BANK: ExamQuestion[] = [
   },
 ];
 
-/** 按轨道组织题库；Python 已接入 30 节 MVP 与 Capstone，Java 待课程落地后追加。 */
+/** 按轨道组织题库；Python 30 节 MVP、Java 30 节 MVP 都已接入。 */
 export const EXAM_BANKS: Record<TrackKey, ExamQuestion[]> = {
   vitest: EXAM_BANK,
   python: [
@@ -293,7 +293,173 @@ export const EXAM_BANKS: Record<TrackKey, ExamQuestion[]> = {
       explanation: '验收应面向外部行为：状态码、响应结构、过滤分页和错误处理；不应绑定内部变量名或实现细节。',
     },
   ],
-  java: [],
+  java: [
+    {
+      id: 'java-string-equals',
+      prompt: '执行 `"a" == new String("a")` 与 `"a".equals(new String("a"))`，结果分别是？',
+      options: ['true / true', 'false / true', 'true / false', 'false / false'],
+      answer: 1,
+      explanation: '== 比较引用地址，new String 创建了新对象；equals 比较字符串内容，因此第二个为 true。',
+    },
+    {
+      id: 'java-arraylist-grow',
+      prompt: '需要长度可动态增长的整数列表，优先选择哪个类型？',
+      options: ['int[]', 'ArrayList<Integer>', 'String', 'HashMap'],
+      answer: 1,
+      explanation: '数组长度固定；ArrayList 基于动态数组，可自动扩容，适合频繁追加。',
+    },
+    {
+      id: 'java-hashmap-key',
+      prompt: '自定义对象作为 HashMap 的 key 时，最关键的实现要求是？',
+      options: [
+        '必须实现 Comparable',
+        '正确重写 equals 与 hashCode，并保持两者一致',
+        '字段必须是 public',
+        '必须使用 record',
+      ],
+      answer: 1,
+      explanation: 'HashMap 先用 hashCode 定位桶，再用 equals 比较 key；只重写一个会导致查找或去重异常。',
+    },
+    {
+      id: 'java-final-field',
+      prompt: 'Java 中 `final` 实例字段的要求是？',
+      options: [
+        '可以在任意方法中重新赋值',
+        '必须在声明时或构造器中赋值一次',
+        '只能用于 static 字段',
+        '会自动变为可变字段',
+      ],
+      answer: 1,
+      explanation: 'final 字段只能赋值一次；实例字段通常在声明处或构造器中初始化，之后不能再次赋值。',
+    },
+    {
+      id: 'java-interface-default',
+      prompt: '接口中的 `default` 方法主要用于什么场景？',
+      options: [
+        '让接口变成抽象类',
+        '在不破坏已有实现类的前提下提供默认实现',
+        '强制所有实现类重写',
+        '声明静态常量',
+      ],
+      answer: 1,
+      explanation: 'default 方法让接口可以新增能力而保持二进制兼容；实现类仍可按需覆盖。',
+    },
+    {
+      id: 'java-record',
+      prompt: '关于 Java record，哪项描述正确？',
+      options: [
+        'record 的字段默认可变',
+        'record 自动生成访问器、equals、hashCode 与 toString',
+        'record 不能定义方法',
+        'record 只能有一个字段',
+      ],
+      answer: 1,
+      explanation: 'record 是不可变数据载体，编译器生成规范构造器、访问器、equals/hashCode/toString，也可以自定义方法。',
+    },
+    {
+      id: 'java-enum-switch',
+      prompt: '对 enum 的所有常量写 switch 时，哪个说法正确？',
+      options: [
+        '必须写 default，否则编译失败',
+        '覆盖全部常量时可以省略 default',
+        'enum 不能用于 switch',
+        'switch 只能返回 int',
+      ],
+      answer: 1,
+      explanation: 'Java 的 enum switch 覆盖全部常量时是穷尽的，可以省略 default；新增常量时编译器会提示补分支。',
+    },
+    {
+      id: 'java-lambda-fi',
+      prompt: '一个接口要能被 lambda 表达式实现，必须满足什么条件？',
+      options: [
+        '接口只能有静态方法',
+        '接口有且仅有一个抽象方法（函数式接口）',
+        '接口必须继承 Runnable',
+        '接口方法必须返回 void',
+      ],
+      answer: 1,
+      explanation: 'lambda 的目标类型是函数式接口：有且仅有一个抽象方法；default/static 方法不影响。',
+    },
+    {
+      id: 'java-stream-lazy',
+      prompt: 'Stream 的 `filter`、`map` 等中间操作什么时候真正执行？',
+      options: [
+        '调用 filter 时立即执行',
+        '遇到 collect、toList、forEach 等终止操作时',
+        '创建 Stream 时',
+        '编译时',
+      ],
+      answer: 1,
+      explanation: 'Stream 中间操作是惰性的，只有终止操作触发后才会沿流水线执行。',
+    },
+    {
+      id: 'java-optional-get',
+      prompt: '使用 `Optional` 时，哪种做法更安全？',
+      options: [
+        '不判断直接 get()',
+        '用 orElse、orElseThrow 或 ifPresent 处理空值',
+        '把 Optional 作为字段长期保存',
+        '用 Optional 替代所有 null 判断',
+      ],
+      answer: 1,
+      explanation: 'Optional 适合表达方法返回值可能缺失；直接 get 空值会抛 NoSuchElementException。',
+    },
+    {
+      id: 'java-checked-exception',
+      prompt: '方法中可能抛出 `IOException`，Java 编译器要求？',
+      options: [
+        '无需处理，运行时自动忽略',
+        '捕获处理，或在方法签名上 throws 声明',
+        '必须转成 Error',
+        '只能使用 try-with-resources',
+      ],
+      answer: 1,
+      explanation: 'IOException 是受检异常，必须捕获或用 throws 声明，否则编译失败。',
+    },
+    {
+      id: 'java-junit-beforeeach',
+      prompt: 'JUnit 5 的 `@BeforeEach` 什么时候执行？',
+      options: ['整个测试类只执行一次', '每个测试方法前执行一次', '每个断言前执行', '只在失败后执行'],
+      answer: 1,
+      explanation: '@BeforeEach 在每个测试方法前运行，适合创建独立测试数据；整个类一次用 @BeforeAll。',
+    },
+    {
+      id: 'java-mockito-verify',
+      prompt: 'Mockito 中 `verify(repository).findName("u1")` 的作用是？',
+      options: [
+        '设置返回值',
+        '断言 findName("u1") 被调用过一次',
+        '创建真实数据库连接',
+        '跳过该测试',
+      ],
+      answer: 1,
+      explanation: 'verify 用于行为验证，默认检查指定调用恰好发生一次；返回值用 when(...).thenReturn(...) 设置。',
+    },
+    {
+      id: 'java-maven-test-scope',
+      prompt: 'Maven 依赖使用 `<scope>test</scope>` 意味着什么？',
+      options: [
+        '只在测试编译和测试运行时可用，不会打进运行产物',
+        '只能在生产环境使用',
+        '会被自动安装到系统路径',
+        '只下载源码',
+      ],
+      answer: 0,
+      explanation: 'test scope 的依赖仅参与测试编译/执行，不进入最终运行 classpath，适合 JUnit、Mockito。',
+    },
+    {
+      id: 'java-assertall',
+      prompt: 'JUnit 5 的 `assertAll` 相比多个独立 assertEquals 的主要优势是？',
+      options: [
+        '执行更快',
+        '一次执行全部断言并汇总所有失败项',
+        '自动修复失败值',
+        '只能用于字符串',
+      ],
+      answer: 1,
+      explanation: 'assertAll 会运行所有断言，最后统一报告失败，适合一次校验多个字段。',
+    },
+  ],
 };
 
 /** 随机抽题，默认 10 题；不修改原题库顺序。 */

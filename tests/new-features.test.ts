@@ -86,16 +86,17 @@ describe('服务端考试题库', () => {
     expect(pickExamQuestions(1000)).toHaveLength(EXAM_BANK.length);
   });
 
-  it('Vitest 与 Python 题库独立，Java 题库暂为空', () => {
+  it('Vitest、Python、Java 题库独立且都可组卷', () => {
     expect(EXAM_BANKS.vitest).toBe(EXAM_BANK);
     expect(EXAM_BANKS.python.length).toBeGreaterThanOrEqual(10);
     expect(new Set(EXAM_BANKS.python.map((q) => q.id)).size).toBe(EXAM_BANKS.python.length);
-    expect(EXAM_BANKS.java).toEqual([]);
+    expect(EXAM_BANKS.java.length).toBeGreaterThanOrEqual(10);
+    expect(new Set(EXAM_BANKS.java.map((q) => q.id)).size).toBe(EXAM_BANKS.java.length);
     const picked = pickExamQuestions(10, 'python');
     expect(picked).toHaveLength(10);
     expect(new Set(picked.map((q) => q.id)).size).toBe(10);
     expect(picked.every((q) => q.id.startsWith('py-'))).toBe(true);
-    expect(pickExamQuestions(10, 'java')).toEqual([]);
+    expect(pickExamQuestions(10, 'java')).toHaveLength(10);
   });
 });
 
@@ -126,6 +127,22 @@ describe('服务端证书校验', () => {
     expect(cert.eligible).toBe(true);
     expect(cert.certificateId).toMatch(/^VP-\d{4}-[A-F0-9]{10}$/);
     const again = evaluateCertificate('u_python', pythonPassed, 456, { score: 80, at: 2000 }, 'python');
+    expect(again.certificateId).toBe(cert.certificateId);
+  });
+
+  it('Java 30 节全部通过 + 80 分可发独立证书', () => {
+    const javaChapters = tracks.find((track) => track.key === 'java')?.chapters ?? [];
+    expect(javaChapters.flatMap((c) => c.lessons)).toHaveLength(30);
+    const javaPassed = Object.fromEntries(
+      javaChapters.flatMap((c) => c.lessons.map((l) => [`java:${c.key}:${l.key}`, { status: 'passed' }])),
+    );
+    const cert = evaluateCertificate('u_java', javaPassed, 789, { score: 85, at: 3000 }, 'java');
+    expect(cert.trackKey).toBe('java');
+    expect(cert.total).toBe(30);
+    expect(cert.passed).toBe(30);
+    expect(cert.eligible).toBe(true);
+    expect(cert.certificateId).toMatch(/^VP-\d{4}-[A-F0-9]{10}$/);
+    const again = evaluateCertificate('u_java', javaPassed, 789, { score: 85, at: 3000 }, 'java');
     expect(again.certificateId).toBe(cert.certificateId);
   });
 

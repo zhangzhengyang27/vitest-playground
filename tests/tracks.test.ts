@@ -23,7 +23,7 @@ describe('学习轨道目录', () => {
     expect(getTrackMeta('java').runtime).toBe('junit');
   });
 
-  test('服务端轨道保留 Vitest 76 课、Python 30 节、Java 12 节', () => {
+  test('服务端轨道保留 Vitest 76 课、Python 30 节、Java 30 节', () => {
     expect(serverTracks.map((track) => track.key)).toEqual(['vitest', 'python', 'java']);
     expect(getTrackChapters('vitest').reduce((sum, chapter) => sum + chapter.lessons.length, 0)).toBe(76);
     expect(getTrackChapters('vitest').at(-1)?.key).toBe('playwright-e2e');
@@ -34,10 +34,14 @@ describe('学习轨道目录', () => {
       'python-fastapi',
       'python-engineering',
     ]);
-    expect(getTrackChapters('java').reduce((sum, chapter) => sum + chapter.lessons.length, 0)).toBe(12);
+    expect(getTrackChapters('java').reduce((sum, chapter) => sum + chapter.lessons.length, 0)).toBe(30);
     expect(getTrackChapters('java').map((chapter) => chapter.key)).toEqual([
       'java-basics',
       'java-junit',
+      'java-collections',
+      'java-oop',
+      'java-functional',
+      'java-junit-advanced',
     ]);
   });
 

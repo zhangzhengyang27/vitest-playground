@@ -1950,15 +1950,17 @@ export const tracks: Track[] = [
     "accent": "#d97706",
     "icon": "java",
     "highlights": [
-      "首发 12 节",
-      "Java 21 + JUnit 5",
+      "30 节 MVP",
+      "Java 21 + JUnit 5 + Mockito",
       "Maven 真实测试"
     ],
     "modules": [
       "Java 基础",
       "JUnit 5 测试",
-      "Spring Boot 与 MySQL",
-      "工程化与项目"
+      "集合与泛型",
+      "面向对象进阶",
+      "函数式与常用类",
+      "JUnit 5 进阶"
     ],
     "certificateTitle": "Java 后端证书",
     "examKey": "java",
@@ -2107,6 +2109,233 @@ export const tracks: Track[] = [
               "异常消息是接口的一部分，测试要固定它。"
             ],
             "grader": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.assertEquals;\nimport static org.junit.jupiter.api.Assertions.assertThrows;\n\npublic class LessonTest {\n    @Test\n    void returnsPositiveValue() {\n        assertEquals(3, Lesson.requirePositive(3));\n    }\n\n    @Test\n    void rejectsZero() {\n        IllegalArgumentException error =\n            assertThrows(IllegalArgumentException.class, () -> Lesson.requirePositive(0));\n        assertEquals(\"value must be positive\", error.getMessage());\n    }\n}\n"
+          }
+        ]
+      },
+      {
+        "key": "java-collections",
+        "title": "集合与泛型",
+        "description": "用 List、Map、Set 与泛型处理一组数据，写出可读、可测试的集合代码。",
+        "lessons": [
+          {
+            "key": "list",
+            "title": "List 与过滤",
+            "description": "从整数列表中筛出偶数，练习 List、ArrayList 与 null 边界。",
+            "code": "import java.util.ArrayList;\nimport java.util.List;\n\npublic class Lesson {\n    public static List<Integer> evens(List<Integer> values) {\n        // TODO: 返回所有偶数；null 列表返回空列表，忽略 null 元素\n        return new ArrayList<>();\n    }\n}\n",
+            "tips": [
+              "先处理 null 列表，再遍历。",
+              "不要修改入参，返回一个新列表。"
+            ],
+            "grader": "import org.junit.jupiter.api.Test;\nimport java.util.Arrays;\nimport java.util.List;\nimport static org.junit.jupiter.api.Assertions.assertEquals;\n\npublic class LessonTest {\n    @Test\n    void keepsEvenNumbers() {\n        assertEquals(List.of(2, 4), Lesson.evens(Arrays.asList(1, 2, 3, 4)));\n    }\n\n    @Test\n    void nullListIsEmpty() {\n        assertEquals(List.of(), Lesson.evens(null));\n    }\n}\n"
+          },
+          {
+            "key": "map",
+            "title": "Map 与计数",
+            "description": "统计单词出现次数，练习 HashMap、getOrDefault 与大小写归一化。",
+            "code": "import java.util.HashMap;\nimport java.util.List;\nimport java.util.Map;\n\npublic class Lesson {\n    public static Map<String, Integer> wordCount(List<String> words) {\n        // TODO: 忽略 null/空白，去首尾空格并转小写后计数\n        return new HashMap<>();\n    }\n}\n",
+            "tips": [
+              "getOrDefault 可以避免先判断 key 是否存在。",
+              "归一化放在计数之前，避免 Java/java 被当成两个词。"
+            ],
+            "grader": "import org.junit.jupiter.api.Test;\nimport java.util.Arrays;\nimport java.util.Map;\nimport static org.junit.jupiter.api.Assertions.assertEquals;\n\npublic class LessonTest {\n    @Test\n    void countsIgnoringCase() {\n        Map<String, Integer> result = Lesson.wordCount(Arrays.asList(\"Java\", \"java\", \"JUnit\"));\n        assertEquals(2, result.get(\"java\"));\n        assertEquals(1, result.get(\"junit\"));\n        assertEquals(2, result.size());\n    }\n\n    @Test\n    void nullListIsEmpty() {\n        assertEquals(Map.of(), Lesson.wordCount(null));\n    }\n}\n"
+          },
+          {
+            "key": "set",
+            "title": "Set 与去重排序",
+            "description": "用 TreeSet 去重并排序，理解集合与 List 的区别。",
+            "code": "import java.util.ArrayList;\nimport java.util.List;\nimport java.util.TreeSet;\n\npublic class Lesson {\n    public static List<Integer> uniqueSorted(int[] values) {\n        // TODO: 去重并按升序返回；null 数组返回空列表\n        return new ArrayList<>();\n    }\n}\n",
+            "tips": [
+              "TreeSet 自动去重并按自然顺序排序。",
+              "返回 List 便于前端或测试按顺序断言。"
+            ],
+            "grader": "import org.junit.jupiter.api.Test;\nimport java.util.List;\nimport static org.junit.jupiter.api.Assertions.assertEquals;\n\npublic class LessonTest {\n    @Test\n    void removesDuplicatesAndSorts() {\n        assertEquals(List.of(1, 2, 5), Lesson.uniqueSorted(new int[] { 5, 2, 2, 1 }));\n    }\n\n    @Test\n    void nullArrayIsEmpty() {\n        assertEquals(List.of(), Lesson.uniqueSorted(null));\n    }\n}\n"
+          },
+          {
+            "key": "generics",
+            "title": "泛型方法",
+            "description": "实现泛型 firstOrNull，理解类型参数与空列表返回值。",
+            "code": "import java.util.List;\n\npublic class Lesson {\n    public static <T> T firstOrNull(List<T> values) {\n        // TODO: 列表为空或 null 时返回 null，否则返回第一个元素\n        return null;\n    }\n}\n",
+            "tips": [
+              "<T> 声明类型参数，调用时由编译器推断。",
+              "泛型方法不需要强制类型转换。"
+            ],
+            "grader": "import org.junit.jupiter.api.Test;\nimport java.util.List;\nimport static org.junit.jupiter.api.Assertions.assertEquals;\nimport static org.junit.jupiter.api.Assertions.assertNull;\n\npublic class LessonTest {\n    @Test\n    void returnsFirstString() {\n        assertEquals(\"Ada\", Lesson.firstOrNull(List.of(\"Ada\", \"Lin\")));\n    }\n\n    @Test\n    void emptyListReturnsNull() {\n        assertNull(Lesson.firstOrNull(List.of()));\n    }\n}\n"
+          },
+          {
+            "key": "group-by-length",
+            "title": "Map 分组",
+            "description": "按单词长度分组，练习 computeIfAbsent 与 TreeMap 的稳定顺序。",
+            "code": "import java.util.ArrayList;\nimport java.util.List;\nimport java.util.Map;\nimport java.util.TreeMap;\n\npublic class Lesson {\n    public static Map<Integer, List<String>> groupByLength(List<String> words) {\n        // TODO: 忽略 null/空白，按 trim 后的长度分组，保持字典序\n        return new TreeMap<>();\n    }\n}\n",
+            "tips": [
+              "computeIfAbsent 可以在 key 不存在时创建列表。",
+              "TreeMap 让输出按长度升序，测试更稳定。"
+            ],
+            "grader": "import org.junit.jupiter.api.Test;\nimport java.util.Arrays;\nimport java.util.List;\nimport java.util.Map;\nimport static org.junit.jupiter.api.Assertions.assertEquals;\n\npublic class LessonTest {\n    @Test\n    void groupsWordsByLength() {\n        Map<Integer, List<String>> result = Lesson.groupByLength(Arrays.asList(\"a\", \"bb\", \"cc\", \"\"));\n        assertEquals(List.of(\"a\"), result.get(1));\n        assertEquals(List.of(\"bb\", \"cc\"), result.get(2));\n        assertEquals(2, result.size());\n    }\n\n    @Test\n    void nullListIsEmpty() {\n        assertEquals(Map.of(), Lesson.groupByLength(null));\n    }\n}\n"
+          }
+        ]
+      },
+      {
+        "key": "java-oop",
+        "title": "面向对象进阶",
+        "description": "用继承、接口、多态、record 与 enum 组织可扩展的对象模型。",
+        "lessons": [
+          {
+            "key": "inheritance",
+            "title": "继承与抽象类",
+            "description": "让 Circle、Rectangle 继承 Shape，并通过抽象方法计算面积。",
+            "code": "import java.util.List;\n\npublic class Lesson {\n    public static abstract class Shape {\n        public abstract double area();\n    }\n\n    public static class Circle extends Shape {\n        private final double radius;\n\n        public Circle(double radius) {\n            // TODO: 保存半径\n            this.radius = 0;\n        }\n\n        @Override\n        public double area() {\n            // TODO: π * r * r\n            return 0;\n        }\n    }\n\n    public static class Rectangle extends Shape {\n        private final double width;\n        private final double height;\n\n        public Rectangle(double width, double height) {\n            // TODO: 保存宽高\n            this.width = 0;\n            this.height = 0;\n        }\n\n        @Override\n        public double area() {\n            // TODO: 宽 * 高\n            return 0;\n        }\n    }\n\n    public static double totalArea(List<Shape> shapes) {\n        // TODO: 累加所有图形面积；null 列表或 null 元素跳过\n        return 0;\n    }\n}\n",
+            "tips": [
+              "抽象方法没有方法体，子类必须实现。",
+              "totalArea 只依赖 Shape.area()，不需要判断具体子类。"
+            ],
+            "grader": "import org.junit.jupiter.api.Test;\nimport java.util.Arrays;\nimport static org.junit.jupiter.api.Assertions.assertEquals;\n\npublic class LessonTest {\n    @Test\n    void calculatesCircleArea() {\n        assertEquals(Math.PI * 4, new Lesson.Circle(2).area(), 0.001);\n    }\n\n    @Test\n    void calculatesRectangleAndTotal() {\n        assertEquals(6.0, new Lesson.Rectangle(2, 3).area(), 0.001);\n        assertEquals(Math.PI + 6.0,\n            Lesson.totalArea(Arrays.asList(new Lesson.Circle(1), new Lesson.Rectangle(2, 3))),\n            0.001);\n    }\n}\n"
+          },
+          {
+            "key": "interface",
+            "title": "接口与折扣",
+            "description": "用 Discount 接口统一折扣策略，并让 lambda 与实现类都能接入。",
+            "code": "public class Lesson {\n    public interface Discount {\n        double apply(double price);\n    }\n\n    public static class PercentageDiscount implements Discount {\n        private final double percent;\n\n        public PercentageDiscount(double percent) {\n            // TODO: 保存折扣百分比\n            this.percent = 0;\n        }\n\n        @Override\n        public double apply(double price) {\n            // TODO: 返回打折后的价格\n            return 0;\n        }\n    }\n\n    public static double finalPrice(double price, Discount discount) {\n        // TODO: discount 为 null 时返回原价；结果保留两位小数\n        return 0;\n    }\n}\n",
+            "tips": [
+              "接口只描述能力，不关心具体实现。",
+              "金额结果用四舍五入保留两位，避免浮点尾差。"
+            ],
+            "grader": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.assertEquals;\n\npublic class LessonTest {\n    @Test\n    void appliesPercentageDiscount() {\n        assertEquals(80.0, Lesson.finalPrice(100, new Lesson.PercentageDiscount(20)), 0.001);\n    }\n\n    @Test\n    void acceptsLambda() {\n        assertEquals(90.0, Lesson.finalPrice(100, price -> price - 10), 0.001);\n    }\n}\n"
+          },
+          {
+            "key": "polymorphism",
+            "title": "多态与接口列表",
+            "description": "用 Animal 接口统一 Dog、Cat，体会同一调用在不同对象上的不同行为。",
+            "code": "import java.util.List;\n\npublic class Lesson {\n    public interface Animal {\n        String speak();\n    }\n\n    public static class Dog implements Animal {\n        @Override\n        public String speak() {\n            // TODO: 返回 \"Woof\"\n            return \"\";\n        }\n    }\n\n    public static class Cat implements Animal {\n        @Override\n        public String speak() {\n            // TODO: 返回 \"Meow\"\n            return \"\";\n        }\n    }\n\n    public static String chorus(List<Animal> animals) {\n        // TODO: 用空格连接叫声；null 列表或 null 元素跳过\n        return \"\";\n    }\n}\n",
+            "tips": [
+              "父接口引用可以指向任意实现类。",
+              "StringBuilder 适合在循环中拼接字符串。"
+            ],
+            "grader": "import org.junit.jupiter.api.Test;\nimport java.util.Arrays;\nimport static org.junit.jupiter.api.Assertions.assertEquals;\n\npublic class LessonTest {\n    @Test\n    void joinsDifferentAnimals() {\n        assertEquals(\"Woof Meow\", Lesson.chorus(Arrays.asList(new Lesson.Dog(), new Lesson.Cat())));\n    }\n\n    @Test\n    void nullListIsEmpty() {\n        assertEquals(\"\", Lesson.chorus(null));\n    }\n}\n"
+          },
+          {
+            "key": "records-enums",
+            "title": "Record 与 Enum",
+            "description": "用 record 表达不可变区间，用 enum 表达有限方向与转向规则。",
+            "code": "public class Lesson {\n    public record Range(int start, int end) {\n        public Range {\n            if (start > end) throw new IllegalArgumentException(\"start must be <= end\");\n        }\n\n        public int length() {\n            // TODO: end - start\n            return 0;\n        }\n\n        public boolean contains(int value) {\n            // TODO: 判断 value 是否在闭区间内\n            return false;\n        }\n    }\n\n    public enum Direction {\n        NORTH, EAST, SOUTH, WEST;\n\n        public Direction turnRight() {\n            // TODO: 顺时针转 90 度\n            return null;\n        }\n    }\n}\n",
+            "tips": [
+              "record 自动生成构造器、getter、equals 与 hashCode。",
+              "enum 的 switch 覆盖所有常量时不需要 default。"
+            ],
+            "grader": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.assertEquals;\nimport static org.junit.jupiter.api.Assertions.assertFalse;\nimport static org.junit.jupiter.api.Assertions.assertThrows;\nimport static org.junit.jupiter.api.Assertions.assertTrue;\n\npublic class LessonTest {\n    @Test\n    void rangeLengthAndContains() {\n        Lesson.Range range = new Lesson.Range(2, 5);\n        assertEquals(3, range.length());\n        assertTrue(range.contains(2));\n        assertTrue(range.contains(5));\n        assertFalse(range.contains(6));\n    }\n\n    @Test\n    void invalidRangeThrows() {\n        assertThrows(IllegalArgumentException.class, () -> new Lesson.Range(5, 2));\n    }\n\n    @Test\n    void turnsRight() {\n        assertEquals(Lesson.Direction.EAST, Lesson.Direction.NORTH.turnRight());\n        assertEquals(Lesson.Direction.NORTH, Lesson.Direction.WEST.turnRight());\n    }\n}\n"
+          }
+        ]
+      },
+      {
+        "key": "java-functional",
+        "title": "函数式与常用类",
+        "description": "用 lambda、Stream、Optional 与 java.time 写出更简洁的 Java 21 代码。",
+        "lessons": [
+          {
+            "key": "lambda",
+            "title": "Lambda 与函数式接口",
+            "description": "定义 StringRule，让 lambda、方法引用都成为可替换的字符串规则。",
+            "code": "import java.util.ArrayList;\nimport java.util.List;\n\npublic class Lesson {\n    @FunctionalInterface\n    public interface StringRule {\n        String apply(String value);\n    }\n\n    public static List<String> transform(List<String> values, StringRule rule) {\n        // TODO: null 列表或 null rule 返回空列表；null 元素跳过\n        return new ArrayList<>();\n    }\n}\n",
+            "tips": [
+              "@FunctionalInterface 保证接口只有一个抽象方法。",
+              "方法引用 String::trim 等价于 value -> value.trim()。"
+            ],
+            "grader": "import org.junit.jupiter.api.Test;\nimport java.util.Arrays;\nimport java.util.List;\nimport static org.junit.jupiter.api.Assertions.assertEquals;\n\npublic class LessonTest {\n    @Test\n    void appliesMethodReference() {\n        assertEquals(List.of(\"a\", \"b\"), Lesson.transform(Arrays.asList(\" a \", \"b\"), String::trim));\n    }\n\n    @Test\n    void appliesLambda() {\n        assertEquals(List.of(\"A\", \"B\"), Lesson.transform(List.of(\"a\", \"b\"), value -> value.toUpperCase()));\n    }\n}\n"
+          },
+          {
+            "key": "stream-filter",
+            "title": "Stream 过滤与排序",
+            "description": "用 Stream 的 filter、map、distinct、sorted 处理名字列表。",
+            "code": "import java.util.List;\n\npublic class Lesson {\n    public static List<String> longNames(List<String> names, int minLength) {\n        // TODO: 忽略 null/空白，trim 后长度 >= minLength，去重并按字典序排序\n        return List.of();\n    }\n}\n",
+            "tips": [
+              "Stream 的每一步都返回新流，不会修改原列表。",
+              "toList() 返回不可变列表，适合只读结果。"
+            ],
+            "grader": "import org.junit.jupiter.api.Test;\nimport java.util.Arrays;\nimport java.util.List;\nimport static org.junit.jupiter.api.Assertions.assertEquals;\n\npublic class LessonTest {\n    @Test\n    void filtersSortsAndDeduplicates() {\n        assertEquals(List.of(\"Ada\", \"Al\", \"Bo\"),\n            Lesson.longNames(Arrays.asList(\"Bo\", \"Ada\", \"Al\", \"Ada\"), 2));\n    }\n\n    @Test\n    void nullListIsEmpty() {\n        assertEquals(List.of(), Lesson.longNames(null, 2));\n    }\n}\n"
+          },
+          {
+            "key": "stream-map",
+            "title": "Stream 映射与解析",
+            "description": "把字符串流映射为整数，跳过空白和非法数字。",
+            "code": "import java.util.List;\nimport java.util.Objects;\n\npublic class Lesson {\n    public static List<Integer> parseNumbers(List<String> raw) {\n        // TODO: null 列表返回空；忽略 null/空白/非法数字，保留顺序\n        return List.of();\n    }\n\n    private static Integer parseOrNull(String value) {\n        try {\n            return Integer.parseInt(value.trim());\n        } catch (NumberFormatException error) {\n            return null;\n        }\n    }\n}\n",
+            "tips": [
+              "map 负责转换，filter 负责剔除失败结果。",
+              "Objects::nonNull 是 Predicate 的方法引用。"
+            ],
+            "grader": "import org.junit.jupiter.api.Test;\nimport java.util.Arrays;\nimport java.util.List;\nimport static org.junit.jupiter.api.Assertions.assertEquals;\n\npublic class LessonTest {\n    @Test\n    void parsesValidNumbers() {\n        assertEquals(List.of(42, -7, 3),\n            Lesson.parseNumbers(Arrays.asList(\"42\", \" \", \"x\", \"-7\", \"3\")));\n    }\n\n    @Test\n    void nullListIsEmpty() {\n        assertEquals(List.of(), Lesson.parseNumbers(null));\n    }\n}\n"
+          },
+          {
+            "key": "optional",
+            "title": "Optional 与查找",
+            "description": "用 Optional 表达“可能找不到”，避免把 null 当成正常返回值。",
+            "code": "import java.util.List;\nimport java.util.Optional;\n\npublic class Lesson {\n    public static class User {\n        private final String name;\n        private final String email;\n\n        public User(String name, String email) {\n            this.name = name;\n            this.email = email;\n        }\n\n        public String getName() {\n            return name;\n        }\n\n        public String getEmail() {\n            return email;\n        }\n    }\n\n    public static Optional<User> findByEmail(List<User> users, String email) {\n        // TODO: 忽略 null/空白；邮箱 trim 后忽略大小写匹配；找不到返回 Optional.empty()\n        return Optional.empty();\n    }\n}\n",
+            "tips": [
+              "Optional.empty() 表示没有结果，而不是返回 null。",
+              "Optional.of 只能用于确定非 null 的值。"
+            ],
+            "grader": "import org.junit.jupiter.api.Test;\nimport java.util.List;\nimport java.util.Optional;\nimport static org.junit.jupiter.api.Assertions.assertEquals;\nimport static org.junit.jupiter.api.Assertions.assertTrue;\n\npublic class LessonTest {\n    @Test\n    void findsEmailIgnoringCase() {\n        Lesson.User user = new Lesson.User(\"Ada\", \"ada@example.com\");\n        Optional<Lesson.User> found = Lesson.findByEmail(List.of(user), \" ADA@example.com \");\n        assertTrue(found.isPresent());\n        assertEquals(\"Ada\", found.get().getName());\n    }\n\n    @Test\n    void missingReturnsEmpty() {\n        assertTrue(Lesson.findByEmail(List.of(new Lesson.User(\"Lin\", \"lin@example.com\")), \"x@example.com\").isEmpty());\n    }\n}\n"
+          },
+          {
+            "key": "date-time",
+            "title": "java.time 日期计算",
+            "description": "用 LocalDate 与 ChronoUnit 计算天数差，并格式化 ISO 日期。",
+            "code": "import java.time.LocalDate;\nimport java.time.format.DateTimeFormatter;\nimport java.time.temporal.ChronoUnit;\n\npublic class Lesson {\n    public static long daysBetween(LocalDate start, LocalDate end) {\n        // TODO: 任一为 null 返回 0；否则返回 end - start 的天数\n        return 0;\n    }\n\n    public static String formatIso(LocalDate date) {\n        // TODO: null 返回空字符串；否则输出 yyyy-MM-dd\n        return \"\";\n    }\n}\n",
+            "tips": [
+              "ChronoUnit.DAYS.between 会保留正负方向。",
+              "ISO_LOCAL_DATE 的输出就是 yyyy-MM-dd。"
+            ],
+            "grader": "import org.junit.jupiter.api.Test;\nimport java.time.LocalDate;\nimport static org.junit.jupiter.api.Assertions.assertEquals;\n\npublic class LessonTest {\n    @Test\n    void countsDaysAcrossLeapYear() {\n        assertEquals(2, Lesson.daysBetween(LocalDate.of(2024, 2, 28), LocalDate.of(2024, 3, 1)));\n    }\n\n    @Test\n    void formatsIsoDate() {\n        assertEquals(\"2026-12-05\", Lesson.formatIso(LocalDate.of(2026, 12, 5)));\n    }\n}\n"
+          }
+        ]
+      },
+      {
+        "key": "java-junit-advanced",
+        "title": "JUnit 5 进阶",
+        "description": "用生命周期、嵌套测试、Mockito 与 assertAll 组织更接近真实项目的测试。",
+        "lessons": [
+          {
+            "key": "lifecycle",
+            "title": "生命周期与测试隔离",
+            "description": "实现 Counter，用 @BeforeEach / @AfterEach 保证每个测试都从干净状态开始。",
+            "code": "public class Lesson {\n    public static class Counter {\n        private int value;\n\n        public void increment() {\n            // TODO: value 加 1\n        }\n\n        public int value() {\n            return value;\n        }\n\n        public void reset() {\n            // TODO: value 归零\n        }\n    }\n}\n",
+            "tips": [
+              "@BeforeEach 适合创建每个测试独立的对象。",
+              "@AfterEach 可以清理共享资源或验证收尾行为。"
+            ],
+            "grader": "import org.junit.jupiter.api.AfterEach;\nimport org.junit.jupiter.api.BeforeEach;\nimport org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.assertEquals;\n\npublic class LessonTest {\n    private Lesson.Counter counter;\n\n    @BeforeEach\n    void setUp() {\n        counter = new Lesson.Counter();\n    }\n\n    @AfterEach\n    void tearDown() {\n        counter.reset();\n        assertEquals(0, counter.value());\n    }\n\n    @Test\n    void startsAtZero() {\n        assertEquals(0, counter.value());\n    }\n\n    @Test\n    void increments() {\n        counter.increment();\n        counter.increment();\n        assertEquals(2, counter.value());\n    }\n}\n"
+          },
+          {
+            "key": "nested",
+            "title": "嵌套测试与栈",
+            "description": "实现 SimpleStack，用 @Nested 按“空栈 / 有元素”组织测试场景。",
+            "code": "import java.util.ArrayList;\nimport java.util.List;\n\npublic class SimpleStack {\n    private final List<Integer> items = new ArrayList<>();\n\n    public void push(int value) {\n        // TODO: 入栈\n    }\n\n    public int pop() {\n        // TODO: 弹出栈顶；空栈抛 IllegalStateException(\"empty\")\n        return 0;\n    }\n\n    public int peek() {\n        // TODO: 查看栈顶但不删除；空栈抛 IllegalStateException(\"empty\")\n        return 0;\n    }\n\n    public int size() {\n        return items.size();\n    }\n\n    public boolean isEmpty() {\n        return items.isEmpty();\n    }\n}\n",
+            "entry": "SimpleStack.java",
+            "tips": [
+              "@Nested 适合按状态或场景分组，共享外层测试实例。",
+              "栈是后进先出，pop 移除最后一个元素。"
+            ],
+            "grader": "import org.junit.jupiter.api.Nested;\nimport org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.assertEquals;\nimport static org.junit.jupiter.api.Assertions.assertThrows;\nimport static org.junit.jupiter.api.Assertions.assertTrue;\n\npublic class LessonTest {\n    @Nested\n    class WhenEmpty {\n        @Test\n        void isEmpty() {\n            assertTrue(new SimpleStack().isEmpty());\n        }\n\n        @Test\n        void popThrows() {\n            assertThrows(IllegalStateException.class, () -> new SimpleStack().pop());\n        }\n    }\n\n    @Nested\n    class AfterPushes {\n        private final SimpleStack stack = new SimpleStack();\n\n        {\n            stack.push(1);\n            stack.push(2);\n        }\n\n        @Test\n        void popsLastInFirstOut() {\n            assertEquals(2, stack.pop());\n            assertEquals(1, stack.pop());\n        }\n\n        @Test\n        void peekDoesNotRemove() {\n            assertEquals(2, stack.peek());\n            assertEquals(2, stack.size());\n        }\n    }\n}\n"
+          },
+          {
+            "key": "mockito",
+            "title": "Mockito 替身",
+            "description": "用 Mockito 替换 UserRepository，验证 UserService 的返回值和依赖调用。",
+            "code": "import java.util.Optional;\n\npublic class Lesson {\n    public interface UserRepository {\n        Optional<String> findName(String id);\n    }\n\n    public static class UserService {\n        private final UserRepository repository;\n\n        public UserService(UserRepository repository) {\n            this.repository = repository;\n        }\n\n        public String displayName(String id) {\n            // TODO: null/空白 id 返回 \"unknown\"；找不到返回 \"unknown\"；找到返回 \"User: \" + name\n            return \"unknown\";\n        }\n    }\n}\n",
+            "tips": [
+              "Mockito 用 @Mock 创建替身，@InjectMocks 注入被测对象。",
+              "when(...).thenReturn(...) 固定依赖返回值，verify 检查调用行为。"
+            ],
+            "grader": "import org.junit.jupiter.api.Test;\nimport org.junit.jupiter.api.extension.ExtendWith;\nimport org.mockito.InjectMocks;\nimport org.mockito.Mock;\nimport org.mockito.junit.jupiter.MockitoExtension;\nimport java.util.Optional;\nimport static org.junit.jupiter.api.Assertions.assertEquals;\nimport static org.mockito.Mockito.verify;\nimport static org.mockito.Mockito.when;\n\n@ExtendWith(MockitoExtension.class)\npublic class LessonTest {\n    @Mock\n    Lesson.UserRepository repository;\n\n    @InjectMocks\n    Lesson.UserService service;\n\n    @Test\n    void displaysFoundName() {\n        when(repository.findName(\"u1\")).thenReturn(Optional.of(\"Ada\"));\n        assertEquals(\"User: Ada\", service.displayName(\"u1\"));\n        verify(repository).findName(\"u1\");\n    }\n\n    @Test\n    void missingNameIsUnknown() {\n        when(repository.findName(\"u2\")).thenReturn(Optional.empty());\n        assertEquals(\"unknown\", service.displayName(\"u2\"));\n    }\n}\n"
+          },
+          {
+            "key": "assert-all",
+            "title": "AssertAll 聚合断言",
+            "description": "实现资料校验，用 assertAll 一次报告多个字段的错误，而不是在第一个失败处停下。",
+            "code": "import java.util.ArrayList;\nimport java.util.List;\n\npublic class Lesson {\n    public static List<String> validate(String name, int age) {\n        // TODO: name 为空 -> \"name required\"；age < 0 -> \"age must be >= 0\"；age > 150 -> \"age too large\"\n        return new ArrayList<>();\n    }\n}\n",
+            "tips": [
+              "assertAll 会执行全部断言，最后一起报告失败项。",
+              "校验函数返回错误列表，比抛第一个异常更容易展示表单错误。"
+            ],
+            "grader": "import org.junit.jupiter.api.Test;\nimport java.util.List;\nimport static org.junit.jupiter.api.Assertions.assertAll;\nimport static org.junit.jupiter.api.Assertions.assertEquals;\nimport static org.junit.jupiter.api.Assertions.assertTrue;\n\npublic class LessonTest {\n    @Test\n    void reportsAllFieldErrors() {\n        List<String> errors = Lesson.validate(\"\", -1);\n        assertAll(\n            () -> assertTrue(errors.contains(\"name required\")),\n            () -> assertTrue(errors.contains(\"age must be >= 0\"))\n        );\n    }\n\n    @Test\n    void validProfileHasNoErrors() {\n        assertEquals(List.of(), Lesson.validate(\"Ada\", 36));\n    }\n}\n"
           }
         ]
       }
