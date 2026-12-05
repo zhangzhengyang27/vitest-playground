@@ -37,6 +37,17 @@ export interface ProjectAcceptanceCriterion {
   duration?: number;
 }
 
+export interface ProjectCodeReviewIssue {
+  severity: 'high' | 'medium' | 'low';
+  file: string;
+  message: string;
+}
+
+export interface ProjectCodeReview {
+  score: number;
+  issues: ProjectCodeReviewIssue[];
+}
+
 export interface ProjectAcceptanceReport {
   projectKey: string;
   title: string;
@@ -49,6 +60,7 @@ export interface ProjectAcceptanceReport {
   database: boolean;
   environment: string[];
   criteria: ProjectAcceptanceCriterion[];
+  review?: ProjectCodeReview;
 }
 
 /** 知识小测 */

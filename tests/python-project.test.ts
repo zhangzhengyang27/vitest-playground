@@ -3,6 +3,7 @@ import { pythonTaskApiProject } from '../src/content/projects/python-task-api';
 import {
   buildProjectFiles,
   buildProjectReport,
+  buildProjectReview,
   pythonTaskApiProjectServer,
   runProject,
 } from '../server/projects/taskApiProject';
@@ -52,6 +53,21 @@ describe('Capstone 项目文件装配', () => {
     expect(report.criteria.find((item) => item.name === 'test_health')?.status).toBe('failed');
     expect(report.criteria.find((item) => item.name === 'test_delete_task')?.status).toBe('failed');
     expect(JSON.stringify(report)).not.toContain('def test_');
+  });
+
+  it('代码审查能识别硬编码连接串与缺失测试', () => {
+    const reference = buildProjectReview(pythonTaskApiProjectServer.referenceFiles);
+    expect(reference.score).toBe(100);
+    expect(reference.issues).toEqual([]);
+
+    const unsafe = buildProjectReview({
+      'app.py': 'from fastapi import FastAPI\nimport os\nDATABASE_URL = "postgresql://user:pass@db/app"\napp = FastAPI()\n',
+      'test_app.py': 'def test_only_one():\n    assert True\n',
+      'README.md': 'short',
+    });
+    expect(unsafe.score).toBeLessThan(100);
+    expect(unsafe.issues.some((issue) => issue.severity === 'high' && issue.message.includes('硬编码'))).toBe(true);
+    expect(unsafe.issues.some((issue) => issue.file === 'test_app.py')).toBe(true);
   });
 });
 

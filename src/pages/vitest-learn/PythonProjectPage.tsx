@@ -61,6 +61,15 @@ function reportMarkdown(report: ProjectAcceptanceReport): string {
     '## 验收项',
     '',
     ...report.criteria.map((item) => `- ${item.status === 'passed' ? '✓' : '✗'} ${item.label}`),
+    ...(report.review
+      ? [
+          '',
+          '## 代码审查',
+          '',
+          `- 得分：${report.review.score}/100`,
+          ...report.review.issues.map((issue) => `- [${issue.severity}] ${issue.file}：${issue.message}`),
+        ]
+      : []),
   ];
   return lines.join('\n');
 }
@@ -370,6 +379,22 @@ export default function PythonProjectPage() {
               </div>
             ))}
           </div>
+          {result.report.review && (
+            <div style={{ marginTop: 16, paddingTop: 14, borderTop: '1px solid #f1f5f9' }}>
+              <Text strong>代码审查 {result.report.review.score}/100</Text>
+              {result.report.review.issues.length === 0 ? (
+                <Text type="success" style={{ display: 'block', marginTop: 8 }}>未发现明显的结构、错误处理或配置问题。</Text>
+              ) : (
+                <div style={{ display: 'grid', gap: 6, marginTop: 8 }}>
+                  {result.report.review.issues.map((issue) => (
+                    <Text key={`${issue.file}-${issue.message}`} type={issue.severity === 'high' ? 'danger' : 'secondary'}>
+                      [{issue.severity}] {issue.file}：{issue.message}
+                    </Text>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
           <Text type="secondary" style={{ display: 'block', marginTop: 12, fontSize: 12 }}>
             运行环境：{result.report.environment.join(' · ')}
           </Text>

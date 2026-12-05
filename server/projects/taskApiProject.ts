@@ -6,7 +6,7 @@
  */
 import { pythonTaskApiProject, type PythonProjectTemplate } from '../../src/content/projects/python-task-api';
 import { runPythonFiles, sanitizePythonPath } from '../runner/pytestRunner';
-import type { ProjectAcceptanceReport, RunResult } from '../../src/pages/vitest-learn/types';
+import type { ProjectAcceptanceReport, ProjectCodeReview, RunResult } from '../../src/pages/vitest-learn/types';
 import { ensureProjectDatabase, projectDatabaseError, PROJECT_DB_NETWORK } from './database';
 
 export interface PythonProjectDefinition extends PythonProjectTemplate {
@@ -261,7 +261,38 @@ export function buildProjectFiles(projectKey: string, incoming: Record<string, s
   return { project, files };
 }
 
-export function buildProjectReport(project: PythonProjectDefinition, result: RunResult): ProjectAcceptanceReport {
+export function buildProjectReview(files: Record<string, string>): ProjectCodeReview {
+  const issues: ProjectCodeReview['issues'] = [];
+  const app = files['app.py'] ?? '';
+  const tests = files['test_app.py'] ?? '';
+  const readme = files['README.md'] ?? '';
+  const add = (severity: ProjectCodeReview['issues'][number]['severity'], file: string, message: string) => {
+    issues.push({ severity, file, message });
+  };
+
+  if (!/FastAPI\s*\(/.test(app)) add('high', 'app.py', '未创建 FastAPI 应用实例');
+  if (/DATABASE_URL\s*=\s*["'][^"']*(?:postgresql|sqlite)/i.test(app)) {
+    add('high', 'app.py', '数据库连接串被硬编码，应该从环境变量读取');
+  }
+  if (/password\s*=\s*["'][^"']+["']/i.test(app)) add('high', 'app.py', '疑似硬编码密码，不能提交到项目文件');
+  if (!/os\.environ\.get\(\s*["']DATABASE_URL/.test(app)) {
+    add('high', 'app.py', '未通过 os.environ.get("DATABASE_URL") 读取连接串');
+  }
+  if (!/HTTPException\s*\(/.test(app)) add('medium', 'app.py', '缺少 HTTPException 错误处理（如 404）');
+  const testCount = (tests.match(/^\s*def test_/gm) ?? []).length;
+  if (testCount < 2) add('medium', 'test_app.py', `自有测试只有 ${testCount} 个，建议至少 2 个覆盖核心路径`);
+  if (readme.trim().length < 80) add('low', 'README.md', '项目说明过短，建议补充运行方式与接口说明');
+
+  const penalty = { high: 20, medium: 8, low: 3 } as const;
+  const score = Math.max(0, 100 - issues.reduce((sum, issue) => sum + penalty[issue.severity], 0));
+  return { score, issues };
+}
+
+export function buildProjectReport(
+  project: PythonProjectDefinition,
+  result: RunResult,
+  files?: Record<string, string>,
+): ProjectAcceptanceReport {
   // 只读取服务端注入的验收文件，避免用户 test_app.py 里的同名测试覆盖验收结果。
   const tests = new Map(
     (result.tests ?? [])
@@ -295,6 +326,7 @@ export function buildProjectReport(project: PythonProjectDefinition, result: Run
       ...(project.database ? ['PostgreSQL 16 隔离库'] : []),
     ],
     criteria,
+    review: files ? buildProjectReview(files) : undefined,
   };
 }
 
@@ -326,5 +358,5 @@ export async function runProject(
       };
     }
   }
-  return { ...result, report: buildProjectReport(project, result) };
+  return { ...result, report: buildProjectReport(project, result, files) };
 }
