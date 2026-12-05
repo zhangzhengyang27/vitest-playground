@@ -138,7 +138,7 @@ export async function handleExam(req: IncomingMessage, res: ServerResponse): Pro
     }
     const questions = pickExamQuestions(10, trackKey);
     if (questions.length === 0) {
-      sendJson(res, 503, { error: '该轨道题库准备中，请先学习 Vitest 出口' });
+      sendJson(res, 503, { error: '该轨道题库准备中，请先完成对应课程' });
       return;
     }
     const examId = crypto.randomUUID();

@@ -29,6 +29,7 @@
 - Python 30 节 MVP 在 `src/content/tracks/python.ts`；`grader` 是可见 pytest 文件，`hiddenGrader` 是隐藏测试，`entry` 默认 `lesson.py`。`coverage: true` 会从 pytest-cov JSON 读取覆盖率。
 - Capstone 项目工作区在 `/python/project`：starter 在 `src/content/projects/python-task-api.ts`，服务端验收与参考实现只在 `server/projects/taskApiProject.ts`；运行入口为 `POST /api/project-run`，文件走 allowlist 校验，验收测试强制服务端覆盖。项目数据库由 `server/projects/database.ts` 管理，使用 `docker/docker-compose.project-db.yml` 的独立 PostgreSQL 实例，每项目独立 database/role，`DATABASE_URL` 只注入容器。
 - 项目预览在 `server/projects/preview.ts`：`POST /api/project-preview/start|stop`，按登录用户 + 项目 key 启动 uvicorn 容器，Node 反向代理隐藏容器端口；预览仅当前登录账号可访问，空闲 15 分钟回收。
+- 考试题库在 `examBank.ts`（Vitest 与 Python），服务端 `exam.ts` 按 `?track=` 随机组卷、判分；证书在 `certificate.ts`，按 `track:chapter:lesson` 核验服务端进度与考试成绩。
 
 ### 运行契约
 

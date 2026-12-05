@@ -4,20 +4,33 @@
  * - 游客：使用本机进度与本地考试成绩预览，明确标注为游客证书。
  */
 import { useEffect, useMemo, useState } from 'react';
-import { Alert, Button, Input, Progress, Spin, Space, Tag, Typography, message } from 'antd';
+import { Alert, Button, Input, Progress, Segmented, Spin, Space, Tag, Typography, message } from 'antd';
 import { PrinterOutlined, SafetyCertificateOutlined, ShareAltOutlined } from '@ant-design/icons';
 import { useNavigate } from 'react-router-dom';
 import AppLayout from '../../components/AppLayout';
-import { chapters } from './publicData';
+import { tracks } from './publicData';
+import { getTrackMeta } from './trackCatalog';
 import { isLessonPassed } from './progress';
 import { useAuth } from './auth';
 import { usePageMeta } from '../../usePageMeta';
+import type { TrackKey } from './types';
 import styles from './welcome.module.css';
 
 const { Paragraph, Text, Title } = Typography;
 const NAME_KEY = 'vitest-playground-certificate-name';
+const CERT_TRACKS = tracks.filter((track) => track.chapters.length > 0);
+
+function initialTrack(): TrackKey {
+  const requested = new URLSearchParams(window.location.search).get('track');
+  return CERT_TRACKS.some((track) => track.key === requested) ? (requested as TrackKey) : 'vitest';
+}
+
+function examResultKey(trackKey: TrackKey) {
+  return trackKey === 'vitest' ? 'vitest-playground-exam-result-v1' : `vitest-playground-exam-result-v1-${trackKey}`;
+}
 
 interface ServerCertificate {
+  trackKey?: TrackKey;
   eligible: boolean;
   total: number;
   passed: number;
@@ -32,15 +45,19 @@ interface ServerCertificate {
 export default function CertificatePage() {
   const navigate = useNavigate();
   const { user } = useAuth();
+  const [trackKey, setTrackKey] = useState<TrackKey>(initialTrack);
   const [name, setName] = useState(() => localStorage.getItem(NAME_KEY) ?? '');
   const [version, setVersion] = useState(0);
   const [serverCert, setServerCert] = useState<ServerCertificate | null>(null);
   const [serverLoading, setServerLoading] = useState(false);
   const [serverError, setServerError] = useState('');
+  const trackMeta = getTrackMeta(trackKey);
+  const activeTrack = tracks.find((track) => track.key === trackKey);
+  const activeChapters = activeTrack?.chapters ?? [];
 
   usePageMeta(
-    '结业证书 | Vitest 可视化学习平台',
-    '完成全部 Vitest 课时后，生成可打印的结业证书，记录你的前端测试学习成果。',
+    `${trackMeta.shortTitle} 结业证书 | Vitest 可视化学习平台`,
+    `完成全部 ${trackMeta.shortTitle} 课时并通过结业考试后，生成可打印的结业证书。`,
   );
 
   useEffect(() => {
@@ -54,7 +71,7 @@ export default function CertificatePage() {
     let cancelled = false;
     setServerLoading(true);
     setServerError('');
-    fetch('/api/me/certificate')
+    fetch(`/api/me/certificate?track=${encodeURIComponent(trackKey)}`)
       .then(async (resp) => {
         if (!resp.ok) throw new Error((await resp.json().catch(() => ({}))).error ?? '核验失败');
         return (await resp.json()) as ServerCertificate;
@@ -76,17 +93,17 @@ export default function CertificatePage() {
     };
     // version 用于“刷新进度”时重新核验
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [user, version]);
+  }, [user, version, trackKey]);
 
   const local = useMemo(() => {
-    const total = chapters.reduce((s, c) => s + c.lessons.length, 0);
-    const passed = chapters.reduce(
-      (s, c) => s + c.lessons.filter((l) => isLessonPassed(c.key, l.key)).length,
+    const total = activeChapters.reduce((s, c) => s + c.lessons.length, 0);
+    const passed = activeChapters.reduce(
+      (s, c) => s + c.lessons.filter((l) => isLessonPassed(c.key, l.key, trackKey)).length,
       0,
     );
     let examScore = 0;
     try {
-      const raw = JSON.parse(localStorage.getItem('vitest-playground-exam-result-v1') || 'null') as {
+      const raw = JSON.parse(localStorage.getItem(examResultKey(trackKey)) || 'null') as {
         score?: number;
       } | null;
       examScore = Number(raw?.score ?? 0);
@@ -95,7 +112,7 @@ export default function CertificatePage() {
     }
     return { total, passed, examScore };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [version]);
+  }, [version, trackKey]);
 
   const display = user
     ? {
@@ -122,6 +139,23 @@ export default function CertificatePage() {
   const certificateNo =
     display.certificateId ??
     `VP-${new Date().getFullYear()}-${String(display.passed).padStart(3, '0')}`;
+  const certificateTitle =
+    trackKey === 'python'
+      ? 'Python 后端 / 全栈 · 结业证书'
+      : trackKey === 'vitest'
+        ? '前端测试工程 · 结业证书'
+        : `${trackMeta.shortTitle} · 结业证书`;
+  const certificateBody =
+    trackKey === 'python'
+      ? `已完成全部 ${display.total} 个课时，覆盖 Python 基础、pytest、FastAPI、SQLAlchemy、PostgreSQL 与工程化，并通过项目验收与真实容器运行验证。`
+      : `已完成全部 ${display.total} 个课时，覆盖 Vitest 基础、断言与匹配器、异步测试、mock、TDD、React 组件测试、覆盖率与变异测试，并通过真实 Vitest 运行验证。`;
+
+  const changeTrack = (next: TrackKey) => {
+    setTrackKey(next);
+    setServerCert(null);
+    setServerError('');
+    navigate(`/certificate?track=${encodeURIComponent(next)}`, { replace: true });
+  };
 
   const saveName = (v: string) => {
     setName(v);
@@ -129,7 +163,7 @@ export default function CertificatePage() {
   };
 
   const share = async () => {
-    const text = `我在 Vitest 实验室完成了 ${display.total} 个前端测试课时，拿到结业证书：https://vitest-playground.zhangzhengyang.com/certificate`;
+    const text = `我在 ${trackMeta.title} 完成了 ${display.total} 个课时，拿到结业证书：https://vitest-playground.zhangzhengyang.com/certificate?track=${trackKey}`;
     try {
       await navigator.clipboard.writeText(text);
       message.success('分享文案已复制');
@@ -151,19 +185,27 @@ export default function CertificatePage() {
       <section className={styles.section}>
         <div className={styles.sectionHeader}>
           <h2 className={styles.sectionTitle}>
-            <SafetyCertificateOutlined /> 结业证书
+            <SafetyCertificateOutlined /> {trackMeta.shortTitle} 结业证书
           </h2>
           <span className={styles.sectionHint}>
             已完成 {display.passed}/{display.total} 课时 · {display.percent}%
           </span>
         </div>
 
+        <Segmented
+          block
+          value={trackKey}
+          options={CERT_TRACKS.map((track) => ({ label: track.shortTitle, value: track.key }))}
+          onChange={(value) => changeTrack(value as TrackKey)}
+          style={{ marginBottom: 16 }}
+        />
+
         {!display.eligible && (
           <>
             <Alert
               type={serverError ? 'warning' : 'info'}
               showIcon
-              message={
+              title={
                 user
                   ? alertMessage
                   : display.passed < display.total
@@ -191,7 +233,7 @@ export default function CertificatePage() {
                     </Button>
                   )}
                   {user && display.passed === display.total && !examPassed && (
-                    <Button size="small" type="primary" onClick={() => navigate('/exam')}>
+                    <Button size="small" type="primary" onClick={() => navigate(`/exam?track=${encodeURIComponent(trackKey)}`)}>
                       去考试
                     </Button>
                   )}
@@ -213,7 +255,7 @@ export default function CertificatePage() {
                 继续学习
               </Button>
               {display.passed === display.total && (
-                <Button type="primary" onClick={() => navigate('/exam')}>
+                <Button type="primary" onClick={() => navigate(`/exam?track=${encodeURIComponent(trackKey)}`)}>
                   去参加结业考试
                 </Button>
               )}
@@ -261,16 +303,15 @@ export default function CertificatePage() {
             >
               <Text style={{ letterSpacing: 8, color: '#b45309' }}>CERTIFICATE OF COMPLETION</Text>
               <Title level={2} style={{ margin: '18px 0 6px', color: '#111827' }}>
-                前端测试工程 · 结业证书
+                {certificateTitle}
               </Title>
-              <Paragraph style={{ color: '#4b5563' }}>Vitest 实验室 · Vitest Playground</Paragraph>
+              <Paragraph style={{ color: '#4b5563' }}>{trackMeta.title} · Vitest Playground</Paragraph>
               <div style={{ margin: '36px 0 12px', fontSize: 15 }}>兹证明</div>
               <div style={{ fontSize: 34, fontWeight: 700, borderBottom: '1px solid #d1d5db', display: 'inline-block', padding: '0 28px 8px' }}>
                 {name.trim() || '（请输入姓名）'}
               </div>
               <Paragraph style={{ marginTop: 28, fontSize: 15, lineHeight: 1.9 }}>
-                已完成全部 {display.total} 个课时，覆盖 Vitest 基础、断言与匹配器、异步测试、
-                mock、TDD、React 组件测试、覆盖率与变异测试，并通过真实 Vitest 运行验证。
+                {certificateBody}
               </Paragraph>
               <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 44, fontSize: 13, color: '#6b7280' }}>
                 <span>签发日期：{dateText}</span>

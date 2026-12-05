@@ -23,7 +23,7 @@ function sendJson(res: ServerResponse, status: number, payload: unknown) {
 
 function lessonIds(trackKey: TrackKey): string[] {
   return getTrackChapters(trackKey).flatMap((chapter) =>
-    chapter.lessons.map((lesson) => `${chapter.key}:${lesson.key}`),
+    chapter.lessons.map((lesson) => `${trackKey}:${chapter.key}:${lesson.key}`),
   );
 }
 
@@ -74,7 +74,11 @@ export function evaluateCertificate(
 ): CertificateStatus {
   const ids = lessonIds(trackKey);
   const records = progress as Record<string, LessonRecord | undefined>;
-  const passed = ids.filter((id) => records[id]?.status === 'passed').length;
+  const passed = ids.filter((id) => {
+    if (records[id]?.status === 'passed') return true;
+    // 兼容旧版 Vitest 进度 key（chapter:lesson），Python 不接受无轨道前缀的 key。
+    return trackKey === 'vitest' && records[id.slice('vitest:'.length)]?.status === 'passed';
+  }).length;
   const examScore = exam?.score ?? 0;
   const examPassed = examScore >= 80;
   const eligible = ids.length > 0 && passed === ids.length && examPassed;

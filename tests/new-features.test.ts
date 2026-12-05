@@ -6,7 +6,7 @@ import { findLesson } from '../vitestServerRunner';
 import { isValidSyncCode, sanitizeProgress } from '../progressStore';
 import { EXAM_BANK, EXAM_BANKS, pickExamQuestions } from '../examBank';
 import { evaluateCertificate } from '../certificate';
-import { chapters } from '../src/pages/vitest-learn/publicData';
+import { chapters, tracks } from '../src/pages/vitest-learn/publicData';
 import {
   awardLessonXp,
   clearProgress,
@@ -86,17 +86,22 @@ describe('服务端考试题库', () => {
     expect(pickExamQuestions(1000)).toHaveLength(EXAM_BANK.length);
   });
 
-  it('未上线的 Python/Java 题库为空，按轨道抽题不会串题', () => {
+  it('Vitest 与 Python 题库独立，Java 题库暂为空', () => {
     expect(EXAM_BANKS.vitest).toBe(EXAM_BANK);
-    expect(EXAM_BANKS.python).toEqual([]);
+    expect(EXAM_BANKS.python.length).toBeGreaterThanOrEqual(10);
+    expect(new Set(EXAM_BANKS.python.map((q) => q.id)).size).toBe(EXAM_BANKS.python.length);
     expect(EXAM_BANKS.java).toEqual([]);
-    expect(pickExamQuestions(10, 'python')).toEqual([]);
+    const picked = pickExamQuestions(10, 'python');
+    expect(picked).toHaveLength(10);
+    expect(new Set(picked.map((q) => q.id)).size).toBe(10);
+    expect(picked.every((q) => q.id.startsWith('py-'))).toBe(true);
+    expect(pickExamQuestions(10, 'java')).toEqual([]);
   });
 });
 
 describe('服务端证书校验', () => {
   const allPassed = Object.fromEntries(
-    chapters.flatMap((c) => c.lessons.map((l) => [`${c.key}:${l.key}`, { status: 'passed' }])),
+    chapters.flatMap((c) => c.lessons.map((l) => [`vitest:${c.key}:${l.key}`, { status: 'passed' }])),
   );
 
   it('全部课时 + 考试 80 分才发证，证书编号稳定', () => {
@@ -106,6 +111,22 @@ describe('服务端证书校验', () => {
     expect(ok.certificateId).toMatch(/^VP-\d{4}-[A-F0-9]{10}$/);
     const again = evaluateCertificate('u_demo', allPassed, 123, { score: 80, at: 1000 });
     expect(again.certificateId).toBe(ok.certificateId);
+  });
+
+  it('Python 30 节全部通过 + 80 分可发独立证书', () => {
+    const pythonChapters = tracks.find((track) => track.key === 'python')?.chapters ?? [];
+    expect(pythonChapters.flatMap((c) => c.lessons)).toHaveLength(30);
+    const pythonPassed = Object.fromEntries(
+      pythonChapters.flatMap((c) => c.lessons.map((l) => [`python:${c.key}:${l.key}`, { status: 'passed' }])),
+    );
+    const cert = evaluateCertificate('u_python', pythonPassed, 456, { score: 80, at: 2000 }, 'python');
+    expect(cert.trackKey).toBe('python');
+    expect(cert.total).toBe(30);
+    expect(cert.passed).toBe(30);
+    expect(cert.eligible).toBe(true);
+    expect(cert.certificateId).toMatch(/^VP-\d{4}-[A-F0-9]{10}$/);
+    const again = evaluateCertificate('u_python', pythonPassed, 456, { score: 80, at: 2000 }, 'python');
+    expect(again.certificateId).toBe(cert.certificateId);
   });
 
   it('缺课时或考试不足 80 分都不发证', () => {

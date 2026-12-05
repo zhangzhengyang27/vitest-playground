@@ -158,10 +158,141 @@ export const EXAM_BANK: ExamQuestion[] = [
   },
 ];
 
-/** 按轨道组织题库；Python/Java 题库在内容落地后追加。 */
+/** 按轨道组织题库；Python 已接入 30 节 MVP 与 Capstone，Java 待课程落地后追加。 */
 export const EXAM_BANKS: Record<TrackKey, ExamQuestion[]> = {
   vitest: EXAM_BANK,
-  python: [],
+  python: [
+    {
+      id: 'py-list-mutability',
+      prompt: '下列哪种 Python 内置类型是不可变的？',
+      options: ['list', 'dict', 'set', 'tuple'],
+      answer: 3,
+      explanation: 'tuple 创建后不能增删元素或重新赋值下标；list、dict、set 都是可变对象。',
+    },
+    {
+      id: 'py-dict-get',
+      prompt: '执行 `{"a": 1}.get("b", 0)` 的结果是什么？',
+      options: ['抛出 KeyError', 'None', '0', '1'],
+      answer: 2,
+      explanation: 'dict.get(key, default) 在键不存在时返回 default，不会抛 KeyError；这里 default 是 0。',
+    },
+    {
+      id: 'py-finally-return',
+      prompt: '函数中 `try: return 1`，随后 `finally: return 2`，调用结果是什么？',
+      options: ['1', '2', 'None', '抛出异常'],
+      answer: 1,
+      explanation: 'finally 总会执行；如果 finally 里也 return，会覆盖 try 中的返回值，因此结果是 2。',
+    },
+    {
+      id: 'py-fixture-scope',
+      prompt: 'pytest 中默认 scope 的 fixture 在一次测试函数中会怎样？',
+      options: [
+        '整个测试会话只创建一次',
+        '每个测试函数都会重新创建',
+        '只在第一个测试函数中创建',
+        '由 pytest 随机决定',
+      ],
+      answer: 1,
+      explanation: 'fixture 默认 scope="function"，每个测试函数拿到独立实例，避免测试间共享可变状态。',
+    },
+    {
+      id: 'py-pytest-raises',
+      prompt: '要断言 `parse("")` 抛出 ValueError，正确的 pytest 写法是？',
+      options: [
+        'assert parse("") == ValueError',
+        'with pytest.raises(ValueError): parse("")',
+        'pytest.raises(ValueError, parse(""))',
+        'assert not parse("")',
+      ],
+      answer: 1,
+      explanation: 'pytest.raises 是上下文管理器；把调用放进 with 块，异常类型匹配才算通过。',
+    },
+    {
+      id: 'py-monkeypatch-env',
+      prompt: '在 pytest 中临时把环境变量 `APP_ENV` 设为 `test`，推荐使用？',
+      options: ['os.environ 永久修改', 'monkeypatch.setenv("APP_ENV", "test")', 'global APP_ENV', 'subprocess.run'],
+      answer: 1,
+      explanation: 'monkeypatch.setenv 会在测试结束后自动恢复环境变量，避免污染其他测试。',
+    },
+    {
+      id: 'py-parametrize',
+      prompt: 'pytest 中给同一个测试函数传入多组参数，使用哪个标记？',
+      options: ['@pytest.mark.parametrize', '@pytest.fixture(params=...)', '@pytest.mark.skip', '@pytest.mark.timeout'],
+      answer: 0,
+      explanation: 'parametrize 会按参数组合生成多个独立测试用例；fixture(params=...) 也可参数化，但题目问的是直接标记测试函数。',
+    },
+    {
+      id: 'py-fastapi-path-type',
+      prompt: 'FastAPI 路由 `/items/{item_id}` 声明 `item_id: int`，客户端传 `abc` 时默认返回？',
+      options: ['200 和字符串 abc', '404', '422 参数校验失败', '500'],
+      answer: 2,
+      explanation: 'FastAPI 会按类型注解做路径参数校验，无法转换为 int 时返回 422，而不是进入处理函数。',
+    },
+    {
+      id: 'py-pydantic-422',
+      prompt: 'Pydantic 请求体缺少必填字段时，FastAPI 默认响应状态码是？',
+      options: ['200', '201', '400', '422'],
+      answer: 3,
+      explanation: '请求体校验由 Pydantic 完成，失败时 FastAPI 返回 422 Unprocessable Entity 和字段错误详情。',
+    },
+    {
+      id: 'py-fastapi-depends',
+      prompt: 'FastAPI 中复用鉴权、数据库会话等依赖，核心机制是？',
+      options: ['Depends', 'Middleware 只能做依赖', 'global 变量', '手动在每个路由复制代码'],
+      answer: 0,
+      explanation: 'Depends 声明依赖，FastAPI 负责解析、缓存和注入；鉴权、会话、分页参数都适合做成依赖。',
+    },
+    {
+      id: 'py-sqlalchemy-commit',
+      prompt: 'SQLAlchemy ORM 中新增对象后，什么操作真正把事务写入数据库？',
+      options: ['db.add(obj)', 'db.flush() 一定提交', 'db.commit()', '定义模型类'],
+      answer: 2,
+      explanation: 'add 只把对象放入 session；commit 提交事务。flush 会发送 SQL 但不提交，常用于拿自增 ID。',
+    },
+    {
+      id: 'py-psycopg-url',
+      prompt: 'SQLAlchemy 连接 PostgreSQL 并使用 psycopg 3 驱动，URL 前缀应为？',
+      options: ['postgresql+psycopg://', 'postgresql+psycopg2://', 'mysql+pymysql://', 'sqlite://'],
+      answer: 0,
+      explanation: 'SQLAlchemy 2.x 中 psycopg 3 的方言名是 postgresql+psycopg；psycopg2 则使用 postgresql+psycopg2。',
+    },
+    {
+      id: 'py-docker-security',
+      prompt: '运行不可信 Python 代码的容器，哪种做法更符合最小权限？',
+      options: [
+        '使用 root 用户并挂载宿主机根目录',
+        '非 root 用户、限制 CPU/内存/进程数并按需断网',
+        '关闭所有日志即可',
+        '把 Docker socket 挂进容器方便管理',
+      ],
+      answer: 1,
+      explanation: '最小权限应使用非 root、资源限制、最小挂载和必要网络；挂 Docker socket 等于把宿主机控制权交给容器。',
+    },
+    {
+      id: 'py-ci-order',
+      prompt: '一条合理的 Python CI 流水线顺序是？',
+      options: [
+        '构建镜像 → 安装依赖 → 运行测试',
+        '安装依赖 → 静态检查 → 运行测试 → 构建镜像',
+        '运行测试 → 写代码 → 安装依赖',
+        '只构建镜像，测试放到生产',
+      ],
+      answer: 1,
+      explanation: '先安装依赖，再做静态检查和测试，最后构建可部署镜像；测试失败应尽早阻断流水线。',
+    },
+    {
+      id: 'py-capstone-hidden',
+      prompt: 'Capstone 的隐藏验收测试最应该关注什么？',
+      options: [
+        '实现中是否用了某个变量名',
+        'API 对合法/非法输入的行为与状态码',
+        '代码行数是否足够多',
+        '是否复制了参考答案',
+      ],
+      answer: 1,
+      explanation: '验收应面向外部行为：状态码、响应结构、过滤分页和错误处理；不应绑定内部变量名或实现细节。',
+    },
+  ],
   java: [],
 };
 

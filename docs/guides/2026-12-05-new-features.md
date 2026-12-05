@@ -32,6 +32,7 @@ docker build -f docker/Dockerfile.python-runner -t vitest-playground-python-runn
 - 装配：`src/content/tracks/python.ts` 中 `grader` 为可见测试、`hiddenGrader` 为隐藏测试；答案与隐藏测试不下发客户端；`coverage: true` 的课时会解析 pytest-cov JSON。
 - 验证：30 节课的 starter 必须失败、solution 必须通过（含隐藏测试）。
 - Capstone 工作区：`/python/project`，支持 `app.py` / `test_app.py` / `README.md` 文件树、本地保存/重置、服务端隐藏验收与本地提交记录；接口 `POST /api/project-run`，项目使用独立 PostgreSQL database/role（`docker/docker-compose.project-db.yml`），`DATABASE_URL` 只在服务端注入容器。登录用户可启动 `POST /api/project-preview/start`，按用户隔离 uvicorn 容器并代理 `/api/project-preview/<project>/`，空闲 15 分钟自动停止；预览端口不直接暴露给浏览器。
+- Python 结业考试：`examBank.ts` 已加入 15 道 Python 基础、pytest、FastAPI、SQLAlchemy 与工程化题目，`/api/exam?track=python` 随机抽 10 题、80 分通过；`/certificate?track=python` 由服务端核验 30 节进度与考试成绩，证书页支持 Vitest/Python 轨道切换。
 
 ## 2. 14 项清单状态
 
@@ -45,7 +46,7 @@ docker build -f docker/Dockerfile.python-runner -t vitest-playground-python-runn
 | 6 | 课时级 SEO | 已落地 | `usePageMeta.ts`、JSON-LD、sitemap、canonical/OG |
 | 7 | 多文件项目/毕设 | 已落地 3 个多文件项目课 | `projects` 章节 |
 | 8 | 账号 + 云端进度 + 分享链接 | 账号注册/登录 + 用户进度；匿名分享码保留 | `auth.ts`、`/account`、`/api/auth/*`、`/api/me/progress` |
-| 9 | 证书/章节考试 | 服务端题库 + 一次性会话 + 服务端判分；证书服务端核验 | `/exam`、`examBank.ts`、`exam.ts`、`certificate.ts`、`/api/exam` |
+| 9 | 证书/章节考试 | 服务端题库 + 一次性会话 + 服务端判分；Vitest/Python 双轨道，证书服务端核验 | `/exam`、`examBank.ts`、`exam.ts`、`certificate.ts`、`/api/exam` |
 | 10 | 游戏化 streak/XP | 已落地 | `progress.ts`、顶栏、进度页 |
 | 11 | 浏览器模式/视觉回归 | Canvas 像素 diff + Playwright 真实浏览器测试 | `/visual-lab`、`vitest.browser.config.ts`、`tests/browser` |
 | 12 | 隔离沙箱/并发扩容 | Docker 隔离运行镜像 + 原有 2 并发/8 排队 | `docker/Dockerfile.runner`、`VITEST_RUNNER_MODE` |

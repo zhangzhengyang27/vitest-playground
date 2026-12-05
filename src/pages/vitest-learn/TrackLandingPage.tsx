@@ -36,7 +36,7 @@ export default function TrackLandingPage({ trackKey }: { trackKey: TrackKey }) {
   const boundaries =
     track.key === 'python'
       ? [
-          '30 节 Python MVP 已开放；项目工作区、PostgreSQL 项目库与证书/考试后续接入',
+          '30 节 Python MVP 已开放；Capstone、PostgreSQL 项目库、登录态预览与结业考试已接入',
           '课程运行在一次性 Python 容器中；SQL 课用 SQLite 兼容语法演练，生产连接 PostgreSQL',
           '只做站内通知，不接邮件；不承诺包就业',
         ]
@@ -154,7 +154,7 @@ export default function TrackLandingPage({ trackKey }: { trackKey: TrackKey }) {
             }
             description={
               isMvpComplete
-                ? `${track.shortTitle}已有 ${totalLessons} 节可运行课程，覆盖 Python 基础、pytest、FastAPI、SQLAlchemy 与工程化；项目工作区和证书/考试仍在后续阶段。`
+                ? `${track.shortTitle}已有 ${totalLessons} 节可运行课程，覆盖 Python 基础、pytest、FastAPI、SQLAlchemy 与工程化；Capstone、独立 PostgreSQL 项目库、登录态预览与结业考试均已接入。`
                 : hasLessons
                   ? `${track.shortTitle}已有 ${totalLessons} 节试点课可运行，使用 Python 3.13 + pytest 容器；完整 30 节 MVP 仍在开发中。`
                   : `${track.shortTitle}的课程内容尚未开放。当前可以先学习 Vitest 实验室，后续会在同一条学习轨道中接入课时、项目与证书。`
@@ -232,11 +232,29 @@ export default function TrackLandingPage({ trackKey }: { trackKey: TrackKey }) {
             extra={<Tag color="success">30 节后实战</Tag>}
           >
             <p style={{ margin: '0 0 14px', color: '#4b5563', lineHeight: 1.8 }}>
-              在文件树里编辑任务管理 API，运行服务端隐藏验收测试，通过后提交项目。Capstone 使用独立 PostgreSQL 项目库；预览代理仍在后续阶段。
+              在文件树里编辑任务管理 API，运行服务端隐藏验收测试，通过后提交项目。Capstone 使用独立 PostgreSQL 项目库，登录后可启动 API 预览。
             </p>
             <Button type="primary" onClick={() => navigate('/python/project')} style={{ background: track.accent, borderColor: track.accent }}>
               进入 Capstone 项目 <ArrowRightOutlined />
             </Button>
+          </Card>
+        )}
+
+        {track.key === 'python' && isMvpComplete && (
+          <Card
+            style={{ marginTop: 24, borderColor: '#bfdbfe' }}
+            title="Python 结业考试与证书"
+            extra={<Tag color="blue">30 节后认证</Tag>}
+          >
+            <p style={{ margin: '0 0 14px', color: '#4b5563', lineHeight: 1.8 }}>
+              服务端随机抽取 10 道 Python 基础、pytest、FastAPI、PostgreSQL 与工程化题目，80 分通过；全部课时通过后可生成服务端核验的 Python 结业证书。
+            </p>
+            <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+              <Button type="primary" onClick={() => navigate('/exam?track=python')}>
+                参加 Python 结业考试
+              </Button>
+              <Button onClick={() => navigate('/certificate?track=python')}>查看证书进度</Button>
+            </div>
           </Card>
         )}
 

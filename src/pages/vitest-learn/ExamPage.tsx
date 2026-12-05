@@ -3,16 +3,29 @@
  * 前端只拿到题干/选项；提交后由 /api/exam 返回分数、正确答案与解析。
  */
 import { useCallback, useEffect, useState } from 'react';
-import { Alert, Button, Card, Progress, Radio, Space, Spin, Typography, message } from 'antd';
+import { Alert, Button, Card, Progress, Radio, Segmented, Space, Spin, Typography, message } from 'antd';
 import { ReloadOutlined, SafetyCertificateOutlined } from '@ant-design/icons';
 import { useNavigate } from 'react-router-dom';
 import AppLayout from '../../components/AppLayout';
 import { useAuth } from './auth';
 import { usePageMeta } from '../../usePageMeta';
+import { tracks } from './publicData';
+import { getTrackMeta } from './trackCatalog';
+import type { TrackKey } from './types';
 import styles from './welcome.module.css';
 
 const { Paragraph, Text } = Typography;
 const RESULT_KEY = 'vitest-playground-exam-result-v1';
+const EXAM_TRACKS = tracks.filter((track) => track.chapters.length > 0);
+
+function initialTrack(): TrackKey {
+  const requested = new URLSearchParams(window.location.search).get('track');
+  return EXAM_TRACKS.some((track) => track.key === requested) ? (requested as TrackKey) : 'vitest';
+}
+
+function resultKey(trackKey: TrackKey) {
+  return trackKey === 'vitest' ? RESULT_KEY : `${RESULT_KEY}-${trackKey}`;
+}
 
 interface ExamQuestion {
   id: string;
@@ -47,16 +60,18 @@ interface ExamResult {
 export default function ExamPage() {
   const navigate = useNavigate();
   const { user } = useAuth();
+  const [trackKey, setTrackKey] = useState<TrackKey>(initialTrack);
   const [paper, setPaper] = useState<ExamPaper | null>(null);
   const [answers, setAnswers] = useState<Record<string, number>>({});
   const [result, setResult] = useState<ExamResult | null>(null);
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
+  const trackMeta = getTrackMeta(trackKey);
 
   usePageMeta(
-    '结业考试 | Vitest 可视化学习平台',
-    '服务端随机组卷、服务端判分，10 题 80 分通过，检验你对断言、Mock、TDD 与测试质量的掌握。',
+    `${trackMeta.shortTitle} 结业考试 | Vitest 可视化学习平台`,
+    `服务端随机组卷、服务端判分，10 题 80 分通过，检验你对${trackMeta.shortTitle}核心知识的掌握。`,
   );
 
   const startExam = useCallback(async () => {
@@ -64,8 +79,9 @@ export default function ExamPage() {
     setError('');
     setResult(null);
     setAnswers({});
+    setPaper(null);
     try {
-      const resp = await fetch('/api/exam');
+      const resp = await fetch(`/api/exam?track=${encodeURIComponent(trackKey)}`);
       if (!resp.ok) throw new Error((await resp.json().catch(() => ({}))).error ?? '组卷失败');
       setPaper((await resp.json()) as ExamPaper);
     } catch (e) {
@@ -74,11 +90,20 @@ export default function ExamPage() {
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [trackKey]);
 
   useEffect(() => {
     void startExam();
   }, [startExam]);
+
+  const changeTrack = (next: TrackKey) => {
+    setTrackKey(next);
+    setPaper(null);
+    setResult(null);
+    setAnswers({});
+    setError('');
+    navigate(`/exam?track=${encodeURIComponent(next)}`, { replace: true });
+  };
 
   const submit = async () => {
     if (!paper) return;
@@ -100,8 +125,8 @@ export default function ExamPage() {
       const data = (await resp.json()) as ExamResult;
       setResult(data);
       localStorage.setItem(
-        RESULT_KEY,
-        JSON.stringify({ score: data.score, total: data.total, at: Date.now(), examId: paper.examId, server: true }),
+        resultKey(trackKey),
+        JSON.stringify({ score: data.score, total: data.total, at: Date.now(), examId: paper.examId, server: true, trackKey }),
       );
       if (data.passed) message.success('考试通过，可以生成结业证书了');
       else message.info('还没到 80 分，看看解析再来一次');
@@ -117,15 +142,23 @@ export default function ExamPage() {
       <section className={styles.section}>
         <div className={styles.sectionHeader}>
           <h2 className={styles.sectionTitle}>
-            <SafetyCertificateOutlined /> 结业考试
+            <SafetyCertificateOutlined /> {trackMeta.shortTitle} 结业考试
           </h2>
           <span className={styles.sectionHint}>服务端组卷 · 10 题 · 80 分通过</span>
         </div>
 
+        <Segmented
+          block
+          value={trackKey}
+          options={EXAM_TRACKS.map((track) => ({ label: track.shortTitle, value: track.key }))}
+          onChange={(value) => changeTrack(value as TrackKey)}
+          style={{ marginBottom: 16 }}
+        />
+
         <Alert
           type="info"
           showIcon
-          message="服务端判分"
+          title="服务端判分"
           description={
             user
               ? `已登录 ${user.name}：本次成绩会保存到账号，可用于生成可核验的证书。`
@@ -147,7 +180,7 @@ export default function ExamPage() {
             style={{ marginTop: 16 }}
             type="error"
             showIcon
-            message="考试暂时不可用"
+            title="考试暂时不可用"
             description={error}
             action={<Button onClick={() => void startExam()}>重试</Button>}
           />
@@ -175,7 +208,7 @@ export default function ExamPage() {
                   再考一次
                 </Button>
                 {result.passed && (
-                  <Button type="primary" onClick={() => navigate('/certificate')}>
+                  <Button type="primary" onClick={() => navigate(`/certificate?track=${encodeURIComponent(trackKey)}`)}>
                     去生成证书
                   </Button>
                 )}
