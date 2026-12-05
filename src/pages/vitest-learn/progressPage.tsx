@@ -4,7 +4,7 @@
  */
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Button, Card, Input, Progress, Space, Typography, message, Alert, Segmented } from 'antd';
+import { Button, Card, Input, Progress, Space, Tag, Typography, message, Alert, Segmented } from 'antd';
 import {
   TrophyOutlined,
   ReloadOutlined,
@@ -14,10 +14,24 @@ import {
   RocketOutlined,
   CrownOutlined,
   LockOutlined,
+  CalendarOutlined,
+  CheckCircleOutlined,
 } from '@ant-design/icons';
 import AppLayout from '../../components/AppLayout';
 import { tracks } from './publicData';
-import { isLessonPassed, clearProgress, computeBadges, currentStreak, levelInfo, loadGamification, type Badge } from './progress';
+import {
+  isLessonPassed,
+  clearProgress,
+  computeBadges,
+  currentStreak,
+  levelInfo,
+  loadGamification,
+  weeklyProgress,
+  setWeeklyGoal,
+  WEEKLY_GOAL_OPTIONS,
+  WEEKLY_BONUS_XP,
+  type Badge,
+} from './progress';
 import { usePageMeta } from '../../usePageMeta';
 import { generateSyncCode, restoreProgress, syncUrl, uploadProgress } from './sync';
 import { useAuth } from './auth';
@@ -61,6 +75,12 @@ const ProgressPage: React.FC = () => {
       .finally(() => setSyncing(false));
   }, []);
 
+  useEffect(() => {
+    const refresh = () => setVersion((v) => v + 1);
+    window.addEventListener('vitest-gamification-updated', refresh);
+    return () => window.removeEventListener('vitest-gamification-updated', refresh);
+  }, []);
+
   usePageMeta(
     '学习进度 | Vitest 可视化学习平台',
     '查看你在各学习轨道的整体与分章进度、成就徽章，支持进度导出与重置。',
@@ -95,6 +115,7 @@ const ProgressPage: React.FC = () => {
   }, [version, activeTrackKey]);
 
   const overallPercent = total ? Math.round((passed / total) * 100) : 0;
+  const weekly = useMemo(() => weeklyProgress(), [version]);
   const lessonBase = activeTrackKey === 'vitest' ? '/vitest-learn' : activeTrack?.route ?? '/testing';
 
   const handleReset = () => {
@@ -186,6 +207,91 @@ const ProgressPage: React.FC = () => {
             </div>
           );
         })()}
+
+        {/* 每周学习目标 */}
+        <Card
+          size="small"
+          title={
+            <Space>
+              <CalendarOutlined />
+              本周学习目标
+              {weekly.done && <Tag color="success">已达成</Tag>}
+            </Space>
+          }
+          extra={
+            <Segmented
+              size="small"
+              value={weekly.goal}
+              options={WEEKLY_GOAL_OPTIONS.map((value) => ({ label: `${value} 课`, value }))}
+              onChange={(value) => {
+                setWeeklyGoal(Number(value));
+                setVersion((v) => v + 1);
+                message.success(`本周目标已设为 ${value} 个课时`);
+              }}
+            />
+          }
+          style={{ marginTop: 16 }}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', gap: 24, flexWrap: 'wrap' }}>
+            <Progress
+              type="circle"
+              size={96}
+              percent={weekly.percent}
+              strokeColor={weekly.done ? '#16a34a' : '#7c3aed'}
+              format={() => (
+                <span style={{ fontSize: 16, fontWeight: 700 }}>
+                  {weekly.completed}/{weekly.goal}
+                </span>
+              )}
+            />
+            <div style={{ flex: 1, minWidth: 220 }}>
+              <div style={{ fontSize: 15, fontWeight: 600, marginBottom: 4 }}>
+                {weekly.done ? (
+                  <>
+                    <CheckCircleOutlined style={{ color: '#16a34a', marginRight: 6 }} />
+                    本周目标已完成
+                  </>
+                ) : (
+                  `再完成 ${weekly.goal - weekly.completed} 个课时即可达成`
+                )}
+              </div>
+              <div style={{ fontSize: 13, opacity: 0.7 }}>
+                {weekly.bonusAwarded
+                  ? `已获得本周目标奖励 +${WEEKLY_BONUS_XP} XP`
+                  : `达成后额外获得 ${WEEKLY_BONUS_XP} XP；本周已完成 ${weekly.completed} 个不同课时`}
+              </div>
+              <div style={{ display: 'flex', gap: 10, marginTop: 14, flexWrap: 'wrap' }}>
+                {weekly.days.map((day) => (
+                  <div
+                    key={day.key}
+                    style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4 }}
+                  >
+                    <span
+                      title={day.key}
+                      style={{
+                        width: 30,
+                        height: 30,
+                        borderRadius: '50%',
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        fontSize: 12,
+                        fontWeight: 600,
+                        color: day.active ? '#fff' : 'inherit',
+                        background: day.active ? '#7c3aed' : 'rgba(148, 163, 184, 0.16)',
+                        border: day.today ? '2px solid #2563eb' : '2px solid transparent',
+                        boxSizing: 'border-box',
+                      }}
+                    >
+                      {day.label}
+                    </span>
+                    <span style={{ fontSize: 11, opacity: 0.55 }}>{day.key.slice(5)}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </Card>
 
         <Alert
           style={{ marginTop: 16 }}

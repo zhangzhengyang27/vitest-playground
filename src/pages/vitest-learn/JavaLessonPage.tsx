@@ -125,7 +125,11 @@ export default function JavaLessonPage() {
             lastRunAt: Date.now(),
           }, TRACK_KEY);
           const xp = awardLessonXp(chapter.key, effectiveLessonKey, 20, new Date(), TRACK_KEY);
-          message.success(xp.awarded ? 'JUnit 全部通过！+20 XP' : 'JUnit 全部通过！');
+          message.success(
+            `${xp.awarded ? 'JUnit 全部通过！+20 XP' : 'JUnit 全部通过！'}${
+              xp.weekly.justReached ? ` 本周目标达成，额外 +${xp.weekly.bonusXp} XP` : ''
+            }`,
+          );
         } else {
           message.error(runResult.failed > 0 ? '有 JUnit 用例未通过' : '编译或运行失败');
         }

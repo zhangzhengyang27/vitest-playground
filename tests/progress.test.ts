@@ -1,4 +1,4 @@
-import { describe, test, expect, beforeEach } from 'vitest';
+import { describe, test, expect, beforeEach, afterEach, vi } from 'vitest';
 import {
   setLessonProgress,
   isLessonPassed,
@@ -6,6 +6,11 @@ import {
   getLessonProgress,
   loadProgress,
   computeBadges,
+  awardLessonXp,
+  loadGamification,
+  weeklyProgress,
+  setWeeklyGoal,
+  weekStartKey,
 } from '../src/pages/vitest-learn/progress';
 
 describe('computeBadges（成就徽章进度模型）', () => {
@@ -98,5 +103,88 @@ describe('学习进度持久化', () => {
     );
     expect(isLessonPassed('basics', 'first-test')).toBe(true);
     expect(loadProgress()['vitest:basics:first-test']?.status).toBe('passed');
+  });
+});
+
+describe('每周学习目标', () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date('2026-12-05T10:00:00'));
+    clearProgress();
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  test('周一作为每周起点', () => {
+    expect(weekStartKey(new Date('2026-12-05T10:00:00'))).toBe('2026-11-30');
+    expect(weekStartKey(new Date('2026-11-30T00:00:00'))).toBe('2026-11-30');
+  });
+
+  test('默认目标为 5 课，可切换到 3/5/7 课', () => {
+    expect(weeklyProgress().goal).toBe(5);
+    expect(setWeeklyGoal(3).goal).toBe(3);
+    expect(weeklyProgress().goal).toBe(3);
+    expect(setWeeklyGoal(99).goal).toBe(5);
+  });
+
+  test('同一课时本周重复通关只计一次，不同课时累计', () => {
+    setWeeklyGoal(5);
+    const first = awardLessonXp('basics', 'first-test');
+    expect(first.weekly.completed).toBe(1);
+    expect(first.awarded).toBe(true);
+
+    const repeat = awardLessonXp('basics', 'first-test');
+    expect(repeat.weekly.completed).toBe(1);
+    expect(repeat.awarded).toBe(false);
+
+    const second = awardLessonXp('basics', 'matchers-basic');
+    expect(second.weekly.completed).toBe(2);
+    expect(weeklyProgress().completed).toBe(2);
+  });
+
+  test('达标时只发一次 +50 XP，之后继续学习不重复发', () => {
+    setWeeklyGoal(3);
+    awardLessonXp('basics', 'one');
+    awardLessonXp('basics', 'two');
+    const third = awardLessonXp('basics', 'three');
+
+    expect(third.weekly.justReached).toBe(true);
+    expect(third.weekly.bonusXp).toBe(50);
+    expect(third.weekly.bonusAwarded).toBe(true);
+    expect(third.totalXp).toBe(110); // 3 * 20 + 50
+
+    const fourth = awardLessonXp('basics', 'four');
+    expect(fourth.weekly.justReached).toBe(false);
+    expect(fourth.weekly.bonusAwarded).toBe(true);
+    expect(fourth.totalXp).toBe(130);
+  });
+
+  test('跨周重置计数但保留用户目标', () => {
+    setWeeklyGoal(3);
+    awardLessonXp('basics', 'one');
+    expect(weeklyProgress().completed).toBe(1);
+
+    vi.setSystemTime(new Date('2026-12-12T10:00:00'));
+    expect(weeklyProgress().goal).toBe(3);
+    expect(weeklyProgress().completed).toBe(0);
+
+    const replay = awardLessonXp('basics', 'one');
+    expect(replay.awarded).toBe(false); // 历史已发过课时 XP
+    expect(replay.weekly.completed).toBe(1);
+    expect(replay.totalXp).toBe(20);
+  });
+
+  test('旧版游戏化数据自动补齐每周字段', () => {
+    localStorage.setItem(
+      'vitest-playground-gamification-v1',
+      JSON.stringify({ xp: 40, streak: 2, lastActiveDate: '2026-12-05', activeDays: ['2026-12-05'], awarded: [] }),
+    );
+    const g = loadGamification();
+    expect(g.weeklyGoal).toBe(5);
+    expect(g.weekLessons).toEqual([]);
+    expect(g.weeklyGoalAwarded).toBe(false);
+    expect(g.weekKey).toBe('2026-11-30');
   });
 });

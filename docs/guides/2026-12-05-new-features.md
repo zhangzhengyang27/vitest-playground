@@ -86,7 +86,7 @@ docker build -f docker/Dockerfile.python-runner -t vitest-playground-python-runn
 | 7 | 多文件项目/毕设 | 已落地 3 个多文件项目课 | `projects` 章节 |
 | 8 | 账号 + 云端进度 + 分享链接 | 账号注册/登录 + 用户进度；匿名分享码保留 | `auth.ts`、`/account`、`/api/auth/*`、`/api/me/progress` |
 | 9 | 证书/章节考试 | 服务端题库 + 一次性会话 + 服务端判分；Vitest/Python/Java 三轨道；Java 后端项目证书 | `/exam`、`examBank.ts`、`exam.ts`、`certificate.ts`、`server/javaProjectCertificate.ts`、`/api/exam` |
-| 10 | 游戏化 streak/XP | 已落地 | `progress.ts`、顶栏、进度页 |
+| 10 | 游戏化 streak/XP/每周目标 | 已落地；每周 3/5/7 课目标，按不同课时计数，达标 +50 XP | `progress.ts`、顶栏、进度页 |
 | 11 | 浏览器模式/视觉回归 | Canvas 像素 diff + Playwright 真实浏览器测试 | `/visual-lab`、`vitest.browser.config.ts`、`tests/browser` |
 | 12 | 隔离沙箱/并发扩容 | Docker 隔离运行镜像 + 原有 2 并发/8 排队 | `docker/Dockerfile.runner`、`VITEST_RUNNER_MODE` |
 | 13 | 移动端/PWA | 已落地 | `manifest.webmanifest`、`sw.js`、响应式 CSS |

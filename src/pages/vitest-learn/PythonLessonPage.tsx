@@ -126,7 +126,11 @@ export default function PythonLessonPage() {
             lastRunAt: Date.now(),
           }, TRACK_KEY);
           const xp = awardLessonXp(chapter.key, effectiveLessonKey, 20, new Date(), TRACK_KEY);
-          message.success(xp.awarded ? 'pytest 全部通过！+20 XP' : 'pytest 全部通过！');
+          message.success(
+            `${xp.awarded ? 'pytest 全部通过！+20 XP' : 'pytest 全部通过！'}${
+              xp.weekly.justReached ? ` 本周目标达成，额外 +${xp.weekly.bonusXp} XP` : ''
+            }`,
+          );
         } else {
           message.error(runResult.failed > 0 ? '有测试未通过' : '运行失败');
         }

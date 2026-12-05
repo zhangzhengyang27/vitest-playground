@@ -91,12 +91,25 @@ export function clearProgress(): void {
 /** 游戏化数据：XP、连续学习天数、已发过 XP 的课时（防重复刷分） */
 const GAMIFICATION_KEY = 'vitest-playground-gamification-v1';
 
+export const WEEKLY_GOAL_OPTIONS = [3, 5, 7] as const;
+export type WeeklyGoal = (typeof WEEKLY_GOAL_OPTIONS)[number];
+export const DEFAULT_WEEKLY_GOAL: WeeklyGoal = 5;
+export const WEEKLY_BONUS_XP = 50;
+
 export interface Gamification {
   xp: number;
   streak: number;
   lastActiveDate: string;
   activeDays: string[];
   awarded: string[];
+  /** 用户偏好的每周目标，跨周保留 */
+  weeklyGoal: WeeklyGoal;
+  /** 当前周的周一日期（YYYY-MM-DD） */
+  weekKey: string;
+  /** 本周已完成的唯一课时 id */
+  weekLessons: string[];
+  /** 本周目标奖励是否已发放 */
+  weeklyGoalAwarded: boolean;
 }
 
 const EMPTY_GAMIFICATION: Gamification = {
@@ -105,6 +118,10 @@ const EMPTY_GAMIFICATION: Gamification = {
   lastActiveDate: '',
   activeDays: [],
   awarded: [],
+  weeklyGoal: DEFAULT_WEEKLY_GOAL,
+  weekKey: '',
+  weekLessons: [],
+  weeklyGoalAwarded: false,
 };
 
 export function todayKey(date = new Date()): string {
@@ -114,21 +131,44 @@ export function todayKey(date = new Date()): string {
   return `${y}-${m}-${d}`;
 }
 
+/** 当前周的周一（本地时区）；用于周目标与跨周重置。 */
+export function weekStartKey(date = new Date()): string {
+  const d = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+  const day = d.getDay();
+  const diff = day === 0 ? -6 : 1 - day;
+  d.setDate(d.getDate() + diff);
+  return todayKey(d);
+}
+
+function normalizeWeeklyGoal(value: unknown): WeeklyGoal {
+  return WEEKLY_GOAL_OPTIONS.includes(value as WeeklyGoal) ? (value as WeeklyGoal) : DEFAULT_WEEKLY_GOAL;
+}
+
 export function loadGamification(): Gamification {
   try {
     const raw = JSON.parse(localStorage.getItem(GAMIFICATION_KEY) || '{}') as Partial<Gamification>;
     const awarded = Array.isArray(raw.awarded)
       ? raw.awarded.slice(-500).map((id) => (id.split(':').length === 2 ? `vitest:${id}` : id))
       : [];
+    const weekKey = weekStartKey();
+    const sameWeek = raw.weekKey === weekKey;
+    const weekLessons =
+      sameWeek && Array.isArray(raw.weekLessons)
+        ? raw.weekLessons.filter((id): id is string => typeof id === 'string').slice(-100)
+        : [];
     return {
       xp: Number.isFinite(raw.xp) ? Number(raw.xp) : 0,
       streak: Number.isFinite(raw.streak) ? Number(raw.streak) : 0,
       lastActiveDate: typeof raw.lastActiveDate === 'string' ? raw.lastActiveDate : '',
       activeDays: Array.isArray(raw.activeDays) ? raw.activeDays.slice(-90) : [],
       awarded,
+      weeklyGoal: normalizeWeeklyGoal(raw.weeklyGoal),
+      weekKey,
+      weekLessons,
+      weeklyGoalAwarded: sameWeek && raw.weeklyGoalAwarded === true,
     };
   } catch {
-    return { ...EMPTY_GAMIFICATION };
+    return { ...EMPTY_GAMIFICATION, weekKey: weekStartKey() };
   }
 }
 
@@ -159,23 +199,105 @@ export function touchDailyActivity(date = new Date()): Gamification {
   return g;
 }
 
-/** 首次通关某课时发 XP；重复通关不重复发。 */
+export interface WeeklyDay {
+  key: string;
+  label: string;
+  active: boolean;
+  today: boolean;
+}
+
+export interface WeeklyProgress {
+  weekKey: string;
+  goal: WeeklyGoal;
+  completed: number;
+  percent: number;
+  done: boolean;
+  bonusAwarded: boolean;
+  days: WeeklyDay[];
+}
+
+export interface WeeklyAwardState {
+  completed: number;
+  goal: WeeklyGoal;
+  justReached: boolean;
+  bonusXp: number;
+  bonusAwarded: boolean;
+}
+
+function applyWeeklyGoalBonus(g: Gamification): boolean {
+  if (g.weeklyGoalAwarded || g.weekLessons.length < g.weeklyGoal) return false;
+  g.weeklyGoalAwarded = true;
+  g.xp += WEEKLY_BONUS_XP;
+  return true;
+}
+
+/** 计算当前周目标进度与最近 7 天活跃状态。 */
+export function weeklyProgress(): WeeklyProgress {
+  const g = loadGamification();
+  const start = new Date(`${g.weekKey || weekStartKey()}T00:00:00`);
+  const labels = ['一', '二', '三', '四', '五', '六', '日'];
+  const today = todayKey();
+  const days = labels.map((label, index) => {
+    const d = new Date(start);
+    d.setDate(start.getDate() + index);
+    const key = todayKey(d);
+    return { key, label, active: g.activeDays.includes(key), today: key === today };
+  });
+  const completed = g.weekLessons.length;
+  return {
+    weekKey: g.weekKey,
+    goal: g.weeklyGoal,
+    completed,
+    percent: Math.min(100, Math.round((completed / g.weeklyGoal) * 100)),
+    done: completed >= g.weeklyGoal,
+    bonusAwarded: g.weeklyGoalAwarded,
+    days,
+  };
+}
+
+/** 修改每周目标；若修改后已经达标，也补发本周目标奖励。 */
+export function setWeeklyGoal(goal: number): WeeklyProgress {
+  const g = loadGamification();
+  g.weeklyGoal = normalizeWeeklyGoal(goal);
+  applyWeeklyGoalBonus(g);
+  saveGamification(g);
+  return weeklyProgress();
+}
+
+/** 首次通关某课时发 XP；重复通关不重复发。每周目标按唯一课时计数，达标额外 +50 XP。 */
 export function awardLessonXp(
   chapterKey: string,
   lessonKey: string,
   xp = 20,
   date = new Date(),
   trackKey: TrackKey = 'vitest',
-): { awarded: boolean; totalXp: number; streak: number } {
+): { awarded: boolean; totalXp: number; streak: number; weekly: WeeklyAwardState } {
   const g = touchDailyActivity(date);
   const id = lessonId(chapterKey, lessonKey, trackKey);
-  if (g.awarded.includes(id)) {
-    return { awarded: false, totalXp: g.xp, streak: g.streak };
+  const newThisWeek = !g.weekLessons.includes(id);
+  if (newThisWeek) {
+    g.weekLessons = [...g.weekLessons, id].slice(-100);
   }
-  g.awarded = [...g.awarded, id];
-  g.xp += xp;
-  saveGamification(g);
-  return { awarded: true, totalXp: g.xp, streak: g.streak };
+  const justReached = applyWeeklyGoalBonus(g);
+  let awarded = false;
+  if (!g.awarded.includes(id)) {
+    g.awarded = [...g.awarded, id];
+    g.xp += xp;
+    awarded = true;
+  }
+  if (newThisWeek || awarded || justReached) saveGamification(g);
+  return {
+    awarded,
+    totalXp: g.xp,
+    streak: g.streak,
+    weekly: {
+      completed: g.weekLessons.length,
+      goal: g.weeklyGoal,
+      justReached,
+      bonusXp: justReached ? WEEKLY_BONUS_XP : 0,
+      bonusAwarded: g.weeklyGoalAwarded,
+    },
+  };
 }
 
 export interface LevelInfo {

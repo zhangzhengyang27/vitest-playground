@@ -216,7 +216,11 @@ const LessonPage: React.FC = () => {
               lastRunAt: Date.now(),
             });
             const xp = awardLessonXp(chapterKey, effectiveLessonKey);
-            message.success(xp.awarded ? '测试全部通过！+20 XP' : '测试全部通过！');
+            message.success(
+              `${xp.awarded ? '测试全部通过！+20 XP' : '测试全部通过！'}${
+                xp.weekly.justReached ? ` 本周目标达成，额外 +${xp.weekly.bonusXp} XP` : ''
+              }`,
+            );
           } else {
             setResult({
               status: 'error',
