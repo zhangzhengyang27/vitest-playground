@@ -4,11 +4,13 @@ import {
   buildVitestProjectReport,
   buildVitestProjectReview,
   runVitestProject,
+  vitestApiContractProjectServer,
   vitestComponentLibraryProjectServer,
   vitestQualityGateProjectServer,
 } from '../server/projects/qualityGateProject';
 import { vitestQualityGateProject } from '../src/content/projects/vitest-quality-gate';
 import { vitestComponentLibraryProject } from '../src/content/projects/vitest-component-library';
+import { vitestApiContractProject } from '../src/content/projects/vitest-api-contract';
 import type { RunResult } from '../src/pages/vitest-learn/types';
 
 describe('Vitest 测试出口项目', () => {
@@ -70,6 +72,18 @@ describe('Vitest 测试出口项目', () => {
     const result = await runVitestProject(
       vitestComponentLibraryProject.key,
       vitestComponentLibraryProjectServer.referenceFiles,
+    );
+    expect(result.success).toBe(true);
+    expect(result.report?.status).toBe('passed');
+    expect(result.report?.passed).toBe(4);
+    expect(result.report?.total).toBe(4);
+    expect(result.report?.review?.score).toBe(100);
+  }, 60_000);
+
+  test('API 契约项目参考实现真实运行通过 4/4 验收项', async () => {
+    const result = await runVitestProject(
+      vitestApiContractProject.key,
+      vitestApiContractProjectServer.referenceFiles,
     );
     expect(result.success).toBe(true);
     expect(result.report?.status).toBe('passed');

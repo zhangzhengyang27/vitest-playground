@@ -21,6 +21,7 @@ import AppLayout from '../../components/AppLayout';
 import { usePageMeta } from '../../usePageMeta';
 import { vitestQualityGateProject, type VitestProjectTemplate } from '../../content/projects/vitest-quality-gate';
 import { vitestComponentLibraryProject } from '../../content/projects/vitest-component-library';
+import { vitestApiContractProject } from '../../content/projects/vitest-api-contract';
 import CodeEditor from './CodeEditor';
 import { runProject } from './runner';
 import type { ProjectAcceptanceReport, TestResult } from './types';
@@ -29,6 +30,7 @@ const { Text } = Typography;
 const PROJECTS: Record<string, VitestProjectTemplate> = {
   [vitestQualityGateProject.key]: vitestQualityGateProject,
   [vitestComponentLibraryProject.key]: vitestComponentLibraryProject,
+  [vitestApiContractProject.key]: vitestApiContractProject,
 };
 const DEFAULT_PROJECT = vitestQualityGateProject;
 const LEGACY_STORAGE = {

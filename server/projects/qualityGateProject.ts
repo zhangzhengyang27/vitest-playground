@@ -7,6 +7,7 @@
 import { runInSandbox } from '../../vitestServerRunner';
 import { vitestQualityGateProject, type VitestProjectTemplate } from '../../src/content/projects/vitest-quality-gate';
 import { vitestComponentLibraryProject } from '../../src/content/projects/vitest-component-library';
+import { vitestApiContractProject } from '../../src/content/projects/vitest-api-contract';
 import type { ProjectAcceptanceReport, ProjectCodeReview, RunResult } from '../../src/pages/vitest-learn/types';
 
 export interface VitestProjectDefinition extends VitestProjectTemplate {
@@ -158,6 +159,119 @@ test('点击触发 onClick', () => {
 });
 `;
 
+const contractAcceptance = `import { afterAll, afterEach, beforeAll, describe, expect, test } from 'vitest';
+import { http, HttpResponse } from 'msw';
+import { setupServer } from 'msw/node';
+import { ApiError, createTodo, listTodos } from './todoClient';
+
+const API = 'http://localhost/api';
+
+const server = setupServer(
+  http.get(API + '/todos', ({ request }) => {
+    const url = new URL(request.url);
+    if (url.searchParams.get('done') !== 'false' || url.searchParams.get('limit') !== '1') {
+      return HttpResponse.json({ detail: 'bad query' }, { status: 400 });
+    }
+    return HttpResponse.json({ items: [{ id: 1, title: 'A', done: false }], total: 1 });
+  }),
+  http.post(API + '/todos', async ({ request }) => {
+    const body = await request.json() as { title: string };
+    return HttpResponse.json({ id: 1, title: body.title, done: false }, { status: 201 });
+  }),
+);
+
+beforeAll(() => server.listen({ onUnhandledRequest: 'error' }));
+afterEach(() => server.resetHandlers());
+afterAll(() => server.close());
+
+describe('Todo API 契约验收', () => {
+  test('列表请求带 done/limit 查询参数', async () => {
+    await expect(listTodos({ done: false, limit: 1 })).resolves.toEqual({
+      items: [{ id: 1, title: 'A', done: false }],
+      total: 1,
+    });
+  });
+
+  test('创建任务发送 POST JSON', async () => {
+    await expect(createTodo('写测试')).resolves.toEqual({ id: 1, title: '写测试', done: false });
+  });
+
+  test('404 映射为带 status 的 ApiError', async () => {
+    server.use(http.get(API + '/todos', () => HttpResponse.json({ detail: 'not found' }, { status: 404 })));
+    await expect(listTodos()).rejects.toMatchObject({ status: 404 });
+  });
+
+  test('网络错误也映射为 ApiError', async () => {
+    server.use(http.get(API + '/todos', () => HttpResponse.error()));
+    await expect(listTodos()).rejects.toBeInstanceOf(ApiError);
+  });
+});
+`;
+
+const contractCriteria = [
+  { name: '列表请求带 done/limit 查询参数', label: 'GET /todos 正确拼接 done 与 limit' },
+  { name: '创建任务发送 POST JSON', label: 'POST /todos 发送 JSON 并解析 201 响应' },
+  { name: '404 映射为带 status 的 ApiError', label: '非 2xx 响应转换为 ApiError(status)' },
+  { name: '网络错误也映射为 ApiError', label: 'fetch 网络失败也转换为 ApiError' },
+];
+
+const contractReference = `export type Todo = { id: number; title: string; done: boolean };
+export type TodoPage = { items: Todo[]; total: number };
+export type TodoFilter = { done?: boolean; limit?: number };
+
+const API = 'http://localhost/api';
+
+export class ApiError extends Error {
+  readonly status: number;
+
+  constructor(status: number, message: string) {
+    super(message);
+    this.name = 'ApiError';
+    this.status = status;
+  }
+}
+
+async function request<T>(url: string, init?: RequestInit): Promise<T> {
+  let response: Response;
+  try {
+    response = await fetch(url, init);
+  } catch {
+    throw new ApiError(0, '网络请求失败');
+  }
+  if (!response.ok) throw new ApiError(response.status, 'HTTP ' + response.status);
+  return response.json() as Promise<T>;
+}
+
+export async function listTodos(filter: TodoFilter = {}): Promise<TodoPage> {
+  const params = new URLSearchParams();
+  if (filter.done !== undefined) params.set('done', String(filter.done));
+  if (filter.limit !== undefined) params.set('limit', String(filter.limit));
+  const suffix = params.toString() ? '?' + params.toString() : '';
+  return request<TodoPage>(API + '/todos' + suffix);
+}
+
+export async function createTodo(title: string): Promise<Todo> {
+  return request<Todo>(API + '/todos', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ title }),
+  });
+}
+`;
+
+const contractTests = `import { expect, test } from 'vitest';
+import { listTodos } from './todoClient';
+
+test('列表函数存在', () => {
+  expect(typeof listTodos).toBe('function');
+});
+
+test('另一个客户端契约占位', () => {
+  expect(true).toBe(true);
+});
+`;
+
+
 const referenceGate = `export type QualityReport = {
   coverage: number;
   failed: number;
@@ -221,6 +335,30 @@ function buildComponentReview(files: Record<string, string>): ProjectCodeReview 
   return { score, issues };
 }
 
+function buildContractReview(files: Record<string, string>): ProjectCodeReview {
+  const issues: ProjectCodeReview['issues'] = [];
+  const client = stripComments(files['todoClient.ts'] ?? '');
+  const tests = files['todoClient.test.ts'] ?? '';
+  const readme = files['README.md'] ?? '';
+  const add = (severity: ProjectCodeReview['issues'][number]['severity'], file: string, message: string) => {
+    issues.push({ severity, file, message });
+  };
+
+  if (!/export\s+async\s+function\s+listTodos\s*\(/.test(client)) add('high', 'todoClient.ts', '未导出 listTodos');
+  if (!/export\s+async\s+function\s+createTodo\s*\(/.test(client)) add('high', 'todoClient.ts', '未导出 createTodo');
+  if (!/class\s+ApiError/.test(client)) add('high', 'todoClient.ts', '缺少统一的 ApiError 错误类型');
+  if (!/URLSearchParams/.test(client)) add('medium', 'todoClient.ts', '列表查询参数没有使用 URLSearchParams');
+  if (!/method:\s*['"]POST['"]/.test(client)) add('medium', 'todoClient.ts', '创建任务没有发送 POST 请求');
+  if (!/response\.ok/.test(client)) add('medium', 'todoClient.ts', '没有统一检查非 2xx 响应');
+  const testCount = (tests.match(/\btest\s*\(/g) ?? []).length;
+  if (testCount < 2) add('medium', 'todoClient.test.ts', `自有测试只有 ${testCount} 个，建议至少 2 个契约用例`);
+  if (readme.trim().length < 80) add('low', 'README.md', '项目说明过短，建议补充接口契约与错误语义');
+
+  const penalty = { high: 20, medium: 8, low: 3 } as const;
+  const score = Math.max(0, 100 - issues.reduce((sum, issue) => sum + penalty[issue.severity], 0));
+  return { score, issues };
+}
+
 export const vitestQualityGateProjectServer: VitestProjectDefinition = {
   ...vitestQualityGateProject,
   acceptance,
@@ -244,9 +382,22 @@ export const vitestComponentLibraryProjectServer: VitestProjectDefinition = {
   review: buildComponentReview,
 };
 
+export const vitestApiContractProjectServer: VitestProjectDefinition = {
+  ...vitestApiContractProject,
+  acceptance: contractAcceptance,
+  acceptanceCriteria: contractCriteria,
+  referenceFiles: {
+    'todoClient.ts': contractReference,
+    'todoClient.test.ts': contractTests,
+    'README.md': vitestApiContractProject.files['README.md'],
+  },
+  review: buildContractReview,
+};
+
 export const VITEST_PROJECTS: Record<string, VitestProjectDefinition> = {
   [vitestQualityGateProject.key]: vitestQualityGateProjectServer,
   [vitestComponentLibraryProject.key]: vitestComponentLibraryProjectServer,
+  [vitestApiContractProject.key]: vitestApiContractProjectServer,
 };
 
 const MAX_FILE_BYTES = 200_000;

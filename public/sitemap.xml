@@ -25,6 +25,12 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://vitest-playground.zhangzhengyang.com/testing/project/vitest-api-contract</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
     <loc>https://vitest-playground.zhangzhengyang.com/python</loc>
     <lastmod>2026-12-05</lastmod>
     <changefreq>weekly</changefreq>

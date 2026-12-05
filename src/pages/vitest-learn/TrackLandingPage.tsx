@@ -262,7 +262,7 @@ export default function TrackLandingPage({ trackKey }: { trackKey: TrackKey }) {
           <Card
             style={{ marginTop: 24, borderColor: '#bfdbfe' }}
             title="测试出口项目"
-            extra={<Tag color="blue">2 个项目</Tag>}
+            extra={<Tag color="blue">3 个项目</Tag>}
           >
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: 16 }}>
               <div style={{ padding: 14, border: '1px solid #dbeafe', borderRadius: 12, background: '#f8fbff' }}>
@@ -283,6 +283,16 @@ export default function TrackLandingPage({ trackKey }: { trackKey: TrackKey }) {
                 </p>
                 <Button onClick={() => navigate('/testing/project/vitest-component-library')}>
                   进入组件库项目 <ArrowRightOutlined />
+                </Button>
+              </div>
+              <div style={{ padding: 14, border: '1px solid #dbeafe', borderRadius: 12, background: '#f8fbff' }}>
+                <Tag color="blue">API 契约</Tag>
+                <h3 style={{ margin: '10px 0 6px', fontSize: 17, color: '#111827' }}>用 MSW 固定请求与错误</h3>
+                <p style={{ margin: '0 0 12px', color: '#4b5563', lineHeight: 1.7, fontSize: 14 }}>
+                  查询参数、POST JSON、404/500 与网络错误，服务端隐藏注入 4 个契约用例。
+                </p>
+                <Button onClick={() => navigate('/testing/project/vitest-api-contract')}>
+                  进入 API 契约项目 <ArrowRightOutlined />
                 </Button>
               </div>
             </div>
