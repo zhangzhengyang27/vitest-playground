@@ -261,16 +261,32 @@ export default function TrackLandingPage({ trackKey }: { trackKey: TrackKey }) {
         {track.key === 'vitest' && isLive && (
           <Card
             style={{ marginTop: 24, borderColor: '#bfdbfe' }}
-            title="测试出口项目：CI 质量门禁"
-            extra={<Tag color="blue">72 课后实战</Tag>}
+            title="测试出口项目"
+            extra={<Tag color="blue">2 个项目</Tag>}
           >
-            <p style={{ margin: '0 0 14px', color: '#4b5563', lineHeight: 1.8 }}>
-              在文件树里实现可被 CI 调用的质量门禁，运行服务端隐藏 Vitest 验收测试，通过后生成验收报告与代码审查。
-            </p>
-            <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
-              <Button type="primary" onClick={() => navigate('/testing/project')}>
-                进入测试出口项目 <ArrowRightOutlined />
-              </Button>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: 16 }}>
+              <div style={{ padding: 14, border: '1px solid #dbeafe', borderRadius: 12, background: '#f8fbff' }}>
+                <Tag color="blue">CI 质量门禁</Tag>
+                <h3 style={{ margin: '10px 0 6px', fontSize: 17, color: '#111827' }}>决定什么时候阻断合并</h3>
+                <p style={{ margin: '0 0 12px', color: '#4b5563', lineHeight: 1.7, fontSize: 14 }}>
+                  综合失败用例、覆盖率、flaky 与耗时，服务端隐藏注入 6 个验收用例。
+                </p>
+                <Button type="primary" onClick={() => navigate('/testing/project')}>
+                  进入质量门禁项目 <ArrowRightOutlined />
+                </Button>
+              </div>
+              <div style={{ padding: 14, border: '1px solid #dbeafe', borderRadius: 12, background: '#f8fbff' }}>
+                <Tag color="blue">组件库测试</Tag>
+                <h3 style={{ margin: '10px 0 6px', fontSize: 17, color: '#111827' }}>用用户语义验证 Button</h3>
+                <p style={{ margin: '0 0 12px', color: '#4b5563', lineHeight: 1.7, fontSize: 14 }}>
+                  变体、禁用、点击与默认 type，服务端隐藏注入 4 个 happy-dom 验收用例。
+                </p>
+                <Button onClick={() => navigate('/testing/project/vitest-component-library')}>
+                  进入组件库项目 <ArrowRightOutlined />
+                </Button>
+              </div>
+            </div>
+            <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginTop: 16 }}>
               <Button onClick={() => navigate('/exam?track=vitest')}>参加测试结业考试</Button>
               <Button onClick={() => navigate('/certificate?track=vitest')}>查看证书进度</Button>
             </div>

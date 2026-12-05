@@ -10,6 +10,8 @@ export interface VitestProjectTemplate {
   description: string;
   entry: string;
   acceptancePath: string;
+  /** 面向学习者的验收范围说明；不包含隐藏测试代码。 */
+  acceptanceSummary: string;
   files: Record<string, string>;
   allowedFiles: string[];
 }
@@ -73,6 +75,7 @@ export const vitestQualityGateProject: VitestProjectTemplate = {
   description: '实现一个可被 CI 调用的质量门禁，综合失败用例、覆盖率、flaky 与耗时决定是否允许合并。',
   entry: 'qualityGate.ts',
   acceptancePath: 'qualityGate.acceptance.test.ts',
+  acceptanceSummary: '服务端会隐藏注入 6 个 Vitest 用例：全绿通过、失败用例、覆盖率、flaky、耗时和多原因聚合。',
   files: {
     'qualityGate.ts': gateStarter,
     'qualityGate.test.ts': testStarter,

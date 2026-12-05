@@ -18,6 +18,7 @@ Vitest 可视化学习平台（vitest-playground）是一个面向前端工程�
 - [Python Capstone 项目工作区](https://vitest-playground.zhangzhengyang.com/python/project)：多文件编辑、本地保存、服务端隐藏验收；项目使用独立 PostgreSQL database 与账号，连接串只在服务端注入；登录用户可启动独立 API 预览，空闲自动停止。
 - [Python 结业考试与证书](https://vitest-playground.zhangzhengyang.com/exam?track=python)：从 Python 基础、pytest、FastAPI、PostgreSQL 与工程化题库随机抽 10 题，80 分通过；证书按轨道核验 30 节进度与考试成绩。
 - [测试出口项目](https://vitest-playground.zhangzhengyang.com/testing/project)：CI 质量门禁项目，服务端隐藏注入 6 个 Vitest 验收用例，输出验收报告与代码审查。
+- [组件库测试项目](https://vitest-playground.zhangzhengyang.com/testing/project/vitest-component-library)：Button 组件项目，隐藏注入 4 个 happy-dom 验收用例，验证变体、禁用和点击语义。
 - [Java 全栈实验室](https://vitest-playground.zhangzhengyang.com/java)：路线预览，内容待 Python 与测试出口跑通后启动。
 
 ## Python 30 节课程

@@ -14,6 +14,7 @@ const urls: Array<{ loc: string; priority: string; changefreq: string }> = [
   { loc: '/', priority: '1.0', changefreq: 'weekly' },
   { loc: '/testing', priority: '0.9', changefreq: 'weekly' },
   { loc: '/testing/project', priority: '0.8', changefreq: 'weekly' },
+  { loc: '/testing/project/vitest-component-library', priority: '0.8', changefreq: 'weekly' },
   { loc: '/python', priority: '0.9', changefreq: 'weekly' },
   { loc: '/python/project', priority: '0.8', changefreq: 'weekly' },
   { loc: '/java', priority: '0.8', changefreq: 'weekly' },

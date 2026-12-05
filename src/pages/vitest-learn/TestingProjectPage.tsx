@@ -4,8 +4,8 @@
  * 文件内容保存在 localStorage；运行验收走 /api/project-run，
  * 服务端注入隐藏 Vitest 验收测试并在一次性沙箱中运行。
  */
-import { useCallback, useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { useNavigate, useParams } from 'react-router-dom';
 import { Alert, Breadcrumb, Button, Card, Tag, Typography, message } from 'antd';
 import {
   ArrowLeftOutlined,
@@ -19,24 +19,47 @@ import {
 } from '@ant-design/icons';
 import AppLayout from '../../components/AppLayout';
 import { usePageMeta } from '../../usePageMeta';
-import { vitestQualityGateProject } from '../../content/projects/vitest-quality-gate';
+import { vitestQualityGateProject, type VitestProjectTemplate } from '../../content/projects/vitest-quality-gate';
+import { vitestComponentLibraryProject } from '../../content/projects/vitest-component-library';
 import CodeEditor from './CodeEditor';
 import { runProject } from './runner';
 import type { ProjectAcceptanceReport, TestResult } from './types';
 
 const { Text } = Typography;
-const STORAGE_KEY = 'vitest-quality-gate-project-v1';
-const PASSED_KEY = 'vitest-quality-gate-passed-v1';
-const SUBMITTED_KEY = 'vitest-quality-gate-submitted-v1';
+const PROJECTS: Record<string, VitestProjectTemplate> = {
+  [vitestQualityGateProject.key]: vitestQualityGateProject,
+  [vitestComponentLibraryProject.key]: vitestComponentLibraryProject,
+};
+const DEFAULT_PROJECT = vitestQualityGateProject;
+const LEGACY_STORAGE = {
+  files: 'vitest-quality-gate-project-v1',
+  passed: 'vitest-quality-gate-passed-v1',
+  submitted: 'vitest-quality-gate-submitted-v1',
+};
 
-function loadFiles(): Record<string, string> {
-  const starter = { ...vitestQualityGateProject.files };
+function resolveProject(projectKey?: string): VitestProjectTemplate {
+  return (projectKey && PROJECTS[projectKey]) || DEFAULT_PROJECT;
+}
+
+function storageKeys(project: VitestProjectTemplate) {
+  if (project.key === DEFAULT_PROJECT.key) {
+    return { files: LEGACY_STORAGE.files, passed: LEGACY_STORAGE.passed, submitted: LEGACY_STORAGE.submitted };
+  }
+  return {
+    files: `testing-project:${project.key}:files-v1`,
+    passed: `testing-project:${project.key}:passed-v1`,
+    submitted: `testing-project:${project.key}:submitted-v1`,
+  };
+}
+
+function loadFiles(project: VitestProjectTemplate): Record<string, string> {
+  const starter = { ...project.files };
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
+    const raw = localStorage.getItem(storageKeys(project).files);
     if (!raw) return starter;
     const saved = JSON.parse(raw) as Record<string, unknown>;
     for (const [name, value] of Object.entries(saved)) {
-      if (vitestQualityGateProject.allowedFiles.includes(name) && typeof value === 'string') {
+      if (project.allowedFiles.includes(name) && typeof value === 'string') {
         starter[name] = value;
       }
     }
@@ -73,46 +96,58 @@ function reportMarkdown(report: ProjectAcceptanceReport): string {
 
 export default function TestingProjectPage() {
   const navigate = useNavigate();
-  const [files, setFiles] = useState<Record<string, string>>(loadFiles);
-  const [selectedFile, setSelectedFile] = useState(vitestQualityGateProject.entry);
+  const { projectKey } = useParams();
+  const project = resolveProject(projectKey);
+  const keys = storageKeys(project);
+  const [files, setFiles] = useState<Record<string, string>>(() => loadFiles(project));
+  const [selectedFile, setSelectedFile] = useState(project.entry);
   const [result, setResult] = useState<TestResult>({ status: 'idle', output: '' });
-  const [passed, setPassed] = useState(() => localStorage.getItem(PASSED_KEY) === '1');
-  const [submitted, setSubmitted] = useState(() => localStorage.getItem(SUBMITTED_KEY) === '1');
+  const [passed, setPassed] = useState(() => localStorage.getItem(keys.passed) === '1');
+  const [submitted, setSubmitted] = useState(() => localStorage.getItem(keys.submitted) === '1');
   const abortRef = useRef<AbortController | null>(null);
 
   usePageMeta(
-    `${vitestQualityGateProject.title} | Vitest 测试出口`,
-    vitestQualityGateProject.description,
+    `${project.title} | Vitest 测试出口`,
+    project.description,
   );
+
+  useEffect(() => {
+    abortRef.current?.abort();
+    setFiles(loadFiles(project));
+    setSelectedFile(project.entry);
+    setResult({ status: 'idle', output: '' });
+    setPassed(localStorage.getItem(keys.passed) === '1');
+    setSubmitted(localStorage.getItem(keys.submitted) === '1');
+  }, [project.key]);
 
   const handleFileChange = useCallback((value: string) => {
     setFiles((previous) => ({ ...previous, [selectedFile]: value }));
   }, [selectedFile]);
 
   const handleSave = useCallback(() => {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(files));
+    localStorage.setItem(keys.files, JSON.stringify(files));
     message.success('项目文件已保存到本地');
-  }, [files]);
+  }, [files, keys.files]);
 
   const handleReset = useCallback(() => {
     abortRef.current?.abort();
-    setFiles({ ...vitestQualityGateProject.files });
-    setSelectedFile(vitestQualityGateProject.entry);
+    setFiles({ ...project.files });
+    setSelectedFile(project.entry);
     setResult({ status: 'idle', output: '' });
     setPassed(false);
     setSubmitted(false);
-    localStorage.removeItem(STORAGE_KEY);
-    localStorage.removeItem(PASSED_KEY);
-    localStorage.removeItem(SUBMITTED_KEY);
+    localStorage.removeItem(keys.files);
+    localStorage.removeItem(keys.passed);
+    localStorage.removeItem(keys.submitted);
     message.info('已恢复测试出口 starter');
-  }, []);
+  }, [keys.files, keys.passed, keys.submitted, project]);
 
   const handleRun = useCallback(() => {
     abortRef.current?.abort();
     const controller = new AbortController();
     abortRef.current = controller;
     setResult({ status: 'running', output: '正在启动 Vitest 验收沙箱...\n' });
-    runProject({ projectKey: vitestQualityGateProject.key, files, signal: controller.signal })
+    runProject({ projectKey: project.key, files, signal: controller.signal })
       .then((runResult) => {
         if (controller.signal.aborted) return;
         if (runResult.output.includes('已取消')) {
@@ -131,7 +166,7 @@ export default function TestingProjectPage() {
         });
         if (runResult.success) {
           setPassed(true);
-          localStorage.setItem(PASSED_KEY, '1');
+          localStorage.setItem(keys.passed, '1');
           message.success('测试出口项目验收通过！');
         } else {
           message.error(runResult.failed > 0 ? '还有验收用例未通过' : '验收运行失败');
@@ -141,7 +176,7 @@ export default function TestingProjectPage() {
         if (controller.signal.aborted) return;
         setResult({ status: 'error', output: `运行错误: ${error.message}`, passed: 0, failed: 1 });
       });
-  }, [files]);
+  }, [files, keys.passed, project.key]);
 
   const handleCancel = useCallback(() => {
     abortRef.current?.abort();
@@ -153,10 +188,10 @@ export default function TestingProjectPage() {
       message.warning('先运行验收并全部通过，再提交项目');
       return;
     }
-    localStorage.setItem(SUBMITTED_KEY, '1');
+    localStorage.setItem(keys.submitted, '1');
     setSubmitted(true);
     message.success('项目已提交（本地 MVP 记录）');
-  }, [passed]);
+  }, [keys.submitted, passed]);
 
   const handleDownloadReport = useCallback(() => {
     if (!result.report) return;
@@ -164,10 +199,10 @@ export default function TestingProjectPage() {
     const url = URL.createObjectURL(blob);
     const anchor = document.createElement('a');
     anchor.href = url;
-    anchor.download = `${vitestQualityGateProject.key}-acceptance.md`;
+    anchor.download = `${project.key}-acceptance.md`;
     anchor.click();
     URL.revokeObjectURL(url);
-  }, [result.report]);
+  }, [project.key, result.report]);
 
   const isMarkdown = selectedFile.endsWith('.md');
   const selectedContent = files[selectedFile] ?? '';
@@ -198,9 +233,9 @@ export default function TestingProjectPage() {
               {submitted ? '已提交' : passed ? '验收已通过' : '测试出口项目 · 本地 MVP'}
             </Tag>
             <h1 style={{ margin: '12px 0 8px', fontSize: 'clamp(26px, 4vw, 34px)', color: '#111827' }}>
-              {vitestQualityGateProject.title}
+              {project.title}
             </h1>
-            <p style={{ margin: 0, color: '#4b5563', lineHeight: 1.8 }}>{vitestQualityGateProject.description}</p>
+            <p style={{ margin: 0, color: '#4b5563', lineHeight: 1.8 }}>{project.description}</p>
           </div>
           <div style={{ display: 'flex', gap: 8, alignItems: 'flex-start', flexWrap: 'wrap' }}>
             <Button icon={<ArrowLeftOutlined />} onClick={() => navigate('/testing')}>返回轨道</Button>
@@ -225,7 +260,7 @@ export default function TestingProjectPage() {
         type="info"
         showIcon
         title="验收标准"
-        description="服务端会隐藏注入 6 个 Vitest 用例：全绿通过、失败用例、覆盖率、flaky、耗时和多原因聚合。你自己的 qualityGate.test.ts 也会一起运行，验收测试不能被覆盖。"
+        description={`${project.acceptanceSummary} 你自己的测试文件也会一起运行，验收测试不能被覆盖。`}
       />
 
       <div className="testing-project-grid" style={{ display: 'grid', gridTemplateColumns: 'minmax(180px, 220px) minmax(0, 1fr)', gap: 16, marginTop: 18 }}>
@@ -290,7 +325,7 @@ export default function TestingProjectPage() {
           )}
           <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, marginTop: 12, flexWrap: 'wrap' }}>
             <Text type="secondary">
-              {result.status === 'success' ? '验收通过；可以提交项目。' : result.status === 'error' ? '查看失败用例与行内标记。' : '实现 evaluateQualityGate 后点击运行验收。'}
+              {result.status === 'success' ? '验收通过；可以提交项目。' : result.status === 'error' ? '查看失败用例与行内标记。' : `修改 ${project.entry} 后点击运行验收。`}
             </Text>
             <Text type="secondary">项目文件仅保存在本机 localStorage</Text>
           </div>

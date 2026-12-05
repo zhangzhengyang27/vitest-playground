@@ -4,9 +4,11 @@ import {
   buildVitestProjectReport,
   buildVitestProjectReview,
   runVitestProject,
+  vitestComponentLibraryProjectServer,
   vitestQualityGateProjectServer,
 } from '../server/projects/qualityGateProject';
 import { vitestQualityGateProject } from '../src/content/projects/vitest-quality-gate';
+import { vitestComponentLibraryProject } from '../src/content/projects/vitest-component-library';
 import type { RunResult } from '../src/pages/vitest-learn/types';
 
 describe('Vitest 测试出口项目', () => {
@@ -59,5 +61,20 @@ describe('Vitest 测试出口项目', () => {
     expect(result.report?.status).toBe('passed');
     expect(result.report?.passed).toBe(6);
     expect(result.report?.total).toBe(6);
+  }, 60_000);
+
+  test('组件库项目参考实现真实运行通过 4/4 验收项', async () => {
+    const { project, files } = buildVitestProjectFiles(vitestComponentLibraryProject.key, {});
+    expect(project.entry).toBe('Button.tsx');
+    expect(files['Button.tsx']).toContain('data-variant');
+    const result = await runVitestProject(
+      vitestComponentLibraryProject.key,
+      vitestComponentLibraryProjectServer.referenceFiles,
+    );
+    expect(result.success).toBe(true);
+    expect(result.report?.status).toBe('passed');
+    expect(result.report?.passed).toBe(4);
+    expect(result.report?.total).toBe(4);
+    expect(result.report?.review?.score).toBe(100);
   }, 60_000);
 });

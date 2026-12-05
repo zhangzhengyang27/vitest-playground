@@ -1,17 +1,20 @@
 /**
- * Vitest 测试出口项目：CI 质量门禁（服务端私有部分）。
+ * Vitest 测试出口项目（服务端私有部分）。
  *
  * 公开 starter 在 src/content/projects；本文件保存隐藏验收测试、参考实现
  * 与代码审查规则。客户端只能提交 allowlist 内的文件，验收测试强制覆盖。
  */
 import { runInSandbox } from '../../vitestServerRunner';
 import { vitestQualityGateProject, type VitestProjectTemplate } from '../../src/content/projects/vitest-quality-gate';
+import { vitestComponentLibraryProject } from '../../src/content/projects/vitest-component-library';
 import type { ProjectAcceptanceReport, ProjectCodeReview, RunResult } from '../../src/pages/vitest-learn/types';
 
 export interface VitestProjectDefinition extends VitestProjectTemplate {
   acceptance: string;
   referenceFiles: Record<string, string>;
   acceptanceCriteria: Array<{ name: string; label: string }>;
+  /** 自定义代码审查；缺省使用质量门禁规则。 */
+  review?: (files: Record<string, string>) => ProjectCodeReview;
 }
 
 const acceptance = `import { describe, test, expect } from 'vitest';
@@ -65,6 +68,96 @@ const acceptanceCriteria = [
   { name: '多个原因同时返回', label: '多个指标不达标时聚合全部原因' },
 ];
 
+const componentAcceptance = `// @vitest-environment happy-dom
+
+import { afterEach, describe, expect, test, vi } from 'vitest';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { Button } from './Button';
+
+afterEach(cleanup);
+
+describe('Button 组件验收', () => {
+  test('默认 primary 且有默认 type', () => {
+    render(<Button>保存</Button>);
+    const button = screen.getByRole('button', { name: '保存' });
+    expect(button.getAttribute('data-variant')).toBe('primary');
+    expect(button.getAttribute('type')).toBe('button');
+  });
+
+  test('secondary 变体', () => {
+    render(<Button variant="secondary">取消</Button>);
+    expect(screen.getByRole('button', { name: '取消' }).getAttribute('data-variant')).toBe('secondary');
+  });
+
+  test('disabled 阻止点击', () => {
+    const onClick = vi.fn();
+    render(<Button disabled onClick={onClick}>删除</Button>);
+    const button = screen.getByRole('button', { name: '删除' }) as HTMLButtonElement;
+    expect(button.disabled).toBe(true);
+    fireEvent.click(button);
+    expect(onClick).not.toHaveBeenCalled();
+  });
+
+  test('正常点击触发 onClick', () => {
+    const onClick = vi.fn();
+    render(<Button onClick={onClick}>提交</Button>);
+    fireEvent.click(screen.getByRole('button', { name: '提交' }));
+    expect(onClick).toHaveBeenCalledTimes(1);
+  });
+});
+`;
+
+const componentCriteria = [
+  { name: '默认 primary 且有默认 type', label: '默认 data-variant="primary"，type="button"' },
+  { name: 'secondary 变体', label: 'variant="secondary" 时正确暴露 data-variant' },
+  { name: 'disabled 阻止点击', label: 'disabled 时原生按钮禁用且不触发 onClick' },
+  { name: '正常点击触发 onClick', label: '正常状态点击触发一次 onClick' },
+];
+
+const componentReference = `import type { ReactNode } from 'react';
+
+export type ButtonProps = {
+  children: ReactNode;
+  variant?: 'primary' | 'secondary';
+  disabled?: boolean;
+  onClick?: () => void;
+};
+
+export function Button({ children, variant = 'primary', disabled = false, onClick }: ButtonProps) {
+  return (
+    <button
+      type="button"
+      data-variant={variant}
+      disabled={disabled}
+      onClick={disabled ? undefined : onClick}
+    >
+      {children}
+    </button>
+  );
+}
+`;
+
+const componentTests = `// @vitest-environment happy-dom
+
+import { afterEach, expect, test } from 'vitest';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { Button } from './Button';
+
+afterEach(cleanup);
+
+test('渲染按钮文字', () => {
+  render(<Button>保存</Button>);
+  expect(screen.getByRole('button', { name: '保存' })).toBeTruthy();
+});
+
+test('点击触发 onClick', () => {
+  let count = 0;
+  render(<Button onClick={() => { count += 1; }}>提交</Button>);
+  fireEvent.click(screen.getByRole('button', { name: '提交' }));
+  expect(count).toBe(1);
+});
+`;
+
 const referenceGate = `export type QualityReport = {
   coverage: number;
   failed: number;
@@ -99,6 +192,35 @@ test('失败用例应阻断', () => {
 });
 `;
 
+function stripComments(source: string): string {
+  return source.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
+}
+
+function buildComponentReview(files: Record<string, string>): ProjectCodeReview {
+  const issues: ProjectCodeReview['issues'] = [];
+  const button = stripComments(files['Button.tsx'] ?? '');
+  const tests = files['Button.test.tsx'] ?? '';
+  const readme = files['README.md'] ?? '';
+  const add = (severity: ProjectCodeReview['issues'][number]['severity'], file: string, message: string) => {
+    issues.push({ severity, file, message });
+  };
+
+  if (!/export\s+function\s+Button\s*\(/.test(button)) add('high', 'Button.tsx', '未导出 Button 组件');
+  if (!/data-variant=/.test(button)) add('high', 'Button.tsx', '未通过 data-variant 暴露按钮变体');
+  if (!/disabled=\{disabled\}/.test(button)) add('medium', 'Button.tsx', '未把 disabled 转发到原生 button');
+  if (!/onClick=\{disabled\s*\?\s*undefined\s*:\s*onClick\}/.test(button)) {
+    add('medium', 'Button.tsx', '禁用时没有阻止 onClick');
+  }
+  if (!/type=["']button["']/.test(button)) add('low', 'Button.tsx', '缺少默认 type="button"');
+  const testCount = (tests.match(/\btest\s*\(/g) ?? []).length;
+  if (testCount < 2) add('medium', 'Button.test.tsx', `自有测试只有 ${testCount} 个，建议至少 2 个覆盖核心行为`);
+  if (readme.trim().length < 80) add('low', 'README.md', '项目说明过短，建议补充组件契约与验收方式');
+
+  const penalty = { high: 20, medium: 8, low: 3 } as const;
+  const score = Math.max(0, 100 - issues.reduce((sum, issue) => sum + penalty[issue.severity], 0));
+  return { score, issues };
+}
+
 export const vitestQualityGateProjectServer: VitestProjectDefinition = {
   ...vitestQualityGateProject,
   acceptance,
@@ -110,8 +232,21 @@ export const vitestQualityGateProjectServer: VitestProjectDefinition = {
   },
 };
 
+export const vitestComponentLibraryProjectServer: VitestProjectDefinition = {
+  ...vitestComponentLibraryProject,
+  acceptance: componentAcceptance,
+  acceptanceCriteria: componentCriteria,
+  referenceFiles: {
+    'Button.tsx': componentReference,
+    'Button.test.tsx': componentTests,
+    'README.md': vitestComponentLibraryProject.files['README.md'],
+  },
+  review: buildComponentReview,
+};
+
 export const VITEST_PROJECTS: Record<string, VitestProjectDefinition> = {
   [vitestQualityGateProject.key]: vitestQualityGateProjectServer,
+  [vitestComponentLibraryProject.key]: vitestComponentLibraryProjectServer,
 };
 
 const MAX_FILE_BYTES = 200_000;
@@ -203,7 +338,7 @@ export function buildVitestProjectReport(
     database: false,
     environment: ['Node 22', 'Vitest 4.1'],
     criteria,
-    review: files ? buildVitestProjectReview(files) : undefined,
+    review: files ? (project.review ?? buildVitestProjectReview)(files) : undefined,
   };
 }
 

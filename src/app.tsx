@@ -28,6 +28,10 @@ const router = createBrowserRouter([
     element: <TestingProjectPage />,
   },
   {
+    path: '/testing/project/:projectKey',
+    element: <TestingProjectPage />,
+  },
+  {
     path: '/python',
     element: <TrackLandingPage trackKey="python" />,
   },
