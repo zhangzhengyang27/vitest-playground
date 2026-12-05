@@ -29,9 +29,18 @@ const esbuildPkg = fs
 if (!esbuildPkg) throw new Error('未找到 esbuild 包');
 const ESBUILD_BIN = path.join(pnpmDir, esbuildPkg, 'node_modules', 'esbuild', 'bin', 'esbuild');
 
-/** Windows 下 bin/esbuild 是 Node JS shim（无执行位），必须用 node 启动；Linux/macOS 也可统一走 node */
+/** Windows 下 bin/esbuild 是 Node JS shim（无执行位），必须用 node 启动；
+ *  Linux/macOS 下 pnpm 安装的是原生二进制，直接执行，不能再交给 node 解析。 */
+function esbuildCommand(args: string[]) {
+  if (process.platform === 'win32') {
+    return { command: process.execPath, args: [ESBUILD_BIN, ...args] };
+  }
+  return { command: ESBUILD_BIN, args };
+}
+
 function runEsbuild(args: string[], input?: string) {
-  return spawnSync(process.execPath, [ESBUILD_BIN, ...args], {
+  const { command, args: commandArgs } = esbuildCommand(args);
+  return spawnSync(command, commandArgs, {
     input,
     encoding: 'utf-8',
   });
