@@ -2,8 +2,8 @@
  * Python Capstone 项目工作区（本地 MVP）。
  *
  * 文件内容保存在 localStorage；运行验收走 /api/project-run，
- * 服务端注入隐藏验收测试并在一次性 Docker 容器中执行。
- * PostgreSQL 项目库与云同步在后续 Phase 4 接入。
+ * 服务端注入隐藏验收测试并在一次性 Docker 容器中执行；项目数据库由
+ * 服务端创建，DATABASE_URL 只注入容器。
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -190,7 +190,7 @@ export default function PythonProjectPage() {
         type="info"
         showIcon
         title="验收标准"
-        description="服务端会隐藏注入 8 个 pytest 用例：健康检查、创建、列表过滤、分页、详情、更新、404、删除。当前使用内存仓库，PostgreSQL 项目库与预览代理在 Phase 4 接入。"
+        description="服务端会隐藏注入 8 个 pytest 用例：健康检查、创建、列表过滤、分页、详情、更新、404、删除。每个项目使用独立 PostgreSQL database 与账号，连接串只在服务端注入，不进入浏览器。"
       />
 
       <div className="python-project-grid" style={{ display: 'grid', gridTemplateColumns: 'minmax(180px, 220px) minmax(0, 1fr)', gap: 16, marginTop: 18 }}>
@@ -257,7 +257,7 @@ export default function PythonProjectPage() {
             <Text type="secondary">
               {result.status === 'success' ? '验收通过；可以提交项目。' : result.status === 'error' ? '查看失败用例与行内标记。' : '修改 app.py 后点击运行验收。'}
             </Text>
-            <Text type="secondary">项目文件仅保存在本机 localStorage</Text>
+            <Text type="secondary">项目文件仅保存在本机 localStorage；数据库由服务端隔离</Text>
           </div>
         </div>
       </div>

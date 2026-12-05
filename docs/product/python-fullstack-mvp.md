@@ -1,6 +1,6 @@
 # Python 全栈实验室：30 节 MVP 产品规格
 
-> 状态：30 节 MVP 已落地（Python 3.13 + pytest 容器，4 章 30 课全部 starter 失败 / solution 通过）；Capstone 项目工作区本地 MVP 已开放（内存仓库、多文件编辑、隐藏验收、本地提交），真实 PostgreSQL 与预览代理仍在后续阶段。
+> 状态：30 节 MVP 已落地（Python 3.13 + pytest 容器，4 章 30 课全部 starter 失败 / solution 通过）；Capstone 项目工作区已开放（多文件编辑、隐藏验收、本地提交），并接入独立 PostgreSQL 项目库（每项目独立 database/role，连接串只注入容器）；项目预览与证书/考试仍在后续阶段。
 >
 > 目标不是交付完整就业课程，而是用最小闭环验证：零基础用户能否在平台内完成 Python 基础 → pytest → FastAPI → PostgreSQL → 一个可验收项目。
 

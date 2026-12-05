@@ -247,7 +247,33 @@ interface ContainerResult {
   error?: string;
 }
 
-function spawnContainer(runDir: string, args: string[], timeoutMs: number, signal?: AbortSignal): Promise<ContainerResult> {
+interface ContainerRuntimeOptions {
+  /** 项目数据库运行时只加入内部专用网络；普通课时保持 none。 */
+  network?: string;
+  /** 只由服务端注入容器，例如项目专属 DATABASE_URL。 */
+  env?: Record<string, string>;
+}
+
+function envArgs(env: Record<string, string> | undefined): string[] {
+  if (!env) return [];
+  const args: string[] = [];
+  for (const [key, value] of Object.entries(env)) {
+    if (!/^[A-Z][A-Z0-9_]*$/.test(key)) throw new Error(`非法容器环境变量名: ${key}`);
+    if (typeof value !== 'string' || value.includes('\n') || value.length > 2000) {
+      throw new Error(`非法容器环境变量值: ${key}`);
+    }
+    args.push('-e', `${key}=${value}`);
+  }
+  return args;
+}
+
+function spawnContainer(
+  runDir: string,
+  args: string[],
+  timeoutMs: number,
+  signal?: AbortSignal,
+  runtime: ContainerRuntimeOptions = {},
+): Promise<ContainerResult> {
   return new Promise((resolve) => {
     const name = `pytest-run-${process.pid}-${Date.now().toString(36)}`;
     const dockerArgs = [
@@ -256,7 +282,8 @@ function spawnContainer(runDir: string, args: string[], timeoutMs: number, signa
       '--name',
       name,
       '--network',
-      'none',
+      runtime.network || 'none',
+      ...envArgs(runtime.env),
       '--memory',
       '512m',
       '--cpus',
@@ -374,6 +401,9 @@ export interface PythonRunOptions {
   coverage?: boolean;
   testName?: string;
   signal?: AbortSignal;
+  /** 项目数据库运行时使用；普通课时不传。 */
+  network?: string;
+  env?: Record<string, string>;
 }
 
 /** 通用 pytest 文件执行：项目工作区与课时运行共用同一套 Docker 沙箱。 */
@@ -392,6 +422,7 @@ export async function runPythonFiles(
       commandArgs(entry, options.coverage === true, options.testName),
       effectiveTimeout,
       options.signal,
+      { network: options.network, env: options.env },
     );
     if (res.error) {
       return failResult(

@@ -2,8 +2,8 @@
  * Python Capstone 项目模板（公开部分）。
  *
  * 只包含 starter 文件与项目说明；验收测试和参考实现放在 server/projects，
- * 不会进入客户端 bundle。当前 MVP 使用内存仓库，真实 PostgreSQL 接入后
- * 会替换 app.py 中的仓库实现。
+ * 不会进入客户端 bundle。starter 使用 SQLAlchemy + PostgreSQL，数据库连接
+ * 由平台在运行时注入。
  */
 export interface PythonProjectTemplate {
   key: string;
@@ -15,9 +15,40 @@ export interface PythonProjectTemplate {
   allowedFiles: string[];
 }
 
-const appStarter = `from fastapi import FastAPI, HTTPException, Query
-from pydantic import BaseModel, Field
+const appStarter = `import os
 
+from fastapi import FastAPI, HTTPException, Query
+from pydantic import BaseModel, Field
+from sqlalchemy import Boolean, Integer, String, create_engine, func, select
+from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column, sessionmaker
+
+DATABASE_URL = os.environ.get("DATABASE_URL")
+if not DATABASE_URL:
+    raise RuntimeError("DATABASE_URL 未注入；请通过平台运行项目")
+
+engine = create_engine(DATABASE_URL, pool_pre_ping=True)
+SessionLocal = sessionmaker(bind=engine, expire_on_commit=False)
+
+
+class Base(DeclarativeBase):
+    pass
+
+
+class Task(Base):
+    __tablename__ = "tasks"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    title: Mapped[str] = mapped_column(String(100))
+    done: Mapped[bool] = mapped_column(Boolean, default=False)
+
+
+def reset_store() -> None:
+    """验收测试用：重建任务表。"""
+    Base.metadata.drop_all(engine)
+    Base.metadata.create_all(engine)
+
+
+Base.metadata.create_all(engine)
 app = FastAPI()
 
 
@@ -28,16 +59,6 @@ class TaskCreate(BaseModel):
 class TaskUpdate(BaseModel):
     title: str | None = Field(default=None, min_length=1, max_length=100)
     done: bool | None = None
-
-
-TASKS: dict[int, dict] = {}
-NEXT_ID = 1
-
-
-def reset_store() -> None:
-    global NEXT_ID
-    TASKS.clear()
-    NEXT_ID = 1
 
 
 # TODO: GET /health
@@ -58,7 +79,7 @@ def test_health():
 
 const readme = `# 任务管理 API（Capstone）
 
-目标：完成一个可验收的任务管理 REST API，并通过服务端验收测试。
+目标：完成一个连接 PostgreSQL 的任务管理 REST API，并通过服务端验收测试。
 
 ## 接口
 
@@ -80,8 +101,9 @@ const readme = `# 任务管理 API（Capstone）
 
 ## 运行
 
-当前工作区使用内存仓库，方便快速验收；生产版本应把 TASKS 替换为
-SQLAlchemy/PostgreSQL 仓库，并使用独立测试 database。
+平台会在运行前为该 Capstone 创建独立的 PostgreSQL database 与账号，
+只通过容器环境变量注入 \`DATABASE_URL\`，不要把连接串写进代码。
+\`reset_store()\` 会重建任务表，验收测试每个用例前自动调用。
 `;
 
 export const pythonTaskApiProject: PythonProjectTemplate = {

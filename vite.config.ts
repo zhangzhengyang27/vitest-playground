@@ -119,7 +119,24 @@ function vitestRunnerMiddleware() {
 export default defineConfig(({ mode }) => {
   // 把 AI 相关环境变量注入服务端进程（不会通过 import.meta.env 暴露给前端）
   const env = loadEnv(mode, process.cwd(), '');
-  for (const key of ['AI_API_KEY', 'AI_API_URL', 'AI_MODEL', 'OPENAI_API_KEY', 'AUTH_SECRET', 'COOKIE_SECURE', 'COMMUNITY_ADMIN_EMAILS']) {
+  for (const key of [
+    'AI_API_KEY',
+    'AI_API_URL',
+    'AI_MODEL',
+    'OPENAI_API_KEY',
+    'AUTH_SECRET',
+    'COOKIE_SECURE',
+    'COMMUNITY_ADMIN_EMAILS',
+    'PROJECT_DB_ADMIN_URL',
+    'PROJECT_DB_CONTAINER',
+    'PROJECT_DB_ADMIN_USER',
+    'PROJECT_DB_ADMIN_DATABASE',
+    'PROJECT_DB_ADMIN_PASSWORD',
+    'PROJECT_DB_RUNNER_HOST',
+    'PROJECT_DB_RUNNER_PORT',
+    'PROJECT_DB_NETWORK',
+    'PROJECT_DB_SECRET',
+  ]) {
     if (env[key] && !process.env[key]) process.env[key] = env[key];
   }
 

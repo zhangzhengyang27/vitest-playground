@@ -232,7 +232,7 @@ export default function TrackLandingPage({ trackKey }: { trackKey: TrackKey }) {
             extra={<Tag color="success">30 节后实战</Tag>}
           >
             <p style={{ margin: '0 0 14px', color: '#4b5563', lineHeight: 1.8 }}>
-              在文件树里编辑任务管理 API，运行服务端隐藏验收测试，通过后提交项目。当前为本地 MVP，真实 PostgreSQL 与预览代理在 Phase 4 接入。
+              在文件树里编辑任务管理 API，运行服务端隐藏验收测试，通过后提交项目。Capstone 使用独立 PostgreSQL 项目库；预览代理仍在后续阶段。
             </p>
             <Button type="primary" onClick={() => navigate('/python/project')} style={{ background: track.accent, borderColor: track.accent }}>
               进入 Capstone 项目 <ArrowRightOutlined />

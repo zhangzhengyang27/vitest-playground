@@ -28,10 +28,10 @@ docker build -f docker/Dockerfile.python-runner -t vitest-playground-python-runn
 
 - 入口：`/python`，已开放 4 章 30 节 MVP；课时页 `/python/:chapterKey/:lessonKey`。
 - 通用运行接口：`POST /api/run`，body `{ trackKey, chapterKey, lessonKey, code, testName? }`。
-- 运行时：`server/runner/pytestRunner.ts`，在一次性 Docker 容器中运行 Python 3.13 + pytest；镜像同时包含 FastAPI、Pydantic、HTTPX、SQLAlchemy，非 root、无网络、限内存/CPU/进程数。
+- 运行时：`server/runner/pytestRunner.ts`，在一次性 Docker 容器中运行 Python 3.13 + pytest；镜像同时包含 FastAPI、Pydantic、HTTPX、SQLAlchemy、psycopg，非 root、限内存/CPU/进程数。普通课时无网络；Capstone 只加入项目数据库内部网络。
 - 装配：`src/content/tracks/python.ts` 中 `grader` 为可见测试、`hiddenGrader` 为隐藏测试；答案与隐藏测试不下发客户端；`coverage: true` 的课时会解析 pytest-cov JSON。
 - 验证：30 节课的 starter 必须失败、solution 必须通过（含隐藏测试）。
-- Capstone 工作区：`/python/project`，支持 `app.py` / `test_app.py` / `README.md` 文件树、本地保存/重置、服务端隐藏验收与本地提交记录；接口 `POST /api/project-run`，当前使用内存仓库，PostgreSQL 与预览代理后续接入。
+- Capstone 工作区：`/python/project`，支持 `app.py` / `test_app.py` / `README.md` 文件树、本地保存/重置、服务端隐藏验收与本地提交记录；接口 `POST /api/project-run`，项目使用独立 PostgreSQL database/role（`docker/docker-compose.project-db.yml`），`DATABASE_URL` 只在服务端注入容器，预览代理后续接入。
 
 ## 2. 14 项清单状态
 
@@ -100,7 +100,7 @@ pnpm dev
 # 或 pnpm preview
 ```
 
-容器约束：`--network none`、`--memory 512m`、`--cpus 1`、`--pids-limit 128`、`--cap-drop ALL`、`no-new-privileges`；每次运行挂载独立临时目录到 `/app/run`。
+容器约束：普通课时 `--network none`，Capstone 使用 `vitest-playground-project-net` 专用网络；`--memory 512m`、`--cpus 1`、`--pids-limit 128`、`--cap-drop ALL`、`no-new-privileges`；每次运行挂载独立临时目录到 `/app/run`。
 
 已验证：
 

@@ -7,10 +7,13 @@
 import { pythonTaskApiProject, type PythonProjectTemplate } from '../../src/content/projects/python-task-api';
 import { runPythonFiles, sanitizePythonPath } from '../runner/pytestRunner';
 import type { RunResult } from '../../src/pages/vitest-learn/types';
+import { ensureProjectDatabase, projectDatabaseError, PROJECT_DB_NETWORK } from './database';
 
 export interface PythonProjectDefinition extends PythonProjectTemplate {
   acceptance: string;
   referenceFiles: Record<string, string>;
+  /** 有数据库的项目：运行前创建项目专属 database/role，并向容器注入 DATABASE_URL。 */
+  database?: boolean;
 }
 
 const acceptance = `from fastapi.testclient import TestClient
@@ -75,9 +78,39 @@ def test_delete_task():
     assert client.get(f"/tasks/{task['id']}").status_code == 404
 `;
 
-const referenceApp = `from fastapi import FastAPI, HTTPException, Query
-from pydantic import BaseModel, Field
+const referenceApp = `import os
 
+from fastapi import FastAPI, HTTPException, Query
+from pydantic import BaseModel, Field
+from sqlalchemy import Boolean, Integer, String, create_engine, func, select
+from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column, sessionmaker
+
+DATABASE_URL = os.environ.get("DATABASE_URL")
+if not DATABASE_URL:
+    raise RuntimeError("DATABASE_URL 未注入；请通过平台运行项目")
+
+engine = create_engine(DATABASE_URL, pool_pre_ping=True)
+SessionLocal = sessionmaker(bind=engine, expire_on_commit=False)
+
+
+class Base(DeclarativeBase):
+    pass
+
+
+class Task(Base):
+    __tablename__ = "tasks"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    title: Mapped[str] = mapped_column(String(100))
+    done: Mapped[bool] = mapped_column(Boolean, default=False)
+
+
+def reset_store() -> None:
+    Base.metadata.drop_all(engine)
+    Base.metadata.create_all(engine)
+
+
+Base.metadata.create_all(engine)
 app = FastAPI()
 
 
@@ -90,14 +123,8 @@ class TaskUpdate(BaseModel):
     done: bool | None = None
 
 
-TASKS: dict[int, dict] = {}
-NEXT_ID = 1
-
-
-def reset_store() -> None:
-    global NEXT_ID
-    TASKS.clear()
-    NEXT_ID = 1
+def task_dict(task: Task) -> dict:
+    return {"id": task.id, "title": task.title, "done": task.done}
 
 
 @app.get("/health")
@@ -107,11 +134,11 @@ def health() -> dict[str, str]:
 
 @app.post("/tasks", status_code=201)
 def create_task(payload: TaskCreate) -> dict:
-    global NEXT_ID
-    task = {"id": NEXT_ID, "title": payload.title, "done": False}
-    TASKS[NEXT_ID] = task
-    NEXT_ID += 1
-    return task
+    with SessionLocal.begin() as session:
+        task = Task(title=payload.title, done=False)
+        session.add(task)
+        session.flush()
+        return task_dict(task)
 
 
 @app.get("/tasks")
@@ -120,35 +147,47 @@ def list_tasks(
     limit: int = Query(10, ge=1, le=50),
     offset: int = Query(0, ge=0),
 ) -> dict:
-    items = list(TASKS.values())
-    if done is not None:
-        items = [task for task in items if task["done"] is done]
-    total = len(items)
-    return {"items": items[offset:offset + limit], "total": total}
+    with SessionLocal() as session:
+        statement = select(Task)
+        count_statement = select(func.count()).select_from(Task)
+        if done is not None:
+            statement = statement.where(Task.done.is_(done))
+            count_statement = count_statement.where(Task.done.is_(done))
+        total = session.scalar(count_statement) or 0
+        items = session.scalars(statement.order_by(Task.id).offset(offset).limit(limit)).all()
+        return {"items": [task_dict(task) for task in items], "total": total}
 
 
 @app.get("/tasks/{task_id}")
 def get_task(task_id: int) -> dict:
-    task = TASKS.get(task_id)
-    if task is None:
-        raise HTTPException(status_code=404, detail="task not found")
-    return task
+    with SessionLocal() as session:
+        task = session.get(Task, task_id)
+        if task is None:
+            raise HTTPException(status_code=404, detail="task not found")
+        return task_dict(task)
 
 
 @app.patch("/tasks/{task_id}")
 def update_task(task_id: int, payload: TaskUpdate) -> dict:
-    task = TASKS.get(task_id)
-    if task is None:
-        raise HTTPException(status_code=404, detail="task not found")
-    task.update(payload.model_dump(exclude_unset=True))
-    return task
+    with SessionLocal.begin() as session:
+        task = session.get(Task, task_id)
+        if task is None:
+            raise HTTPException(status_code=404, detail="task not found")
+        changes = payload.model_dump(exclude_unset=True)
+        if "title" in changes:
+            task.title = changes["title"]
+        if "done" in changes:
+            task.done = changes["done"]
+        return task_dict(task)
 
 
 @app.delete("/tasks/{task_id}", status_code=204)
 def delete_task(task_id: int) -> None:
-    if task_id not in TASKS:
-        raise HTTPException(status_code=404, detail="task not found")
-    del TASKS[task_id]
+    with SessionLocal.begin() as session:
+        task = session.get(Task, task_id)
+        if task is None:
+            raise HTTPException(status_code=404, detail="task not found")
+        session.delete(task)
 `;
 
 const referenceTests = `from fastapi.testclient import TestClient
@@ -173,6 +212,7 @@ def test_create_and_read():
 export const pythonTaskApiProjectServer: PythonProjectDefinition = {
   ...pythonTaskApiProject,
   acceptance,
+  database: true,
   referenceFiles: {
     'app.py': referenceApp,
     'test_app.py': referenceTests,
@@ -213,5 +253,27 @@ export async function runProject(
   signal?: AbortSignal,
 ): Promise<RunResult> {
   const { project, files } = buildProjectFiles(projectKey, incoming);
-  return runPythonFiles(files, { entry: project.entry, signal });
+  if (!project.database) {
+    return runPythonFiles(files, { entry: project.entry, signal });
+  }
+
+  let database;
+  try {
+    database = await ensureProjectDatabase(project.key);
+  } catch (error) {
+    return {
+      success: false,
+      output: projectDatabaseError(error),
+      passed: 0,
+      failed: 1,
+      tests: [],
+    };
+  }
+
+  return runPythonFiles(files, {
+    entry: project.entry,
+    signal,
+    network: PROJECT_DB_NETWORK,
+    env: { DATABASE_URL: database.runnerUrl },
+  });
 }

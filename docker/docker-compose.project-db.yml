@@ -1,0 +1,35 @@
+# Capstone 项目 PostgreSQL 内测实例。
+#
+# 只加入内部 Docker 网络，不发布端口；平台服务端通过 docker exec 建库/建角色，
+# 一次性 Python 容器只加入同一内部网络，通过项目专属账号访问自己的 database。
+#
+#   docker compose -f docker/docker-compose.project-db.yml up -d
+#   docker compose -f docker/docker-compose.project-db.yml ps
+services:
+  project-db:
+    image: postgres:16-alpine
+    container_name: vitest-playground-project-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: vp_admin
+      POSTGRES_PASSWORD: ${PROJECT_DB_ADMIN_PASSWORD:-vp_admin_local_password}
+      POSTGRES_DB: postgres
+    volumes:
+      - project-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U vp_admin -d postgres"]
+      interval: 3s
+      timeout: 5s
+      retries: 20
+    networks:
+      project-net:
+        aliases:
+          - vitest-playground-project-db
+
+networks:
+  project-net:
+    name: vitest-playground-project-net
+    internal: true
+
+volumes:
+  project-db-data:

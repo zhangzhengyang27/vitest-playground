@@ -25,9 +25,9 @@
 
 - `server/runner/index.ts` 按 `track.runtime` 选择适配器；旧 `/api/run-vitest` 保持兼容。
 - `server/runner/vitestAdapter.ts` 包装现有 `vitestServerRunner`；`server/runner/pytestRunner.ts` 负责 Python 文件装配、pytest 容器执行与 JSON 报告解析。
-- Python 运行在 `docker/Dockerfile.python-runner` 构建的镜像里：Python 3.13 + pytest + pytest-json-report + FastAPI + Pydantic + HTTPX + SQLAlchemy，非 root、无网络、限内存/CPU/进程数，每请求独立 `.vitest-runs/pytest-*` 目录。
+- Python 运行在 `docker/Dockerfile.python-runner` 构建的镜像里：Python 3.13 + pytest + pytest-json-report + FastAPI + Pydantic + HTTPX + SQLAlchemy + psycopg，非 root、限内存/CPU/进程数，每请求独立 `.vitest-runs/pytest-*` 目录。普通课时无网络；Capstone 仅加入项目数据库专用网络。
 - Python 30 节 MVP 在 `src/content/tracks/python.ts`；`grader` 是可见 pytest 文件，`hiddenGrader` 是隐藏测试，`entry` 默认 `lesson.py`。`coverage: true` 会从 pytest-cov JSON 读取覆盖率。
-- Capstone 项目工作区在 `/python/project`：starter 在 `src/content/projects/python-task-api.ts`，服务端验收与参考实现只在 `server/projects/taskApiProject.ts`；运行入口为 `POST /api/project-run`，文件走 allowlist 校验，验收测试强制服务端覆盖。
+- Capstone 项目工作区在 `/python/project`：starter 在 `src/content/projects/python-task-api.ts`，服务端验收与参考实现只在 `server/projects/taskApiProject.ts`；运行入口为 `POST /api/project-run`，文件走 allowlist 校验，验收测试强制服务端覆盖。项目数据库由 `server/projects/database.ts` 管理，使用 `docker/docker-compose.project-db.yml` 的独立 PostgreSQL 实例，每项目独立 database/role，`DATABASE_URL` 只注入容器。
 
 ### 运行契约
 
@@ -79,9 +79,10 @@ Python 全量课程校验（会真实启动 60 个容器，默认不在 `pnpm te
 $env:PYTHON_CURRICULUM_CHECK='1'; pnpm vitest run tests/python-curriculum.test.ts
 ```
 
-Capstone 项目真实验收（starter 失败、参考实现通过）：
+Capstone 项目真实验收（starter 失败、参考实现通过；需先启动项目 PostgreSQL）：
 
 ```powershell
+docker compose -f docker/docker-compose.project-db.yml up -d
 $env:PYTHON_PROJECT_CHECK='1'; pnpm vitest run tests/python-project.test.ts
 ```
 

@@ -15,6 +15,7 @@ RUN pip install --no-cache-dir \
     pydantic==2.10.4 \
     httpx==0.28.1 \
     sqlalchemy==2.0.36 \
+    "psycopg[binary]==3.2.3" \
     && useradd --create-home --uid 1000 runner \
     && mkdir -p /app/run \
     && chown -R runner:runner /app
