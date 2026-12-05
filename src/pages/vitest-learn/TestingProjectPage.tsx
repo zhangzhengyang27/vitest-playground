@@ -1,0 +1,363 @@
+/**
+ * Vitest 测试出口项目工作区。
+ *
+ * 文件内容保存在 localStorage；运行验收走 /api/project-run，
+ * 服务端注入隐藏 Vitest 验收测试并在一次性沙箱中运行。
+ */
+import { useCallback, useRef, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { Alert, Breadcrumb, Button, Card, Tag, Typography, message } from 'antd';
+import {
+  ArrowLeftOutlined,
+  CheckCircleOutlined,
+  CloudUploadOutlined,
+  DownloadOutlined,
+  FolderOutlined,
+  PlayCircleOutlined,
+  ReloadOutlined,
+  SaveOutlined,
+} from '@ant-design/icons';
+import AppLayout from '../../components/AppLayout';
+import { usePageMeta } from '../../usePageMeta';
+import { vitestQualityGateProject } from '../../content/projects/vitest-quality-gate';
+import CodeEditor from './CodeEditor';
+import { runProject } from './runner';
+import type { ProjectAcceptanceReport, TestResult } from './types';
+
+const { Text } = Typography;
+const STORAGE_KEY = 'vitest-quality-gate-project-v1';
+const PASSED_KEY = 'vitest-quality-gate-passed-v1';
+const SUBMITTED_KEY = 'vitest-quality-gate-submitted-v1';
+
+function loadFiles(): Record<string, string> {
+  const starter = { ...vitestQualityGateProject.files };
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return starter;
+    const saved = JSON.parse(raw) as Record<string, unknown>;
+    for (const [name, value] of Object.entries(saved)) {
+      if (vitestQualityGateProject.allowedFiles.includes(name) && typeof value === 'string') {
+        starter[name] = value;
+      }
+    }
+  } catch {
+    // 本地存档损坏时回退 starter，不阻塞页面。
+  }
+  return starter;
+}
+
+function reportMarkdown(report: ProjectAcceptanceReport): string {
+  const lines = [
+    `# ${report.title} · 验收报告`,
+    '',
+    `- 结果：${report.status === 'passed' ? '通过' : '未通过'}`,
+    `- 验收项：${report.passed}/${report.total} 通过`,
+    `- 生成时间：${new Date(report.generatedAt).toLocaleString('zh-CN')}`,
+    `- 运行环境：${report.environment.join(' · ')}`,
+    '',
+    '## 验收项',
+    '',
+    ...report.criteria.map((item) => `- ${item.status === 'passed' ? '✓' : '✗'} ${item.label}`),
+    ...(report.review
+      ? [
+          '',
+          '## 代码审查',
+          '',
+          `- 得分：${report.review.score}/100`,
+          ...report.review.issues.map((issue) => `- [${issue.severity}] ${issue.file}：${issue.message}`),
+        ]
+      : []),
+  ];
+  return lines.join('\n');
+}
+
+export default function TestingProjectPage() {
+  const navigate = useNavigate();
+  const [files, setFiles] = useState<Record<string, string>>(loadFiles);
+  const [selectedFile, setSelectedFile] = useState(vitestQualityGateProject.entry);
+  const [result, setResult] = useState<TestResult>({ status: 'idle', output: '' });
+  const [passed, setPassed] = useState(() => localStorage.getItem(PASSED_KEY) === '1');
+  const [submitted, setSubmitted] = useState(() => localStorage.getItem(SUBMITTED_KEY) === '1');
+  const abortRef = useRef<AbortController | null>(null);
+
+  usePageMeta(
+    `${vitestQualityGateProject.title} | Vitest 测试出口`,
+    vitestQualityGateProject.description,
+  );
+
+  const handleFileChange = useCallback((value: string) => {
+    setFiles((previous) => ({ ...previous, [selectedFile]: value }));
+  }, [selectedFile]);
+
+  const handleSave = useCallback(() => {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(files));
+    message.success('项目文件已保存到本地');
+  }, [files]);
+
+  const handleReset = useCallback(() => {
+    abortRef.current?.abort();
+    setFiles({ ...vitestQualityGateProject.files });
+    setSelectedFile(vitestQualityGateProject.entry);
+    setResult({ status: 'idle', output: '' });
+    setPassed(false);
+    setSubmitted(false);
+    localStorage.removeItem(STORAGE_KEY);
+    localStorage.removeItem(PASSED_KEY);
+    localStorage.removeItem(SUBMITTED_KEY);
+    message.info('已恢复测试出口 starter');
+  }, []);
+
+  const handleRun = useCallback(() => {
+    abortRef.current?.abort();
+    const controller = new AbortController();
+    abortRef.current = controller;
+    setResult({ status: 'running', output: '正在启动 Vitest 验收沙箱...\n' });
+    runProject({ projectKey: vitestQualityGateProject.key, files, signal: controller.signal })
+      .then((runResult) => {
+        if (controller.signal.aborted) return;
+        if (runResult.output.includes('已取消')) {
+          setResult({ status: 'idle', output: runResult.output });
+          return;
+        }
+        setResult({
+          status: runResult.success ? 'success' : 'error',
+          output: runResult.output,
+          passed: runResult.passed,
+          failed: runResult.failed,
+          tests: runResult.tests,
+          markers: runResult.markers,
+          coverage: runResult.coverage,
+          report: runResult.report,
+        });
+        if (runResult.success) {
+          setPassed(true);
+          localStorage.setItem(PASSED_KEY, '1');
+          message.success('测试出口项目验收通过！');
+        } else {
+          message.error(runResult.failed > 0 ? '还有验收用例未通过' : '验收运行失败');
+        }
+      })
+      .catch((error: Error) => {
+        if (controller.signal.aborted) return;
+        setResult({ status: 'error', output: `运行错误: ${error.message}`, passed: 0, failed: 1 });
+      });
+  }, [files]);
+
+  const handleCancel = useCallback(() => {
+    abortRef.current?.abort();
+    setResult({ status: 'idle', output: '已取消本次运行' });
+  }, []);
+
+  const handleSubmit = useCallback(() => {
+    if (!passed) {
+      message.warning('先运行验收并全部通过，再提交项目');
+      return;
+    }
+    localStorage.setItem(SUBMITTED_KEY, '1');
+    setSubmitted(true);
+    message.success('项目已提交（本地 MVP 记录）');
+  }, [passed]);
+
+  const handleDownloadReport = useCallback(() => {
+    if (!result.report) return;
+    const blob = new Blob([reportMarkdown(result.report)], { type: 'text/markdown;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement('a');
+    anchor.href = url;
+    anchor.download = `${vitestQualityGateProject.key}-acceptance.md`;
+    anchor.click();
+    URL.revokeObjectURL(url);
+  }, [result.report]);
+
+  const isMarkdown = selectedFile.endsWith('.md');
+  const selectedContent = files[selectedFile] ?? '';
+  const errorMarkers = result.markers?.filter((marker) => !marker.file || marker.file === selectedFile);
+
+  return (
+    <AppLayout>
+      <Breadcrumb
+        style={{ marginBottom: 16 }}
+        items={[
+          { title: <a onClick={() => navigate('/')}>课程中心</a> },
+          { title: <a onClick={() => navigate('/testing')}>Vitest 测试出口</a> },
+          { title: '测试出口项目' },
+        ]}
+      />
+
+      <section
+        style={{
+          padding: '28px 24px',
+          borderRadius: 16,
+          border: '1px solid #bfdbfe',
+          background: 'linear-gradient(135deg, #eff6ff, #ffffff 60%)',
+        }}
+      >
+        <div style={{ display: 'flex', justifyContent: 'space-between', gap: 16, flexWrap: 'wrap' }}>
+          <div style={{ maxWidth: 760 }}>
+            <Tag color={submitted ? 'success' : passed ? 'processing' : 'default'} icon={passed ? <CheckCircleOutlined /> : undefined}>
+              {submitted ? '已提交' : passed ? '验收已通过' : '测试出口项目 · 本地 MVP'}
+            </Tag>
+            <h1 style={{ margin: '12px 0 8px', fontSize: 'clamp(26px, 4vw, 34px)', color: '#111827' }}>
+              {vitestQualityGateProject.title}
+            </h1>
+            <p style={{ margin: 0, color: '#4b5563', lineHeight: 1.8 }}>{vitestQualityGateProject.description}</p>
+          </div>
+          <div style={{ display: 'flex', gap: 8, alignItems: 'flex-start', flexWrap: 'wrap' }}>
+            <Button icon={<ArrowLeftOutlined />} onClick={() => navigate('/testing')}>返回轨道</Button>
+            <Button icon={<SaveOutlined />} onClick={handleSave}>保存</Button>
+            <Button icon={<ReloadOutlined />} onClick={handleReset}>重置</Button>
+            <Button type="primary" icon={<PlayCircleOutlined />} onClick={handleRun}>运行验收</Button>
+            <Button
+              type={submitted ? 'default' : 'primary'}
+              icon={<CloudUploadOutlined />}
+              disabled={submitted}
+              onClick={handleSubmit}
+              style={{ background: submitted ? undefined : '#2563eb', borderColor: submitted ? undefined : '#2563eb' }}
+            >
+              {submitted ? '已提交' : '提交项目'}
+            </Button>
+          </div>
+        </div>
+      </section>
+
+      <Alert
+        style={{ marginTop: 18 }}
+        type="info"
+        showIcon
+        title="验收标准"
+        description="服务端会隐藏注入 6 个 Vitest 用例：全绿通过、失败用例、覆盖率、flaky、耗时和多原因聚合。你自己的 qualityGate.test.ts 也会一起运行，验收测试不能被覆盖。"
+      />
+
+      <div className="testing-project-grid" style={{ display: 'grid', gridTemplateColumns: 'minmax(180px, 220px) minmax(0, 1fr)', gap: 16, marginTop: 18 }}>
+        <Card size="small" title={<span><FolderOutlined /> 文件树</span>} styles={{ body: { padding: 10 } }}>
+          <div style={{ display: 'grid', gap: 6 }}>
+            {Object.keys(files).map((name) => (
+              <button
+                key={name}
+                type="button"
+                onClick={() => setSelectedFile(name)}
+                style={{
+                  textAlign: 'left',
+                  padding: '9px 10px',
+                  borderRadius: 8,
+                  border: `1px solid ${name === selectedFile ? '#bfdbfe' : '#e5e7eb'}`,
+                  background: name === selectedFile ? '#eff6ff' : '#fff',
+                  color: name === selectedFile ? '#1d4ed8' : '#374151',
+                  cursor: 'pointer',
+                  fontWeight: name === selectedFile ? 600 : 400,
+                }}
+              >
+                {name}
+              </button>
+            ))}
+          </div>
+          <Text type="secondary" style={{ display: 'block', marginTop: 12, fontSize: 12, lineHeight: 1.7 }}>
+            保存和重置影响本地文件；运行验收始终使用服务端隐藏测试。
+          </Text>
+        </Card>
+
+        <div style={{ minWidth: 0 }}>
+          {isMarkdown ? (
+            <Card size="small" title={selectedFile} styles={{ body: { padding: 0 } }}>
+              <pre
+                style={{
+                  margin: 0,
+                  padding: 18,
+                  minHeight: 420,
+                  background: '#0b1020',
+                  color: '#e5e7eb',
+                  overflow: 'auto',
+                  whiteSpace: 'pre-wrap',
+                  lineHeight: 1.8,
+                  fontSize: 13,
+                }}
+              >
+                {selectedContent}
+              </pre>
+            </Card>
+          ) : (
+            <CodeEditor
+              key={selectedFile}
+              value={selectedContent}
+              onChange={handleFileChange}
+              onRun={handleRun}
+              result={result}
+              fileName={selectedFile}
+              language="typescript"
+              errorMarkers={errorMarkers}
+              onCancel={handleCancel}
+            />
+          )}
+          <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, marginTop: 12, flexWrap: 'wrap' }}>
+            <Text type="secondary">
+              {result.status === 'success' ? '验收通过；可以提交项目。' : result.status === 'error' ? '查看失败用例与行内标记。' : '实现 evaluateQualityGate 后点击运行验收。'}
+            </Text>
+            <Text type="secondary">项目文件仅保存在本机 localStorage</Text>
+          </div>
+        </div>
+      </div>
+
+      {result.report && (
+        <Card
+          style={{ marginTop: 18 }}
+          title="项目验收报告"
+          extra={<Button size="small" icon={<DownloadOutlined />} onClick={handleDownloadReport}>下载 Markdown</Button>}
+        >
+          <div style={{ display: 'flex', gap: 12, alignItems: 'center', flexWrap: 'wrap' }}>
+            <Tag color={result.report.status === 'passed' ? 'success' : 'error'}>
+              {result.report.status === 'passed' ? '验收通过' : '验收未通过'}
+            </Tag>
+            <Text strong>验收项 {result.report.passed}/{result.report.total} 通过</Text>
+            <Text type="secondary">
+              {new Date(result.report.generatedAt).toLocaleString('zh-CN')}
+              {result.report.durationMs ? ` · 用例耗时 ${result.report.durationMs}ms` : ''}
+            </Text>
+          </div>
+          <div
+            style={{
+              display: 'grid',
+              gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))',
+              gap: 8,
+              marginTop: 14,
+            }}
+          >
+            {result.report.criteria.map((criterion) => (
+              <div
+                key={criterion.name}
+                style={{
+                  padding: '9px 11px',
+                  borderRadius: 8,
+                  background: criterion.status === 'passed' ? '#f0fdf4' : '#fef2f2',
+                  color: criterion.status === 'passed' ? '#166534' : '#991b1b',
+                  fontSize: 13,
+                  lineHeight: 1.6,
+                }}
+              >
+                {criterion.status === 'passed' ? '✓' : '✗'} {criterion.label}
+              </div>
+            ))}
+          </div>
+          {result.report.review && (
+            <div style={{ marginTop: 16, paddingTop: 14, borderTop: '1px solid #f1f5f9' }}>
+              <Text strong>代码审查 {result.report.review.score}/100</Text>
+              {result.report.review.issues.length === 0 ? (
+                <Text type="success" style={{ display: 'block', marginTop: 8 }}>未发现明显的结构、错误处理或配置问题。</Text>
+              ) : (
+                <div style={{ display: 'grid', gap: 6, marginTop: 8 }}>
+                  {result.report.review.issues.map((issue) => (
+                    <Text key={`${issue.file}-${issue.message}`} type={issue.severity === 'high' ? 'danger' : 'secondary'}>
+                      [{issue.severity}] {issue.file}：{issue.message}
+                    </Text>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
+          <Text type="secondary" style={{ display: 'block', marginTop: 12, fontSize: 12 }}>
+            运行环境：{result.report.environment.join(' · ')}
+          </Text>
+        </Card>
+      )}
+    </AppLayout>
+  );
+}

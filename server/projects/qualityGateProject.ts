@@ -1,0 +1,218 @@
+/**
+ * Vitest 测试出口项目：CI 质量门禁（服务端私有部分）。
+ *
+ * 公开 starter 在 src/content/projects；本文件保存隐藏验收测试、参考实现
+ * 与代码审查规则。客户端只能提交 allowlist 内的文件，验收测试强制覆盖。
+ */
+import { runInSandbox } from '../../vitestServerRunner';
+import { vitestQualityGateProject, type VitestProjectTemplate } from '../../src/content/projects/vitest-quality-gate';
+import type { ProjectAcceptanceReport, ProjectCodeReview, RunResult } from '../../src/pages/vitest-learn/types';
+
+export interface VitestProjectDefinition extends VitestProjectTemplate {
+  acceptance: string;
+  referenceFiles: Record<string, string>;
+  acceptanceCriteria: Array<{ name: string; label: string }>;
+}
+
+const acceptance = `import { describe, test, expect } from 'vitest';
+import { evaluateQualityGate } from './qualityGate';
+
+describe('CI 质量门禁验收', () => {
+  test('全绿报告通过', () => {
+    const decision = evaluateQualityGate({ coverage: 90, failed: 0, flaky: 0, durationMs: 1200 });
+    expect(decision.pass).toBe(true);
+    expect(decision.reasons).toEqual([]);
+  });
+
+  test('失败用例阻断', () => {
+    const decision = evaluateQualityGate({ coverage: 90, failed: 2, flaky: 0, durationMs: 1200 });
+    expect(decision.pass).toBe(false);
+    expect(decision.reasons.some((reason) => reason.includes('失败'))).toBe(true);
+  });
+
+  test('覆盖率低于 80 阻断', () => {
+    const decision = evaluateQualityGate({ coverage: 79, failed: 0, flaky: 0, durationMs: 1200 });
+    expect(decision.pass).toBe(false);
+    expect(decision.reasons.some((reason) => reason.includes('覆盖'))).toBe(true);
+  });
+
+  test('flaky 用例阻断', () => {
+    const decision = evaluateQualityGate({ coverage: 90, failed: 0, flaky: 1, durationMs: 1200 });
+    expect(decision.pass).toBe(false);
+    expect(decision.reasons.some((reason) => reason.toLowerCase().includes('flaky'))).toBe(true);
+  });
+
+  test('耗时超过 2000ms 阻断', () => {
+    const decision = evaluateQualityGate({ coverage: 90, failed: 0, flaky: 0, durationMs: 2001 });
+    expect(decision.pass).toBe(false);
+    expect(decision.reasons.some((reason) => reason.includes('耗时'))).toBe(true);
+  });
+
+  test('多个原因同时返回', () => {
+    const decision = evaluateQualityGate({ coverage: 70, failed: 3, flaky: 2, durationMs: 3000 });
+    expect(decision.pass).toBe(false);
+    expect(decision.reasons.length).toBeGreaterThanOrEqual(4);
+  });
+});
+`;
+
+const acceptanceCriteria = [
+  { name: '全绿报告通过', label: '全部指标达标时 pass=true 且 reasons 为空' },
+  { name: '失败用例阻断', label: 'failed > 0 时阻断并给出失败原因' },
+  { name: '覆盖率低于 80 阻断', label: 'coverage < 80 时阻断并给出覆盖率原因' },
+  { name: 'flaky 用例阻断', label: 'flaky > 0 时阻断并给出 flaky 原因' },
+  { name: '耗时超过 2000ms 阻断', label: 'durationMs > 2000 时阻断并给出耗时原因' },
+  { name: '多个原因同时返回', label: '多个指标不达标时聚合全部原因' },
+];
+
+const referenceGate = `export type QualityReport = {
+  coverage: number;
+  failed: number;
+  flaky: number;
+  durationMs: number;
+};
+
+export type GateDecision = {
+  pass: boolean;
+  reasons: string[];
+};
+
+export function evaluateQualityGate(report: QualityReport): GateDecision {
+  const reasons: string[] = [];
+  if (report.failed > 0) reasons.push(\`失败用例 \${report.failed} 个\`);
+  if (report.coverage < 80) reasons.push(\`覆盖率 \${report.coverage}% 低于 80%\`);
+  if (report.flaky > 0) reasons.push(\`flaky 用例 \${report.flaky} 个\`);
+  if (report.durationMs > 2000) reasons.push(\`流水线耗时 \${report.durationMs}ms 超过 2000ms\`);
+  return { pass: reasons.length === 0, reasons };
+}
+`;
+
+const referenceTests = `import { test, expect } from 'vitest';
+import { evaluateQualityGate } from './qualityGate';
+
+test('全绿报告应通过', () => {
+  expect(evaluateQualityGate({ coverage: 80, failed: 0, flaky: 0, durationMs: 1000 }).pass).toBe(true);
+});
+
+test('失败用例应阻断', () => {
+  expect(evaluateQualityGate({ coverage: 90, failed: 1, flaky: 0, durationMs: 1000 }).pass).toBe(false);
+});
+`;
+
+export const vitestQualityGateProjectServer: VitestProjectDefinition = {
+  ...vitestQualityGateProject,
+  acceptance,
+  acceptanceCriteria,
+  referenceFiles: {
+    'qualityGate.ts': referenceGate,
+    'qualityGate.test.ts': referenceTests,
+    'README.md': vitestQualityGateProject.files['README.md'],
+  },
+};
+
+export const VITEST_PROJECTS: Record<string, VitestProjectDefinition> = {
+  [vitestQualityGateProject.key]: vitestQualityGateProjectServer,
+};
+
+const MAX_FILE_BYTES = 200_000;
+
+export function isVitestProject(projectKey: string): boolean {
+  return projectKey in VITEST_PROJECTS;
+}
+
+/** 合并 starter 与用户文件；只允许 allowlist，验收测试强制使用服务端版本。 */
+export function buildVitestProjectFiles(
+  projectKey: string,
+  incoming: Record<string, string>,
+): { project: VitestProjectDefinition; files: Record<string, string> } {
+  const project = VITEST_PROJECTS[projectKey];
+  if (!project) throw new Error('未知项目');
+  const files: Record<string, string> = { ...project.files };
+  for (const [name, content] of Object.entries(incoming)) {
+    const safe = name.trim();
+    if (!/^[A-Za-z0-9._-]+$/.test(safe) || safe.includes('..')) {
+      throw new Error(`文件名不合法: ${safe}`);
+    }
+    if (safe === project.acceptancePath) throw new Error('验收测试由服务端提供');
+    if (!project.allowedFiles.includes(safe)) throw new Error(`项目不允许文件: ${safe}`);
+    if (typeof content !== 'string') throw new Error(`文件内容必须是字符串: ${safe}`);
+    if (Buffer.byteLength(content, 'utf-8') > MAX_FILE_BYTES) throw new Error(`文件过大: ${safe}`);
+    files[safe] = content;
+  }
+  if (!files[project.entry]) throw new Error(`缺少入口文件: ${project.entry}`);
+  files[project.acceptancePath] = project.acceptance;
+  return { project, files };
+}
+
+export function buildVitestProjectReview(files: Record<string, string>): ProjectCodeReview {
+  const issues: ProjectCodeReview['issues'] = [];
+  const gate = files['qualityGate.ts'] ?? '';
+  const tests = files['qualityGate.test.ts'] ?? '';
+  const readme = files['README.md'] ?? '';
+  const add = (severity: ProjectCodeReview['issues'][number]['severity'], file: string, message: string) => {
+    issues.push({ severity, file, message });
+  };
+
+  if (!/export\s+function\s+evaluateQualityGate\s*\(/.test(gate)) {
+    add('high', 'qualityGate.ts', '未导出 evaluateQualityGate 函数');
+  }
+  if (!/coverage\s*<\s*80/.test(gate)) add('high', 'qualityGate.ts', '缺少覆盖率低于 80 的阻断规则');
+  if (!/failed\s*>\s*0/.test(gate)) add('medium', 'qualityGate.ts', '缺少失败用例阻断规则');
+  if (!/flaky\s*>\s*0/.test(gate)) add('medium', 'qualityGate.ts', '缺少 flaky 用例阻断规则');
+  if (!/durationMs\s*>\s*2000/.test(gate)) add('medium', 'qualityGate.ts', '缺少流水线耗时超过 2000ms 的阻断规则');
+  if (!/reasons\.push|reasons\s*=\s*\[/.test(gate)) add('medium', 'qualityGate.ts', '未聚合阻断原因');
+  const testCount = (tests.match(/\btest\s*\(/g) ?? []).length;
+  if (testCount < 2) add('medium', 'qualityGate.test.ts', `自有测试只有 ${testCount} 个，建议至少 2 个覆盖核心规则`);
+  if (readme.trim().length < 80) add('low', 'README.md', '项目说明过短，建议补充门禁规则与验收方式');
+
+  const penalty = { high: 20, medium: 8, low: 3 } as const;
+  const score = Math.max(0, 100 - issues.reduce((sum, issue) => sum + penalty[issue.severity], 0));
+  return { score, issues };
+}
+
+export function buildVitestProjectReport(
+  project: VitestProjectDefinition,
+  result: RunResult,
+  files?: Record<string, string>,
+): ProjectAcceptanceReport {
+  const tests = new Map(
+    (result.tests ?? [])
+      .filter((test) => test.file === project.acceptancePath)
+      .map((test) => [test.name, test]),
+  );
+  const criteria = project.acceptanceCriteria.map((criterion) => {
+    const test = tests.get(criterion.name);
+    return {
+      ...criterion,
+      status: test?.status === 'passed' ? ('passed' as const) : ('failed' as const),
+      duration: test?.duration,
+    };
+  });
+  const passed = criteria.filter((criterion) => criterion.status === 'passed').length;
+  const failed = criteria.length - passed;
+  const durationMs = criteria.reduce((sum, criterion) => sum + (criterion.duration ?? 0), 0);
+  return {
+    projectKey: project.key,
+    title: project.title,
+    status: result.success && failed === 0 ? 'passed' : 'failed',
+    passed,
+    failed,
+    total: criteria.length,
+    generatedAt: Date.now(),
+    durationMs: durationMs ? Math.round(durationMs) : undefined,
+    database: false,
+    environment: ['Node 22', 'Vitest 4.1'],
+    criteria,
+    review: files ? buildVitestProjectReview(files) : undefined,
+  };
+}
+
+export async function runVitestProject(
+  projectKey: string,
+  incoming: Record<string, string>,
+  signal?: AbortSignal,
+): Promise<RunResult> {
+  const { project, files } = buildVitestProjectFiles(projectKey, incoming);
+  const result = await runInSandbox(files, { signal });
+  return { ...result, report: buildVitestProjectReport(project, result, files) };
+}
