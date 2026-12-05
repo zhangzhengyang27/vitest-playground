@@ -9,6 +9,10 @@
 npm-debug.log*
 .vitest-sandbox
 .vitest-runs
+.data
+.env
+.env.local
+.env.*.local
 .playwright-mcp/
 yarn-error.log
 /coverage

@@ -1,0 +1,71 @@
+import type { TrackKey, TrackMeta } from './types';
+
+/**
+ * 产品入口目录：只放可公开的安全元信息。
+ * 这里不引用 data.ts，避免课时答案被打进客户端 bundle。
+ */
+export const TRACK_CATALOG: TrackMeta[] = [
+  {
+    key: 'vitest',
+    title: 'Vitest 实验室',
+    shortTitle: 'Vitest',
+    description: '从断言、Mock、异步到 TDD 与质量实验室，系统掌握前端测试。',
+    route: '/testing',
+    language: 'typescript',
+    runtime: 'vitest',
+    status: 'live',
+    plannedLessons: 65,
+    accent: '#2563eb',
+    icon: 'experiment',
+    highlights: ['18 章 / 65 课', '真实 Vitest 运行', 'TDD、覆盖率、变异测试'],
+    modules: ['测试基础', '组件与异步', 'Mock 与测试替身', 'TDD 与质量实验室'],
+    certificateTitle: '前端测试与质量工程证书',
+    examKey: 'vitest',
+  },
+  {
+    key: 'python',
+    title: 'Python 全栈实验室',
+    shortTitle: 'Python 全栈',
+    description: '从 Python 基础、pytest 到 FastAPI、PostgreSQL 和 Docker，完成一个可部署的后端项目。',
+    route: '/python',
+    language: 'python',
+    runtime: 'pytest',
+    status: 'coming-soon',
+    plannedLessons: 30,
+    accent: '#059669',
+    icon: 'python',
+    highlights: ['首发 30 节 MVP', 'pytest + FastAPI', 'PostgreSQL + Docker'],
+    modules: ['Python 基础', 'pytest 测试', 'FastAPI 与 PostgreSQL', '工程化与 Capstone'],
+    certificateTitle: 'Python 后端 / 全栈证书',
+    examKey: 'python',
+  },
+  {
+    key: 'java',
+    title: 'Java 全栈实验室',
+    shortTitle: 'Java 全栈',
+    description: '从 Java 基础、JUnit 5 到 Spring Boot、MySQL 和 Docker，走通后端开发与测试。',
+    route: '/java',
+    language: 'java',
+    runtime: 'junit',
+    status: 'coming-soon',
+    plannedLessons: 30,
+    accent: '#d97706',
+    icon: 'java',
+    highlights: ['JUnit 5 + Mockito', 'Spring Boot + MySQL', '项目级验收'],
+    modules: ['Java 基础', 'JUnit 5 测试', 'Spring Boot 与 MySQL', '工程化与项目'],
+    certificateTitle: 'Java 后端证书',
+    examKey: 'java',
+  },
+];
+
+const TRACK_KEYS = new Set<TrackKey>(TRACK_CATALOG.map((track) => track.key));
+
+export function isTrackKey(value: unknown): value is TrackKey {
+  return typeof value === 'string' && TRACK_KEYS.has(value as TrackKey);
+}
+
+export function getTrackMeta(key: TrackKey): TrackMeta {
+  const track = TRACK_CATALOG.find((item) => item.key === key);
+  if (!track) throw new Error(`Unknown track: ${key}`);
+  return track;
+}

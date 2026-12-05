@@ -4,6 +4,7 @@ import {
   isLessonPassed,
   clearProgress,
   getLessonProgress,
+  loadProgress,
   computeBadges,
 } from '../src/pages/vitest-learn/progress';
 
@@ -82,5 +83,20 @@ describe('学习进度持久化', () => {
     setLessonProgress('basics', 'first-test', { status: 'passed' });
     clearProgress();
     expect(isLessonPassed('basics', 'first-test')).toBe(false);
+  });
+
+  test('不同学习轨道的同名课时互不影响', () => {
+    setLessonProgress('basics', 'first-test', { status: 'passed' }, 'python');
+    expect(isLessonPassed('basics', 'first-test', 'python')).toBe(true);
+    expect(isLessonPassed('basics', 'first-test', 'vitest')).toBe(false);
+  });
+
+  test('旧版 chapter:lesson key 自动迁移到 vitest:chapter:lesson', () => {
+    localStorage.setItem(
+      'vitest-playground-progress-v1',
+      JSON.stringify({ 'basics:first-test': { status: 'passed' } }),
+    );
+    expect(isLessonPassed('basics', 'first-test')).toBe(true);
+    expect(loadProgress()['vitest:basics:first-test']?.status).toBe('passed');
   });
 });

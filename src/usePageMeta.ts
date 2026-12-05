@@ -1,25 +1,67 @@
 import { useEffect } from 'react';
 
 const DEFAULT_TITLE = 'Vitest 可视化学习平台 | 交互式前端单元测试教程';
+const SITE_ORIGIN = 'https://vitest-playground.zhangzhengyang.com';
+
+function ensureMeta(attr: 'name' | 'property', key: string, content: string) {
+  let el = document.querySelector<HTMLMetaElement>(`meta[${attr}="${key}"]`);
+  if (!el) {
+    el = document.createElement('meta');
+    el.setAttribute(attr, key);
+    document.head.appendChild(el);
+  }
+  el.setAttribute('content', content);
+}
+
+function ensureCanonical(href: string) {
+  let el = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
+  if (!el) {
+    el = document.createElement('link');
+    el.setAttribute('rel', 'canonical');
+    document.head.appendChild(el);
+  }
+  el.setAttribute('href', href);
+}
 
 /**
- * 轻量级逐路由 SEO 元信息：设置 document.title 与 <meta name="description">。
- * 不引入额外依赖（避免 react-helmet 的安装/网络开销），直接操作 DOM，
- * 在 SPA 路由切换时为各页面设置独立标题，利于搜索引擎深链收录。
+ * 轻量级逐路由 SEO 元信息：title、description、canonical、Open Graph、
+ * Twitter Card 与可选 JSON-LD。不引入额外依赖，SPA 路由切换时即时更新。
  */
-export function usePageMeta(title?: string, description?: string) {
+export function usePageMeta(
+  title?: string,
+  description?: string,
+  jsonLd?: Record<string, unknown> | null,
+) {
   useEffect(() => {
-    document.title = title ?? DEFAULT_TITLE;
-  }, [title]);
+    const finalTitle = title ?? DEFAULT_TITLE;
+    document.title = finalTitle;
+    ensureMeta('property', 'og:title', finalTitle);
+    ensureMeta('name', 'twitter:title', finalTitle);
+    if (description) {
+      ensureMeta('name', 'description', description);
+      ensureMeta('property', 'og:description', description);
+      ensureMeta('name', 'twitter:description', description);
+    }
+    const url = `${SITE_ORIGIN}${window.location.pathname}`;
+    ensureCanonical(url);
+    ensureMeta('property', 'og:url', url);
+    ensureMeta('property', 'og:type', 'website');
+    ensureMeta('name', 'twitter:card', 'summary_large_image');
+  }, [title, description]);
 
   useEffect(() => {
-    if (!description) return;
-    let el = document.querySelector<HTMLMetaElement>('meta[name="description"]');
+    const id = 'page-jsonld';
+    let el = document.getElementById(id) as HTMLScriptElement | null;
+    if (!jsonLd) {
+      if (el) el.remove();
+      return;
+    }
     if (!el) {
-      el = document.createElement('meta');
-      el.setAttribute('name', 'description');
+      el = document.createElement('script');
+      el.id = id;
+      el.type = 'application/ld+json';
       document.head.appendChild(el);
     }
-    el.setAttribute('content', description);
-  }, [description]);
+    el.textContent = JSON.stringify(jsonLd);
+  }, [jsonLd]);
 }

@@ -1,0 +1,1686 @@
+/**
+ * AUTO-GENERATED FILE — DO NOT EDIT.
+ * 由 scripts/gen-public-data.ts 从 tracks.server.ts 生成。
+ * 已剥离 solution / hiddenGrader / review 答案。
+ * 修改课程请编辑课程数据，然后运行 pnpm gen:data。
+ */
+import type { Chapter, Track } from './types';
+
+export const tracks: Track[] = [
+  {
+    "key": "vitest",
+    "title": "Vitest 实验室",
+    "shortTitle": "Vitest",
+    "description": "从断言、Mock、异步到 TDD 与质量实验室，系统掌握前端测试。",
+    "route": "/testing",
+    "language": "typescript",
+    "runtime": "vitest",
+    "status": "live",
+    "plannedLessons": 65,
+    "accent": "#2563eb",
+    "icon": "experiment",
+    "highlights": [
+      "18 章 / 65 课",
+      "真实 Vitest 运行",
+      "TDD、覆盖率、变异测试"
+    ],
+    "modules": [
+      "测试基础",
+      "组件与异步",
+      "Mock 与测试替身",
+      "TDD 与质量实验室"
+    ],
+    "certificateTitle": "前端测试与质量工程证书",
+    "examKey": "vitest",
+    "chapters": [
+      {
+        "key": "basics",
+        "title": "第一章：Vitest 基础入门",
+        "description": "了解 Vitest 的基本概念、环境配置和运行方式",
+        "lessons": [
+          {
+            "key": "first-test",
+            "title": "1.1 第一个测试用例",
+            "description": "编写你的第一个 Vitest 测试",
+            "code": "// Vitest 测试入门\n// test() 或 it() 用于定义测试用例\n\n// 待测试的加法函数\nfunction add(a, b) {\n  return a + b;\n}\n\n// 编写你的第一个测试\ntest('add function should return correct sum', () => {\n  expect(add(1, 2)).toBe(3);\n});\n\n// 尝试添加更多测试用例！\n// 1. 测试 add(0, 0) 应该等于 0\n// 2. 测试 add(-1, 1) 应该等于 0\n// 3. 测试 add(100, 200) 应该等于 300\n",
+            "tips": [
+              "test() 是 Vitest 的核心函数，用于定义一个测试用例",
+              "expect() 接收实际值，返回匹配器对象",
+              "toBe() 是严格相等匹配器，使用 Object.is 比较",
+              "it() 是 test() 的别名，语义更自然"
+            ],
+            "quiz": [
+              {
+                "question": "Vitest 中用于定义测试用例的两个等价函数是？",
+                "options": [
+                  "test() 与 it()",
+                  "describe() 与 expect()",
+                  "assert() 与 should()",
+                  "run() 与 check()"
+                ],
+                "answer": 0
+              },
+              {
+                "question": "toBe(3) 使用的是哪种相等判断？",
+                "options": [
+                  "== 宽松相等",
+                  "Object.is 严格相等",
+                  "JSON 字符串比较",
+                  "深比较"
+                ],
+                "answer": 1
+              }
+            ]
+          },
+          {
+            "key": "matchers-basic",
+            "title": "1.2 常用匹配器",
+            "description": "学习各种断言匹配器的用法",
+            "code": "// 常用匹配器示例\ntest('common matchers demo', () => {\n  // 1. 严格相等 toBe\n  expect(2 + 2).toBe(4);\n  expect('hello').toBe('hello');\n\n  // 2. 深度相等 toEqual（用于对象和数组）\n  expect({ name: 'Vitest' }).toEqual({ name: 'Vitest' });\n  expect([1, 2, 3]).toEqual([1, 2, 3]);\n\n  // 3. 真假判断\n  expect(null).toBeNull();\n  expect(undefined).toBeUndefined();\n  expect('').toBeFalsy();\n  expect(1).toBeTruthy();\n\n  // 4. 包含判断\n  expect('Hello Vitest').toContain('Vitest');\n  expect([1, 2, 3]).toContain(2);\n\n  // 5. 正则匹配\n  expect('hello world').toMatch(/hello/);\n\n  // 6. 数值比较\n  expect(10).toBeGreaterThan(5);\n  expect(3).toBeLessThan(10);\n});\n",
+            "tips": [
+              "toBe() 使用 Object.is() 进行比较",
+              "toEqual() 递归检查对象/数组的每个属性",
+              "toContain() 可以检查数组、字符串、Map、Set 等",
+              "使用 .not 取反任何匹配器"
+            ]
+          },
+          {
+            "key": "run-mode",
+            "title": "1.3 测试运行模式",
+            "description": "了解 Vitest 的各种运行方式",
+            "code": "// Vitest 运行模式\n// 在终端运行不同的命令体验效果\n\n// 运行所有测试（watch 模式，会监听文件变化）\n// vitest\n\n// 单次运行（CI/CD 常用）\n// vitest run\n\n// 指定文件运行\n// vitest run src/example.test.ts\n\n// UI 模式（可视化界面）\n// vitest --ui\n\n// 覆盖模式（不watch，只跑一次）\n// vitest --run\n\n// 只运行包含指定名称的测试\n// vitest -t \"add function\"\n\n// 下面用真实用例演示各种运行方式的效果\ndescribe('Vitest CLI Commands', () => {\n  test('vitest run - 单次运行测试', () => {\n    expect(true).toBe(true);\n  });\n\n  test('vitest -t \"demo\" 只运行匹配的测试', () => {\n    expect('demo').toContain('demo');\n  });\n});\n",
+            "tips": [
+              "vitest run 执行一次测试后退出",
+              "vitest (不带参数) 默认进入 watch 模式",
+              "vitest --ui 提供可视化测试界面",
+              "按 q 退出 watch 模式"
+            ]
+          }
+        ]
+      },
+      {
+        "key": "structure",
+        "title": "第二章：测试结构",
+        "description": "学习 describe、it、beforeEach 等测试组织结构",
+        "lessons": [
+          {
+            "key": "describe-it",
+            "title": "2.1 describe 和 it",
+            "description": "用 describe 分组测试，用 it 描述测试用例",
+            "code": "// describe 用于将相关测试分组\n// it 是 test 的别名，语义更自然\n\ndescribe('Calculator', () => {\n  describe('add', () => {\n    it('should add two positive numbers', () => {\n      expect(1 + 2).toBe(3);\n    });\n\n    it('should handle negative numbers', () => {\n      expect(-1 + 1).toBe(0);\n    });\n  });\n\n  describe('subtract', () => {\n    it('should subtract two numbers', () => {\n      expect(5 - 3).toBe(2);\n    });\n  });\n});\n",
+            "tips": [
+              "describe 创建测试套件，it/test 创建测试用例",
+              "嵌套的 describe 有助于组织相关测试",
+              "describe 内的变量对子测试可见",
+              "描述文本推荐使用 \"should\" 风格"
+            ]
+          },
+          {
+            "key": "before-after",
+            "title": "2.2 生命周期钩子",
+            "description": "beforeEach/afterEach/beforeAll/afterAll 的使用",
+            "code": "// 生命周期钩子在测试套件中执行\ndescribe('Lifecycle Hooks Demo', () => {\n  let counter = 0;\n\n  beforeAll(() => {\n    // 在所有测试之前执行一次\n    console.log('beforeAll - 首次执行');\n  });\n\n  beforeEach(() => {\n    // 在每个测试之前执行\n    counter += 1;\n    console.log('beforeEach - 重置状态');\n  });\n\n  afterEach(() => {\n    // 在每个测试之后执行\n    console.log('afterEach - 清理');\n  });\n\n  afterAll(() => {\n    // 在所有测试之后执行一次\n    console.log('afterAll - 全部结束');\n  });\n\n  test('first test', () => {\n    expect(counter).toBe(1);\n  });\n\n  test('second test', () => {\n    expect(counter).toBe(2);\n  });\n});\n",
+            "tips": [
+              "beforeAll/afterAll 在整个套件前后执行一次",
+              "beforeEach/afterEach 在每个测试前后执行",
+              "beforeEach 最常用于重置共享状态",
+              "异步操作记得用 async/await"
+            ]
+          },
+          {
+            "key": "skip-only",
+            "title": "2.3 跳过和专注测试",
+            "description": "使用 skip、only、todo 控制测试执行",
+            "code": "// 跳过某些测试，只运行特定的测试\n\ntest('always run this', () => {\n  expect(true).toBe(true);\n});\n\n// skip - 跳过这个测试\ntest.skip('skip this test', () => {\n  throw new Error('This should never run');\n});\n\n// only - 只运行这个测试（调试时很有用）\ntest.only('only this test runs', () => {\n  expect('focused').toBeTruthy();\n});\n\n// todo - 标记待实现的测试\ntest.todo('implement this later');\n",
+            "tips": [
+              "test.skip() 或 it.skip() 跳过测试",
+              "test.only() 只运行这一个测试",
+              "test.todo() 标记计划要写的测试",
+              "describe.skip/describe.only 可以控制整个套件"
+            ]
+          }
+        ]
+      },
+      {
+        "key": "mock",
+        "title": "第三章：Mock 与 Stub",
+        "description": "学习模拟函数、模块和方法监控",
+        "lessons": [
+          {
+            "key": "vi-fn",
+            "title": "3.1 vi.fn() 模拟函数",
+            "description": "创建和控制函数的调用行为",
+            "code": "// vi.fn() 创建一个模拟函数\ntest('vi.fn() basics', () => {\n  // 创建模拟函数\n  const mockFn = vi.fn();\n\n  // 调用函数\n  mockFn('hello', 123);\n\n  // 检查调用次数\n  expect(mockFn).toHaveBeenCalledTimes(1);\n\n  // 检查调用参数\n  expect(mockFn).toHaveBeenCalledWith('hello', 123);\n\n  // 检查返回值\n  mockFn.mockReturnValue('mocked');\n  expect(mockFn()).toBe('mocked');\n});\n",
+            "tips": [
+              "mockFn.mock.calls 记录所有调用参数",
+              "mockReturnValue 设置固定返回值",
+              "mockImplementation 自定义实现逻辑",
+              "mockClear() 清除调用记录"
+            ]
+          },
+          {
+            "key": "vi-mock",
+            "title": "3.2 vi.mock() 模块模拟",
+            "description": "模拟整个模块的导入",
+            "code": "// vi.mock() 用于模拟整个模块\n// 注意：需要将模拟代码写在模块顶部\n\n// 假设我们有一个 API 模块\n// api.ts\n// export const fetchUser = (id) => fetch(`/api/users/${id}`);\n\n// 测试文件\nvi.mock('./api', () => ({\n  fetchUser: vi.fn().mockResolvedValue({ id: 1, name: 'Test' })\n}));\n\ntest('mocked fetchUser', async () => {\n  const { fetchUser } = await import('./api');\n  const user = await fetchUser(1);\n  expect(user.name).toBe('Test');\n});\n",
+            "extraFiles": {
+              "api.ts": "// 真实 API 模块（测试中会被 vi.mock 替换）\nexport const fetchUser = (id: number) => Promise.resolve({ id, name: `User ${id}` });\nexport const getUser = (id: number) => Promise.resolve({ id, name: `User ${id}` });\nexport const createUser = (data: { name: string }) => Promise.resolve({ id: 99, ...data });\nexport const deleteUser = (id: number) => Promise.resolve(true);\n"
+            },
+            "tips": [
+              "vi.mock() 会提升到文件顶部自动执行",
+              "使用 mockResolvedValue 模拟异步成功",
+              "使用 mockRejectedValue 模拟异步失败",
+              "mockResolvedValueOnce 只在下次调用生效"
+            ]
+          },
+          {
+            "key": "vi-spy",
+            "title": "3.3 vi.spyOn() 方法监控",
+            "description": "监听对象方法的调用",
+            "code": "// vi.spyOn() 监听对象方法，不改变其行为\nconst obj = {\n  getName: () => 'original',\n  value: 42\n};\n\ntest('spyOn method', () => {\n  const spy = vi.spyOn(obj, 'getName');\n\n  // 调用方法\n  const result = obj.getName();\n\n  // 验证调用\n  expect(spy).toHaveBeenCalled();\n  expect(result).toBe('original'); // 原行为保持不变\n\n  // 修改实现\n  spy.mockReturnValue('mocked');\n  expect(obj.getName()).toBe('mocked');\n\n  // 恢复原实现\n  spy.mockRestore();\n  expect(obj.getName()).toBe('original');\n});\n",
+            "tips": [
+              "spyOn 不会改变原方法的实现",
+              "mockRestore() 恢复原始方法",
+              "常用于测试方法的调用次数和参数",
+              "只能 spy 对象上已存在的属性"
+            ]
+          },
+          {
+            "key": "vi-clear",
+            "title": "3.4 清除和重置 Mock",
+            "description": "学习如何清理 mock 状态",
+            "code": "// 清除和重置 mock\nconst mockFn = vi.fn();\n\ntest('clear mocks', () => {\n  mockFn('call 1');\n  mockFn('call 2');\n\n  expect(mockFn).toHaveBeenCalledTimes(2);\n\n  // 清除调用记录\n  mockFn.mockClear();\n\n  expect(mockFn).toHaveBeenCalledTimes(0);\n});\n",
+            "tips": [
+              "mockClear() 只清除调用记录",
+              "mockReset() 完全重置 mock 状态",
+              "vi.restoreAllMocks() 恢复所有被 spy 的方法",
+              "在 beforeEach 中常用 mockClear()"
+            ]
+          }
+        ]
+      },
+      {
+        "key": "async",
+        "title": "第四章：异步测试",
+        "description": "测试 Promise、async/await 和错误处理",
+        "lessons": [
+          {
+            "key": "async-await",
+            "title": "4.1 async/await 测试",
+            "description": "用 async/await 测试异步函数",
+            "code": "// 使用 async/await 测试异步函数\nconst fetchData = () => Promise.resolve({ id: 1, name: 'Async' });\n\ntest('async function with await', async () => {\n  const data = await fetchData();\n  expect(data.name).toBe('Async');\n});\n\n// 使用 resolves/rejects 匹配器\ntest('async with resolves', async () => {\n  await expect(fetchData()).resolves.toEqual({ id: 1, name: 'Async' });\n});\n\n// 模拟异步数据\nconst fetchUser = (id) => Promise.resolve({ id, name: `User ${id}` });\n\ntest('fetch user', async () => {\n  const user = await fetchUser(42);\n  expect(user).toEqual({ id: 42, name: 'User 42' });\n});\n",
+            "tips": [
+              "测试函数标记 async，await 等待 Promise",
+              "resolves/rejects 自动 unwrap Promise",
+              "记得在 test 函数前加 async",
+              "await expect().resolves 更易读"
+            ]
+          },
+          {
+            "key": "promise-test",
+            "title": "4.2 Promise 链式测试",
+            "description": "使用 .then().catch() 链式调用",
+            "code": "// Promise 链式测试\nconst fetchData = () => Promise.resolve({ id: 1, name: 'Async' });\n\ntest('promise chain', () => {\n  return fetchData()\n    .then(data => {\n      expect(data.name).toBe('Async');\n      return data.id;\n    })\n    .then(id => {\n      expect(id).toBe(1);\n    });\n});\n\n// 使用 .rejects 测试错误\nconst fetchWithError = () => Promise.reject(new Error('Not found'));\n\ntest('promise rejection', () => {\n  return expect(fetchWithError()).rejects.toThrow('Not found');\n});\n",
+            "tips": [
+              "返回 Promise 以确保 Vitest 等待完成",
+              ".rejects.toThrow() 检查抛出的错误",
+              ".finally() 常用于清理资源",
+              "不要忘记 return Promise"
+            ]
+          },
+          {
+            "key": "error-handling",
+            "title": "4.3 错误处理测试",
+            "description": "测试同步和异步代码的错误抛出",
+            "code": "// 测试错误抛出\nconst throwError = () => {\n  throw new Error('Sync error!');\n};\n\ntest('sync error', () => {\n  expect(throwError).toThrow('Sync error!');\n  expect(throwError).toThrowError(/sync/i);\n});\n\n// 异步错误处理\nconst asyncError = async () => {\n  throw new Error('Async error!');\n};\n\ntest('async error with rejects', async () => {\n  await expect(asyncError()).rejects.toThrow('Async error!');\n});\n",
+            "tips": [
+              "toThrow() 期望函数抛出错误",
+              "async 错误用 .rejects.toThrow()",
+              "可以用 try/catch 手动验证错误信息",
+              "toThrow() 期望的是函数，不是函数调用"
+            ]
+          }
+        ]
+      },
+      {
+        "key": "array-object",
+        "title": "第五章：数组和对象测试",
+        "description": "深度匹配器、嵌套对象和数组测试技巧",
+        "lessons": [
+          {
+            "key": "deep-equal",
+            "title": "5.1 toEqual vs toBe",
+            "description": "深度相等与严格相等的区别",
+            "code": "// toBe vs toEqual\ntest('toBe vs toEqual', () => {\n  const obj = { name: 'test' };\n\n  // toBe 使用 Object.is() - 比较引用\n  expect(obj).not.toBe({ name: 'test' }); // 不同引用\n\n  // toEqual 深度比较 - 递归检查每个属性\n  expect(obj).toEqual({ name: 'test' }); // 相同内容\n\n  // 数组也适用\n  const arr = [1, 2, 3];\n  expect(arr).not.toBe([1, 2, 3]);\n  expect(arr).toEqual([1, 2, 3]);\n\n  // 嵌套对象\n  const nested = { user: { name: 'Alice', age: 25 } };\n  expect(nested).toEqual({ user: { name: 'Alice', age: 25 } });\n});\n",
+            "tips": [
+              "toBe() 使用 Object.is() 比较引用",
+              "toEqual() 递归比较每个属性值",
+              "对于原始类型两者效果相同",
+              "对象和数组比较用 toEqual()"
+            ]
+          },
+          {
+            "key": "array-matchers",
+            "title": "5.2 数组匹配器",
+            "description": "测试数组长度、包含和部分匹配",
+            "code": "// 数组匹配器\ntest('array matchers', () => {\n  const numbers = [1, 2, 3, 4, 5];\n  const users = [\n    { name: 'Alice', age: 25 },\n    { name: 'Bob', age: 30 }\n  ];\n\n  // 数组长度\n  expect(numbers).toHaveLength(5);\n\n  // 包含元素\n  expect(numbers).toContain(3);\n  expect(users).toContainEqual({ name: 'Alice', age: 25 });\n\n  // 包含（使用深度相等）\n  expect(numbers).toContain(3);\n\n  // 数组元素满足条件\n  expect(numbers).toEqual(\n    expect.arrayContaining([1, 2, 3])\n  );\n\n  // 对象数组成员\n  expect(users).toEqual(\n    expect.arrayContaining([\n      expect.objectContaining({ name: 'Alice' })\n    ])\n  );\n});\n",
+            "tips": [
+              "toHaveLength() 检查数组长度",
+              "toContain() 检查元素存在（严格相等）",
+              "toContainEqual() 检查深度相等",
+              "arrayContaining + objectContaining 组合使用"
+            ]
+          },
+          {
+            "key": "object-matchers",
+            "title": "5.3 对象匹配器",
+            "description": "测试对象属性、部分匹配和扩展",
+            "code": "// 对象匹配器\ntest('object matchers', () => {\n  const user = {\n    id: 1,\n    name: 'Alice',\n    email: 'alice@example.com',\n    age: 25,\n    address: {\n      city: 'Beijing',\n      zip: '100000'\n    }\n  };\n\n  // 对象部分匹配\n  expect(user).toEqual(\n    expect.objectContaining({\n      name: 'Alice',\n      age: 25\n    })\n  );\n\n  // 检查对象键\n  expect(user).toHaveProperty('id');\n  expect(user).toHaveProperty('address.city');\n\n  // 嵌套对象匹配\n  expect(user).toEqual(\n    expect.objectContaining({\n      address: expect.objectContaining({\n        city: 'Beijing'\n      })\n    })\n  );\n});\n",
+            "tips": [
+              "toHaveProperty() 检查嵌套属性",
+              "objectContaining() 只需包含指定属性",
+              "可以嵌套使用 objectContaining",
+              "用 not 排除某些属性"
+            ]
+          },
+          {
+            "key": "combined-matchers",
+            "title": "5.4 组合匹配器",
+            "description": "组合使用多个匹配器",
+            "code": "// 组合匹配器\ntest('combined matchers', () => {\n  const users = [\n    { id: 1, name: 'Alice', role: 'admin', active: true },\n    { id: 2, name: 'Bob', role: 'user', active: true },\n    { id: 3, name: 'Carol', role: 'user', active: false }\n  ];\n\n  // 数组 + 对象组合\n  expect(users).toEqual(\n    expect.arrayContaining([\n      expect.objectContaining({\n        role: 'admin',\n        active: true\n      })\n    ])\n  );\n\n  // 至少包含一个匹配\n  expect(users).toEqual(\n    expect.arrayContaining([\n      expect.objectContaining({ name: 'Alice' }),\n      expect.objectContaining({ name: 'Bob' })\n    ])\n  );\n});\n",
+            "tips": [
+              "arrayContaining + objectContaining 组合",
+              "every() + expect.any() 检查所有元素",
+              "expect.any(Type) 匹配任何该类型的值",
+              "可以无限嵌套匹配器"
+            ]
+          }
+        ]
+      },
+      {
+        "key": "timers",
+        "title": "第六章：Timer 和 Fake Timers",
+        "description": "控制时间、模拟 setTimeout 和 setInterval",
+        "lessons": [
+          {
+            "key": "fake-timers",
+            "title": "6.1 假时钟",
+            "description": "使用 fake timers 控制时间",
+            "code": "// fake timers - 假时钟\nbeforeEach(() => {\n  vi.useFakeTimers();\n});\n\nafterEach(() => {\n  vi.useRealTimers();\n});\n\ntest('fake timers basic', () => {\n  const callback = vi.fn();\n\n  setTimeout(callback, 1000);\n\n  // 时间未到，callback 未执行\n  expect(callback).not.toHaveBeenCalled();\n\n  // 快进 1 秒\n  vi.advanceTimersByTime(1000);\n\n  // callback 执行了\n  expect(callback).toHaveBeenCalled();\n});\n",
+            "tips": [
+              "vi.useFakeTimers() 启用假时钟",
+              "vi.useRealTimers() 恢复正常时钟",
+              "advanceTimersByTime(ms) 快进指定时间",
+              "beforeEach/afterEach 管理时钟状态"
+            ]
+          },
+          {
+            "key": "setinterval",
+            "title": "6.2 setInterval 测试",
+            "description": "测试定时器循环",
+            "code": "// setInterval 测试\nbeforeEach(() => {\n  vi.useFakeTimers();\n});\n\nafterEach(() => {\n  vi.useRealTimers();\n});\n\ntest('setInterval', () => {\n  const fn = vi.fn();\n  let count = 0;\n\n  const id = setInterval(() => {\n    count++;\n    fn();\n  }, 100);\n\n  // 快进 350ms，应该执行 3 次\n  vi.advanceTimersByTime(350);\n\n  expect(count).toBe(3);\n  expect(fn).toHaveBeenCalledTimes(3);\n\n  // 清除定时器\n  clearInterval(id);\n\n  // 再快进 500ms，不应该再执行\n  vi.advanceTimersByTime(500);\n  expect(fn).toHaveBeenCalledTimes(3);\n});\n",
+            "tips": [
+              "setInterval 会在每个周期执行",
+              "记得在适当时候 clearInterval",
+              "用 advanceTimersByTime 快进",
+              "可以用 clearInterval 停止"
+            ]
+          },
+          {
+            "key": "date-fake",
+            "title": "6.3 Date 对象假时钟",
+            "description": "模拟 Date.now() 和 Date 对象",
+            "code": "// Date 假时钟\nbeforeEach(() => {\n  vi.useFakeTimers();\n});\n\nafterEach(() => {\n  vi.useRealTimers();\n});\n\ntest('fake Date', () => {\n  const now = new Date('2024-01-01T10:00:00Z');\n  vi.setSystemTime(now);\n\n  expect(Date.now()).toBe(now.getTime());\n  expect(new Date().toISOString()).toBe('2024-01-01T10:00:00.000Z');\n\n  // 快进 1 小时\n  vi.advanceTimersByTime(60 * 60 * 1000);\n\n  expect(Date.now()).toBe(now.getTime() + 60 * 60 * 1000);\n});\n",
+            "tips": [
+              "vi.setSystemTime() 设置系统时间",
+              "Date.now() 会返回设定的时间",
+              "可以配合 advanceTimersByTime",
+              "setSystemTime(0) 重置为 1970"
+            ]
+          }
+        ]
+      },
+      {
+        "key": "snapshot",
+        "title": "第七章：Snapshot 测试",
+        "description": "快照测试用于 UI 和数据验证",
+        "lessons": [
+          {
+            "key": "snapshot-basic",
+            "title": "7.1 基础快照",
+            "description": "创建和使用快照",
+            "code": "// 快照测试\ntest('snapshot basic', () => {\n  const user = {\n    id: 1,\n    name: 'Alice',\n    email: 'alice@example.com',\n    createdAt: new Date('2024-01-01')\n  };\n\n  // 首次运行会创建快照\n  expect(user).toMatchSnapshot();\n});\n\n// 内联快照\ntest('inline snapshot', () => {\n  const user = { name: 'Bob', age: 25 };\n\n  // 快照内容直接内联在断言处\n  expect(user).toMatchInlineSnapshot(`\n    {\n      \"age\": 25,\n      \"name\": \"Bob\",\n    }\n  `);\n});\n",
+            "tips": [
+              "首次运行会创建 .snap 文件",
+              "代码变更后需要更新快照 (-u)",
+              "快照记录数据/UI 的精确状态",
+              "用 --updateSnapshot 更新"
+            ]
+          },
+          {
+            "key": "snapshot-update",
+            "title": "7.2 更新快照",
+            "description": "如何管理和更新快照",
+            "code": "// 更新快照\n// 运行测试时添加 -u 或 --update 参数\n// vitest run -u\n\n// 在测试中更新单个快照\ntest('update specific snapshot', () => {\n  const data = { version: '2.0.0', features: ['a', 'b'] };\n\n  // 强制更新这个快照\n  expect(data).toMatchSnapshot({\n    version: '2.0.0',\n    features: ['a', 'b']\n  });\n});\n",
+            "tips": [
+              "vitest run -u 更新所有快照",
+              "只更新失败测试的快照: vitest run -u -f pattern",
+              "property matchers 处理动态值",
+              "快照应该加入版本控制"
+            ]
+          }
+        ]
+      },
+      {
+        "key": "advanced",
+        "title": "第八章：高级测试技巧",
+        "description": "测试配置、重复测试和自定义匹配器",
+        "lessons": [
+          {
+            "key": "test-each",
+            "title": "8.1 参数化测试",
+            "description": "使用 test.each 运行多次相似测试",
+            "code": "// 参数化测试\ndescribe('test.each', () => {\n  // 数组参数\n  test.each([\n    [1, 1, 2],\n    [2, 3, 5],\n    [0, 0, 0]\n  ])('add(%i, %i) should return %i', (a, b, expected) => {\n    expect(a + b).toBe(expected);\n  });\n\n  // 对象参数\n  test.each([\n    { a: 1, b: 2, expected: 3 },\n    { a: 0, b: 0, expected: 0 },\n    { a: -1, b: 1, expected: 0 }\n  ])('add object: $a + $b = $expected', ({ a, b, expected }) => {\n    expect(a + b).toBe(expected);\n  });\n});\n",
+            "tips": [
+              "test.each() 用法: (数组) 或 (模板字符串)",
+              "$variable 语法访问对象属性",
+              "%i, %s, %j 格式化输出",
+              "大大减少重复代码"
+            ]
+          },
+          {
+            "key": "custom-matchers",
+            "title": "8.2 自定义匹配器",
+            "description": "创建可重用的自定义断言",
+            "code": "// 自定义匹配器（通过 expect.extend）\nexpect.extend({\n  toBeDivisibleBy(received, divisor) {\n    const pass = received % divisor === 0;\n    return {\n      pass,\n      message: () =>\n        pass\n          ? `${received} is divisible by ${divisor}`\n          : `${received} is not divisible by ${divisor}`\n    };\n  }\n});\n\ntest('custom matchers', () => {\n  expect(10).toBeDivisibleBy(5);\n  expect(10).not.toBeDivisibleBy(3);\n});\n",
+            "tips": [
+              "expect.extend() 添加自定义匹配器",
+              "返回 { pass, message } 对象",
+              "自动与 .not 配合使用",
+              "放在单独文件或 setup 中"
+            ]
+          },
+          {
+            "key": "setup-teardown",
+            "title": "8.3 测试配置和隔离",
+            "description": "全局设置和测试隔离策略",
+            "code": "// 测试配置和隔离\nlet globalState;\n\ndescribe('isolated tests', () => {\n  // 每个测试前重置状态\n  beforeEach(() => {\n    // 重置全局状态\n    globalState = { count: 0 };\n  });\n\n  test('test 1', () => {\n    globalState.count++;\n    expect(globalState.count).toBe(1);\n  });\n\n  test('test 2 - isolated', () => {\n    // 因为 beforeEach 重置，所以是 0\n    expect(globalState.count).toBe(0);\n    globalState.count = 100;\n    expect(globalState.count).toBe(100);\n  });\n});\n",
+            "tips": [
+              "beforeEach 而不是 beforeAll",
+              "每个测试用独立的数据",
+              "用 let 而不是 const",
+              "mock 也要在 beforeEach 中创建"
+            ]
+          }
+        ]
+      },
+      {
+        "key": "coverage-advanced",
+        "title": "第九章：覆盖率与高级技巧",
+        "description": "掌握测试覆盖率、标签筛选、并发/重试、测试组织与 mock 进阶",
+        "lessons": [
+          {
+            "key": "coverage-basics",
+            "title": "9.1 测试覆盖率",
+            "description": "运行测试后查看右下角「覆盖率（整体）」面板，了解哪些代码被测试覆盖。实现 isLeapYear 让所有断言通过。",
+            "code": "// 运行后查看右下角「覆盖率（整体）」面板\nfunction isLeapYear(year: number): boolean {\n  // TODO: 实现闰年判断\n  // 规则：能被 4 整除但不能被 100 整除，或能被 400 整除\n  return false;\n}\n\ntest('闰年判断', () => {\n  expect(isLeapYear(2000)).toBe(true);\n  expect(isLeapYear(1900)).toBe(false);\n  expect(isLeapYear(2024)).toBe(true);\n  expect(isLeapYear(2023)).toBe(false);\n});\n",
+            "tips": [
+              "覆盖率面板来自 Vitest 的 --coverage（@vitest/coverage-v8）",
+              "提高覆盖率能发现未被测试触达的分支",
+              "100% 覆盖率不等于没有 bug，但能减少回归风险"
+            ]
+          },
+          {
+            "key": "test-tags",
+            "title": "9.2 测试标签与筛选",
+            "description": "用 test.skip / test.only / test.todo 控制运行范围；命令行可用 --testNamePattern 按名称筛选。",
+            "code": "test('正常用例', () => {\n  expect(1 + 1).toBe(2);\n});\n\n// 跳过该用例（不计入失败）\ntest.skip('暂时跳过', () => {\n  expect(1).toBe(2);\n});\n\n// 标记待补，不运行但显示在报告中\ntest.todo('补充边界情况测试');\n\ntest.only('只运行我（其余被忽略）', () => {\n  expect('vitest'.length).toBe(6);\n});\n",
+            "tips": [
+              "test.only 会忽略同文件其他用例，调试时很有用，提交前记得去掉",
+              "test.skip 与 test.todo 都不会让套件失败",
+              "运行器当前默认全量运行；only 由测试代码控制"
+            ]
+          },
+          {
+            "key": "concurrent",
+            "title": "9.3 并发测试",
+            "description": "test.concurrent 让用例并行执行，加速 IO/异步密集型测试。用例之间必须互相独立。",
+            "code": "function delay(ms: number) {\n  return new Promise((resolve) => setTimeout(resolve, ms));\n}\n\ntest.concurrent('任务 A', async () => {\n  await delay(20);\n  expect(1 + 1).toBe(2);\n});\n\ntest.concurrent('任务 B', async () => {\n  await delay(20);\n  expect('ab'.length).toBe(2);\n});\n\ntest.concurrent('任务 C', async () => {\n  await delay(20);\n  expect([1, 2, 3]).toHaveLength(3);\n});\n",
+            "tips": [
+              "并发用例共享状态会互相干扰，务必保持独立",
+              "并发能显著缩短大量异步用例的总耗时",
+              "可在 describe 上用 test.concurrent 影响整组"
+            ]
+          },
+          {
+            "key": "retry-flaky",
+            "title": "9.4 重试不稳定测试",
+            "description": "test(name, { retry: n }, fn) 在偶发失败时自动重试，适合对抗 flaky（不稳定）用例。",
+            "code": "test('偶发失败，自动重试', { retry: 3 }, () => {\n  // 模拟一个约 50% 概率失败的不稳定断言\n  if (Math.random() > 0.5) {\n    throw new Error('网络抖动');\n  }\n  expect(true).toBe(true);\n});\n\ntest('稳定用例', () => {\n  expect(Math.max(1, 2, 3)).toBe(3);\n});\n",
+            "tips": [
+              "retry 是权宜之计，根因仍是代码/环境不稳定，应优先修复",
+              "重试会重复执行用例，可能拖慢套件",
+              "Vitest 默认不重试，需在用例选项里显式开启"
+            ]
+          },
+          {
+            "key": "organization",
+            "title": "9.5 测试组织与钩子",
+            "description": "用嵌套 describe 与 beforeEach/afterEach 组织用例，让结构清晰、状态可控。",
+            "code": "describe('购物车', () => {\n  let cart: string[];\n\n  beforeEach(() => {\n    cart = [];\n  });\n\n  afterEach(() => {\n    cart = [];\n  });\n\n  describe('添加商品', () => {\n    test('添加后长度为 1', () => {\n      cart.push('apple');\n      expect(cart).toHaveLength(1);\n    });\n\n    test('可添加多个', () => {\n      cart.push('apple', 'banana');\n      expect(cart).toHaveLength(2);\n    });\n  });\n\n  describe('清空', () => {\n    test('重置后为空', () => {\n      cart.push('apple');\n      cart = [];\n      expect(cart).toHaveLength(0);\n    });\n  });\n});\n",
+            "tips": [
+              "beforeEach 保证每个用例拿到干净状态",
+              "嵌套 describe 让报告层级清晰",
+              "钩子执行顺序：外层 beforeEach → 内层 beforeEach → 用例"
+            ]
+          },
+          {
+            "key": "mock-advanced",
+            "title": "9.6 mock 进阶：依次返回与时间控制",
+            "description": "mockImplementationOnce 让 mock 每次调用返回不同值；useFakeTimers/useRealTimers 控制时间流逝。",
+            "code": "import { vi } from 'vitest';\n\ntest('依次返回不同值', () => {\n  const fn = vi.fn();\n  fn.mockImplementationOnce(() => 1)\n    .mockImplementationOnce(() => 2)\n    .mockImplementationOnce(() => 3);\n\n  expect(fn()).toBe(1);\n  expect(fn()).toBe(2);\n  expect(fn()).toBe(3);\n});\n\ntest('控制时间流逝', () => {\n  vi.useFakeTimers();\n  const start = Date.now();\n  vi.advanceTimersByTime(1500);\n  expect(Date.now() - start).toBe(1500);\n  vi.useRealTimers(); // 用完恢复真实时间\n});\n",
+            "tips": [
+              "mockImplementationOnce 用尽后回落到默认实现",
+              "useFakeTimers 后定时器不会真的等待，用 advanceTimersByTime 推进",
+              "务必在测试结束恢复真实时间（useRealTimers 或 afterEach）"
+            ]
+          },
+          {
+            "key": "benchmark",
+            "title": "9.7 性能基准测试",
+            "description": "用 bench() 测量函数耗时。开启基准模式后，vitest 以基准方式运行并报告均值与吞吐量。",
+            "benchmark": true,
+            "code": "import { bench, describe } from 'vitest';\n\nfunction sum(n: number) {\n  let s = 0;\n  for (let i = 0; i < n; i++) s += i;\n  return s;\n}\n\ndescribe('sum 性能', () => {\n  bench('累加 1000', () => {\n    sum(1000);\n  });\n\n  bench('累加 100000', () => {\n    sum(100000);\n  });\n});\n",
+            "tips": [
+              "bench 用于度量性能，不同于 test 的正确性断言",
+              "报告中的 mean 是平均耗时（ms），hz 是每秒操作数",
+              "基准结果会受机器负载影响，只作相对比较"
+            ]
+          }
+        ]
+      },
+      {
+        "key": "test-doubles",
+        "title": "第十章：测试替身",
+        "description": "学习 Dummy、Stub、Spy、Fake 四种测试替身",
+        "lessons": [
+          {
+            "key": "dummy",
+            "title": "10.1 Dummy（虚设对象）",
+            "description": "只作为参数填充物，不使用其值",
+            "code": "// Dummy - 虚设对象\n// 只作为参数传递，不关心其实际内容\n\nfunction sendEmail(to, subject, user) {\n  console.log('Sending email to ' + user.email);\n}\n\n// Dummy 使用示例\ntest('sendEmail with dummy', () => {\n  const message = {\n    to: 'test@example.com',\n    subject: 'Welcome',\n    body: 'Hello!'\n  };\n\n  // user 对象只是占位，不使用其属性\n  const dummyUser = {};\n\n  // 不会报错，因为不关心 user 的内容\n  sendEmail(message.to, message.subject, dummyUser);\n});\n\ntest('dummy as placeholder', () => {\n  // Dummy 只填充参数，不使用\n  function greet(name, config) {\n    return 'Hello, ' + name;\n  }\n\n  const dummyConfig = {};\n  expect(greet('World', dummyConfig)).toBe('Hello, World');\n});\n",
+            "tips": [
+              "Dummy 只作为参数填充，不关心其内容",
+              "通常使用空对象或 as 断言",
+              "适合只需要满足接口签名的场景",
+              "实际测试中 Dummy 很少单独使用"
+            ]
+          },
+          {
+            "key": "stub",
+            "title": "10.2 Stub（存根）",
+            "description": "提供固定返回值，替代真实依赖",
+            "code": "// Stub - 存根\n// 提供预设的返回值，替代真实依赖\n\n// 数据库模块\nconst db = {\n  getUserEmail: vi.fn().mockReturnValue('test@example.com')\n};\n\nfunction sendWelcomeEmail(userId) {\n  const email = db.getUserEmail(userId);\n  return 'Welcome email sent to: ' + email;\n}\n\ntest('Stub returns fixed value', () => {\n  const result = sendWelcomeEmail(1);\n\n  expect(result).toBe('Welcome email sent to: test@example.com');\n  expect(db.getUserEmail).toHaveBeenCalledWith(1);\n});\n",
+            "tips": [
+              "Stub 提供预设的返回值",
+              "使用 mockReturnValue 设置固定值",
+              "使用 mockResolvedValue 模拟 Promise 成功",
+              "使用 mockRejectedValue 模拟 Promise 失败"
+            ]
+          },
+          {
+            "key": "spy",
+            "title": "10.3 Spy（监视器）",
+            "description": "监控函数调用，不改变原行为",
+            "code": "// Spy - 监视器\n// 监控函数是否被调用，保留原实现\n\nconst calculator = {\n  add: (a, b) => a + b,\n  multiply: (a, b) => a * b\n};\n\ntest('spy on method', () => {\n  // 用 spyOn 监控方法\n  const spy = vi.spyOn(calculator, 'add');\n\n  // 调用原方法\n  const result = calculator.add(2, 3);\n\n  // 验证被调用\n  expect(spy).toHaveBeenCalled();\n  expect(spy).toHaveBeenCalledWith(2, 3);\n\n  // 结果仍然是原始值\n  expect(result).toBe(5);\n\n  // 可以修改实现\n  spy.mockReturnValue(100);\n  expect(calculator.add(1, 1)).toBe(100);\n\n  // 恢复原实现\n  spy.mockRestore();\n  expect(calculator.add(2, 3)).toBe(5);\n});\n",
+            "tips": [
+              "Spy 监控函数调用，不改变原行为",
+              "vi.spyOn() 创建监视器",
+              "mockRestore() 恢复原始实现",
+              "可以验证调用次数、参数、顺序"
+            ]
+          },
+          {
+            "key": "fake",
+            "title": "10.4 Fake（伪对象）",
+            "description": "有简化实现的真实对象",
+            "code": "// Fake - 伪对象\n// 有简化实现的真实对象，用于需要状态或复杂交互的场景\n\n// 真实的 Socket 连接（需要 TCP 服务器）\nclass RealSocket {\n  connect() { /* 连接逻辑 */ }\n  send(data) { /* 发送逻辑 */ }\n  on(event, callback) { /* 监听逻辑 */ }\n}\n\n// Fake Socket（测试用，有完整实现但不连接真实服务器）\nclass FakeSocket {\n  constructor() {\n    this.listeners = new Map();\n    this.messages = [];\n  }\n\n  connect() {\n    console.log('Fake: connected');\n  }\n\n  send(data) {\n    this.messages.push(data);\n  }\n\n  on(event, callback) {\n    if (!this.listeners.has(event)) {\n      this.listeners.set(event, []);\n    }\n    this.listeners.get(event).push(callback);\n  }\n\n  // 测试用的辅助方法\n  trigger(event, data) {\n    const callbacks = this.listeners.get(event) || [];\n    callbacks.forEach(cb => cb(data));\n  }\n\n  getMessages() {\n    return this.messages;\n  }\n}\n\ntest('FakeSocket for testing', () => {\n  const socket = new FakeSocket();\n  const receivedMessages = [];\n\n  socket.on('message', (data) => {\n    receivedMessages.push(data);\n  });\n\n  // 模拟接收消息\n  socket.trigger('message', 'Hello from server');\n  socket.trigger('message', 'Another message');\n\n  expect(receivedMessages).toEqual(['Hello from server', 'Another message']);\n  expect(socket.getMessages()).toEqual([]);\n});\n",
+            "tips": [
+              "Fake 有完整实现，但不需要外部依赖",
+              "适合需要状态或复杂交互的场景",
+              "可以添加测试辅助方法（如 trigger）",
+              "比 Stub 更接近真实对象"
+            ]
+          },
+          {
+            "key": "test-doubles-summary",
+            "title": "10.5 测试替身对比",
+            "description": "四种测试替身的适用场景总结",
+            "code": "// 四种测试替身对比\n\n// 1. Dummy - 只作为参数\nconst dummyUser = {};\n\n// 2. Stub - 提供固定返回值\nconst stubFn = vi.fn(() => 'fixed value');\n\n// 3. Spy - 监控调用，保留原行为\nconst obj = {\n  method: () => 'original'\n};\n\n// 4. Fake - 有简化实现的真实对象\nclass FakeDB {\n  constructor() {\n    this.data = new Map();\n  }\n\n  save(key, value) {\n    this.data.set(key, value);\n  }\n  get(key) {\n    return this.data.get(key);\n  }\n}\n\ntest('test doubles summary', () => {\n  // Stub：返回固定值\n  expect(stubFn()).toBe('fixed value');\n\n  // Spy：监控调用，保留原行为\n  const spy = vi.spyOn(obj, 'method');\n  expect(obj.method()).toBe('original');\n  expect(spy).toHaveBeenCalled();\n  spy.mockRestore();\n\n  // Fake：有状态的简化实现\n  const db = new FakeDB();\n  db.save('k', 'v');\n  expect(db.get('k')).toBe('v');\n\n  // Dummy：只是占位参数，不关心内容\n  expect(dummyUser).toBeDefined();\n});\n\n// 选择原则\n// - 只关心是否调用：Spy\n// - 需要固定返回值：Stub\n// - 需要状态或复杂交互：Fake\n// - 只是填充参数：Dummy\n",
+            "tips": [
+              "Dummy：参数填充，不需要实现",
+              "Stub：替代依赖，提供固定值",
+              "Spy：监控调用，保留原行为",
+              "Fake：有完整实现但更简单（无外部依赖）",
+              "实际开发中，vi.fn() 最常用"
+            ]
+          }
+        ]
+      },
+      {
+        "key": "fixture",
+        "title": "第十一章：测试数据构建",
+        "description": "学习如何构建可重用的测试数据",
+        "lessons": [
+          {
+            "key": "implicit-inline",
+            "title": "11.1 隐式 vs 内联 Fixture",
+            "description": "对比硬编码和内联数据的方式",
+            "code": "// 隐式 Fixture - 硬编码数据\n// 问题：数据分散，难以维护\ndescribe('Bad Fixture Examples', () => {\n  it('test 1', () => {\n    const user = { name: 'Alice', age: 25, email: 'alice@test.com' };\n    // 使用 user...\n  });\n\n  it('test 2', () => {\n    const user = { name: 'Bob', age: 30, email: 'bob@test.com' };\n    // 使用 user...\n  });\n\n  // 问题：每个测试都定义一遍，数据不一致风险\n});\n\n// 内联 Fixture - 每个测试单独创建\ndescribe('Inline Fixture', () => {\n  it('adds active todo', () => {\n    const todo = {\n      title: 'Test todo',\n      content: 'Test content',\n      state: 'active'  // 每次都写一遍\n    };\n    // 使用 todo...\n  });\n\n  it('adds completed todo', () => {\n    const todo = {\n      title: 'Done todo',\n      content: 'Done content',\n      state: 'completed'  // 重复代码\n    };\n    // 使用 todo...\n  });\n});\n",
+            "tips": [
+              "避免在每个测试中重复定义相似数据",
+              "使用展开运算符合并基础数据",
+              "内联适合数据差异大的情况",
+              "共享基础数据减少重复"
+            ]
+          },
+          {
+            "key": "factory-function",
+            "title": "11.2 工厂函数",
+            "description": "使用工厂函数创建可配置的测试数据",
+            "code": "// 工厂函数 - 封装数据创建逻辑\n\n// 简单工厂函数\nfunction createUser(name) {\n  return {\n    id: Date.now(),\n    name,\n    email: name.toLowerCase() + '@example.com',\n    role: 'user'\n  };\n}\n\n// 带参数的工厂函数\nfunction createUserWithRole(name, role) {\n  return {\n    id: Date.now(),\n    name,\n    email: name.toLowerCase() + '@example.com',\n    role\n  };\n}\n\ndescribe('Factory Function Pattern', () => {\n  test('creates user with defaults', () => {\n    const user = createUser('Alice');\n\n    expect(user.name).toBe('Alice');\n    expect(user.email).toBe('alice@example.com');\n    expect(user.role).toBe('user');\n  });\n\n  test('creates user with custom role', () => {\n    const admin = createUserWithRole('Bob', 'admin');\n    const guest = createUserWithRole('Carol', 'guest');\n\n    expect(admin.role).toBe('admin');\n    expect(guest.role).toBe('guest');\n  });\n});\n",
+            "tips": [
+              "工厂函数封装数据创建逻辑",
+              "使用默认参数减少重复",
+              "支持部分覆盖（Partial）",
+              "可以创建专门化工厂函数"
+            ]
+          },
+          {
+            "key": "factory-sequence",
+            "title": "11.3 序列工厂函数",
+            "description": "创建具有唯一标识的测试数据",
+            "code": "// 序列工厂 - 自动生成唯一 ID\n\nlet userIdCounter = 0;\nlet emailCounter = 0;\n\nfunction createTestUser(overrides) {\n  const id = ++userIdCounter;\n  return {\n    id,\n    name: 'User' + id,\n    email: 'user' + (++emailCounter) + '@test.com',\n    role: 'user',\n    ...overrides\n  };\n}\n\ndescribe('Sequence Factory', () => {\n  beforeEach(() => {\n    userIdCounter = 0;\n    emailCounter = 0;\n  });\n\n  test('generates unique ids', () => {\n    const user1 = createTestUser();\n    const user2 = createTestUser();\n    const user3 = createTestUser();\n\n    expect(user1.id).toBe(1);\n    expect(user2.id).toBe(2);\n    expect(user3.id).toBe(3);\n  });\n\n  test('generates unique emails', () => {\n    const user1 = createTestUser();\n    const user2 = createTestUser();\n\n    expect(user1.email).toBe('user1@test.com');\n    expect(user2.email).toBe('user2@test.com');\n  });\n});\n",
+            "tips": [
+              "序列工厂自动生成唯一 ID",
+              "使用 beforeEach 重置计数器",
+              "可以创建关联实体（如 Order 引用 User）",
+              "reset() 方法清理状态"
+            ]
+          }
+        ]
+      },
+      {
+        "key": "vitest-vs-jest",
+        "title": "第十二章：Vitest 与 Jest 对比",
+        "description": "了解 Vitest 与 Jest 的异同",
+        "lessons": [
+          {
+            "key": "syntax-comparison",
+            "title": "12.1 语法对比",
+            "description": "Vitest 和 Jest 语法的相似之处",
+            "code": "// Vitest 和 Jest 语法几乎完全一致\n// 以下代码在两者中都正常工作\n\n// 基本测试\ntest('basic test', () => {\n  expect(1 + 1).toBe(2);\n});\n\n// 使用 describe 分组\ndescribe('Math', () => {\n  it('adds numbers', () => {\n    expect(1 + 2).toBe(3);\n  });\n});\n\n// 生命周期钩子\nbeforeEach(() => {\n  // 初始化\n});\n\nafterEach(() => {\n  // 清理\n});\n\n// 常用匹配器语法一致，实际使用时需写在 test 内并先定义变量：\n// expect(value).toBe(expected);\n// expect(value).toEqual(expected);\n// expect(value).toContain(item);\n// expect(value).toThrow();\n",
+            "tips": [
+              "Vitest 兼容 Jest 的所有 API",
+              "Vitest 使用 vi.fn() 而不是 jest.fn()",
+              "Vitest 配置更简单，复用 Vite 配置",
+              "Vitest 基于 Vite，启动和热更新更快"
+            ]
+          },
+          {
+            "key": "migration-guide",
+            "title": "12.2 Jest 迁移到 Vitest",
+            "description": "从 Jest 迁移到 Vitest 的指南",
+            "code": "// Jest 到 Vitest 迁移检查清单\n\n// 1. Mock 函数\n// Jest: jest.fn()  ->  Vitest: vi.fn()\n// Jest: jest.spyOn() ->  Vitest: vi.spyOn()\n\n// Vitest 写法\nconst mockFn = vi.fn();\n\n// 2. Mock 模块\n// Jest: jest.mock()  ->  Vitest: vi.mock()\n\n// 3. 恢复 Mock\n// Jest: jest.restoreAllMocks()  ->  Vitest: vi.restoreAllMocks()\n\n// 4. 定时器\n// Jest: jest.useFakeTimers()  ->  Vitest: vi.useFakeTimers()\n// Jest: jest.runAllTimers()  ->  Vitest: vi.runAllTimers()\n\ntest('vitest 版 mock API', () => {\n  mockFn('a');\n  expect(mockFn).toHaveBeenCalledWith('a');\n\n  const spy = vi.spyOn({ greet: () => 'hi' }, 'greet');\n  expect(spy).not.toHaveBeenCalled();\n  spy.mockRestore();\n});\n",
+            "extraFiles": {
+              "database.ts": "// 真实数据库模块（测试中会被 vi.mock 替换）\nexport const query = (sql: string) => [{ id: 1, name: 'Real data' }];\nexport const connect = () => ({ connected: true });\n"
+            },
+            "tips": [
+              "Vitest 兼容 Jest 的大部分 API",
+              "只需将 jest.fn() 改为 vi.fn()",
+              "Vitest 配置更简单，集成度更高",
+              "迁移成本低，大多数测试无需修改"
+            ]
+          },
+          {
+            "key": "why-vitest",
+            "title": "12.3 为什么选择 Vitest",
+            "description": "Vitest 的优势和使用场景",
+            "code": "// Vitest 的优势\n\n/*\n1. 极速启动\n   - 基于 Vite，按需编译\n   - 冷启动比 Jest 快 10-20 倍\n\n2. 优秀的开发体验\n   - 热模块替换 (HMR)\n   - 文件监视模式，开箱即用\n\n3. 原生 TypeScript 支持\n   - 无需额外配置\n   - 类型检查自动完成\n\n4. 兼容 Jest API\n   - 迁移成本低\n   - 社区资源丰富\n\n5. 与 Vite 生态集成\n   - 统一的配置体系\n   - 共享插件系统\n*/\n\n// 使用场景\ndescribe('When to Use Vitest', () => {\n  test('Vite 项目首选', () => {\n    // Vite 项目直接使用 Vitest\n    expect(true).toBe(true);\n  });\n\n  test('需要快速反馈的 TDD', () => {\n    // Vitest 的 watch 模式更快\n    expect(true).toBe(true);\n  });\n\n  test('TypeScript 项目', () => {\n    // 原生支持，无需额外配置\n    expect(true).toBe(true);\n  });\n});\n",
+            "tips": [
+              "新 Vite 项目强烈推荐使用 Vitest",
+              "Vitest 在大型项目启动速度优势明显",
+              "TypeScript 项目使用 Vitest 配置更简单",
+              "Vitest 和 Jest 可以共存，逐步迁移"
+            ]
+          }
+        ]
+      },
+      {
+        "key": "test-strategy",
+        "title": "第十三章：测试策略",
+        "description": "状态验证、行为验证与测试风格",
+        "lessons": [
+          {
+            "key": "state-vs-behavior",
+            "title": "13.1 状态验证 vs 行为验证",
+            "description": "两种验证方式的选择",
+            "code": "// 状态验证 - 检查对象的最终状态\nclass Counter {\n  constructor() {\n    this.count = 0;\n  }\n\n  increment() {\n    this.count++;\n  }\n\n  getCount() {\n    return this.count;\n  }\n}\n\ntest('state verification', () => {\n  const counter = new Counter();\n\n  counter.increment();\n  counter.increment();\n\n  // 验证最终状态\n  expect(counter.getCount()).toBe(2);\n});\n\n// 行为验证 - 检查方法是否被调用\nclass Service {\n  constructor(notifier) {\n    this.notifier = notifier;\n  }\n\n  notify(message) {\n    this.notifier.send(message);\n  }\n}\n\ntest('behavior verification', () => {\n  const notifier = { send: vi.fn() };\n  const service = new Service(notifier);\n\n  service.notify('hello');\n\n  // 验证行为（方法调用）\n  expect(notifier.send).toHaveBeenCalledWith('hello');\n});\n",
+            "tips": [
+              "优先使用状态验证，更稳定",
+              "行为验证用于无法检查状态的场景",
+              "行为验证检查\"是否调用\"，状态验证检查\"结果是什么\"",
+              "过度使用行为验证会让测试脆弱"
+            ]
+          },
+          {
+            "key": "solitary-sociable",
+            "title": "13.2 独居测试 vs 群居测试",
+            "description": "Mock 所有依赖 vs 使用真实依赖",
+            "code": "// ===== 待测试的业务类 =====\nclass RealInventoryService {\n  checkStock(productId) {\n    return productId > 0;\n  }\n}\n\nclass RealEmailService {\n  sendEmail(to, subject) {\n    return true;\n  }\n}\n\nclass OrderProcessor {\n  constructor(inventory, email) {\n    this.inventory = inventory;\n    this.email = email;\n    this.lastOrder = null;\n  }\n\n  processOrder(productId, quantity, email) {\n    if (!this.inventory.checkStock(productId)) {\n      throw new Error('Out of stock');\n    }\n    this.email.sendEmail(email, 'Order confirmed');\n    this.lastOrder = { productId, quantity };\n    return this.lastOrder;\n  }\n\n  getLastOrder() {\n    return this.lastOrder;\n  }\n}\n\n// 独居测试 (Solitary) - Mock 所有依赖\ndescribe('Solitary Testing', () => {\n  test('processes order with mocks', () => {\n    // Mock 所有依赖\n    const emailService = { sendEmail: vi.fn() };\n    const inventoryService = { checkStock: vi.fn().mockReturnValue(true) };\n\n    // 使用 Mock 的服务\n    const processor = new OrderProcessor(inventoryService, emailService);\n\n    processor.processOrder(1, 2, 'test@example.com');\n\n    // 验证行为\n    expect(emailService.sendEmail).toHaveBeenCalled();\n    expect(inventoryService.checkStock).toHaveBeenCalledWith(1);\n  });\n});\n\n// 群居测试 (Sociable) - 使用真实依赖\ndescribe('Sociable Testing', () => {\n  test('processes order with real services', () => {\n    // 使用真实服务（无外部 I/O，运行快）\n    const emailService = new RealEmailService();\n    const inventoryService = new RealInventoryService();\n\n    const processor = new OrderProcessor(inventoryService, emailService);\n\n    processor.processOrder(1, 2, 'test@example.com');\n\n    // 验证最终结果\n    expect(processor.getLastOrder()).toBeDefined();\n    expect(processor.getLastOrder().productId).toBe(1);\n  });\n});\n",
+            "tips": [
+              "独居测试：Mock 所有依赖，快速隔离",
+              "群居测试：使用真实依赖，更真实",
+              "没有绝对的好坏，根据场景选择",
+              "大多数单元测试适合独居风格"
+            ]
+          },
+          {
+            "key": "what-not-to-test",
+            "title": "13.3 不需要测试的代码",
+            "description": "识别不需要测试的代码",
+            "code": "// 不需要测试的代码类型\n\n// 1. 简单的 Getter/Setter\nclass User {\n  constructor(name) {\n    this._name = name;\n  }\n\n  // 只是转发，没有逻辑\n  get name() { return this._name; }\n  set name(value) { this._name = value; }\n}\n\n// 2. 第三方库的简单包装\n// 如果只是转发调用，不测试\n// function isEqual(a, b) {\n//   return _.isEqual(a, b);  // 测试 lodash 还是 isEqual？\n// }\n\n// 3. 明显不重要的代码\nfunction log(message) {\n  console.log(message);  // console 测试没有意义\n}\n\n// 4. 已经被其他测试覆盖\n// 单元测试 + 集成测试覆盖同一功能\n\n// 有实际逻辑的代码才需要测试\nfunction isAdult(age) {\n  return age >= 18;\n}\n\ntest('只测试有逻辑的代码', () => {\n  expect(isAdult(18)).toBe(true);\n  expect(isAdult(17)).toBe(false);\n});\n",
+            "tips": [
+              "简单 Getter/Setter 不需要测试",
+              "只转发调用的包装函数不测试",
+              "测试使用代码，而不是工具代码",
+              "测试有逻辑判断的部分",
+              "配置对象只是数据，不需要测试"
+            ]
+          }
+        ]
+      },
+      {
+        "key": "tdd-practice",
+        "title": "第十四章：TDD 实战演练",
+        "description": "红—绿—重构：先看会失败的测试，再写实现让它通过，并用隐藏校验验证你是否真的掌握",
+        "lessons": [
+          {
+            "key": "tdd-fizzbuzz",
+            "title": "14.1 TDD：实现 FizzBuzz",
+            "description": "经典 TDD 练习。先阅读下方给定的测试用例，然后在编辑器中实现 fizzBuzz，让它全部通过。",
+            "code": "// TDD 练习：实现 fizzBuzz\n// 规则：\n// - 能同时被 3 和 5 整除 -> 'FizzBuzz'\n// - 能被 3 整除        -> 'Fizz'\n// - 能被 5 整除        -> 'Buzz'\n// - 否则返回数字本身（字符串形式）\nexport function fizzBuzz(n: number): string {\n  // TODO: 实现你的逻辑\n  return String(n);\n}\n",
+            "grader": "import { fizzBuzz } from './lesson';\n\ndescribe('fizzBuzz', () => {\n  test('非 3/5 倍数返回数字本身', () => {\n    expect(fizzBuzz(1)).toBe('1');\n    expect(fizzBuzz(2)).toBe('2');\n    expect(fizzBuzz(4)).toBe('4');\n  });\n\n  test('3 的倍数返回 Fizz', () => {\n    expect(fizzBuzz(3)).toBe('Fizz');\n    expect(fizzBuzz(6)).toBe('Fizz');\n  });\n\n  test('5 的倍数返回 Buzz', () => {\n    expect(fizzBuzz(5)).toBe('Buzz');\n    expect(fizzBuzz(10)).toBe('Buzz');\n  });\n\n  test('15 的倍数返回 FizzBuzz', () => {\n    expect(fizzBuzz(15)).toBe('FizzBuzz');\n    expect(fizzBuzz(30)).toBe('FizzBuzz');\n  });\n});\n",
+            "tips": [
+              "TDD 节奏：先让测试变红（失败），再写最小实现变绿",
+              "先用最简单的方式通过，再考虑重构",
+              "隐藏校验会检查 1~100 的全部情况，硬编码几组答案是行不通的"
+            ],
+            "quiz": [
+              {
+                "question": "TDD 的经典三步节奏是？",
+                "options": [
+                  "红—绿—重构",
+                  "写—测—删",
+                  "设计—编码—发布",
+                  "分支—合并—部署"
+                ],
+                "answer": 0
+              },
+              {
+                "question": "为什么需要“隐藏校验”？",
+                "options": [
+                  "让页面更美观",
+                  "防止只针对可见测试硬编码答案",
+                  "加快运行速度",
+                  "替代可见测试"
+                ],
+                "answer": 1
+              }
+            ]
+          },
+          {
+            "key": "tdd-anagram",
+            "title": "14.2 TDD：判断变位词",
+            "description": "实现 isAnagram(a, b)：判断两个字符串是否为变位词（组成字母与数量相同、顺序可不同）。忽略大小写与空格。",
+            "code": "// TDD 练习：实现 isAnagram\n// 判断两个字符串是否为变位词（组成字母相同、数量相同，顺序可不同）\n// 忽略大小写，忽略空格\nexport function isAnagram(a: string, b: string): boolean {\n  // TODO: 实现你的逻辑\n  return false;\n}\n",
+            "grader": "import { isAnagram } from './lesson';\n\ndescribe('isAnagram', () => {\n  test('是变位词', () => {\n    expect(isAnagram('listen', 'silent')).toBe(true);\n    expect(isAnagram('rail safety', 'fairy tales')).toBe(true);\n  });\n\n  test('不是变位词', () => {\n    expect(isAnagram('hello', 'world')).toBe(false);\n    expect(isAnagram('a', 'aa')).toBe(false);\n  });\n\n  test('忽略大小写与空格', () => {\n    expect(isAnagram('Tom Marvolo Riddle', 'I am Lord Voldemort')).toBe(true);\n  });\n});\n",
+            "tips": [
+              "思路：把两个字符串归一化（转小写、去空格、排序）后比较",
+              "空字符串互为变位词",
+              "字母数量必须一致，多一个少一个都不行"
+            ],
+            "quiz": [
+              {
+                "question": "判断变位词的关键步骤是？",
+                "options": [
+                  "比较字符串长度",
+                  "归一化后比较字符构成",
+                  "比较首字母",
+                  "反转字符串"
+                ],
+                "answer": 1
+              }
+            ]
+          },
+          {
+            "key": "tdd-leapyear",
+            "title": "14.3 TDD：判断闰年",
+            "description": "实现 isLeapYear(year)：闰年规则——能被 400 整除，或能被 4 整除但不能被 100 整除。",
+            "code": "// TDD 练习：实现 isLeapYear\n// 闰年规则：\n// - 能被 400 整除           -> true\n// - 能被 100 整除（但非400） -> false\n// - 能被 4 整除              -> true\n// - 其他                     -> false\nexport function isLeapYear(year: number): boolean {\n  // TODO: 实现你的逻辑\n  return false;\n}\n",
+            "grader": "import { isLeapYear } from './lesson';\n\ndescribe('isLeapYear', () => {\n  test('能被 400 整除是闰年', () => {\n    expect(isLeapYear(2000)).toBe(true);\n    expect(isLeapYear(1600)).toBe(true);\n  });\n\n  test('能被 100 但不能被 400 整除不是闰年', () => {\n    expect(isLeapYear(1900)).toBe(false);\n    expect(isLeapYear(2100)).toBe(false);\n  });\n\n  test('能被 4 整除但不能被 100 整除是闰年', () => {\n    expect(isLeapYear(2024)).toBe(true);\n    expect(isLeapYear(2020)).toBe(true);\n  });\n\n  test('不能被 4 整除不是闰年', () => {\n    expect(isLeapYear(2023)).toBe(false);\n    expect(isLeapYear(2021)).toBe(false);\n  });\n});\n",
+            "tips": [
+              "先判 400，再判 100，最后判 4，顺序很重要",
+              "能被 100 整除的年份大多是“世纪年”，只有能被 400 整除才是闰年",
+              "不要漏掉边界：如 1900 不是闰年，2000 是闰年"
+            ],
+            "quiz": [
+              {
+                "question": "下列关于闰年的说法正确的是？",
+                "options": [
+                  "能被 4 整除就是闰年",
+                  "能被 100 整除一定不是闰年",
+                  "能被 400 整除是闰年",
+                  "每 4 年一定有一个闰年"
+                ],
+                "answer": 2
+              }
+            ]
+          },
+          {
+            "key": "tdd-palindrome",
+            "title": "14.4 TDD：判断回文",
+            "description": "实现 isPalindrome(s)：判断字符串是否为回文（正读反读一致），忽略大小写与非字母数字字符。",
+            "code": "// TDD 练习：实现 isPalindrome\n// 判断字符串是否为回文（正读反读一致）\n// 忽略大小写，忽略非字母数字字符\nexport function isPalindrome(s: string): boolean {\n  // TODO: 实现你的逻辑\n  return false;\n}\n",
+            "grader": "import { isPalindrome } from './lesson';\n\ndescribe('isPalindrome', () => {\n  test('是回文', () => {\n    expect(isPalindrome('level')).toBe(true);\n    expect(isPalindrome('racecar')).toBe(true);\n    expect(isPalindrome('A man a plan a canal Panama')).toBe(true);\n  });\n\n  test('不是回文', () => {\n    expect(isPalindrome('hello')).toBe(false);\n    expect(isPalindrome('abc')).toBe(false);\n  });\n\n  test('忽略大小写与符号', () => {\n    expect(isPalindrome('Noon')).toBe(true);\n    expect(isPalindrome('Able was I ere I saw Elba')).toBe(true);\n  });\n});\n",
+            "tips": [
+              "先归一化：转小写、去掉非字母数字，再判断正反向是否相等",
+              "空字符串视为回文",
+              "可以用双指针从两端向中间比较，避免生成反转字符串"
+            ],
+            "quiz": [
+              {
+                "question": "判断回文时通常需要先做哪一步？",
+                "options": [
+                  "排序",
+                  "归一化（去符号/统一大小写）",
+                  "反转整个字符串再比较长度",
+                  "转大写即可"
+                ],
+                "answer": 1
+              }
+            ]
+          },
+          {
+            "key": "tdd-caesar",
+            "title": "14.5 TDD：凯撒密码",
+            "description": "实现 caesarCipher(str, shift)：把英文字母向前平移 shift 位。只平移字母、保留大小写、非字母字符原样保留；平移越过 z 回到 a；shift 可为负数。",
+            "code": "// TDD 练习：实现 caesarCipher\n// 凯撒密码：把英文字母向前平移 shift 位\n// 规则：只平移字母，保留大小写；非字母字符原样保留；\n//       平移超过 z 回到 a；shift 可为负数（反向平移）\nexport function caesarCipher(str: string, shift: number): string {\n  // TODO: 实现你的逻辑\n  return str;\n}\n",
+            "grader": "import { caesarCipher } from './lesson';\n\ndescribe('caesarCipher', () => {\n  test('向后平移', () => {\n    expect(caesarCipher('abc', 1)).toBe('bcd');\n    expect(caesarCipher('xyz', 1)).toBe('yza');\n  });\n\n  test('保留大小写', () => {\n    expect(caesarCipher('ABC', 1)).toBe('BCD');\n    expect(caesarCipher('AbC', 2)).toBe('CdE');\n  });\n\n  test('非字母字符原样保留', () => {\n    expect(caesarCipher('a b!', 1)).toBe('b c!');\n    expect(caesarCipher('Hello, World!', 3)).toBe('Khoor, Zruog!');\n  });\n\n  test('负数 shift 反向平移', () => {\n    expect(caesarCipher('bcd', -1)).toBe('abc');\n  });\n});\n",
+            "tips": [
+              "用取模运算处理“越过字母表末尾绕回”的情况",
+              "只对字母做平移，先判断 ASCII 范围（A-Z / a-z）",
+              "负数 shift 表示反向平移，取模时记得先 +26 再取模避免负数"
+            ],
+            "quiz": [
+              {
+                "question": "凯撒密码处理“越过 z 绕回 a”通常用？",
+                "options": [
+                  "if 判断分支",
+                  "取模运算",
+                  "字符串拼接",
+                  "递归"
+                ],
+                "answer": 1
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "key": "react-testing",
+        "title": "第十五章：React 组件测试（jsdom）",
+        "description": "在 jsdom 环境中用 @testing-library/react 测试 React 组件：渲染、交互与受控输入。课时已给定测试，请你实现组件让它通过。",
+        "lessons": [
+          {
+            "key": "rt-greeting",
+            "title": "15.1 渲染组件",
+            "description": "实现 Greeting 组件：接收 name 属性，渲染 <h1>Hello, {name}!</h1>。用 render + getByText 验证。",
+            "environment": "jsdom",
+            "code": "import { type FC } from 'react';\n\nexport const Greeting: FC<{ name: string }> = ({ name }) => {\n  // TODO: 返回 <h1>Hello, {name}!</h1>\n  return null;\n};\n",
+            "grader": "import { render, screen } from '@testing-library/react';\nimport { describe, test, expect } from 'vitest';\nimport { Greeting } from './lesson';\n\ndescribe('Greeting', () => {\n  test('渲染问候语', () => {\n    render(<Greeting name=\"Vitest\" />);\n    expect(screen.getByText('Hello, Vitest!')).toBeTruthy();\n  });\n});\n",
+            "tips": [
+              "用 render(<Comp />) 把组件挂载到 jsdom 的文档中",
+              "screen.getByText(...) 找不到文本会直接抛错，从而让测试失败",
+              "组件名需与测试导入一致（这里导出 Greeting）"
+            ],
+            "quiz": [
+              {
+                "question": "在 @testing-library/react 中，把组件挂载到 DOM 通常用？",
+                "options": [
+                  "mount()",
+                  "render()",
+                  "attach()",
+                  "display()"
+                ],
+                "answer": 1
+              }
+            ]
+          },
+          {
+            "key": "rt-counter",
+            "title": "15.2 状态与事件",
+            "description": "实现 Counter 组件：渲染一个按钮，文字为 \"count is {n}\"（n 初始 0），点击按钮 n+1。用 fireEvent 触发点击。",
+            "environment": "jsdom",
+            "code": "import { useState, type FC } from 'react';\n\nexport const Counter: FC = () => {\n  const [count, setCount] = useState(0);\n  // TODO: 渲染 <button>，文字为 `count is ${count}`\n  //       点击时 setCount(count + 1)\n  return null;\n};\n",
+            "grader": "import { render, screen, fireEvent } from '@testing-library/react';\nimport { describe, test, expect } from 'vitest';\nimport { Counter } from './lesson';\n\ndescribe('Counter', () => {\n  test('初始为 0，点击后加 1', () => {\n    render(<Counter />);\n    const btn = screen.getByRole('button', { name: /count is 0/i });\n    expect(btn).toBeTruthy();\n    fireEvent.click(btn);\n    expect(screen.getByRole('button', { name: /count is 1/i })).toBeTruthy();\n  });\n});\n",
+            "tips": [
+              "useState 提供状态与更新函数",
+              "fireEvent.click(btn) 模拟一次用户点击",
+              "按钮的可访问名称（accessible name）包含其文本内容"
+            ],
+            "quiz": [
+              {
+                "question": "模拟一次按钮点击应优先使用？",
+                "options": [
+                  "btn.click()",
+                  "fireEvent.click(btn)",
+                  "dispatch(click)",
+                  "trigger(btn)"
+                ],
+                "answer": 1
+              }
+            ]
+          },
+          {
+            "key": "rt-mirror",
+            "title": "15.3 受控输入",
+            "description": "实现 Mirror 组件：渲染一个 <input> 和一个 <p>，让 <p> 实时显示 input 的当前值（受控组件）。",
+            "environment": "jsdom",
+            "code": "import { useState, type FC } from 'react';\n\nexport const Mirror: FC = () => {\n  const [value, setValue] = useState('');\n  // TODO: 渲染 <input>（受控）与 <p>，\n  //       <p> 实时显示 input 的当前值\n  return null;\n};\n",
+            "grader": "import { render, screen, fireEvent } from '@testing-library/react';\nimport { describe, test, expect } from 'vitest';\nimport { Mirror } from './lesson';\n\ndescribe('Mirror', () => {\n  test('输入内容实时回显', () => {\n    render(<Mirror />);\n    const input = screen.getByRole('textbox');\n    fireEvent.change(input, { target: { value: 'Vitest' } });\n    expect(screen.getByText('Vitest')).toBeTruthy();\n  });\n});\n",
+            "tips": [
+              "受控组件：value 来自 state，onChange 把新值写回 state",
+              "getByRole('textbox') 可定位 input",
+              "fireEvent.change(input, { target: { value } }) 触发受控更新"
+            ],
+            "quiz": [
+              {
+                "question": "受控组件的 input 值应该来自？",
+                "options": [
+                  "DOM 自身",
+                  "React state",
+                  "随机数",
+                  "ref"
+                ],
+                "answer": 1
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "key": "tdd-advanced",
+        "title": "第十六章：TDD 进阶实战",
+        "description": "更多经典 TDD kata：罗马数字、有效括号。测试已给出，请实现让它们通过。",
+        "lessons": [
+          {
+            "key": "roman",
+            "title": "16.1 TDD：罗马数字",
+            "description": "实现 toRoman(n)，把阿拉伯数字（1-3999）转成罗马数字。测试已给出，请实现让它们通过。",
+            "code": "export function toRoman(n: number): string {\n  // TODO: 实现阿拉伯数字 -> 罗马数字\n  return '';\n}\n",
+            "grader": "import { toRoman } from './lesson';\n\ndescribe('toRoman', () => {\n  test('基本符号', () => {\n    expect(toRoman(1)).toBe('I');\n    expect(toRoman(5)).toBe('V');\n    expect(toRoman(10)).toBe('X');\n    expect(toRoman(50)).toBe('L');\n    expect(toRoman(100)).toBe('C');\n    expect(toRoman(500)).toBe('D');\n    expect(toRoman(1000)).toBe('M');\n  });\n\n  test('组合与减法', () => {\n    expect(toRoman(4)).toBe('IV');\n    expect(toRoman(9)).toBe('IX');\n    expect(toRoman(40)).toBe('XL');\n    expect(toRoman(90)).toBe('XC');\n    expect(toRoman(400)).toBe('CD');\n    expect(toRoman(900)).toBe('CM');\n  });\n\n  test('综合', () => {\n    expect(toRoman(1994)).toBe('MCMXCIV');\n    expect(toRoman(2024)).toBe('MMXXIV');\n    expect(toRoman(3999)).toBe('MMMCMXCIX');\n  });\n});\n",
+            "tips": [
+              "用「值-符号」映射表（从大到小）配合贪心取法",
+              "减法组合出现在 4/9/40/90/400/900",
+              "循环减去能容纳的最大符号，直到 n 为 0"
+            ]
+          },
+          {
+            "key": "valid-parens",
+            "title": "16.2 TDD：有效括号",
+            "description": "实现 isValid(s)，判断括号串是否合法（(), [], {} 三种，且正确嵌套）。测试已给出。",
+            "code": "export function isValid(s: string): boolean {\n  // TODO: 用栈判断括号是否匹配\n  return false;\n}\n",
+            "grader": "import { isValid } from './lesson';\n\ndescribe('isValid', () => {\n  test('有效', () => {\n    expect(isValid('()')).toBe(true);\n    expect(isValid('()[]{}')).toBe(true);\n    expect(isValid('([])')).toBe(true);\n    expect(isValid('{[]}')).toBe(true);\n  });\n\n  test('无效', () => {\n    expect(isValid('(')).toBe(false);\n    expect(isValid(')(')).toBe(false);\n    expect(isValid('([)]')).toBe(false);\n    expect(isValid('{')).toBe(false);\n  });\n});\n",
+            "tips": [
+              "用栈：遇到左括号入栈，遇到右括号与栈顶匹配",
+              "匹配不上或结束后栈非空都算无效",
+              "空串视为有效"
+            ]
+          }
+        ]
+      },
+      {
+        "key": "quality-lab",
+        "title": "测试质量实验室",
+        "description": "测试全绿不等于测试有效：用变异测试和 AI 测试审阅，练“发现坏测试”的能力。",
+        "lessons": [
+          {
+            "key": "mutation-basics",
+            "title": "变异测试：测试真的能发现回归吗？",
+            "description": "先让测试全绿，再运行变异测试；补断言，把存活的变异体逐个杀死。",
+            "code": "import { describe, test, expect } from 'vitest';\nimport { add, isAdult, isPositive } from './calculator';\n\ndescribe('calculator', () => {\n  test('add', () => {\n    expect(add(1, 2)).toBe(3);\n  });\n\n  test('isAdult', () => {\n    expect(isAdult(20)).toBe(true);\n  });\n\n  test('isPositive', () => {\n    expect(isPositive(1)).toBe(true);\n  });\n});\n",
+            "mutation": {
+              "sourceFile": "calculator.ts",
+              "source": "export function add(a: number, b: number) {\n  return a + b;\n}\n\nexport function isAdult(age: number) {\n  return age >= 18;\n}\n\nexport function isPositive(n: number) {\n  return n > 0;\n}\n",
+              "threshold": 70,
+              "maxMutants": 6,
+              "description": "把 +、>=、true、> 改坏，看测试能不能发现。"
+            },
+            "tips": [
+              "测试通过只说明“当前代码满足断言”，不说明断言覆盖了所有分支",
+              "边界值：18 岁、相等、负数，都是最容易漏的输入",
+              "变异体存活 = 你的测试在这个位置没有有效断言"
+            ]
+          },
+          {
+            "key": "mutation-boundaries",
+            "title": "变异测试：边界与逻辑组合",
+            "description": "折扣函数有多个分支和组合条件；用变异测试找出没被杀死的逻辑漏洞。",
+            "code": "import { describe, test, expect } from 'vitest';\nimport { discount } from './pricing';\n\ndescribe('discount', () => {\n  test('会员满 100 打八折', () => {\n    expect(discount(100, true)).toBe(80);\n  });\n\n  test('非会员不满 100 原价', () => {\n    expect(discount(50, false)).toBe(50);\n  });\n});\n",
+            "mutation": {
+              "sourceFile": "pricing.ts",
+              "source": "export function discount(price: number, isMember: boolean) {\n  if (price < 0) throw new Error('price must be >= 0');\n  if (price >= 100 && isMember) return price * 0.8;\n  if (price >= 100) return price * 0.9;\n  return price;\n}\n",
+              "threshold": 80,
+              "maxMutants": 5,
+              "description": "把 >= 改成 >、&& 改成 ||，看边界和组合条件是否被测到。"
+            },
+            "tips": [
+              ">= 改成 > 后，price=100 的行为会变；你的测试有没有正好测 100？",
+              "&& 改成 || 后，“满 100 但不是会员”会走错分支；补一个组合用例",
+              "边界测试要同时测“刚好等于”和“刚好小于”"
+            ]
+          },
+          {
+            "key": "mutation-branches",
+            "title": "变异测试：把每个 return 都逼出来",
+            "description": "密码校验有多个提前返回；用变异测试检查你是不是只测了“合法密码”。",
+            "code": "import { describe, test, expect } from 'vitest';\nimport { validatePassword } from './password';\n\ndescribe('validatePassword', () => {\n  test('合法密码', () => {\n    expect(validatePassword('Abcdef12')).toBe(true);\n  });\n});\n",
+            "mutation": {
+              "sourceFile": "password.ts",
+              "source": "export function validatePassword(pw: string) {\n  if (pw.length >= 8 && /[A-Z]/.test(pw) && /[0-9]/.test(pw)) {\n    return true;\n  }\n  return false;\n}\n",
+              "threshold": 70,
+              "maxMutants": 6,
+              "description": "把 >=、&&、return true 改坏，检查每个失败分支是否都有用例。"
+            },
+            "tips": [
+              "只测一个合法密码，通常杀不死“条件被放宽/收紧”的变异体",
+              "补：太短、没有大写、没有数字、刚好 8 位四类用例",
+              "每个提前 return 都应该有一个能让它执行的输入"
+            ]
+          },
+          {
+            "key": "review-happy-path",
+            "title": "AI 测试审阅：只测 happy path",
+            "description": "AI 写的测试能跑绿，但只验证了“函数被调用过”。找出它漏掉的关键问题。",
+            "code": "import { describe, test, expect } from 'vitest';\nimport { divide } from './calculator';\n\ndescribe('divide', () => {\n  test('works', () => {\n    const result = divide(10, 2);\n    expect(result).toBeDefined();\n  });\n});\n",
+            "extraFiles": {
+              "calculator.ts": "export function divide(a: number, b: number) {\n  if (b === 0) throw new Error('cannot divide by zero');\n  return a / b;\n}\n"
+            },
+            "tips": [
+              "先看断言强度，再看分支覆盖",
+              "toBeDefined 几乎是最弱的断言之一"
+            ],
+            "review": {
+              "aiCode": "import { describe, test, expect } from 'vitest';\nimport { divide } from './calculator';\n\ndescribe('divide', () => {\n  test('works', () => {\n    const result = divide(10, 2);\n    expect(result).toBeDefined();\n  });\n});\n",
+              "issues": [
+                {
+                  "id": "happy-only",
+                  "label": "只覆盖正常输入，没有除数为 0 的用例"
+                },
+                {
+                  "id": "weak-assert",
+                  "label": "只断言 toBeDefined，没有验证结果等于 5"
+                },
+                {
+                  "id": "no-throw",
+                  "label": "没有验证除数为 0 时应抛错"
+                },
+                {
+                  "id": "import-order",
+                  "label": "应该把 import 语句放到 describe 里面"
+                }
+              ]
+            }
+          },
+          {
+            "key": "review-overmock",
+            "title": "AI 测试审阅：过度 mock",
+            "description": "AI 把依赖全部 mock 掉，然后断言 mock 被调用；这测试到底验证了什么？",
+            "code": "import { describe, test, expect, vi } from 'vitest';\nimport { UserService } from './user-service';\n\ntest('getUser', async () => {\n  const repo = {\n    findById: vi.fn().mockResolvedValue({ id: 1, name: 'Ada' }),\n  };\n  const service = new UserService(repo);\n\n  const user = await service.getUser(1);\n\n  expect(repo.findById).toHaveBeenCalledWith(1);\n  expect(user).toEqual({ id: 1, name: 'Ada' });\n});\n",
+            "extraFiles": {
+              "user-service.ts": "type User = { id: number; name: string };\ntype Repo = { findById: (id: number) => Promise<User | null> };\n\nexport class UserService {\n  constructor(private repo: Repo) {}\n  async getUser(id: number) {\n    const user = await this.repo.findById(id);\n    if (!user) throw new Error('not found');\n    return user;\n  }\n}\n"
+            },
+            "tips": [
+              "mock 的边界：隔离 I/O，不隔离被测逻辑",
+              "每个 if 分支至少一个用例"
+            ],
+            "review": {
+              "aiCode": "import { describe, test, expect, vi } from 'vitest';\nimport { UserService } from './user-service';\n\ntest('getUser', async () => {\n  const repo = {\n    findById: vi.fn().mockResolvedValue({ id: 1, name: 'Ada' }),\n  };\n  const service = new UserService(repo);\n\n  const user = await service.getUser(1);\n\n  expect(repo.findById).toHaveBeenCalledWith(1);\n  expect(user).toEqual({ id: 1, name: 'Ada' });\n});\n",
+              "issues": [
+                {
+                  "id": "mock-only",
+                  "label": "只验证 mock 被调用，没有验证真实的查询/映射逻辑"
+                },
+                {
+                  "id": "no-not-found",
+                  "label": "没有覆盖用户不存在时的分支"
+                },
+                {
+                  "id": "over-mock",
+                  "label": "把依赖全部 mock 掉，测试与实现细节耦合"
+                },
+                {
+                  "id": "must-done",
+                  "label": "async 测试必须使用 done 回调，否则一定失败"
+                }
+              ]
+            }
+          },
+          {
+            "key": "review-snapshot",
+            "title": "AI 测试审阅：快照太宽",
+            "description": "一个 toMatchSnapshot 覆盖整个 DOM，看起来省事，为什么它是坏测试？",
+            "environment": "jsdom",
+            "code": "import { render } from '@testing-library/react';\nimport { expect, test } from 'vitest';\nimport { UserCard } from './UserCard';\n\ntest('UserCard', () => {\n  const { container } = render(<UserCard name=\"Ada\" role=\"admin\" />);\n  expect(container).toMatchSnapshot();\n});\n",
+            "extraFiles": {
+              "UserCard.tsx": "export function UserCard({ name, role }: { name: string; role: string }) {\n  return (\n    <div className=\"user-card\">\n      <h2>{name}</h2>\n      <p>{role}</p>\n    </div>\n  );\n}\n"
+            },
+            "tips": [
+              "快照是“实现细节探测器”，不是行为断言",
+              "优先 getByRole / getByText"
+            ],
+            "review": {
+              "aiCode": "import { render } from '@testing-library/react';\nimport { expect, test } from 'vitest';\nimport { UserCard } from './UserCard';\n\ntest('UserCard', () => {\n  const { container } = render(<UserCard name=\"Ada\" role=\"admin\" />);\n  expect(container).toMatchSnapshot();\n});\n",
+              "issues": [
+                {
+                  "id": "snapshot-broad",
+                  "label": "快照覆盖整个 DOM，任何无关结构/样式变化都会失败"
+                },
+                {
+                  "id": "no-semantic",
+                  "label": "没有用角色/文本等语义断言验证用户可见行为"
+                },
+                {
+                  "id": "missing-props",
+                  "label": "没有覆盖普通用户、缺失字段等不同 props"
+                },
+                {
+                  "id": "snapshot-git",
+                  "label": "快照测试必须提交到 git，否则不能运行"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "key": "projects",
+        "title": "项目实战：多文件与作品集",
+        "description": "从单文件练习走到多文件项目：购物车、异步 API 客户端、React 列表组件，每个都能写进作品集。",
+        "lessons": [
+          {
+            "key": "project-cart",
+            "title": "项目 1：购物车计价（多文件）",
+            "description": "实现 calculateTotal：数量校验、会员折扣、两位小数。测试会同时 import 你的实现、类型和商品目录。",
+            "code": "import type { CartItem } from './types';\n\n/**\n * 计算购物车总价。\n * 规则：\n * - 空购物车返回 0\n * - quantity <= 0 抛错\n * - 会员在商品小计基础上打 9 折\n * - 结果保留两位小数（四舍五入到分）\n */\nexport function calculateTotal(items: CartItem[], isMember = false): number {\n  // TODO: 在这里实现\n  return 0;\n}\n",
+            "grader": "import { describe, test, expect } from 'vitest';\nimport { calculateTotal } from './lesson';\nimport { PRODUCTS } from './catalog';\nimport type { CartItem } from './types';\n\nconst [keyboard, mouse] = PRODUCTS;\n\ndescribe('calculateTotal（多文件项目）', () => {\n  test('空购物车返回 0', () => {\n    expect(calculateTotal([])).toBe(0);\n  });\n\n  test('按数量累加商品小计', () => {\n    const items: CartItem[] = [\n      { product: keyboard, quantity: 2 },\n      { product: mouse, quantity: 1 },\n    ];\n    expect(calculateTotal(items)).toBe(keyboard.price * 2 + mouse.price);\n  });\n\n  test('会员打 9 折并保留两位小数', () => {\n    const items: CartItem[] = [{ product: keyboard, quantity: 1 }];\n    expect(calculateTotal(items, true)).toBe(Math.round(keyboard.price * 0.9 * 100) / 100);\n  });\n\n  test('非法数量抛错', () => {\n    expect(() => calculateTotal([{ product: keyboard, quantity: 0 }])).toThrow();\n    expect(() => calculateTotal([{ product: keyboard, quantity: -1 }])).toThrow();\n  });\n});\n",
+            "extraFiles": {
+              "types.ts": "export interface Product {\n  id: string;\n  name: string;\n  price: number;\n}\n\nexport interface CartItem {\n  product: Product;\n  quantity: number;\n}\n",
+              "catalog.ts": "import type { Product } from './types';\n\nexport const PRODUCTS: Product[] = [\n  { id: 'kb-01', name: '机械键盘', price: 399 },\n  { id: 'ms-02', name: '无线鼠标', price: 129 },\n];\n"
+            },
+            "tips": [
+              "先读 types.ts 和 catalog.ts：多文件项目的契约在类型里",
+              "先处理空数组和非法数量，再算钱",
+              "折扣要作用在“整个小计”上，不是单个商品"
+            ]
+          },
+          {
+            "key": "project-api",
+            "title": "项目 2：异步 API 客户端（依赖注入）",
+            "description": "实现 fetchUser：校验 id、调用注入的 HttpClient、把 404 原样抛给调用方。测试用 fake client，不联网。",
+            "code": "import type { HttpClient } from './http';\n\nexport interface User {\n  id: number;\n  name: string;\n}\n\n/**\n * 通过注入的 HttpClient 获取用户。\n * - id 必须是正整数，否则抛错且不应发起请求\n * - 请求路径：/users/{id}\n * - 404 等错误原样抛给调用方\n */\nexport async function fetchUser(client: HttpClient, id: number): Promise<User> {\n  // TODO: 在这里实现\n  throw new Error('not implemented');\n}\n",
+            "grader": "import { describe, test, expect, vi } from 'vitest';\nimport { fetchUser } from './lesson';\nimport type { HttpClient } from './http';\n\nfunction fakeClient(result: unknown): HttpClient {\n  return { get: vi.fn().mockResolvedValue(result) } as unknown as HttpClient;\n}\n\ndescribe('fetchUser（依赖注入）', () => {\n  test('调用 /users/:id 并返回用户', async () => {\n    const client = fakeClient({ id: 1, name: 'Ada' });\n    await expect(fetchUser(client, 1)).resolves.toEqual({ id: 1, name: 'Ada' });\n    expect(client.get).toHaveBeenCalledWith('/users/1');\n  });\n\n  test('非法 id 不发请求', async () => {\n    const client = fakeClient({});\n    await expect(fetchUser(client, 0)).rejects.toThrow();\n    await expect(fetchUser(client, -1)).rejects.toThrow();\n    expect(client.get).not.toHaveBeenCalled();\n  });\n\n  test('404 原样抛出', async () => {\n    const client = { get: vi.fn().mockRejectedValue(new Error('404')) } as unknown as HttpClient;\n    await expect(fetchUser(client, 2)).rejects.toThrow('404');\n  });\n});\n",
+            "extraFiles": {
+              "http.ts": "export interface HttpClient {\n  get<T>(url: string): Promise<T>;\n}\n"
+            },
+            "tips": [
+              "依赖注入让测试不需要联网：fake client 就是测试替身",
+              "先校验参数，再发请求——非法输入不应产生副作用",
+              "不要把 404 吞掉；让调用方决定怎么处理"
+            ]
+          },
+          {
+            "key": "project-react",
+            "title": "项目 3：React 待办列表（组件 + 多文件）",
+            "description": "实现 TodoList：渲染、切换完成状态、空状态。测试用 Testing Library 按用户可见行为查询。",
+            "code": "import { useState } from 'react';\nimport type { Todo } from './types';\nimport { TodoItem } from './TodoItem';\n\nexport function TodoList({ initial = [] }: { initial?: Todo[] }) {\n  // TODO: 用 useState 管理 todos，渲染 TodoItem，并处理切换\n  return <div>TodoList</div>;\n}\n",
+            "grader": "import { afterEach, describe, test, expect } from 'vitest';\nimport { cleanup, fireEvent, render, screen } from '@testing-library/react';\nimport { TodoList } from './lesson';\nimport type { Todo } from './types';\n\nafterEach(cleanup);\n\nconst todos: Todo[] = [\n  { id: '1', text: '写测试', done: false },\n  { id: '2', text: '写实现', done: true },\n];\n\ndescribe('TodoList（React 组件）', () => {\n  test('渲染所有待办', () => {\n    render(<TodoList initial={todos} />);\n    expect(screen.getByText('写测试')).toBeTruthy();\n    expect(screen.getByText('写实现')).toBeTruthy();\n  });\n\n  test('点击复选框切换完成状态', () => {\n    render(<TodoList initial={todos} />);\n    const checkbox = screen.getByRole('checkbox', { name: '写测试' }) as HTMLInputElement;\n    expect(checkbox.checked).toBe(false);\n    fireEvent.click(checkbox);\n    expect(checkbox.checked).toBe(true);\n  });\n\n  test('空列表显示提示', () => {\n    render(<TodoList initial={[]} />);\n    expect(screen.getByText('暂无待办')).toBeTruthy();\n  });\n});\n",
+            "extraFiles": {
+              "types.ts": "export interface Todo {\n  id: string;\n  text: string;\n  done: boolean;\n}\n",
+              "TodoItem.tsx": "import type { Todo } from './types';\n\nexport function TodoItem({ todo, onToggle }: { todo: Todo; onToggle: (id: string) => void }) {\n  return (\n    <label>\n      <input\n        type=\"checkbox\"\n        checked={todo.done}\n        aria-label={todo.text}\n        onChange={() => onToggle(todo.id)}\n      />\n      <span>{todo.text}</span>\n        </label>\n  );\n}\n"
+            },
+            "environment": "jsdom",
+            "tips": [
+              "组件测试查询“用户能看到什么”，不要查 class 名",
+              "用 aria-label 给复选框可访问名称，getByRole 更稳",
+              "切换状态用函数式 setState，避免闭包旧值"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "key": "python",
+    "title": "Python 全栈实验室",
+    "shortTitle": "Python 全栈",
+    "description": "从 Python 基础、pytest 到 FastAPI、PostgreSQL 和 Docker，完成一个可部署的后端项目。",
+    "route": "/python",
+    "language": "python",
+    "runtime": "pytest",
+    "status": "coming-soon",
+    "plannedLessons": 30,
+    "accent": "#059669",
+    "icon": "python",
+    "highlights": [
+      "首发 30 节 MVP",
+      "pytest + FastAPI",
+      "PostgreSQL + Docker"
+    ],
+    "modules": [
+      "Python 基础",
+      "pytest 测试",
+      "FastAPI 与 PostgreSQL",
+      "工程化与 Capstone"
+    ],
+    "certificateTitle": "Python 后端 / 全栈证书",
+    "examKey": "python",
+    "chapters": [
+      {
+        "key": "python-basics",
+        "title": "Python 基础",
+        "description": "从函数、类型和容器开始，逐步掌握控制流、模块、异常与类。每节课都用 pytest 验证结果。",
+        "lessons": [
+          {
+            "runtime": "pytest",
+            "key": "hello-function",
+            "title": "1.1 第一个 Python 函数",
+            "description": "编写 greet(name)，返回 Hello, name!。先熟悉 Python 函数、返回值和 pytest 断言。",
+            "code": "def greet(name: str) -> str:\n    # TODO: 返回 \"Hello, <name>!\"\n    pass\n",
+            "grader": "from lesson import greet\n\n\ndef test_greet_returns_message():\n    assert greet(\"Ada\") == \"Hello, Ada!\"\n\n\ndef test_greet_handles_empty_name():\n    assert greet(\"\") == \"Hello, !\"\n",
+            "tips": [
+              "f-string 用 f\"...\" 开头，变量放进 {} 里。",
+              "函数没有显式 return 时会返回 None，断言会失败。",
+              "先让第一个断言通过，再处理空字符串这种边界输入。"
+            ]
+          },
+          {
+            "runtime": "pytest",
+            "key": "format-price",
+            "title": "1.2 数字、字符串与格式化",
+            "description": "把以分为单位的整数格式化为美元价格，练习整数运算与 f-string 精度。",
+            "code": "def format_price(cents: int) -> str:\n    # TODO: 1999 -> \"$19.99\"，0 -> \"$0.00\"\n    pass\n",
+            "grader": "from lesson import format_price\n\n\ndef test_formats_dollars_and_cents():\n    assert format_price(1999) == \"$19.99\"\n\n\ndef test_formats_zero():\n    assert format_price(0) == \"$0.00\"\n",
+            "tips": [
+              "除以 100 得到元；`:.2f` 表示保留两位小数。",
+              "美元符号可以直接拼在字符串前面，避免和 f-string 的占位符混淆。",
+              "整数除法会丢掉小数，这里要先做浮点除法。"
+            ]
+          },
+          {
+            "runtime": "pytest",
+            "key": "unique-words",
+            "title": "1.3 list、set 与排序",
+            "description": "把一句话拆成小写单词并去重，返回按字母排序的列表，练习 split、set 与 sorted。",
+            "code": "def unique_words(text: str) -> list[str]:\n    # TODO: 返回去重并排序的小写单词列表\n    pass\n",
+            "grader": "from lesson import unique_words\n\n\ndef test_unique_words_sorts_and_dedupes():\n    assert unique_words(\"Python pytest python\") == [\"pytest\", \"python\"]\n\n\ndef test_unique_words_empty_text():\n    assert unique_words(\"\") == []\n",
+            "tips": [
+              "`text.lower().split()` 先统一大小写再按空白拆分。",
+              "`set(...)` 去重，`sorted(...)` 返回新的有序列表。",
+              "本题不处理标点；先严格按空白拆分即可。"
+            ]
+          },
+          {
+            "runtime": "pytest",
+            "key": "fizzbuzz",
+            "title": "1.4 if、for 与 while",
+            "description": "实现 FizzBuzz，练习条件分支、循环和提前处理边界。",
+            "code": "def fizzbuzz(limit: int) -> list[str]:\n    # TODO: 返回 1..limit 的 FizzBuzz 列表\n    # 3 的倍数 -> Fizz，5 的倍数 -> Buzz，15 的倍数 -> FizzBuzz\n    pass\n",
+            "grader": "from lesson import fizzbuzz\n\n\ndef test_returns_first_five():\n    assert fizzbuzz(5) == [\"1\", \"2\", \"Fizz\", \"4\", \"Buzz\"]\n\n\ndef test_fizzbuzz_at_fifteen():\n    assert fizzbuzz(15)[-1] == \"FizzBuzz\"\n\n\ndef test_empty_limit():\n    assert fizzbuzz(0) == []\n",
+            "tips": [
+              "先判断 15 的倍数，再判断 3 和 5，否则 FizzBuzz 会被提前匹配成 Fizz。",
+              "`range(1, limit + 1)` 才能包含 limit 本身。",
+              "结果里的普通数字要转成字符串，保持列表元素类型一致。"
+            ]
+          },
+          {
+            "runtime": "pytest",
+            "key": "apply-discount",
+            "title": "1.5 函数、参数与作用域",
+            "description": "实现带默认参数的折扣函数，并处理非法输入。理解默认参数、返回值和参数校验。",
+            "code": "def apply_discount(price: float, percent: float = 10) -> float:\n    # TODO: 返回折后价，保留两位小数\n    # price < 0 或 percent 不在 0..100 时抛 ValueError\n    pass\n",
+            "grader": "import pytest\nfrom lesson import apply_discount\n\n\ndef test_default_discount_is_ten_percent():\n    assert apply_discount(100) == 90.0\n\n\ndef test_custom_discount():\n    assert apply_discount(50, 20) == 40.0\n\n\ndef test_negative_price_is_rejected():\n    with pytest.raises(ValueError):\n        apply_discount(-1)\n",
+            "tips": [
+              "默认参数只在调用方没有传值时生效，不会改变调用方传入的值。",
+              "价格保留两位小数可以用 round(value, 2)。",
+              "非法输入用 raise ValueError(...) 明确告诉调用方。"
+            ]
+          },
+          {
+            "runtime": "pytest",
+            "key": "module-import",
+            "title": "1.6 模块、包与 import",
+            "description": "从服务端提供的 helpers 模块导入 clamp，把分数限制在 0 到 100。练习跨文件导入。",
+            "code": "from helpers import clamp\n\n\ndef normalize_score(score: int) -> int:\n    # TODO: 用 clamp 把分数限制在 0..100\n    pass\n",
+            "extraFiles": {
+              "helpers.py": "def clamp(value: int, low: int, high: int) -> int:\n    return max(low, min(value, high))\n"
+            },
+            "grader": "from lesson import normalize_score\n\n\ndef test_normal_score_is_unchanged():\n    assert normalize_score(85) == 85\n\n\ndef test_score_above_hundred_is_clamped():\n    assert normalize_score(120) == 100\n\n\ndef test_negative_score_is_clamped():\n    assert normalize_score(-5) == 0\n",
+            "tips": [
+              "`from helpers import clamp` 导入的是服务端已经放好的模块，不需要自己创建。",
+              "先看 clamp 的参数顺序，再决定传哪三个值。",
+              "导入失败通常意味着模块名或函数名拼错了。"
+            ]
+          },
+          {
+            "runtime": "pytest",
+            "key": "read-config",
+            "title": "1.7 异常与文件读写",
+            "description": "读取 KEY=VALUE 配置文件中的 PORT，处理文件不存在、缺少键和非法数字三类情况。",
+            "code": "def read_port(path: str) -> int:\n    # TODO: 读取 path 中第一个 PORT=...，返回整数端口\n    # 文件不存在让 FileNotFoundError 自然抛出；缺少 PORT 或数字非法抛 ValueError\n    pass\n",
+            "extraFiles": {
+              "settings.env": "# local configuration\nPORT=8000\nDEBUG=1\n",
+              "broken.env": "PORT=not-a-number\n",
+              "commented.env": "# comment\nPORT = 5432\n"
+            },
+            "grader": "import pytest\nfrom lesson import read_port\n\n\ndef test_reads_port_from_file():\n    assert read_port(\"settings.env\") == 8000\n\n\ndef test_invalid_port_raises_value_error():\n    with pytest.raises(ValueError):\n        read_port(\"broken.env\")\n\n\ndef test_missing_file_raises_file_not_found():\n    with pytest.raises(FileNotFoundError):\n        read_port(\"missing.env\")\n",
+            "tips": [
+              "用 with open(...) as file 可以确保文件句柄自动关闭。",
+              "转换失败时 int() 会抛 ValueError；不要把它吞掉后返回 None。",
+              "缺少 PORT 和端口非法是两种不同错误，但都可以用 ValueError 表达。"
+            ]
+          },
+          {
+            "runtime": "pytest",
+            "key": "task-dataclass",
+            "title": "1.8 类、dataclass 与组合",
+            "description": "用 dataclass 表示任务，实现 complete() 返回新对象，理解值对象与不可变更新。",
+            "code": "from dataclasses import dataclass\n\n\n@dataclass\nclass Task:\n    title: str\n    done: bool = False\n\n    def complete(self) -> \"Task\":\n        # TODO: 返回一个 done=True 的新 Task，不修改原对象\n        pass\n",
+            "grader": "from lesson import Task\n\n\ndef test_defaults_to_not_done():\n    task = Task(\"Write docs\")\n    assert task.title == \"Write docs\"\n    assert task.done is False\n\n\ndef test_complete_returns_new_task():\n    task = Task(\"Write docs\")\n    completed = task.complete()\n    assert completed.done is True\n    assert completed.title == \"Write docs\"\n\n\ndef test_original_is_not_mutated():\n    task = Task(\"Write docs\")\n    task.complete()\n    assert task.done is False\n",
+            "tips": [
+              "dataclass 会根据字段自动生成 __init__，不需要自己写构造函数。",
+              "返回 Task(self.title, True) 会创建新对象，原对象保持不变。",
+              "如果要修改原对象，可以直接赋值 self.done = True，但本题要求不可变更新。"
+            ]
+          }
+        ]
+      },
+      {
+        "key": "python-pytest",
+        "title": "pytest 测试",
+        "description": "从第一个测试开始，掌握异常断言、fixture、参数化、mock 和覆盖率。测试课以你写的测试文件为运行入口。",
+        "lessons": [
+          {
+            "runtime": "pytest",
+            "key": "pytest-first-test",
+            "title": "2.1 第一个 pytest 测试",
+            "description": "为现成的 calculator 模块补全测试文件。理解测试文件命名、import 和 assert。",
+            "entry": "test_lesson.py",
+            "code": "from calculator import add\n\n\ndef test_add():\n    assert add(2, 3) == 5\n\n\ndef test_subtract():\n    # TODO: 导入 subtract，测试 7 - 4 == 3\n    assert False\n",
+            "extraFiles": {
+              "calculator.py": "def add(a: int, b: int) -> int:\n    return a + b\n\n\ndef subtract(a: int, b: int) -> int:\n    return a - b\n"
+            },
+            "tips": [
+              "pytest 默认发现 test_*.py 文件里的 test_* 函数。",
+              "先把需要的函数 import 进来，再写断言；一个测试只验证一个行为。",
+              "测试文件里不需要写 if __name__ == \"__main__\"。"
+            ]
+          },
+          {
+            "runtime": "pytest",
+            "key": "pytest-exceptions",
+            "title": "2.2 assert 与异常断言",
+            "description": "为 parse_age 补齐正常路径和异常路径测试，学会使用 pytest.raises 与 match。",
+            "entry": "test_lesson.py",
+            "code": "import pytest\nfrom validators import parse_age\n\n\ndef test_parse_age():\n    assert parse_age(\"18\") == 18\n\n\ndef test_negative_age_is_rejected():\n    # TODO: 用 pytest.raises 断言 ValueError\n    assert False\n",
+            "extraFiles": {
+              "validators.py": "def parse_age(text: str) -> int:\n    age = int(text)\n    if age < 0:\n        raise ValueError(\"age must be non-negative\")\n    return age\n"
+            },
+            "tips": [
+              "pytest.raises(ValueError) 只有在代码真的抛出异常时才会通过。",
+              "match 参数接收正则表达式，可以用来检查错误消息。",
+              "异常测试也要覆盖正常路径，避免只测“会报错”。"
+            ]
+          },
+          {
+            "runtime": "pytest",
+            "key": "pytest-fixtures",
+            "title": "2.3 fixture 生命周期",
+            "description": "用 fixture 复用购物车数据，理解 fixture 的返回值、参数注入和测试隔离。",
+            "entry": "test_lesson.py",
+            "code": "import pytest\nfrom orders import total\n\n\n@pytest.fixture\ndef cart():\n    # TODO: 返回两个商品，让总价等于 30.0\n    return []\n\n\ndef test_cart_total(cart):\n    assert total(cart) == 30.0\n",
+            "extraFiles": {
+              "orders.py": "def total(items: list[dict]) -> float:\n    return round(sum(item[\"price\"] * item[\"qty\"] for item in items), 2)\n"
+            },
+            "tips": [
+              "fixture 函数名就是测试参数名；pytest 会自动注入返回值。",
+              "默认 fixture 每个测试都会重新执行，测试之间不会共享同一份数据。",
+              "不要在 fixture 里写断言；把断言留给测试函数。"
+            ]
+          },
+          {
+            "runtime": "pytest",
+            "key": "pytest-parametrize",
+            "title": "2.4 参数化测试",
+            "description": "用 parametrize 一次覆盖多组 slugify 输入，减少重复测试函数。",
+            "entry": "test_lesson.py",
+            "code": "import pytest\nfrom text import slugify\n\n\n@pytest.mark.parametrize(\"raw, expected\", [\n    (\"Hello World\", \"hello-world\"),\n])\ndef test_slugify(raw, expected):\n    assert slugify(raw) == expected\n\n\ndef test_more_cases():\n    # TODO: 用 parametrize 再覆盖至少两组输入\n    assert False\n",
+            "extraFiles": {
+              "text.py": "import re\n\n\ndef slugify(text: str) -> str:\n    return re.sub(r\"[^a-z0-9]+\", \"-\", text.lower()).strip(\"-\")\n"
+            },
+            "tips": [
+              "parametrize 的第一个参数是参数名列表，第二个参数是元组列表。",
+              "测试函数参数要与 parametrize 的参数名一一对应。",
+              "先保留一组基础用例，再逐步加入空格、数字和符号边界。"
+            ]
+          },
+          {
+            "runtime": "pytest",
+            "key": "pytest-mock",
+            "title": "2.5 mock 与 monkeypatch",
+            "description": "用 monkeypatch 替换真实网络请求，隔离外部依赖，测试 quote 的计算逻辑。",
+            "entry": "test_lesson.py",
+            "code": "from pricing import quote\n\n\ndef test_quote_uses_rate():\n    # TODO: 用 monkeypatch 替换 pricing.fetch_rate，返回 2.0\n    assert quote(10) == 20.0\n",
+            "extraFiles": {
+              "pricing.py": "def fetch_rate() -> float:\n    raise RuntimeError(\"network access is disabled in tests\")\n\n\ndef quote(amount: float) -> float:\n    return round(amount * fetch_rate(), 2)\n"
+            },
+            "tips": [
+              "monkeypatch.setattr 会在测试结束后自动恢复原属性。",
+              "要替换模块里的函数时，先 import 模块，再 setattr(模块, \"函数名\", 假函数)。",
+              "不要在测试里真的发网络请求；用固定的假返回值让测试稳定。"
+            ]
+          },
+          {
+            "runtime": "pytest",
+            "key": "coverage-branches",
+            "title": "2.6 coverage 与测试报告",
+            "description": "实现三路分支的 classify_number，并用测试覆盖负数和正数分支，观察覆盖率报告。",
+            "coverage": true,
+            "code": "def classify_number(value: int) -> str:\n    # TODO: 负数 -> \"negative\"，0 -> \"zero\"，正数 -> \"positive\"\n    pass\n",
+            "grader": "from lesson import classify_number\n\n\ndef test_negative():\n    assert classify_number(-1) == \"negative\"\n\n\ndef test_zero():\n    assert classify_number(0) == \"zero\"\n\n\ndef test_positive():\n    assert classify_number(1) == \"positive\"\n",
+            "tips": [
+              "三个分支都要被测试命中，覆盖率才会接近 100%。",
+              "先写 if 处理负数，再用 if 处理零，最后 return 正数。",
+              "覆盖率不是目的；它只是提醒你还有哪些分支没有被执行。"
+            ]
+          }
+        ]
+      },
+      {
+        "key": "python-fastapi",
+        "title": "FastAPI 与数据",
+        "description": "从 HTTP 与 JSON 开始，写 GET/POST 接口、Pydantic 校验、错误处理，再用 SQL 与 SQLAlchemy 完成数据读写。",
+        "lessons": [
+          {
+            "runtime": "pytest",
+            "key": "http-health",
+            "title": "3.1 HTTP、JSON 与 REST",
+            "description": "创建第一个 FastAPI 健康检查接口，理解路由、JSON 响应和状态码。",
+            "entry": "app.py",
+            "code": "from fastapi import FastAPI\n\napp = FastAPI()\n\n# TODO: 添加 GET /health，返回 {\"status\": \"ok\"}\n",
+            "grader": "from fastapi.testclient import TestClient\nfrom app import app\n\nclient = TestClient(app)\n\n\ndef test_health_returns_ok():\n    response = client.get(\"/health\")\n    assert response.status_code == 200\n    assert response.json() == {\"status\": \"ok\"}\n\n\ndef test_health_is_json():\n    response = client.get(\"/health\")\n    assert response.headers[\"content-type\"].startswith(\"application/json\")\n",
+            "tips": [
+              "FastAPI 用 @app.get(\"/health\") 把函数挂到 GET 路由。",
+              "返回 dict 时 FastAPI 会自动序列化为 JSON。",
+              "200 表示成功，404 表示路由不存在，405 表示方法不允许。"
+            ]
+          },
+          {
+            "runtime": "pytest",
+            "key": "http-path-param",
+            "title": "3.2 第一个 FastAPI 接口",
+            "description": "实现带路径参数的问候接口，理解 URL 参数如何进入函数。",
+            "entry": "app.py",
+            "code": "from fastapi import FastAPI\n\napp = FastAPI()\n\n# TODO: 添加 GET /greet/{name}，返回 {\"message\": \"Hello, <name>!\"}\n",
+            "grader": "from fastapi.testclient import TestClient\nfrom app import app\n\nclient = TestClient(app)\n\n\ndef test_greets_ada():\n    response = client.get(\"/greet/Ada\")\n    assert response.status_code == 200\n    assert response.json() == {\"message\": \"Hello, Ada!\"}\n\n\ndef test_greets_another_name():\n    assert client.get(\"/greet/Lin\").json()[\"message\"] == \"Hello, Lin!\"\n",
+            "tips": [
+              "路径里的 {name} 会作为关键字参数传给函数。",
+              "FastAPI 会做 URL 解码，中文名字也能正确收到。",
+              "函数返回 dict 即可，不需要手动构造 JSONResponse。"
+            ]
+          },
+          {
+            "runtime": "pytest",
+            "key": "pydantic-model",
+            "title": "3.3 Pydantic 请求/响应模型",
+            "description": "用 Pydantic 定义 UserIn / UserOut，让非法年龄自动返回 422，并控制响应字段。",
+            "entry": "app.py",
+            "code": "from fastapi import FastAPI\nfrom pydantic import BaseModel, Field\n\napp = FastAPI()\n\n\nclass UserIn(BaseModel):\n    name: str\n    age: int = Field(ge=0)\n\n\nclass UserOut(UserIn):\n    id: int\n\n\n# TODO: POST /users，返回 UserOut(id=1, name=..., age=...)\n",
+            "grader": "from fastapi.testclient import TestClient\nfrom app import app\n\nclient = TestClient(app)\n\n\ndef test_creates_user():\n    response = client.post(\"/users\", json={\"name\": \"Ada\", \"age\": 30})\n    assert response.status_code == 200\n    assert response.json() == {\"id\": 1, \"name\": \"Ada\", \"age\": 30}\n\n\ndef test_rejects_negative_age():\n    assert client.post(\"/users\", json={\"name\": \"Ada\", \"age\": -1}).status_code == 422\n\n\ndef test_requires_name():\n    assert client.post(\"/users\", json={\"age\": 30}).status_code == 422\n",
+            "tips": [
+              "Pydantic 的 Field(ge=0) 会把负数请求阻止在路由之前。",
+              "response_model 决定响应字段；UserOut 比 UserIn 多一个 id。",
+              "payload.model_dump() 可以把模型转成 dict，再用 ** 展开。"
+            ]
+          },
+          {
+            "runtime": "pytest",
+            "key": "http-query-status",
+            "title": "3.4 路径参数、查询参数与状态码",
+            "description": "实现列表与详情接口，用 Query 校验分页参数，用 HTTPException 返回 404。",
+            "entry": "app.py",
+            "code": "from fastapi import FastAPI\n\napp = FastAPI()\n\nITEMS = [\n    {\"id\": 1, \"name\": \"Keyboard\"},\n    {\"id\": 2, \"name\": \"Mouse\"},\n    {\"id\": 3, \"name\": \"Monitor\"},\n    {\"id\": 4, \"name\": \"Cable\"},\n    {\"id\": 5, \"name\": \"Stand\"},\n]\n\n# TODO: GET /items?limit=2&offset=0 和 GET /items/{item_id}\n",
+            "grader": "from fastapi.testclient import TestClient\nfrom app import app\n\nclient = TestClient(app)\n\n\ndef test_lists_first_page():\n    response = client.get(\"/items?limit=2&offset=0\")\n    assert response.status_code == 200\n    assert [item[\"name\"] for item in response.json()[\"items\"]] == [\"Keyboard\", \"Mouse\"]\n    assert response.json()[\"total\"] == 5\n\n\ndef test_supports_offset():\n    response = client.get(\"/items?limit=2&offset=2\")\n    assert [item[\"id\"] for item in response.json()[\"items\"]] == [3, 4]\n\n\ndef test_missing_item_is_404():\n    assert client.get(\"/items/99\").status_code == 404\n",
+            "tips": [
+              "Query(2, ge=1, le=5) 同时设置默认值和范围校验。",
+              "路径参数 item_id 需要声明为 int，FastAPI 会自动转换。",
+              "找不到资源时抛 HTTPException(404)，不要返回 None。"
+            ]
+          },
+          {
+            "runtime": "pytest",
+            "key": "http-errors-deps",
+            "title": "3.5 错误处理与依赖注入",
+            "description": "用 Depends 抽取 API Key 校验，未授权返回 401，授权后返回当前用户。",
+            "entry": "app.py",
+            "code": "from fastapi import Depends, FastAPI, Header, HTTPException\n\napp = FastAPI()\n\n\ndef require_key(x_api_key: str | None = Header(default=None)) -> str:\n    # TODO: key == \"secret\" 返回 \"admin\"，否则抛 401\n    return \"anonymous\"\n\n\n@app.get(\"/admin\")\ndef admin(user: str = Depends(require_key)) -> dict[str, str]:\n    return {\"user\": user}\n",
+            "grader": "from fastapi.testclient import TestClient\nfrom app import app\n\nclient = TestClient(app)\n\n\ndef test_missing_key_is_401():\n    assert client.get(\"/admin\").status_code == 401\n\n\ndef test_wrong_key_is_401():\n    assert client.get(\"/admin\", headers={\"x-api-key\": \"wrong\"}).status_code == 401\n\n\ndef test_correct_key_returns_user():\n    response = client.get(\"/admin\", headers={\"x-api-key\": \"secret\"})\n    assert response.status_code == 200\n    assert response.json() == {\"user\": \"admin\"}\n",
+            "tips": [
+              "Depends(require_key) 让 FastAPI 在进入路由前执行校验。",
+              "Header(default=None) 对应请求头 x-api-key，名字会自动转换。",
+              "401 表示未认证；不要在错误响应里返回正确的 key。"
+            ]
+          },
+          {
+            "runtime": "pytest",
+            "key": "sql-basics",
+            "title": "3.6 PostgreSQL 与 SQL 基础",
+            "description": "用 SQL 建任务表、插入和查询。课堂沙箱用 SQLite 兼容语法演练，生产连接 PostgreSQL。",
+            "code": "import sqlite3\n\n\ndef init_db(conn: sqlite3.Connection) -> None:\n    # TODO: 创建 tasks(id, title, done)，title 不能为空\n    pass\n\n\ndef add_task(conn: sqlite3.Connection, title: str) -> int:\n    # TODO: 参数化插入并返回新 id\n    pass\n\n\ndef list_titles(conn: sqlite3.Connection) -> list[str]:\n    # TODO: 按 id 升序返回标题\n    pass\n",
+            "grader": "import sqlite3\nimport pytest\n\nfrom lesson import add_task, init_db, list_titles\n\n\ndef make_conn() -> sqlite3.Connection:\n    conn = sqlite3.connect(\":memory:\")\n    init_db(conn)\n    return conn\n\n\ndef test_creates_and_lists_tasks():\n    conn = make_conn()\n    try:\n        add_task(conn, \"Write\")\n        add_task(conn, \"Ship\")\n        assert list_titles(conn) == [\"Write\", \"Ship\"]\n    finally:\n        conn.close()\n\n\ndef test_empty_title_is_rejected():\n    conn = make_conn()\n    try:\n        with pytest.raises(sqlite3.IntegrityError):\n            add_task(conn, \"\")\n    finally:\n        conn.close()\n",
+            "tips": [
+              "SQL 占位符用 ?，不要把用户输入直接拼进 SQL 字符串。",
+              "CHECK (length(title) > 0) 让空标题在数据库层被拒绝。",
+              "SQLite 与 PostgreSQL 的基础 SELECT/INSERT 语法相似；连接字符串和类型细节不同。"
+            ]
+          },
+          {
+            "runtime": "pytest",
+            "key": "sqlalchemy-crud",
+            "title": "3.7 SQLAlchemy CRUD",
+            "description": "用 SQLAlchemy 2.0 定义 Task 模型，完成任务创建、列表和完成状态更新。沙箱用 SQLite 内存库。",
+            "entry": "app.py",
+            "code": "from sqlalchemy import String, create_engine, select\nfrom sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column\nfrom sqlalchemy.pool import StaticPool\n\n\nclass Base(DeclarativeBase):\n    pass\n\n\nclass Task(Base):\n    __tablename__ = \"tasks\"\n\n    id: Mapped[int] = mapped_column(primary_key=True)\n    title: Mapped[str] = mapped_column(String(100), nullable=False)\n    done: Mapped[bool] = mapped_column(default=False, nullable=False)\n\n\ndef make_engine(url: str = \"sqlite+pysqlite:///:memory:\"):\n    # TODO: 返回 engine；内存 SQLite 要能跨 Session 复用\n    pass\n\n\ndef add_task(session: Session, title: str) -> Task:\n    # TODO: 新增、commit、refresh，返回 Task\n    pass\n\n\ndef list_tasks(session: Session) -> list[Task]:\n    # TODO: 按 id 升序返回全部任务\n    pass\n\n\ndef complete_task(session: Session, task_id: int) -> Task | None:\n    # TODO: 找不到返回 None；找到则 done=True 并返回\n    pass\n",
+            "grader": "from sqlalchemy.orm import Session\n\nfrom app import Base, add_task, complete_task, list_tasks, make_engine\n\n\ndef test_crud_round_trip():\n    engine = make_engine()\n    Base.metadata.create_all(engine)\n    with Session(engine) as session:\n        task = add_task(session, \"Write docs\")\n        assert task.id == 1\n        assert [item.title for item in list_tasks(session)] == [\"Write docs\"]\n\n        completed = complete_task(session, task.id)\n        assert completed is not None\n        assert completed.done is True\n        assert complete_task(session, 999) is None\n\n\ndef test_empty_list():\n    engine = make_engine()\n    Base.metadata.create_all(engine)\n    with Session(engine) as session:\n        assert list_tasks(session) == []\n",
+            "tips": [
+              "SQLAlchemy 2.0 用 Mapped[...] 和 mapped_column 声明字段。",
+              "内存 SQLite 每个连接是独立数据库，测试里用 StaticPool 复用同一连接。",
+              "commit 之后 refresh，才能拿到数据库生成的 id。"
+            ]
+          },
+          {
+            "runtime": "pytest",
+            "key": "api-testclient",
+            "title": "3.8 API 测试与 TestClient",
+            "description": "为现成的任务 API 写测试，覆盖健康检查、创建、查询和 404 路径。",
+            "entry": "test_lesson.py",
+            "code": "from fastapi.testclient import TestClient\nfrom app import app\n\nclient = TestClient(app)\n\n\ndef test_health():\n    # TODO: 健康检查应返回 200 和 {\"status\": \"ok\"}\n    assert client.get(\"/health\").status_code == 404\n",
+            "extraFiles": {
+              "app.py": "from fastapi import FastAPI, HTTPException\nfrom pydantic import BaseModel\n\napp = FastAPI()\nTASKS: dict[int, dict] = {}\n\n\nclass TaskIn(BaseModel):\n    title: str\n\n\n@app.get(\"/health\")\ndef health() -> dict[str, str]:\n    return {\"status\": \"ok\"}\n\n\n@app.post(\"/tasks\", status_code=201)\ndef create_task(payload: TaskIn) -> dict:\n    task_id = len(TASKS) + 1\n    task = {\"id\": task_id, \"title\": payload.title, \"done\": False}\n    TASKS[task_id] = task\n    return task\n\n\n@app.get(\"/tasks/{task_id}\")\ndef get_task(task_id: int) -> dict:\n    if task_id not in TASKS:\n        raise HTTPException(status_code=404, detail=\"task not found\")\n    return TASKS[task_id]\n"
+            },
+            "tips": [
+              "TestClient 会直接调用 ASGI 应用，不需要启动 uvicorn 或占用端口。",
+              "创建任务通常返回 201；查询不存在资源返回 404。",
+              "测试之间可能共享应用内存状态，尽量使用响应里的 id，不要假设固定 id。"
+            ]
+          }
+        ]
+      },
+      {
+        "key": "python-engineering",
+        "title": "工程化与 Capstone",
+        "description": "把代码组织成可配置、可观测、可测试、可部署的项目，最后独立完成一个任务管理 API。",
+        "lessons": [
+          {
+            "runtime": "pytest",
+            "key": "config-env",
+            "title": "4.1 项目结构、配置与环境变量",
+            "description": "把数据库地址和调试开关从代码中抽离到环境变量，理解 12-factor 配置。",
+            "code": "import os\nfrom dataclasses import dataclass\n\n\n@dataclass(frozen=True)\nclass Settings:\n    database_url: str\n    debug: bool\n\n\ndef load_settings(env: dict[str, str] | None = None) -> Settings:\n    # TODO: DATABASE_URL 默认 sqlite:///app.db；DEBUG 为 1/true/yes 时开启\n    pass\n",
+            "grader": "from lesson import load_settings\n\n\ndef test_default_settings():\n    settings = load_settings({})\n    assert settings.database_url == \"sqlite:///app.db\"\n    assert settings.debug is False\n\n\ndef test_reads_database_url():\n    settings = load_settings({\"DATABASE_URL\": \"postgresql://db/app\"})\n    assert settings.database_url == \"postgresql://db/app\"\n\n\ndef test_debug_true():\n    assert load_settings({\"DEBUG\": \"true\"}).debug is True\n",
+            "tips": [
+              "配置从环境变量读取，代码里只保留安全的默认值。",
+              "DEBUG 可能有 1/true/yes 多种写法，先统一小写再判断。",
+              "Settings 用 frozen dataclass，避免运行中被随意改写。"
+            ]
+          },
+          {
+            "runtime": "pytest",
+            "key": "logging-middleware",
+            "title": "4.2 日志与异常中间件",
+            "description": "给 FastAPI 加请求日志中间件，记录方法和路径，为后续排障打基础。",
+            "entry": "app.py",
+            "code": "import logging\n\nfrom fastapi import FastAPI, Request\n\napp = FastAPI()\nlogger = logging.getLogger(\"app.requests\")\n\n\n# TODO: 添加 HTTP 中间件，记录 \"METHOD PATH\" 到 logger\n@app.get(\"/ping\")\ndef ping() -> dict[str, str]:\n    return {\"pong\": \"ok\"}\n",
+            "grader": "import logging\n\nfrom fastapi.testclient import TestClient\nfrom app import app\n\nclient = TestClient(app)\n\n\ndef test_ping_still_works():\n    assert client.get(\"/ping\").json() == {\"pong\": \"ok\"}\n\n\ndef test_request_is_logged(caplog):\n    with caplog.at_level(logging.INFO, logger=\"app.requests\"):\n        client.get(\"/ping\")\n    assert \"GET /ping\" in caplog.text\n",
+            "tips": [
+              "middleware 接收 request 和 call_next，必须 await call_next(request)。",
+              "日志用参数化写法 logger.info(\"%s %s\", method, path)，不要提前拼字符串。",
+              "中间件应只做横切逻辑，不要把业务判断塞进去。"
+            ]
+          },
+          {
+            "runtime": "pytest",
+            "key": "api-key-auth",
+            "title": "4.3 简单鉴权",
+            "description": "用 API Key 依赖保护 /me 接口，正确区分 401 未认证和 200 成功。",
+            "entry": "app.py",
+            "code": "from fastapi import Depends, FastAPI, Header, HTTPException\n\napp = FastAPI()\n\nAPI_KEYS = {\"dev-key\": \"developer\", \"ops-key\": \"operator\"}\n\n\ndef current_user(x_api_key: str | None = Header(default=None)) -> str:\n    # TODO: 查 API_KEYS，不存在则抛 401\n    return \"anonymous\"\n\n\n@app.get(\"/me\")\ndef me(user: str = Depends(current_user)) -> dict[str, str]:\n    return {\"user\": user}\n",
+            "grader": "from fastapi.testclient import TestClient\nfrom app import app\n\nclient = TestClient(app)\n\n\ndef test_missing_key_is_401():\n    assert client.get(\"/me\").status_code == 401\n\n\ndef test_wrong_key_is_401():\n    assert client.get(\"/me\", headers={\"x-api-key\": \"nope\"}).status_code == 401\n\n\ndef test_dev_key_is_developer():\n    response = client.get(\"/me\", headers={\"x-api-key\": \"dev-key\"})\n    assert response.status_code == 200\n    assert response.json() == {\"user\": \"developer\"}\n",
+            "tips": [
+              "不要在路由函数里重复读 Header；用 Depends 抽取成依赖。",
+              "API Key 只是入门方案；生产应使用哈希存储、过期时间和 HTTPS。",
+              "401 表示没有有效身份，403 表示身份有效但无权限。"
+            ]
+          },
+          {
+            "runtime": "pytest",
+            "key": "pagination-filter",
+            "title": "4.4 分页、过滤与排序",
+            "description": "实现分页和排序的纯函数，处理页码、每页数量与非法参数。",
+            "code": "def paginate(items: list[dict], page: int = 1, size: int = 2) -> dict:\n    # TODO: page >= 1，1 <= size <= 5；返回 items/total/page/size\n    pass\n\n\ndef sort_tasks(tasks: list[dict], key: str = \"title\") -> list[dict]:\n    # TODO: 返回排序后的新列表，支持 title 和 id\n    pass\n",
+            "grader": "import pytest\n\nfrom lesson import paginate, sort_tasks\n\n\ndef test_first_page():\n    result = paginate([{\"id\": 1}, {\"id\": 2}, {\"id\": 3}], page=1, size=2)\n    assert result[\"items\"] == [{\"id\": 1}, {\"id\": 2}]\n    assert result[\"total\"] == 3\n\n\ndef test_third_page_has_one_item():\n    result = paginate([{\"id\": 1}, {\"id\": 2}, {\"id\": 3}], page=3, size=1)\n    assert result[\"items\"] == [{\"id\": 3}]\n\n\ndef test_invalid_page_is_rejected():\n    with pytest.raises(ValueError):\n        paginate([], page=0)\n\n\ndef test_sort_by_title():\n    tasks = [{\"title\": \"B\", \"id\": 2}, {\"title\": \"A\", \"id\": 1}]\n    assert [task[\"title\"] for task in sort_tasks(tasks)] == [\"A\", \"B\"]\n",
+            "tips": [
+              "分页参数是 API 的公共契约，越界要在进入数据库前拒绝。",
+              "切片 items[start:start + size] 不会修改原列表。",
+              "sorted 返回新列表；只有 list.sort() 才会原地修改。"
+            ]
+          },
+          {
+            "runtime": "pytest",
+            "key": "dockerfile-generator",
+            "title": "4.5 Dockerfile 与容器运行",
+            "description": "生成一个可构建的 Python Web Dockerfile：安装依赖、非 root 运行、暴露端口。",
+            "code": "def build_dockerfile() -> str:\n    # TODO: 返回包含 FROM、COPY、pip install、USER app、CMD 的 Dockerfile\n    pass\n",
+            "grader": "from lesson import build_dockerfile\n\n\ndef test_has_base_image_and_install():\n    text = build_dockerfile()\n    assert \"FROM python:3.13-slim\" in text\n    assert \"COPY requirements.txt\" in text\n    assert \"pip install\" in text\n\n\ndef test_runs_as_non_root():\n    assert \"USER app\" in build_dockerfile()\n\n\ndef test_has_uvicorn_command():\n    text = build_dockerfile()\n    assert \"uvicorn\" in text and \"EXPOSE 8000\" in text\n",
+            "tips": [
+              "先 COPY requirements.txt 再安装依赖，能更好利用 Docker 层缓存。",
+              "生产容器不要用 root；useradd 后切换 USER app。",
+              "CMD 的 JSON 数组形式不会经过 shell 解析，更适合启动服务。"
+            ]
+          },
+          {
+            "runtime": "pytest",
+            "key": "github-actions-ci",
+            "title": "4.6 GitHub Actions CI",
+            "description": "生成一个最小 CI 配置：检出代码、安装 Python、安装依赖并运行 pytest。",
+            "code": "def build_ci() -> str:\n    # TODO: 返回 GitHub Actions YAML\n    pass\n",
+            "grader": "from lesson import build_ci\n\n\ndef test_checks_out_and_sets_python():\n    text = build_ci()\n    assert \"actions/checkout@v4\" in text\n    assert \"actions/setup-python@v5\" in text\n    assert 'python-version: \"3.13\"' in text\n\n\ndef test_installs_and_runs_pytest():\n    text = build_ci()\n    assert \"pip install -r requirements.txt\" in text\n    assert \"pytest\" in text\n",
+            "tips": [
+              "CI 的第一条命令通常是 actions/checkout，否则 runner 上没有代码。",
+              "setup-python 的版本要与 Dockerfile 和本地开发保持一致。",
+              "先跑测试，再部署；测试失败时不要继续发布。"
+            ]
+          },
+          {
+            "runtime": "pytest",
+            "key": "quality-refactor",
+            "title": "4.7 代码质量与重构",
+            "description": "把标题清洗和状态统计拆成小函数，让聚合逻辑更清晰、更容易测试。",
+            "code": "def normalize_title(title: str) -> str:\n    # TODO: 去首尾空格、合并中间空白；空标题抛 ValueError\n    pass\n\n\ndef count_status(tasks: list[dict]) -> dict[str, int]:\n    # TODO: 返回 {\"open\": 数量, \"done\": 数量}\n    pass\n\n\ndef build_summary(tasks: list[dict]) -> dict:\n    # TODO: 返回 {\"total\":..., \"open\":..., \"done\":...}\n    pass\n",
+            "grader": "import pytest\n\nfrom lesson import build_summary, count_status, normalize_title\n\n\ndef test_normalizes_spaces():\n    assert normalize_title(\"  Write   docs  \") == \"Write docs\"\n\n\ndef test_empty_title_is_rejected():\n    with pytest.raises(ValueError):\n        normalize_title(\"   \")\n\n\ndef test_counts_status():\n    tasks = [{\"done\": True}, {\"done\": False}, {\"done\": False}]\n    assert count_status(tasks) == {\"open\": 2, \"done\": 1}\n\n\ndef test_builds_summary():\n    tasks = [{\"done\": True}, {\"done\": False}]\n    assert build_summary(tasks) == {\"total\": 2, \"open\": 1, \"done\": 1}\n",
+            "tips": [
+              "先把一个复杂函数拆成可命名的小步骤，再组合。",
+              "\" \".join(text.split()) 是合并任意空白的简洁写法。",
+              "统计函数不要修改输入列表；聚合函数只读数据。"
+            ]
+          },
+          {
+            "runtime": "pytest",
+            "key": "capstone-tasks",
+            "title": "4.8 Capstone：任务管理 API",
+            "description": "独立完成带创建、列表、详情、更新、删除的任务 API。课堂用内存仓库，生产替换为 PostgreSQL。",
+            "entry": "app.py",
+            "code": "from fastapi import FastAPI, HTTPException, Query\nfrom pydantic import BaseModel, Field\n\napp = FastAPI()\n\n\nclass TaskCreate(BaseModel):\n    title: str = Field(min_length=1, max_length=100)\n\n\nclass TaskUpdate(BaseModel):\n    title: str | None = Field(default=None, min_length=1, max_length=100)\n    done: bool | None = None\n\n\nTASKS: dict[int, dict] = {}\nNEXT_ID = 1\n\n\ndef reset_store() -> None:\n    global NEXT_ID\n    TASKS.clear()\n    NEXT_ID = 1\n\n\n# TODO: POST /tasks、GET /tasks、GET /tasks/{id}\n# TODO: PATCH /tasks/{id}、DELETE /tasks/{id}\n",
+            "grader": "from fastapi.testclient import TestClient\nfrom app import app, reset_store\n\nclient = TestClient(app)\n\n\ndef setup_function():\n    reset_store()\n\n\ndef test_create_task():\n    response = client.post(\"/tasks\", json={\"title\": \"Write docs\"})\n    assert response.status_code == 201\n    assert response.json() == {\"id\": 1, \"title\": \"Write docs\", \"done\": False}\n\n\ndef test_reject_empty_title():\n    assert client.post(\"/tasks\", json={\"title\": \"\"}).status_code == 422\n\n\ndef test_list_and_filter():\n    client.post(\"/tasks\", json={\"title\": \"A\"})\n    client.post(\"/tasks\", json={\"title\": \"B\"})\n    assert client.get(\"/tasks?done=false\").json()[\"total\"] == 2\n\n\ndef test_pagination():\n    for title in [\"A\", \"B\", \"C\"]:\n        client.post(\"/tasks\", json={\"title\": title})\n    response = client.get(\"/tasks?limit=1&offset=1\")\n    assert [task[\"title\"] for task in response.json()[\"items\"]] == [\"B\"]\n\n\ndef test_get_task():\n    task = client.post(\"/tasks\", json={\"title\": \"Read\"}).json()\n    assert client.get(f\"/tasks/{task['id']}\").json()[\"title\"] == \"Read\"\n\n\ndef test_update_task():\n    task = client.post(\"/tasks\", json={\"title\": \"Old\"}).json()\n    response = client.patch(f\"/tasks/{task['id']}\", json={\"title\": \"New\", \"done\": True})\n    assert response.status_code == 200\n    assert response.json()[\"title\"] == \"New\"\n    assert response.json()[\"done\"] is True\n\n\ndef test_missing_tasks_are_404():\n    assert client.get(\"/tasks/999\").status_code == 404\n    assert client.patch(\"/tasks/999\", json={\"done\": True}).status_code == 404\n\n\ndef test_delete_task():\n    task = client.post(\"/tasks\", json={\"title\": \"Delete me\"}).json()\n    assert client.delete(f\"/tasks/{task['id']}\").status_code == 204\n    assert client.get(f\"/tasks/{task['id']}\").status_code == 404\n",
+            "tips": [
+              "按资源拆分路由：集合用 /tasks，单个资源用 /tasks/{id}。",
+              "PATCH 只更新请求中出现的字段，用 model_dump(exclude_unset=True)。",
+              "DELETE 成功返回 204；删除不存在的资源返回 404。",
+              "课堂用内存仓库方便验证；生产把 TASKS 换成 SQLAlchemy/PostgreSQL 仓库。"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "key": "java",
+    "title": "Java 全栈实验室",
+    "shortTitle": "Java 全栈",
+    "description": "从 Java 基础、JUnit 5 到 Spring Boot、MySQL 和 Docker，走通后端开发与测试。",
+    "route": "/java",
+    "language": "java",
+    "runtime": "junit",
+    "status": "coming-soon",
+    "plannedLessons": 30,
+    "accent": "#d97706",
+    "icon": "java",
+    "highlights": [
+      "JUnit 5 + Mockito",
+      "Spring Boot + MySQL",
+      "项目级验收"
+    ],
+    "modules": [
+      "Java 基础",
+      "JUnit 5 测试",
+      "Spring Boot 与 MySQL",
+      "工程化与项目"
+    ],
+    "certificateTitle": "Java 后端证书",
+    "examKey": "java",
+    "chapters": []
+  }
+];
+
+export const chapters: Chapter[] = tracks.find((track) => track.key === 'vitest')?.chapters ?? [];

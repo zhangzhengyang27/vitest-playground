@@ -1,7 +1,18 @@
 import { fileURLToPath, URL } from 'node:url';
-import { defineConfig } from 'vite';
+import { defineConfig, loadEnv } from 'vite';
 import react from '@vitejs/plugin-react';
-import { handleRunVitest } from './vitestServerRunner';
+import { handleLessonSolution, handleRunVitest } from './vitestServerRunner';
+import { handleRunLesson } from './server/runner';
+import { handleAiHint } from './aiTutor';
+import { handleRunMutation } from './mutationEngine';
+import { handleReview } from './reviewEngine';
+import { handleProgressSync } from './progressStore';
+import { handleUserProgress } from './progressStore';
+import { handleAuth } from './auth';
+import { handleExam, handleMyExamResult } from './exam';
+import { handleCommunity } from './communityStore';
+import { handleMyAudit } from './audit';
+import { handleMyCertificate } from './certificate';
 
 /** 把“服务端跑真实 Vitest”的接口挂到 dev/preview 服务器 */
 function vitestRunnerMiddleware() {
@@ -11,16 +22,101 @@ function vitestRunnerMiddleware() {
       server.middlewares.use('/api/run-vitest', (req, res, next) => {
         handleRunVitest(req, res).catch(next);
       });
+      server.middlewares.use('/api/run', (req, res, next) => {
+        handleRunLesson(req, res).catch(next);
+      });
+      server.middlewares.use('/api/lesson-solution', (req, res, next) => {
+        handleLessonSolution(req, res).catch(next);
+      });
+      server.middlewares.use('/api/ai-hint', (req, res, next) => {
+        handleAiHint(req, res).catch(next);
+      });
+      server.middlewares.use('/api/run-mutation', (req, res, next) => {
+        handleRunMutation(req, res).catch(next);
+      });
+      server.middlewares.use('/api/review', (req, res, next) => {
+        handleReview(req, res).catch(next);
+      });
+      server.middlewares.use('/api/progress', (req, res, next) => {
+        handleProgressSync(req, res).catch(next);
+      });
+      server.middlewares.use('/api/auth', (req, res, next) => {
+        handleAuth(req, res).catch(next);
+      });
+      server.middlewares.use('/api/me/progress', (req, res, next) => {
+        handleUserProgress(req, res).catch(next);
+      });
+      server.middlewares.use('/api/me/exam-result', (req, res, next) => {
+        handleMyExamResult(req, res).catch(next);
+      });
+      server.middlewares.use('/api/me/audit', (req, res, next) => {
+        handleMyAudit(req, res).catch(next);
+      });
+      server.middlewares.use('/api/me/certificate', (req, res, next) => {
+        handleMyCertificate(req, res).catch(next);
+      });
+      server.middlewares.use('/api/exam', (req, res, next) => {
+        handleExam(req, res).catch(next);
+      });
+      server.middlewares.use('/api/community', (req, res, next) => {
+        handleCommunity(req, res).catch(next);
+      });
     },
     configurePreviewServer(server: { middlewares: { use: (p: string, fn: (req: any, res: any, next: any) => void) => void } }) {
       server.middlewares.use('/api/run-vitest', (req, res, next) => {
         handleRunVitest(req, res).catch(next);
       });
+      server.middlewares.use('/api/run', (req, res, next) => {
+        handleRunLesson(req, res).catch(next);
+      });
+      server.middlewares.use('/api/lesson-solution', (req, res, next) => {
+        handleLessonSolution(req, res).catch(next);
+      });
+      server.middlewares.use('/api/ai-hint', (req, res, next) => {
+        handleAiHint(req, res).catch(next);
+      });
+      server.middlewares.use('/api/run-mutation', (req, res, next) => {
+        handleRunMutation(req, res).catch(next);
+      });
+      server.middlewares.use('/api/review', (req, res, next) => {
+        handleReview(req, res).catch(next);
+      });
+      server.middlewares.use('/api/progress', (req, res, next) => {
+        handleProgressSync(req, res).catch(next);
+      });
+      server.middlewares.use('/api/auth', (req, res, next) => {
+        handleAuth(req, res).catch(next);
+      });
+      server.middlewares.use('/api/me/progress', (req, res, next) => {
+        handleUserProgress(req, res).catch(next);
+      });
+      server.middlewares.use('/api/me/exam-result', (req, res, next) => {
+        handleMyExamResult(req, res).catch(next);
+      });
+      server.middlewares.use('/api/me/audit', (req, res, next) => {
+        handleMyAudit(req, res).catch(next);
+      });
+      server.middlewares.use('/api/me/certificate', (req, res, next) => {
+        handleMyCertificate(req, res).catch(next);
+      });
+      server.middlewares.use('/api/exam', (req, res, next) => {
+        handleExam(req, res).catch(next);
+      });
+      server.middlewares.use('/api/community', (req, res, next) => {
+        handleCommunity(req, res).catch(next);
+      });
     },
   };
 }
 
-export default defineConfig({
+export default defineConfig(({ mode }) => {
+  // 把 AI 相关环境变量注入服务端进程（不会通过 import.meta.env 暴露给前端）
+  const env = loadEnv(mode, process.cwd(), '');
+  for (const key of ['AI_API_KEY', 'AI_API_URL', 'AI_MODEL', 'OPENAI_API_KEY', 'AUTH_SECRET', 'COOKIE_SECURE', 'COMMUNITY_ADMIN_EMAILS']) {
+    if (env[key] && !process.env[key]) process.env[key] = env[key];
+  }
+
+  return {
   plugins: [react(), vitestRunnerMiddleware()],
   build: {
     chunkSizeWarningLimit: 2500,
@@ -55,4 +151,5 @@ export default defineConfig({
       'Cross-Origin-Opener-Policy': 'same-origin',
     },
   },
+  };
 });

@@ -17,7 +17,8 @@ import { Button, Progress, Tag, Input } from 'antd';
 import { useNavigate } from 'react-router-dom';
 import AppLayout from '../../components/AppLayout';
 import { usePageMeta } from '../../usePageMeta';
-import { chapters } from './data';
+import { chapters } from './publicData';
+import LearningTracks from './LearningTracks';
 import { isLessonPassed } from './progress';
 import styles from './welcome.module.css';
 
@@ -145,6 +146,8 @@ const Welcome: React.FC = () => {
           </div>
         </div>
       </section>
+
+      <LearningTracks />
 
       {/* ===== 课程大纲 + 搜索/筛选 ===== */}
       <section id="chapters" className={styles.section}>

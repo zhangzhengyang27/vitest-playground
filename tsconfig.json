@@ -22,6 +22,8 @@
     "src/app.tsx",
     "src/vite-env.d.ts",
     "src/pages/vitest-learn/**/*",
+    "src/content/**/*",
+    "server/**/*",
     "tests/**/*",
     "vite.config.ts",
     "vitest.config.ts"

@@ -1,0 +1,248 @@
+import { Alert, Button, Card, Tag } from 'antd';
+import {
+  ArrowLeftOutlined,
+  ArrowRightOutlined,
+  CheckCircleOutlined,
+  ClockCircleOutlined,
+  CodeOutlined,
+  CoffeeOutlined,
+  ExperimentOutlined,
+} from '@ant-design/icons';
+import { useNavigate } from 'react-router-dom';
+import AppLayout from '../../components/AppLayout';
+import { usePageMeta } from '../../usePageMeta';
+import { tracks } from './publicData';
+import { getTrackMeta } from './trackCatalog';
+import type { TrackKey } from './types';
+
+const ICONS = {
+  experiment: <ExperimentOutlined />,
+  python: <CodeOutlined />,
+  java: <CoffeeOutlined />,
+};
+
+export default function TrackLandingPage({ trackKey }: { trackKey: TrackKey }) {
+  const navigate = useNavigate();
+  const track = getTrackMeta(trackKey);
+  const trackData = tracks.find((item) => item.key === trackKey);
+  const trackChapters = trackData?.chapters ?? [];
+  const isLive = track.status === 'live';
+  const totalLessons = trackChapters.reduce((sum, chapter) => sum + chapter.lessons.length, 0);
+  const hasLessons = totalLessons > 0;
+  const isMvpComplete = hasLessons && totalLessons >= track.plannedLessons;
+  const firstLesson = trackChapters[0]?.lessons[0];
+  const lessonBase = trackKey === 'vitest' ? '/vitest-learn' : track.route;
+  const firstLessonPath = firstLesson ? `${lessonBase}/${trackChapters[0].key}/${firstLesson.key}` : track.route;
+  const boundaries =
+    track.key === 'python'
+      ? [
+          '30 节 Python MVP 已开放；项目工作区、PostgreSQL 项目库与证书/考试后续接入',
+          '课程运行在一次性 Python 容器中；SQL 课用 SQLite 兼容语法演练，生产连接 PostgreSQL',
+          '只做站内通知，不接邮件；不承诺包就业',
+        ]
+      : track.key === 'vitest'
+        ? [
+            '保持现有 18 章 / 65 课与证书不回归',
+            '补 Playwright、CI、质量门禁和就业项目，形成完整测试出口',
+            '测试出口作为第二条产品线，不打断 Python 首发',
+          ]
+        : [
+            'Java 课程在 Python 容器、课程与项目验收跑通后再启动',
+            '先做 JUnit 5 核心，再扩展 Spring Boot + MySQL',
+            '不与 Python 轨道同时铺内容，避免两套运行时同时失控',
+          ];
+
+  usePageMeta(
+    `${track.title} | Vitest 可视化学习平台`,
+    track.description,
+  );
+
+  return (
+    <AppLayout>
+      <div style={{ maxWidth: 980, margin: '0 auto' }}>
+        <Button type="link" icon={<ArrowLeftOutlined />} onClick={() => navigate('/')} style={{ paddingInline: 0 }}>
+          返回课程中心
+        </Button>
+
+        <section
+          style={{
+            marginTop: 8,
+            padding: '36px 28px',
+            borderRadius: 18,
+            border: '1px solid #e5e7eb',
+            background: `linear-gradient(135deg, ${track.accent}12, #ffffff 58%)`,
+          }}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+            <span
+              style={{
+                width: 44,
+                height: 44,
+                borderRadius: 12,
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                background: `${track.accent}18`,
+                color: track.accent,
+                fontSize: 22,
+              }}
+            >
+              {ICONS[track.icon]}
+            </span>
+            <Tag
+              color={isLive ? 'success' : hasLessons ? 'processing' : 'warning'}
+              icon={isLive ? <CheckCircleOutlined /> : <ClockCircleOutlined />}
+            >
+              {isLive
+                ? '当前可学习'
+                : isMvpComplete
+                  ? '30 节 MVP 已开放'
+                  : hasLessons
+                    ? `试点开放 · ${totalLessons}/${track.plannedLessons} 课`
+                    : '路线预览 · 内容开发中'}
+            </Tag>
+          </div>
+
+          <h1 style={{ margin: '18px 0 10px', fontSize: 'clamp(28px, 5vw, 36px)', lineHeight: 1.2, color: '#111827' }}>
+            {track.title}
+          </h1>
+          <p style={{ maxWidth: 720, margin: 0, color: '#4b5563', fontSize: 16, lineHeight: 1.8 }}>
+            {track.description}
+          </p>
+
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, marginTop: 22 }}>
+            {track.highlights.map((item) => (
+              <Tag key={item} style={{ padding: '4px 10px', background: '#fff', borderColor: '#e5e7eb' }}>
+                {item}
+              </Tag>
+            ))}
+          </div>
+
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, marginTop: 26 }}>
+            <Button
+              type="primary"
+              size="large"
+              icon={<ArrowRightOutlined />}
+              onClick={() => navigate(isLive || hasLessons ? firstLessonPath : '/testing')}
+              style={{ background: track.accent, borderColor: track.accent }}
+            >
+              {isLive
+                ? `进入 ${totalLessons} 课`
+                : isMvpComplete
+                  ? `开始 ${totalLessons} 节 MVP`
+                  : hasLessons
+                    ? `开始 ${totalLessons} 节试点课`
+                    : '先学 Vitest 打基础'}
+            </Button>
+            <Button size="large" onClick={() => navigate('/')}>
+              查看全部轨道
+            </Button>
+          </div>
+        </section>
+
+        {!isLive && (
+          <Alert
+            style={{ marginTop: 20 }}
+            type={hasLessons ? 'success' : 'info'}
+            showIcon
+            title={
+              isMvpComplete
+                ? '30 节 Python MVP 已开放'
+                : hasLessons
+                  ? '试点课时已开放'
+                  : '这是产品路线预览'
+            }
+            description={
+              isMvpComplete
+                ? `${track.shortTitle}已有 ${totalLessons} 节可运行课程，覆盖 Python 基础、pytest、FastAPI、SQLAlchemy 与工程化；项目工作区和证书/考试仍在后续阶段。`
+                : hasLessons
+                  ? `${track.shortTitle}已有 ${totalLessons} 节试点课可运行，使用 Python 3.13 + pytest 容器；完整 30 节 MVP 仍在开发中。`
+                  : `${track.shortTitle}的课程内容尚未开放。当前可以先学习 Vitest 实验室，后续会在同一条学习轨道中接入课时、项目与证书。`
+            }
+          />
+        )}
+
+        <section style={{ marginTop: 28 }}>
+          <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 12 }}>
+            <h2 style={{ margin: 0, fontSize: 22, color: '#111827' }}>课程结构</h2>
+            <span style={{ color: '#6b7280', fontSize: 13 }}>
+              {isLive || hasLessons ? `${totalLessons} 课 · ${trackChapters.length} 章` : `规划 ${track.plannedLessons} 课`}
+            </span>
+          </div>
+
+          <div
+            style={{
+              display: 'grid',
+              gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))',
+              gap: 14,
+              marginTop: 14,
+            }}
+          >
+            {track.modules.map((module, index) => (
+              <Card key={module} size="small" style={{ borderColor: '#e5e7eb' }}>
+                <div style={{ color: track.accent, fontSize: 12, fontWeight: 700, marginBottom: 8 }}>
+                  模块 {index + 1}
+                </div>
+                <div style={{ color: '#111827', fontWeight: 600, lineHeight: 1.6 }}>{module}</div>
+              </Card>
+            ))}
+          </div>
+        </section>
+
+        {hasLessons && !isLive && (
+          <Card style={{ marginTop: 24 }} title={isMvpComplete ? '课程列表' : '试点课时'}>
+            <div style={{ display: 'grid', gap: 10 }}>
+              {trackChapters.flatMap((chapter) =>
+                chapter.lessons.map((lesson) => (
+                  <div
+                    key={`${chapter.key}-${lesson.key}`}
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                      gap: 12,
+                      padding: '10px 12px',
+                      border: '1px solid #e5e7eb',
+                      borderRadius: 10,
+                      background: '#fff',
+                    }}
+                  >
+                    <div style={{ minWidth: 0 }}>
+                      <div style={{ fontWeight: 600, color: '#111827' }}>{lesson.title}</div>
+                      <div style={{ color: '#6b7280', fontSize: 13, marginTop: 2 }}>{lesson.description}</div>
+                    </div>
+                    <Button
+                      type="link"
+                      style={{ paddingInline: 0, color: track.accent, flexShrink: 0 }}
+                      onClick={() => navigate(`${track.route}/${chapter.key}/${lesson.key}`)}
+                    >
+                      开始 <ArrowRightOutlined />
+                    </Button>
+                  </div>
+                )),
+              )}
+            </div>
+          </Card>
+        )}
+
+        {isLive && (
+          <Card style={{ marginTop: 24 }} title="这个轨道现在能做什么">
+            <div style={{ display: 'grid', gap: 10, color: '#4b5563', lineHeight: 1.8 }}>
+              <div>· 在浏览器里编写测试，服务端运行真实 Vitest</div>
+              <div>· TDD、覆盖率、变异测试、AI 测试审阅与视觉回归</div>
+              <div>· 学习进度、考试、证书与社区记录</div>
+            </div>
+          </Card>
+        )}
+
+        <Card style={{ marginTop: 24 }} title="当前边界">
+          <div style={{ display: 'grid', gap: 10, color: '#4b5563', lineHeight: 1.8 }}>
+            {boundaries.map((line) => (
+              <div key={line}>· {line}</div>
+            ))}
+          </div>
+        </Card>
+      </div>
+    </AppLayout>
+  );
+}

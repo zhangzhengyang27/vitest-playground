@@ -7,7 +7,7 @@
  * 与当前编辑的代码（防篡改）。
  */
 import { useState, useCallback } from 'react';
-import type { RunResult } from './types';
+import type { MutationResult, ReviewResult, RunResult } from './types';
 
 export interface RunOptions {
   /** 章节 key */
@@ -16,14 +16,30 @@ export interface RunOptions {
   lessonKey: string;
   /** 用户当前编辑的代码（普通模式=测试文件，TDD=实现文件） */
   code: string;
+  /** 只跑匹配的用例（Vitest --testNamePattern / pytest -k） */
+  testName?: string;
+  /** 取消请求（客户端中断；服务端会尝试终止子进程） */
+  signal?: AbortSignal;
 }
 
-export async function runVitest(opts: RunOptions): Promise<RunResult> {
+export interface LessonRunOptions extends RunOptions {
+  trackKey: 'vitest' | 'python' | 'java';
+}
+
+/** 通用运行入口：按轨道分派到 Vitest / pytest / 未来 JUnit。 */
+export async function runLesson(opts: LessonRunOptions): Promise<RunResult> {
   try {
-    const resp = await fetch('/api/run-vitest', {
+    const resp = await fetch('/api/run', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ chapterKey: opts.chapterKey, lessonKey: opts.lessonKey, code: opts.code }),
+      body: JSON.stringify({
+        trackKey: opts.trackKey,
+        chapterKey: opts.chapterKey,
+        lessonKey: opts.lessonKey,
+        code: opts.code,
+        testName: opts.testName,
+      }),
+      signal: opts.signal,
     });
     if (!resp.ok) {
       return {
@@ -35,6 +51,9 @@ export async function runVitest(opts: RunOptions): Promise<RunResult> {
     }
     return (await resp.json()) as RunResult;
   } catch (e: unknown) {
+    if (e instanceof DOMException && e.name === 'AbortError') {
+      return { success: false, output: '已取消本次运行', passed: 0, failed: 0 };
+    }
     const msg = e instanceof Error ? e.message : String(e);
     return {
       success: false,
@@ -43,6 +62,140 @@ export async function runVitest(opts: RunOptions): Promise<RunResult> {
       failed: 1,
     };
   }
+}
+
+export async function runVitest(opts: RunOptions): Promise<RunResult> {
+  try {
+    const resp = await fetch('/api/run-vitest', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        chapterKey: opts.chapterKey,
+        lessonKey: opts.lessonKey,
+        code: opts.code,
+        testName: opts.testName,
+      }),
+      signal: opts.signal,
+    });
+    if (!resp.ok) {
+      return {
+        success: false,
+        output: `服务端返回 ${resp.status}`,
+        passed: 0,
+        failed: 1,
+      };
+    }
+    return (await resp.json()) as RunResult;
+  } catch (e: unknown) {
+    if (e instanceof DOMException && e.name === 'AbortError') {
+      return { success: false, output: '已取消本次运行', passed: 0, failed: 0 };
+    }
+    const msg = e instanceof Error ? e.message : String(e);
+    return {
+      success: false,
+      output: `无法连接运行服务: ${msg}（请确认开发服务器已启动）`,
+      passed: 0,
+      failed: 1,
+    };
+  }
+}
+
+/** 参考答案按需获取：solution 不再进入前端 bundle */
+export async function fetchSolution(
+  chapterKey: string,
+  lessonKey: string,
+  trackKey: 'vitest' | 'python' | 'java' = 'vitest',
+): Promise<string | undefined> {
+  try {
+    const qs = new URLSearchParams({ chapterKey, lessonKey, track: trackKey });
+    const resp = await fetch(`/api/lesson-solution?${qs.toString()}`);
+    if (!resp.ok) return undefined;
+    const data = (await resp.json()) as { solution?: string };
+    return data.solution;
+  } catch {
+    return undefined;
+  }
+}
+
+export interface AiHintRequest {
+  chapterKey: string;
+  lessonKey: string;
+  code: string;
+  output: string;
+  level: 1 | 2 | 3;
+}
+
+export interface AiHintResponse {
+  hint: string;
+  level: number;
+  fallback: boolean;
+}
+
+/** 服务端 AI 苏格拉底提示（无 key 时返回本地回退提示） */
+export async function fetchAiHint(req: AiHintRequest): Promise<AiHintResponse> {
+  const resp = await fetch('/api/ai-hint', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(req),
+  });
+  if (!resp.ok) {
+    return {
+      hint: '提示服务暂时不可用，先看看「学习提示」里的概念，再把失败断言拆成最小验证。',
+      level: req.level,
+      fallback: true,
+    };
+  }
+  return (await resp.json()) as AiHintResponse;
+}
+
+/** 变异测试：对被测源码逐个施加小改动，统计用户测试杀死了多少 */
+export async function runMutation(
+  chapterKey: string,
+  lessonKey: string,
+  code: string,
+): Promise<MutationResult> {
+  const resp = await fetch('/api/run-mutation', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ chapterKey, lessonKey, code }),
+  });
+  if (!resp.ok) {
+    return {
+      success: false,
+      score: 0,
+      total: 0,
+      killed: 0,
+      survived: 0,
+      baselinePassed: false,
+      mutants: [],
+      output: `变异测试服务返回 ${resp.status}`,
+    };
+  }
+  return (await resp.json()) as MutationResult;
+}
+
+/** AI 测试审阅判分 */
+export async function submitReview(
+  chapterKey: string,
+  lessonKey: string,
+  selected: string[],
+): Promise<ReviewResult> {
+  const resp = await fetch('/api/review', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ chapterKey, lessonKey, selected }),
+  });
+  if (!resp.ok) {
+    return {
+      success: false,
+      score: 0,
+      selected,
+      correct: [],
+      total: 0,
+      explanation: '审阅服务暂时不可用，请稍后重试。',
+    };
+  }
+  return (await resp.json()) as ReviewResult;
 }
 
 /**

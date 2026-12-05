@@ -2,9 +2,9 @@
  * 全局学习进度总览
  * 展示整体/分章进度、成就徽章，并支持重置与导出进度。
  */
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Button, Progress, message } from 'antd';
+import { Button, Card, Input, Progress, Space, Typography, message, Alert, Segmented } from 'antd';
 import {
   TrophyOutlined,
   ReloadOutlined,
@@ -16,10 +16,15 @@ import {
   LockOutlined,
 } from '@ant-design/icons';
 import AppLayout from '../../components/AppLayout';
-import { chapters } from './data';
-import { isLessonPassed, clearProgress, computeBadges, type Badge } from './progress';
+import { tracks } from './publicData';
+import { isLessonPassed, clearProgress, computeBadges, currentStreak, levelInfo, loadGamification, type Badge } from './progress';
 import { usePageMeta } from '../../usePageMeta';
+import { generateSyncCode, restoreProgress, syncUrl, uploadProgress } from './sync';
+import { useAuth } from './auth';
+import type { TrackKey } from './types';
 import styles from './welcome.module.css';
+
+const { Text } = Typography;
 
 const PROGRESS_KEY = 'vitest-playground-progress-v1';
 
@@ -33,16 +38,40 @@ const BADGE_ICONS: Record<Badge['icon'], typeof StarOutlined> = {
 
 const ProgressPage: React.FC = () => {
   const navigate = useNavigate();
+  const { user } = useAuth();
   const [version, setVersion] = useState(0);
+  const [syncCode, setSyncCode] = useState('');
+  const [syncing, setSyncing] = useState(false);
+  const [activeTrackKey, setActiveTrackKey] = useState<TrackKey>(() => {
+    const requested = new URLSearchParams(window.location.search).get('track');
+    return tracks.some((track) => track.key === requested) ? (requested as TrackKey) : 'vitest';
+  });
+
+  useEffect(() => {
+    const code = new URLSearchParams(window.location.search).get('code');
+    if (!code) return;
+    setSyncCode(code.toUpperCase());
+    setSyncing(true);
+    restoreProgress(code.toUpperCase())
+      .then((count) => {
+        message.success(`已从同步码恢复 ${count} 条学习记录`);
+        setVersion((v) => v + 1);
+      })
+      .catch((e) => message.error(e instanceof Error ? e.message : '同步失败'))
+      .finally(() => setSyncing(false));
+  }, []);
 
   usePageMeta(
     '学习进度 | Vitest 可视化学习平台',
-    '查看你在 Vitest 可视化学习平台的整体与分章学习进度、成就徽章，支持进度导出与重置。',
+    '查看你在各学习轨道的整体与分章进度、成就徽章，支持进度导出与重置。',
   );
 
+  const activeTrack = tracks.find((track) => track.key === activeTrackKey);
+  const activeChapters = activeTrack?.chapters ?? [];
+
   const { total, passed, perChapter, badges } = useMemo(() => {
-    const perChapter = chapters.map((c) => {
-      const done = c.lessons.filter((l) => isLessonPassed(c.key, l.key)).length;
+    const perChapter = activeChapters.map((c) => {
+      const done = c.lessons.filter((l) => isLessonPassed(c.key, l.key, activeTrackKey)).length;
       return {
         key: c.key,
         title: c.title,
@@ -56,16 +85,17 @@ const ProgressPage: React.FC = () => {
     const passed = perChapter.reduce((s, c) => s + c.done, 0);
     const chaptersCompleted = perChapter.filter((c) => c.allDone).length;
     const badges = computeBadges({
-      chaptersTotal: chapters.length,
+      chaptersTotal: activeChapters.length,
       chaptersCompleted,
       lessonsTotal: total,
       lessonsPassed: passed,
     });
     return { total, passed, perChapter, badges };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [version]);
+  }, [version, activeTrackKey]);
 
   const overallPercent = total ? Math.round((passed / total) * 100) : 0;
+  const lessonBase = activeTrackKey === 'vitest' ? '/vitest-learn' : activeTrack?.route ?? '/testing';
 
   const handleReset = () => {
     clearProgress();
@@ -95,6 +125,21 @@ const ProgressPage: React.FC = () => {
           </span>
         </div>
 
+        <Segmented
+          block
+          value={activeTrackKey}
+          onChange={(value) => {
+            const next = value as TrackKey;
+            setActiveTrackKey(next);
+            navigate(next === 'vitest' ? '/progress' : `/progress?track=${next}`, { replace: true });
+          }}
+          options={tracks.map((track) => ({
+            label: `${track.shortTitle} · ${track.chapters.reduce((sum, chapter) => sum + chapter.lessons.length, 0)} 课`,
+            value: track.key,
+          }))}
+          style={{ marginBottom: 16 }}
+        />
+
         <div className={styles.totalProgress}>
           <Progress
             percent={overallPercent}
@@ -107,8 +152,125 @@ const ProgressPage: React.FC = () => {
             <Button icon={<DownloadOutlined />} onClick={handleExport}>
               导出进度
             </Button>
+            <Button type="primary" onClick={() => navigate('/certificate')}>
+              查看结业证书
+            </Button>
           </div>
         </div>
+
+        {/* XP / 连续学习 */}
+        {(() => {
+          const g = loadGamification();
+          const lv = levelInfo(g.xp);
+          const streak = currentStreak();
+          return (
+            <div className={styles.totalProgress} style={{ marginTop: 16 }}>
+              <div style={{ display: 'flex', gap: 24, flexWrap: 'wrap', alignItems: 'center' }}>
+                <div>
+                  <div style={{ fontSize: 13, opacity: 0.7 }}>等级</div>
+                  <div style={{ fontSize: 22, fontWeight: 700 }}>Lv.{lv.level}</div>
+                </div>
+                <div style={{ flex: 1, minWidth: 180 }}>
+                  <div style={{ fontSize: 13, opacity: 0.7 }}>
+                    {g.xp} XP · 距离下一级还差 {lv.need - lv.into} XP
+                  </div>
+                  <Progress percent={lv.percent} showInfo={false} strokeColor="#7c3aed" />
+                </div>
+                <div>
+                  <div style={{ fontSize: 13, opacity: 0.7 }}>连续学习</div>
+                  <div style={{ fontSize: 22, fontWeight: 700 }}>
+                    <FireOutlined /> {streak} 天
+                  </div>
+                </div>
+              </div>
+            </div>
+          );
+        })()}
+
+        <Alert
+          style={{ marginTop: 16 }}
+          type={user ? 'success' : 'info'}
+          showIcon
+          title={user ? `已登录：${user.name}` : '登录后可跨设备同步进度'}
+          description={
+            user
+              ? '账号进度保存在服务端，换浏览器登录即可恢复；匿名同步码仍可作为临时分享方式。'
+              : '账号使用 HttpOnly 会话 Cookie 与 scrypt 密码哈希；匿名同步码则是“知道码即可读写”的临时方案。'
+          }
+          action={
+            <Button size="small" onClick={() => navigate('/account')}>
+              {user ? '账号设置' : '登录 / 注册'}
+            </Button>
+          }
+        />
+
+        {/* 匿名云同步 / 分享链接 */}
+        <Card size="small" title="跨设备同步 / 分享进度" style={{ marginTop: 16 }}>
+          <Space wrap>
+            <Input
+              value={syncCode}
+              onChange={(e) => setSyncCode(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6))}
+              placeholder="6 位同步码"
+              maxLength={6}
+              style={{ width: 140 }}
+            />
+            <Button onClick={() => setSyncCode(generateSyncCode())}>生成同步码</Button>
+            <Button
+              type="primary"
+              loading={syncing}
+              disabled={syncCode.length !== 6}
+              onClick={async () => {
+                setSyncing(true);
+                try {
+                  await uploadProgress(syncCode);
+                  message.success('进度已上传；在另一台设备输入同一个码即可恢复');
+                } catch (e) {
+                  message.error(e instanceof Error ? e.message : '上传失败');
+                } finally {
+                  setSyncing(false);
+                }
+              }}
+            >
+              上传本机进度
+            </Button>
+            <Button
+              loading={syncing}
+              disabled={syncCode.length !== 6}
+              onClick={async () => {
+                setSyncing(true);
+                try {
+                  const count = await restoreProgress(syncCode);
+                  setVersion((v) => v + 1);
+                  message.success(`已恢复 ${count} 条学习记录`);
+                } catch (e) {
+                  message.error(e instanceof Error ? e.message : '恢复失败');
+                } finally {
+                  setSyncing(false);
+                }
+              }}
+            >
+              从云端恢复
+            </Button>
+            <Button
+              disabled={syncCode.length !== 6}
+              onClick={async () => {
+                try {
+                  await navigator.clipboard.writeText(syncUrl(syncCode));
+                  message.success('分享链接已复制');
+                } catch {
+                  message.info(syncUrl(syncCode));
+                }
+              }}
+            >
+              复制分享链接
+            </Button>
+          </Space>
+          <div style={{ marginTop: 8 }}>
+            <Text type="secondary">
+              同步码就是钥匙：知道 6 位码的人都能读写这份进度。当前为匿名 MVP，请勿存放敏感信息。
+            </Text>
+          </div>
+        </Card>
 
         {/* 成就徽章 */}
         <h3 style={{ margin: '28px 0 12px' }}>成就徽章</h3>
@@ -152,10 +314,10 @@ const ProgressPage: React.FC = () => {
             <div
               key={c.key}
               className={styles.chapterCard}
-              onClick={() => navigate(`/vitest-learn/${c.key}`)}
+              onClick={() => navigate(`${lessonBase}/${c.key}`)}
               role="button"
               tabIndex={0}
-              onKeyDown={(e) => e.key === 'Enter' && navigate(`/vitest-learn/${c.key}`)}
+              onKeyDown={(e) => e.key === 'Enter' && navigate(`${lessonBase}/${c.key}`)}
             >
               <div className={styles.chapterCardInfo}>
                 <h3 className={styles.chapterTitle}>{c.title}</h3>

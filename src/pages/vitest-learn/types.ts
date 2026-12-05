@@ -34,13 +34,133 @@ export interface Quiz {
   answer: number;
 }
 
-/** 单个文件的覆盖率（百分比 0-100） */
+/** 变异测试配置（服务端使用；source 会随公开数据下发，便于学习者阅读被测代码） */
+export interface MutationConfig {
+  /** 被测源文件名，如 calculator.ts */
+  sourceFile: string;
+  /** 被测源码 */
+  source: string;
+  /** 通过阈值（mutation score，0-100） */
+  threshold: number;
+  /** 最多生成多少个变异体，默认 6 */
+  maxMutants?: number;
+  description?: string;
+}
+
+export interface MutationMutant {
+  id: string;
+  description: string;
+  line: number;
+  status: 'killed' | 'survived';
+}
+
+export interface MutationResult {
+  success: boolean;
+  /** mutation score，0-100 */
+  score: number;
+  total: number;
+  killed: number;
+  survived: number;
+  baselinePassed: boolean;
+  mutants: MutationMutant[];
+  output?: string;
+}
+
+/** AI 生成测试审阅：correct / explanation 只在服务端保留 */
+export interface ReviewIssue {
+  id: string;
+  label: string;
+}
+
+export interface ReviewConfig {
+  /** 待审阅的 AI 生成测试 */
+  aiCode: string;
+  /** 可选的问题清单 */
+  issues: ReviewIssue[];
+  /** 正确问题 id（服务端判分，不下发） */
+  correct?: string[];
+  /** 解析（服务端判分后下发） */
+  explanation?: string;
+}
+
+export interface ReviewResult {
+  success: boolean;
+  score: number;
+  selected: string[];
+  correct: string[];
+  total: number;
+  explanation: string;
+}
+
+export interface Lesson {
+  key: string;
+  title: string;
+  description: string;
+  code: string;
+  solution?: string;
+  tips?: string[];
+  /** TDD 模式下的可见测试文件（同时作为主校验） */
+  grader?: string;
+  /** 额外隐藏校验（只在服务端保留，不下发客户端） */
+  hiddenGrader?: string;
+  quiz?: Quiz[];
+  environment?: 'jsdom';
+  extraFiles?: Record<string, string>;
+  benchmark?: boolean;
+  /** 单课时覆盖轨道默认运行时（如 Python 课里的 pytest） */
+  runtime?: TrackRuntime;
+  /** 用户代码文件名，默认按运行时决定（Vitest 为 lesson.ts，Python 为 lesson.py） */
+  entry?: string;
+  /** 是否为本课收集覆盖率；默认由运行时决定 */
+  coverage?: boolean;
+  /** 变异测试课型：用户编辑测试，源文件由服务端提供 */
+  mutation?: MutationConfig;
+  /** AI 生成测试审阅课型 */
+  review?: ReviewConfig;
+}
+
+export interface Chapter {
+  key: string;
+  title: string;
+  description: string;
+  lessons: Lesson[];
+}
+
+export type TrackKey = 'vitest' | 'python' | 'java';
+export type TrackRuntime = 'vitest' | 'pytest' | 'junit';
+export type TrackStatus = 'live' | 'coming-soon';
+
+/** 产品入口的公开元信息；不包含课时答案，可安全进入客户端 bundle。 */
+export interface TrackMeta {
+  key: TrackKey;
+  title: string;
+  shortTitle: string;
+  description: string;
+  route: string;
+  language: 'typescript' | 'python' | 'java';
+  runtime: TrackRuntime;
+  status: TrackStatus;
+  plannedLessons: number;
+  accent: string;
+  icon: 'experiment' | 'python' | 'java';
+  highlights: string[];
+  modules: string[];
+  certificateTitle: string;
+  examKey: string;
+}
+
+/** 服务端完整轨道：只有服务端模块可以引用 chapters。 */
+export interface Track extends TrackMeta {
+  chapters: Chapter[];
+}
+
+/** 单个文件的覆盖率（百分比 0-100；Unknown 时为 null） */
 export interface CoverageFile {
   file?: string;
-  lines: number;
-  statements: number;
-  branches: number;
-  functions: number;
+  lines: number | null;
+  statements: number | null;
+  branches: number | null;
+  functions: number | null;
 }
 
 /** 覆盖率摘要 */
@@ -62,4 +182,6 @@ export interface TestCaseSummary {
 export interface ErrorMarker {
   line: number;
   message: string;
+  /** 失败所在文件名（用于 TDD 模式过滤到用户实现文件） */
+  file?: string;
 }

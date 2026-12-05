@@ -1,0 +1,19 @@
+{
+  "name": "Vitest 实验室 · 可视化学习平台",
+  "short_name": "Vitest 实验室",
+  "description": "浏览器内运行真实 Vitest 的交互式前端测试学习平台。",
+  "lang": "zh-CN",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#0b1020",
+  "theme_color": "#0b1020",
+  "icons": [
+    {
+      "src": "/favicon.png",
+      "sizes": "512x422",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

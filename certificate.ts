@@ -1,0 +1,103 @@
+/**
+ * 登录用户的证书校验：只认服务端进度 + 服务端考试成绩。
+ * 游客证书仍由前端本地记录生成，用于预览。
+ */
+import crypto from 'node:crypto';
+import type { IncomingMessage, ServerResponse } from 'node:http';
+import { getSessionUser } from './auth';
+import { readUserProgress } from './progressStore';
+import { readExamResult } from './exam';
+import { getTrackChapters } from './src/pages/vitest-learn/tracks.server';
+import { isTrackKey } from './src/pages/vitest-learn/trackCatalog';
+import type { TrackKey } from './src/pages/vitest-learn/types';
+
+interface LessonRecord {
+  status?: string;
+}
+
+function sendJson(res: ServerResponse, status: number, payload: unknown) {
+  res.statusCode = status;
+  res.setHeader('Content-Type', 'application/json');
+  res.end(JSON.stringify(payload));
+}
+
+function lessonIds(trackKey: TrackKey): string[] {
+  return getTrackChapters(trackKey).flatMap((chapter) =>
+    chapter.lessons.map((lesson) => `${chapter.key}:${lesson.key}`),
+  );
+}
+
+export interface CertificateStatus {
+  trackKey: TrackKey;
+  eligible: boolean;
+  total: number;
+  passed: number;
+  percent: number;
+  examScore: number;
+  examPassed: boolean;
+  certificateId: string | null;
+  issuedAt: number | null;
+  progressUpdatedAt: number;
+}
+
+/** GET /api/me/certificate */
+export async function handleMyCertificate(req: IncomingMessage, res: ServerResponse): Promise<void> {
+  if (req.method !== 'GET') {
+    res.statusCode = 405;
+    res.end('Method Not Allowed');
+    return;
+  }
+  const user = await getSessionUser(req);
+  if (!user) {
+    sendJson(res, 401, { error: '请先登录' });
+    return;
+  }
+
+  const url = new URL(req.url ?? '/', 'http://localhost');
+  const requested = url.searchParams.get('track') ?? 'vitest';
+  if (!isTrackKey(requested)) {
+    sendJson(res, 400, { error: '未知的学习轨道' });
+    return;
+  }
+
+  const [stored, exam] = await Promise.all([readUserProgress(user.id), readExamResult(user.id, requested)]);
+  sendJson(res, 200, evaluateCertificate(user.id, stored.progress, stored.updatedAt, exam, requested));
+}
+
+/** 纯函数：便于单测；所有输入都来自服务端存储。 */
+export function evaluateCertificate(
+  userId: string,
+  progress: Record<string, unknown>,
+  progressUpdatedAt: number,
+  exam: { score: number; at?: number } | null,
+  trackKey: TrackKey = 'vitest',
+): CertificateStatus {
+  const ids = lessonIds(trackKey);
+  const records = progress as Record<string, LessonRecord | undefined>;
+  const passed = ids.filter((id) => records[id]?.status === 'passed').length;
+  const examScore = exam?.score ?? 0;
+  const examPassed = examScore >= 80;
+  const eligible = ids.length > 0 && passed === ids.length && examPassed;
+  const year = new Date(exam?.at ?? Date.now()).getFullYear();
+  const certificateId = eligible
+    ? `VP-${year}-${crypto
+        .createHash('sha256')
+        .update(`${trackKey === 'vitest' ? '' : `${trackKey}:`}${userId}:${exam?.at}:${passed}:${examScore}`)
+        .digest('hex')
+        .slice(0, 10)
+        .toUpperCase()}`
+    : null;
+
+  return {
+    trackKey,
+    eligible,
+    total: ids.length,
+    passed,
+    percent: ids.length ? Math.round((passed / ids.length) * 100) : 0,
+    examScore,
+    examPassed,
+    certificateId,
+    issuedAt: eligible ? (exam?.at ?? null) : null,
+    progressUpdatedAt,
+  };
+}

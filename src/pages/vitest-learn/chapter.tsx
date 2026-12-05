@@ -2,7 +2,7 @@
  * Vitest 学习平台 - 章节学习工作台
  * 布局：面包屑 + 章节总览 + 左侧课时导航（sticky）+ 右侧学习内容（信息分区）。
  */
-import { useState, useCallback, useEffect, useRef } from 'react';
+import { useState, useCallback, useEffect, useMemo, useRef } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { usePageMeta } from '../../usePageMeta';
 import {
@@ -28,13 +28,17 @@ import {
   TrophyOutlined,
   DownloadOutlined,
 } from '@ant-design/icons';
-import { chapters } from './data';
-import { useRealVitest, type RunOptions } from './runner';
+import { chapters } from './publicData';
+import { useRealVitest, fetchSolution, type RunOptions } from './runner';
 import CodeEditor from './CodeEditor';
 import QuizCard from './Quiz';
+import AiHint from './AiHint';
+import MutationPanel from './MutationPanel';
+import ReviewPanel from './ReviewPanel';
 import {
   getLessonProgress,
   setLessonProgress,
+  awardLessonXp,
   isLessonPassed,
 } from './progress';
 import type { TestResult } from './types';
@@ -56,8 +60,28 @@ const LessonPage: React.FC = () => {
   const currentLesson = chapter?.lessons[currentLessonIndex];
 
   // 逐路由 SEO：动态设置页面标题（如「第三章：Mock 与 Stub | Vitest 可视化学习平台」）
+  const lessonJsonLd = useMemo(() => {
+    if (!currentLesson || !chapter) return null;
+    return {
+      '@context': 'https://schema.org',
+      '@type': 'LearningResource',
+      name: currentLesson.title,
+      description: currentLesson.description,
+      url: `https://vitest-playground.zhangzhengyang.com/vitest-learn/${chapter.key}/${currentLesson.key}`,
+      learningResourceType: 'Lesson',
+      inLanguage: 'zh-CN',
+      isPartOf: {
+        '@type': 'Course',
+        name: 'Vitest 实验室',
+        description: chapter.description,
+      },
+    };
+  }, [chapter, currentLesson]);
+
   usePageMeta(
     currentLesson?.title ? `${currentLesson.title} | Vitest 可视化学习平台` : undefined,
+    currentLesson?.description,
+    lessonJsonLd,
   );
   // TDD 课时：存在 grader（可见测试）即进入 TDD 模式，用户编辑实现，测试由 grader 提供
   const isTDD = !!currentLesson?.grader;
@@ -70,8 +94,13 @@ const LessonPage: React.FC = () => {
 
   const [code, setCode] = useState(currentLesson?.code || '');
   const [result, setResult] = useState<TestResult>({ status: 'idle', output: '' });
+  // TDD 模式只把用户实现文件（lesson.ts）的失败标到编辑器，不把可见测试文件的失败误标进来
+  const editorMarkers = result.markers?.filter((m) => !m.file || m.file === editorFileName);
   const [showSolution, setShowSolution] = useState(false);
+  const [solution, setSolution] = useState<string | undefined>(undefined);
+  const [solutionLoading, setSolutionLoading] = useState(false);
   const [autoRun, setAutoRun] = useState(false);
+  const abortRef = useRef<AbortController | null>(null);
 
   // 章节整体进度
   const chapterPassedCount = chapter
@@ -90,6 +119,7 @@ const LessonPage: React.FC = () => {
     setCode(saved ?? lesson?.code ?? '');
     setResult({ status: 'idle', output: '' });
     setShowSolution(false);
+    setSolution(undefined);
   }, [effectiveLessonKey, chapterKey, chapter]);
 
   const handleCodeChange = useCallback(
@@ -111,7 +141,7 @@ const LessonPage: React.FC = () => {
   }, [currentLesson, chapterKey, effectiveLessonKey]);
 
   const handleExport = useCallback(() => {
-    const content = showSolution && currentLesson?.solution ? currentLesson.solution : code;
+    const content = showSolution && solution ? solution : code;
     const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
@@ -119,62 +149,109 @@ const LessonPage: React.FC = () => {
     a.download = editorFileName;
     a.click();
     URL.revokeObjectURL(url);
-  }, [code, showSolution, currentLesson, editorFileName]);
+  }, [code, showSolution, solution, editorFileName]);
 
-  const handleRunTest = useCallback(() => {
-    if (!chapterKey || !effectiveLessonKey || !currentLesson) return;
-    setResult({ status: 'running', output: '准备运行环境...\n' });
+  const handleToggleSolution = useCallback(async () => {
+    if (showSolution) {
+      setShowSolution(false);
+      return;
+    }
+    if (solution) {
+      setShowSolution(true);
+      return;
+    }
+    if (!chapterKey || !effectiveLessonKey) return;
+    setSolutionLoading(true);
+    const text = await fetchSolution(chapterKey, effectiveLessonKey);
+    setSolutionLoading(false);
+    if (text) {
+      setSolution(text);
+      setShowSolution(true);
+    } else {
+      message.info('该课时暂无参考答案');
+    }
+  }, [showSolution, solution, chapterKey, effectiveLessonKey]);
 
-    const codeToRun = showSolution && currentLesson?.solution
-      ? currentLesson.solution
-      : code;
+  const runWithOptions = useCallback(
+    (testName?: string) => {
+      if (!chapterKey || !effectiveLessonKey || !currentLesson) return;
+      abortRef.current?.abort();
+      const controller = new AbortController();
+      abortRef.current = controller;
+      setResult({
+        status: 'running',
+        output: testName ? `只运行「${testName}」...\n` : '准备运行环境...\n',
+      });
 
-    // 测试装配在服务端按课时数据完成（防篡改）：客户端只提交课时 key 与当前代码
-    const runOpts: RunOptions = {
-      chapterKey,
-      lessonKey: effectiveLessonKey,
-      code: codeToRun,
-    };
+      const codeToRun = showSolution && solution ? solution : code;
 
-    runCode(runOpts)
-      .then((runResult) => {
-        if (runResult.success) {
-          setResult({
-            status: 'success',
-            output: runResult.output,
-            passed: runResult.passed,
-            failed: runResult.failed,
-            tests: runResult.tests,
-            markers: runResult.markers,
-            coverage: runResult.coverage,
-          });
-          setLessonProgress(chapterKey, effectiveLessonKey, {
-            status: 'passed',
-            lastRunAt: Date.now(),
-          });
-          message.success('测试全部通过！');
-        } else {
+      // 测试装配在服务端按课时数据完成（防篡改）：客户端只提交课时 key 与当前代码
+      const runOpts: RunOptions = {
+        chapterKey,
+        lessonKey: effectiveLessonKey,
+        code: codeToRun,
+        testName,
+        signal: controller.signal,
+      };
+
+      runCode(runOpts)
+        .then((runResult) => {
+          if (controller.signal.aborted) return;
+          if (runResult.output.includes('已取消')) {
+            setResult({ status: 'idle', output: runResult.output });
+            return;
+          }
+          if (runResult.success) {
+            setResult({
+              status: 'success',
+              output: runResult.output,
+              passed: runResult.passed,
+              failed: runResult.failed,
+              tests: runResult.tests,
+              markers: runResult.markers,
+              coverage: runResult.coverage,
+            });
+            setLessonProgress(chapterKey, effectiveLessonKey, {
+              status: 'passed',
+              lastRunAt: Date.now(),
+            });
+            const xp = awardLessonXp(chapterKey, effectiveLessonKey);
+            message.success(xp.awarded ? '测试全部通过！+20 XP' : '测试全部通过！');
+          } else {
+            setResult({
+              status: 'error',
+              output: runResult.output,
+              passed: runResult.passed || 0,
+              failed: runResult.failed || 1,
+              tests: runResult.tests,
+              markers: runResult.markers,
+              coverage: runResult.coverage,
+            });
+            message.error(runResult.failed > 0 ? '有测试未通过' : '运行失败');
+          }
+        })
+        .catch((err: Error) => {
+          if (controller.signal.aborted) return;
           setResult({
             status: 'error',
-            output: runResult.output,
-            passed: runResult.passed || 0,
-            failed: runResult.failed || 1,
-            tests: runResult.tests,
-            markers: runResult.markers,
-            coverage: runResult.coverage,
+            output: `运行错误: ${err.message}`,
+            passed: 0,
+            failed: 1,
           });
-          message.error('有测试未通过');
-        }
-      })
-      .catch((err: Error) => {
-        setResult({
-          status: 'error',
-          output: `运行错误: ${err.message}`,
-          passed: 0,
-          failed: 1,
         });
-      });
-  }, [code, showSolution, currentLesson, runCode, chapterKey, effectiveLessonKey]);
+    },
+    [code, showSolution, solution, currentLesson, runCode, chapterKey, effectiveLessonKey],
+  );
+
+  const handleRunTest = useCallback(() => runWithOptions(), [runWithOptions]);
+  const handleRerunTest = useCallback(
+    (name: string) => runWithOptions(name),
+    [runWithOptions],
+  );
+  const handleCancel = useCallback(() => {
+    abortRef.current?.abort();
+    setResult({ status: 'idle', output: '已取消本次运行' });
+  }, []);
 
   // 自动重跑（watch 体验替代）：代码停止输入 1.2s 后自动运行
   const handleRunTestRef = useRef(handleRunTest);
@@ -330,11 +407,6 @@ const LessonPage: React.FC = () => {
                 />
               )}
 
-              {/* 知识小测 */}
-              {currentLesson.quiz && currentLesson.quiz.length > 0 && (
-                <QuizCard quizzes={currentLesson.quiz} />
-              )}
-
               {/* 代码练习区 */}
               <section className={styles.practiceCard}>
                 <div className={styles.practiceHeader}>
@@ -367,14 +439,45 @@ const LessonPage: React.FC = () => {
 
                 {/* 代码编辑器 */}
                 <CodeEditor
-                  value={showSolution && currentLesson?.solution ? currentLesson.solution : code}
+                  value={showSolution && solution ? solution : code}
                   onChange={handleCodeChange}
                   onRun={handleRunTest}
                   result={result}
                   isReady={isReady}
                   fileName={editorFileName}
-                  errorMarkers={!isTDD ? result.markers : undefined}
+                  errorMarkers={editorMarkers}
+                  onRerunTest={handleRerunTest}
+                  onCancel={handleCancel}
                 />
+
+                <AiHint
+                  chapterKey={chapterKey ?? ''}
+                  lessonKey={currentLesson.key}
+                  code={code}
+                  output={result.output}
+                  running={result.status === 'running'}
+                  onUseSolution={() => {
+                    if (!showSolution) void handleToggleSolution();
+                  }}
+                />
+
+                {currentLesson.mutation && (
+                  <MutationPanel
+                    chapterKey={chapterKey ?? ''}
+                    lessonKey={currentLesson.key}
+                    code={code}
+                    mutation={currentLesson.mutation}
+                    running={result.status === 'running'}
+                  />
+                )}
+
+                {currentLesson.review && (
+                  <ReviewPanel
+                    chapterKey={chapterKey ?? ''}
+                    lessonKey={currentLesson.key}
+                    review={currentLesson.review}
+                  />
+                )}
 
                 {/* 操作区 */}
                 {/* 真实模块（只读）：vi.mock 等依赖的源文件，可切换查看 */}
@@ -406,7 +509,8 @@ const LessonPage: React.FC = () => {
                       type="primary"
                       ghost={!showSolution}
                       icon={<ThunderboltOutlined />}
-                      onClick={() => setShowSolution(!showSolution)}
+                      loading={solutionLoading}
+                      onClick={handleToggleSolution}
                     >
                       {showSolution ? '隐藏参考答案' : '查看参考答案'}
                     </Button>
@@ -428,6 +532,11 @@ const LessonPage: React.FC = () => {
                   </Text>
                 </div>
               </section>
+
+              {/* 知识小测：放在动手练习之后，避免把编辑器推到首屏之外 */}
+              {currentLesson.quiz && currentLesson.quiz.length > 0 && (
+                <QuizCard quizzes={currentLesson.quiz} />
+              )}
 
               {/* 上下课时导航 */}
               <div className={styles.navigation}>

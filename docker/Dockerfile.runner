@@ -1,0 +1,23 @@
+# Vitest 隔离运行镜像：只装依赖，不包含站点源码。
+# 构建：
+#   docker build -f docker/Dockerfile.runner -t vitest-playground-runner:latest .
+# 启用：
+#   $env:VITEST_RUNNER_MODE="docker"; pnpm dev
+FROM node:22-bookworm-slim
+
+ENV CI=1 \
+    NODE_ENV=development
+
+RUN corepack enable
+
+WORKDIR /app
+
+# 只复制依赖清单，利用 Docker 层缓存
+COPY package.json pnpm-lock.yaml ./
+RUN pnpm install --frozen-lockfile
+
+# 运行器会把每次运行的文件挂载到 /app/run；
+# 容器内通过 /app/node_modules/vitest/vitest.mjs 启动，网络默认关闭。
+WORKDIR /app/run
+
+CMD ["node", "/app/node_modules/vitest/vitest.mjs", "--version"]

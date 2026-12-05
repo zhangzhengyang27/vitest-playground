@@ -1,0 +1,247 @@
+# 功能落地说明（2026-12-05）
+
+对应《Vitest 实验室：产品体检与竞品分析（2026-12-05）》的 14 项借鉴清单。本文只写“怎么用、边界在哪、怎么验证”，不重复竞品分析。
+
+## 1. 快速启动
+
+```bash
+pnpm install
+pnpm dev                 # http://localhost:8000
+pnpm tsc
+pnpm test
+pnpm test:browser
+pnpm check:lessons
+pnpm build && pnpm preview
+```
+
+新增脚本：
+
+- `pnpm gen:data`：从 `src/content/tracks/*` 生成公开数据 `publicData.ts`（剥离 `solution` / `hiddenGrader` / review 答案）。
+- `pnpm gen:sitemap`：生成含章节、课时、`/exam`、`/community`、`/certificate`、`/visual-lab` 的 sitemap。
+- `predev` / `prebuild` / `pretsc` 会自动跑 `gen:data`。
+
+### Python pytest 试点（新增）
+
+```bash
+docker build -f docker/Dockerfile.python-runner -t vitest-playground-python-runner:latest .
+```
+
+- 入口：`/python`，已开放 4 章 30 节 MVP；课时页 `/python/:chapterKey/:lessonKey`。
+- 通用运行接口：`POST /api/run`，body `{ trackKey, chapterKey, lessonKey, code, testName? }`。
+- 运行时：`server/runner/pytestRunner.ts`，在一次性 Docker 容器中运行 Python 3.13 + pytest；镜像同时包含 FastAPI、Pydantic、HTTPX、SQLAlchemy，非 root、无网络、限内存/CPU/进程数。
+- 装配：`src/content/tracks/python.ts` 中 `grader` 为可见测试、`hiddenGrader` 为隐藏测试；答案与隐藏测试不下发客户端；`coverage: true` 的课时会解析 pytest-cov JSON。
+- 验证：30 节课的 starter 必须失败、solution 必须通过（含隐藏测试）。
+
+## 2. 14 项清单状态
+
+| # | 能力 | 状态 | 入口/文件 |
+|---|---|---|---|
+| 1 | 客户端/服务端数据拆分 | 已落地 | `scripts/gen-public-data.ts`、`publicData.ts` |
+| 2 | 覆盖率/TDD marker/结果面板修复 | 已落地 | `CodeEditor.tsx`、`vitestServerRunner.ts` |
+| 3 | AI 苏格拉底助教 | 已落地，无 key 本地回退 | `aiTutor.ts`、`AiHint.tsx`、`/api/ai-hint` |
+| 4 | 变异测试实验室 | 已落地 | `mutationEngine.ts`、`MutationPanel.tsx`、`/api/run-mutation` |
+| 5 | AI 生成测试审阅 | 已落地 | `reviewEngine.ts`、`ReviewPanel.tsx`、`/api/review` |
+| 6 | 课时级 SEO | 已落地 | `usePageMeta.ts`、JSON-LD、sitemap、canonical/OG |
+| 7 | 多文件项目/毕设 | 已落地 3 个多文件项目课 | `projects` 章节 |
+| 8 | 账号 + 云端进度 + 分享链接 | 账号注册/登录 + 用户进度；匿名分享码保留 | `auth.ts`、`/account`、`/api/auth/*`、`/api/me/progress` |
+| 9 | 证书/章节考试 | 服务端题库 + 一次性会话 + 服务端判分；证书服务端核验 | `/exam`、`examBank.ts`、`exam.ts`、`certificate.ts`、`/api/exam` |
+| 10 | 游戏化 streak/XP | 已落地 | `progress.ts`、顶栏、进度页 |
+| 11 | 浏览器模式/视觉回归 | Canvas 像素 diff + Playwright 真实浏览器测试 | `/visual-lab`、`vitest.browser.config.ts`、`tests/browser` |
+| 12 | 隔离沙箱/并发扩容 | Docker 隔离运行镜像 + 原有 2 并发/8 排队 | `docker/Dockerfile.runner`、`VITEST_RUNNER_MODE` |
+| 13 | 移动端/PWA | 已落地 | `manifest.webmanifest`、`sw.js`、响应式 CSS |
+| 14 | 社区/导师（轻量） | 服务端社区：游标分页、举报、管理员审核队列 | `/community`、`communityStore.ts`、`/api/community` |
+
+## 3. AI 助教
+
+配置（可选）：
+
+```bash
+cp .env.example .env
+# AI_API_URL=https://api.openai.com/v1/chat/completions
+# AI_API_KEY=...
+# AI_MODEL=gpt-4o-mini
+```
+
+- 只读取 `title/description/tips/grader`，**不读取** `hiddenGrader` / `solution`。
+- 三层提示：概念 → 定位 → 最小改法；无 key 或调用失败时走本地回退。
+- 每 IP 每分钟 20 次；相同代码+输出命中缓存。
+- API：`POST /api/ai-hint`，body `{chapterKey, lessonKey, code, output, level}`。
+
+## 4. 变异测试
+
+- 对被测源码逐行施加一个确定性变异（比较符、逻辑符、布尔、算术），每个变异体跑一次用户测试。
+- `killed` = 测试失败；`survived` = 测试仍通过；得分 = killed / total。
+- **hiddenGrader 不参与**，避免隐藏测试帮忙杀变异体导致虚高。
+- 基线未通过时直接返回 `baselinePassed:false`，不计算得分。
+- API：`POST /api/run-mutation`，body `{chapterKey, lessonKey, code}`。
+- 课程：`quality-lab/mutation-basics`、`mutation-boundaries`、`mutation-branches`。
+
+## 5. AI 测试审阅
+
+- 客户端只拿到 `aiCode + issues`；`correct` / `explanation` 只在提交后由服务端返回。
+- 评分：命中 +，选错 -，最低 0；`score >= 80` 视为通过。
+- API：`POST /api/review`，body `{chapterKey, lessonKey, selected: string[]}`。
+- 课程：`quality-lab/review-happy-path`、`review-overmock`、`review-snapshot`。
+
+## 6. Docker 隔离运行器
+
+构建：
+
+```bash
+docker build -f docker/Dockerfile.runner -t vitest-playground-runner:latest .
+```
+
+启用：
+
+```powershell
+$env:VITEST_RUNNER_MODE="docker"
+pnpm dev
+# 或 pnpm preview
+```
+
+容器约束：`--network none`、`--memory 512m`、`--cpus 1`、`--pids-limit 128`、`--cap-drop ALL`、`no-new-privileges`；每次运行挂载独立临时目录到 `/app/run`。
+
+已验证：
+
+```text
+docker run --rm --network none vitest-playground-runner:latest \
+  node /app/node_modules/vitest/vitest.mjs --version
+→ vitest/4.1.8 linux-x64 node-v22.23.5
+
+VITEST_RUNNER_MODE=docker + /api/run-vitest
+→ success=true passed=1
+```
+
+注意：镜像内 `pnpm install` 会装全部 devDependencies（约 1GB+）；生产建议用多阶段构建或只装测试所需依赖。Docker 模式仍受 `MAX_CONCURRENT_RUNS=2 / MAX_QUEUE=8` 限制。
+
+## 7. 账号、云端进度与分享链接
+
+**账号（新增）**
+
+- 入口：`/account`，顶栏右侧显示“登录”或用户名。
+- 注册：昵称 + 邮箱 + 8-72 位密码；密码用 `scrypt` + 随机 salt 哈希，服务端不存明文。
+- 会话：HMAC-SHA256 签名的 HttpOnly Cookie，7 天过期；`AUTH_SECRET` 未配置时自动生成 `.data/auth-secret`。
+- 修改密码：校验当前密码后递增 `sessionVersion` 并换发当前会话，其它旧会话立即失效。
+- 存储：`.data/users.json`（用户）与 `.data/users/<id>/progress.json`（进度/考试结果），均已 gitignore。
+- 自动同步：登录时拉取服务端进度补全本地；之后课时通关/XP 变化延迟 1.2 秒自动 PUT。登录当下不会用旧本机数据覆盖服务端。
+- 审计：`.data/audit.log`（JSON Lines），账号页展示最近 20 条登录、改密、同步、考试、社区操作。
+- API：
+  - `POST /api/auth/register` `{name,email,password}`
+  - `POST /api/auth/login` `{email,password}`
+  - `POST /api/auth/change-password` `{currentPassword,newPassword}`
+  - `POST /api/auth/logout`
+  - `GET /api/auth/me`
+  - `GET/PUT /api/me/progress`（必须登录）
+  - `GET /api/me/audit`（必须登录）
+- 社区管理员：`COMMUNITY_ADMIN_EMAILS` 指定邮箱白名单，`/api/auth/me` 的 `isAdmin` 由服务端按邮箱计算，前端只用于显示审核入口。
+- 匿名同步码仍保留：`.data/progress/<CODE>.json`，`GET/PUT /api/progress?code=ABC234`，分享链接 `/progress?code=ABC234`。知道码即可读写，只适合临时分享。
+- **边界**：这是单实例账号，没有邮箱验证、找回密码、OAuth、完整角色权限（只有社区管理员邮箱白名单）；审计日志是本地 JSONL，没有保留期/集中检索；生产多实例应换 Postgres + 成熟身份服务。
+
+## 8. 考试与证书
+
+- `/exam`：`GET /api/exam` 由服务端随机抽 10 题并创建一次性会话；`POST /api/exam` 提交答案后服务端判分，80 分通过。答案和解析不进入前端 bundle。
+- 考试会话 30 分钟过期，提交一次后立即失效；重放返回 410。
+- 登录用户成绩写入 `.data/users/<id>/exam.json`；`/certificate` 对登录用户只认服务端课时进度 + 服务端考试成绩，`GET /api/me/certificate` 返回是否合格、证书编号与签发时间；游客仍可用本机记录预览。
+- 证书编号来自服务端哈希（用户 + 考试时间 + 课时数 + 分数），不是前端拼出来的编号。
+- **边界**：单实例内存会话，服务重启会丢失未提交试卷；没有监考、防代考、题目难度等价性校准，不适合高利害认证。
+
+## 9. 视觉回归与 Playwright 浏览器模式
+
+- `/visual-lab`：两版 Canvas UI 逐像素 diff，可调阈值，红色标出差异。
+- 已默认安装并接入真实浏览器测试：
+  - 依赖：`@vitest/browser`、`@vitest/browser-playwright`、`playwright`
+  - 浏览器：`pnpm exec playwright install chromium`（本机已下载 Chromium 1255 / Chrome for Testing 159）
+  - 配置：`vitest.browser.config.ts`，`provider: playwright()`，实例 Chromium 1280×800
+  - 用例：`tests/browser/quiz.browser.test.tsx`，验证真实布局、`requestAnimationFrame` 与 Canvas 2D
+  - 命令：`pnpm test:browser`（2 tests passed）
+- 日常 `pnpm test` 会排除 `tests/browser/**`，避免 happy-dom 误跑浏览器用例。
+
+## 10. PWA 与移动端
+
+- `public/manifest.webmanifest`、`public/sw.js`；仅生产环境注册 SW。
+- 缓存策略：导航 network-first；静态资源 stale-while-revalidate；`/api/*` 永不缓存。
+- 顶栏在 ≤767px 隐藏导航/进度标签，保留主题切换与进度条；课时页面包屑横向滚动。
+
+## 11. 共享社区
+
+- `/community`：每周挑战 + 服务端帖子墙；公开列表每页 20 条，底部“加载更多”按游标继续，不一次性拉全量。
+- 浏览公开；发帖、举报、删除需要登录，删除仅限作者。
+- 举报：登录用户可选垃圾广告 / 攻击辱骂 / 跑题 / 其他并补充说明；同一用户对同一帖子同时只能有一条待处理举报。
+- 自动隐藏：3 个不同用户的待处理举报会让帖子自动隐藏，等待管理员审核；公开列表立即不可见。
+- 作者通知：帖子被自动隐藏、被管理员隐藏/恢复/删除、有人评论，以及申诉通过/驳回时，作者会在 `/community` 的“社区通知”卡片收到站内通知，可一键全部标为已读。**不发送邮件**，也没有邮件订阅。
+- 点赞：登录用户可点赞/取消，每人每帖最多一条记录；公开列表和分页结果都带 `likeCount` / `likedByMe`。
+- 评论：登录用户可评论（300 字内，单用户 3 秒间隔）；评论区按帖子展开，返回最近 50 条；评论作者、帖子作者和管理员可以删除评论。评论会写站内 `post-comment` 通知给帖子作者，不发邮件。
+- 申诉：作者看到隐藏通知后可提交一次申诉（待处理期间不能重复提交）；管理员在“申诉审核”卡片中通过并恢复，或驳回并维持隐藏。通过申诉会同时把该帖待处理举报标记为已解决。
+- 管理员：在 `.env` 配置 `COMMUNITY_ADMIN_EMAILS=admin@example.com,teacher@example.com`，对应账号登录后 `/community` 会出现“举报审核”和“申诉审核”卡片。
+- API：
+  - `GET /api/community?limit=20&cursor=<createdAt:id>` → `{posts,nextCursor,total,limit}`，帖子含点赞/评论计数
+  - `POST /api/community` `{text}`、`DELETE /api/community?id=...`
+  - `POST /api/community/like` `{postId,liked}`
+  - `GET /api/community/comments?postId=...`、`POST /api/community/comment` `{postId,text}`、`DELETE /api/community/comment?id=...`
+  - `POST /api/community/report` `{postId,reason,detail?}`
+  - `GET /api/community/reports`（管理员）
+  - `POST /api/community/moderate` `{postId,action}`，`action` 为 `hide|restore|delete|dismiss`
+  - `GET /api/community/notifications`、`POST /api/community/notifications/read` `{id?}`
+  - `POST /api/community/appeal` `{postId,text}`
+  - `GET /api/community/appeals`（管理员）、`POST /api/community/appeal/moderate` `{appealId,action}`，`action` 为 `accept|reject`
+- 存储：`.data/community/posts.json`（最多 200 条）、`.data/community/reports.json`（最多 1000 条）、`.data/community/notifications.json`、`.data/community/appeals.json`（各最多 500 条）、`.data/community/comments.json`（最多 2000 条）、`.data/community/likes.json`（最多 5000 条）；单用户 6 秒发帖间隔。
+- 审计：举报写 `community.report`，自动隐藏写 `community.auto_hide`，管理员操作写 `community.moderate`，申诉与申诉审核写 `community.appeal` / `community.appeal_moderate`，评论写 `community.comment` / `community.comment_delete`。
+- **边界**：通知只有站内列表，没有邮件/推送；评论没有单独的举报入口，管理员只能在评论区删除；管理员靠环境变量邮箱而不是数据库角色；单实例 JSON 存储，公开运营前应换数据库与独立审核服务。
+
+
+## 12. 验收命令
+
+```bash
+pnpm tsc
+pnpm test                 # 65 tests
+pnpm test:browser         # 2 tests（真实 Chromium）
+pnpm check:lessons        # 65 lessons，0 failed
+pnpm build
+```
+
+生产预览 API 冒烟：
+
+```bash
+curl "http://localhost:8000/api/lesson-solution?chapterKey=basics&lessonKey=first-test"
+curl -X POST http://localhost:8000/api/ai-hint -H "Content-Type: application/json" \
+  -d '{"chapterKey":"basics","lessonKey":"first-test","code":"","output":"","level":1}'
+curl -X POST http://localhost:8000/api/review -H "Content-Type: application/json" \
+  -d '{"chapterKey":"quality-lab","lessonKey":"review-happy-path","selected":["weak-assert","no-throw"]}'
+
+# 账号 → 进度 → 考试 → 社区（cookie 保存在 /tmp/vp-cookies.txt）
+curl -c /tmp/vp-cookies.txt -X POST http://localhost:8000/api/auth/register \
+  -H "Content-Type: application/json" \
+  -d '{"name":"本地测试","email":"local@example.com","password":"Passw0rd!demo"}'
+curl -b /tmp/vp-cookies.txt http://localhost:8000/api/auth/me
+curl -b /tmp/vp-cookies.txt -X PUT http://localhost:8000/api/me/progress \
+  -H "Content-Type: application/json" \
+  -d '{"progress":{"basics:first-test":{"status":"passed"}}}'
+curl -b /tmp/vp-cookies.txt http://localhost:8000/api/me/progress
+curl -b /tmp/vp-cookies.txt http://localhost:8000/api/me/certificate
+curl -b /tmp/vp-cookies.txt http://localhost:8000/api/me/audit
+curl -b /tmp/vp-cookies.txt -X POST http://localhost:8000/api/auth/change-password \
+  -H "Content-Type: application/json" \
+  -d '{"currentPassword":"Passw0rd!demo","newPassword":"NewPassw0rd!demo"}'
+curl -b /tmp/vp-cookies.txt http://localhost:8000/api/exam
+curl -b /tmp/vp-cookies.txt -X POST http://localhost:8000/api/community \
+  -H "Content-Type: application/json" -d '{"text":"服务端社区冒烟"}'
+curl "http://localhost:8000/api/community?limit=20"
+# 点赞与评论（使用上面的 cookie，<postId> 换成公开列表里的 id）
+curl -b /tmp/vp-cookies.txt -X POST http://localhost:8000/api/community/like \
+  -H "Content-Type: application/json" -d '{"postId":"<postId>","liked":true}'
+curl -b /tmp/vp-cookies.txt -X POST http://localhost:8000/api/community/comment \
+  -H "Content-Type: application/json" -d '{"postId":"<postId>","text":"这条帖子很有帮助"}'
+curl "http://localhost:8000/api/community/comments?postId=<postId>"
+# 用另一个账号举报（把 <postId> 换成公开列表里的 id）
+curl -b /tmp/vp-other-cookies.txt -X POST http://localhost:8000/api/community/report \
+  -H "Content-Type: application/json" -d '{"postId":"<postId>","reason":"spam"}'
+# 管理员邮箱账号查看队列、隐藏/恢复
+curl -b /tmp/vp-admin-cookies.txt http://localhost:8000/api/community/reports
+curl -b /tmp/vp-admin-cookies.txt -X POST http://localhost:8000/api/community/moderate \
+  -H "Content-Type: application/json" -d '{"postId":"<postId>","action":"hide"}'
+# 作者通知、申诉与管理员申诉队列
+curl -b /tmp/vp-cookies.txt http://localhost:8000/api/community/notifications
+curl -b /tmp/vp-cookies.txt -X POST http://localhost:8000/api/community/appeal \
+  -H "Content-Type: application/json" -d '{"postId":"<postId>","text":"这是正常讨论，请复核"}'
+curl -b /tmp/vp-admin-cookies.txt http://localhost:8000/api/community/appeals
+```

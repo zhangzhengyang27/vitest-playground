@@ -1,10 +1,10 @@
 /**
- * Monaco 本地打包配置（仅 TS/JS，按需裁剪其余语言以大幅减小产物体积）。
- * 平台只用 TypeScript/JavaScript 编辑器，因此只引入编辑器内核 +
- * typescript 语言贡献，不再打包 json/css/html 等用不到的语言与 worker。
+ * Monaco 本地打包配置（TS/JS + Python 基础高亮，按需裁剪其余语言以减小产物体积）。
+ * Python 轨道只需要基础语法高亮，不需要 LSP worker。
  */
 import * as monaco from 'monaco-editor/esm/vs/editor/editor.api';
 import 'monaco-editor/esm/vs/basic-languages/typescript/typescript.contribution';
+import 'monaco-editor/esm/vs/basic-languages/python/python.contribution';
 import 'monaco-editor/esm/vs/language/typescript/monaco.contribution';
 import { loader } from '@monaco-editor/react';
 import editorWorker from 'monaco-editor/esm/vs/editor/editor.worker?worker';

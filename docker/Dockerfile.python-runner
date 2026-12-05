@@ -1,0 +1,26 @@
+# Python pytest 隔离运行镜像：只装运行时与测试依赖，不包含站点源码。
+# 构建：
+#   docker build -f docker/Dockerfile.python-runner -t vitest-playground-python-runner:latest .
+FROM python:3.13-slim
+
+ENV PYTHONUNBUFFERED=1 \
+    PYTHONDONTWRITEBYTECODE=1 \
+    PIP_NO_CACHE_DIR=1
+
+RUN pip install --no-cache-dir \
+    pytest==8.4.2 \
+    pytest-json-report==1.5.0 \
+    pytest-cov==6.2.1 \
+    fastapi==0.115.6 \
+    pydantic==2.10.4 \
+    httpx==0.28.1 \
+    sqlalchemy==2.0.36 \
+    && useradd --create-home --uid 1000 runner \
+    && mkdir -p /app/run \
+    && chown -R runner:runner /app
+
+USER runner
+
+WORKDIR /app/run
+
+CMD ["python", "-m", "pytest", "--version"]

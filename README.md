@@ -2,6 +2,22 @@
 
 一个交互式的 Vitest 测试框架学习平台，通过左侧导航 + 右侧代码编辑器 + 实时测试运行的方式，让你边学边练。
 
+## 2026-12 新增能力
+
+- **AI 苏格拉底助教**：三层提示，不给答案；无 API key 时本地回退。
+- **变异测试实验室**：测试全绿之后，检查测试能不能发现代码被改坏。
+- **AI 测试审阅**：识别“AI 写的、能跑绿但没验证行为”的坏测试。
+- **多文件项目课**：购物车、异步 API 客户端、React 待办列表。
+- **账号 + 云端进度**：注册/登录、HttpOnly 会话、自动同步、修改密码使旧会话失效、账号活动审计。
+- **服务端判分考试 + 证书**：随机组卷、一次性考试会话、答案不进前端；登录用户证书同时核验服务端课时进度与考试成绩。
+- **服务端共享社区**：游标分页帖子墙、登录发帖/点赞/评论/举报、3 人举报自动隐藏、管理员审核队列、站内通知与作者申诉（不接邮件）。
+- **多轨道学习入口**：`/testing`、`/python`、`/java` 分别承载前端测试、Python 全栈、Java 全栈；Python 30 节 MVP 已落地。
+- **Python 全栈 30 节 MVP**：`/python` 已开放 4 章 30 课（Python 基础、pytest、FastAPI/数据、工程化与 Capstone）。服务端在一次性 Docker 容器中运行 Python 3.13 + pytest，支持可见测试、隐藏测试、覆盖率与失败定位；构建镜像：`docker build -f docker/Dockerfile.python-runner -t vitest-playground-python-runner:latest .`
+- **Playwright 浏览器模式**：真实 Chromium 组件测试（`pnpm test:browser`）。
+- **视觉回归实验室**、**PWA/移动端**、**Docker 隔离运行器**、**课时级 SEO**。
+
+完整说明与验收命令见 [`docs/guides/2026-12-05-new-features.md`](docs/guides/2026-12-05-new-features.md)。
+
 ## 学习章节
 
 ### 第一章：Vitest 基础入门

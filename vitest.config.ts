@@ -18,7 +18,7 @@ export default defineConfig({
       'src/pages/vitest-learn/**/*.{test,spec}.{ts,tsx}',
       'tests/**/*.{test,spec}.{ts,tsx}',
     ],
-    exclude: ['node_modules', 'dist'],
+    exclude: ['node_modules', 'dist', 'tests/browser/**'],
     coverage: {
       provider: 'v8',
       reporter: ['text', 'json', 'html'],

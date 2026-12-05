@@ -3,6 +3,13 @@
 /* ---- 面包屑 ---- */
 .breadcrumb {
   margin-bottom: 16px;
+  overflow-x: auto;
+  white-space: nowrap;
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
 }
 
 /* ---- 章节总览 ---- */
@@ -435,6 +442,32 @@
   gap: 8px;
 }
 
+.resultTabs {
+  padding: 0 14px 10px;
+
+  :global(.ant-tabs-nav) {
+    margin: 0 0 8px;
+  }
+
+  :global(.ant-tabs-tab) {
+    color: #94a3b8;
+    font-size: 12px;
+    padding: 6px 0;
+  }
+
+  :global(.ant-tabs-tab-active .ant-tabs-tab-btn) {
+    color: #60a5fa;
+  }
+
+  :global(.ant-tabs-ink-bar) {
+    background: #3b82f6;
+  }
+
+  :global(.ant-tabs-content-holder) {
+    color: #d4d4d4;
+  }
+}
+
 .resultTitle {
   color: #cccccc;
   font-size: 13px;
@@ -589,6 +622,7 @@
     flex-direction: column;
     align-items: flex-start;
     text-align: left;
+    padding: 16px;
   }
 
   .chapterOverviewRight {
@@ -601,10 +635,69 @@
 @media (max-width: 767px) {
   .chapterTitle {
     font-size: 18px;
+    overflow-wrap: anywhere;
+    white-space: normal;
+  }
+
+  .chapterDesc {
+    font-size: 12px;
+    overflow-wrap: anywhere;
+    white-space: normal;
+  }
+
+  .chapterOverview {
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+
+  .chapterOverviewLeft {
+    width: 100%;
+    max-width: 100%;
+  }
+
+  .workbench,
+  .sidebar,
+  .practiceCard {
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+
+  /* 移动端课时列表改为纵向，避免横向列表把标题截断 */
+  .lessonList {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    overflow: visible;
+  }
+
+  .lessonItem {
+    flex-shrink: 1;
+    width: 100%;
+  }
+
+  .practiceCard {
+    padding: 14px;
+  }
+
+  .practiceHeader {
+    gap: 10px;
+  }
+
+  .solutionToggle {
+    padding: 10px;
+  }
+
+  .solutionToggle :global(.ant-space) {
+    justify-content: center;
   }
 
   .navigation {
     flex-wrap: wrap;
     justify-content: center;
+  }
+
+  .resultOutput {
+    font-size: 11px;
   }
 }

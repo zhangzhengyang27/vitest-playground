@@ -29,9 +29,17 @@ const esbuildPkg = fs
 if (!esbuildPkg) throw new Error('未找到 esbuild 包');
 const ESBUILD_BIN = path.join(pnpmDir, esbuildPkg, 'node_modules', 'esbuild', 'bin', 'esbuild');
 
+/** Windows 下 bin/esbuild 是 Node JS shim（无执行位），必须用 node 启动；Linux/macOS 也可统一走 node */
+function runEsbuild(args: string[], input?: string) {
+  return spawnSync(process.execPath, [ESBUILD_BIN, ...args], {
+    input,
+    encoding: 'utf-8',
+  });
+}
+
 const DATA_SRC = path.join(ROOT_ABS, 'src/pages/vitest-learn/data.ts');
 const compiledPath = path.join(os.tmpdir(), 'vitest-check-data.mjs');
-const build = spawnSync(ESBUILD_BIN, [DATA_SRC, '--bundle', '--format=esm', `--outfile=${compiledPath}`, '--platform=node'], { encoding: 'utf-8' });
+const build = runEsbuild([DATA_SRC, '--bundle', '--format=esm', `--outfile=${compiledPath}`, '--platform=node']);
 if (build.status !== 0) {
   console.error(build.stdout, build.stderr);
   process.exit(1);
@@ -43,12 +51,14 @@ const VITEST_BIN = path.join(ROOT, 'node_modules', 'vitest', 'vitest.mjs');
 // realpath：macOS 的 os.tmpdir() 返回 /var/folders/...（符号链接），而 vitest/vite
 // 会把 spec 解析为 /private/var/...（真实路径），root 与文件路径不一致时模块被
 // 外部化，报 Cannot find module '/@fs/...'。统一用真实路径建沙箱根。
-const TMP = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'vitest-lessons-')));
+const TMP_ROOT = path.join(ROOT_ABS, '.vitest-runs');
+fs.mkdirSync(TMP_ROOT, { recursive: true });
+const TMP = fs.realpathSync(fs.mkdtempSync(path.join(TMP_ROOT, 'check-')));
 
 /** 语法门禁：esbuild transform（不 bundle、不解析 import），失败返回错误摘要首行，通过返回 null。
  *  必须直接执行 esbuild 二进制（pnpm allowBuilds 下 bin/esbuild 为原生二进制，不能用 node 跑）。 */
 function checkSyntax(source: string, loader: 'ts' | 'tsx'): string | null {
-  const res = spawnSync(ESBUILD_BIN, [`--loader=${loader}`], { input: source, encoding: 'utf-8' });
+  const res = runEsbuild([`--loader=${loader}`], source);
   if (res.status === 0) return null;
   return (res.stderr ?? '').split('\n')[0].slice(0, 300) || 'esbuild transform 失败';
 }
@@ -256,3 +266,6 @@ if (failedCount > 0) {
 } else {
   console.log('无失败 ✅（warned 为教学性失败起点，syntax-ok 为无 solution 课时通过语法门禁）');
 }
+
+// 清理本次检查的临时沙箱（失败时也清理，避免残留）
+fs.rmSync(TMP, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });

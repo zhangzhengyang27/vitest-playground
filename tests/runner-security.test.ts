@@ -98,7 +98,9 @@ describe('buildChildEnv（最小环境变量白名单）', () => {
     process.env.RUNNER_SENTINEL = 'leak-me-if-you-can';
     try {
       const env = buildChildEnv('/tmp/run-x');
-      expect(Object.keys(env).sort()).toEqual(['HOME', 'LANG', 'NODE_ENV', 'PATH'].sort());
+      const expected = ['HOME', 'LANG', 'NODE_ENV', 'PATH'];
+      if (process.platform === 'win32') expected.push('COMSPEC', 'SystemRoot');
+      expect(Object.keys(env).sort()).toEqual(expected.sort());
       expect(env.HOME).toBe('/tmp/run-x');
       expect(env.NODE_ENV).toBe('test');
       expect(env.RUNNER_SENTINEL).toBeUndefined();
@@ -191,9 +193,21 @@ describe('最终审查修复波（内存 DoS 加固）', () => {
   });
 });
 
-describe('coverage 回归（修复前恒 undefined）', () => {
-  it('coverage:true 时返回覆盖率摘要', { timeout: 30_000 }, async () => {
+describe('coverage 回归', () => {
+  it('无源文件时返回 undefined（不再伪造 0%）', { timeout: 30_000 }, async () => {
     const result = await runInSandbox({ 'lesson.spec.ts': PASSING_SPEC }, { coverage: true });
+    expect(result.success).toBe(true);
+    expect(result.coverage).toBeUndefined();
+  });
+
+  it('有源文件时返回真实覆盖率摘要', { timeout: 30_000 }, async () => {
+    const result = await runInSandbox(
+      {
+        'calc.ts': `export function add(a: number, b: number) { return a + b; }\n`,
+        'lesson.spec.ts': `import { it, expect } from 'vitest';\nimport { add } from './calc';\nit('add', () => expect(add(1, 2)).toBe(3));\n`,
+      },
+      { coverage: true },
+    );
     expect(result.success).toBe(true);
     expect(result.coverage).toBeDefined();
     expect(typeof result.coverage!.total.lines).toBe('number');

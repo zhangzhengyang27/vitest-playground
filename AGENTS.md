@@ -19,6 +19,15 @@
 
 **推论（非常重要）**：测试能力依赖 Vite 的 dev/preview 服务器及其自定义中间件。纯静态托管（Vercel 静态、GitHub Pages 等）**跑不了测试**——必须用一个包含该中间件的 Node 服务来托管，或本地 `pnpm dev` / `pnpm preview`。
 
+### Python / 多轨运行链路
+
+`POST /api/run` 是通用入口，body：`{ trackKey, chapterKey, lessonKey, code, testName? }`。
+
+- `server/runner/index.ts` 按 `track.runtime` 选择适配器；旧 `/api/run-vitest` 保持兼容。
+- `server/runner/vitestAdapter.ts` 包装现有 `vitestServerRunner`；`server/runner/pytestRunner.ts` 负责 Python 文件装配、pytest 容器执行与 JSON 报告解析。
+- Python 运行在 `docker/Dockerfile.python-runner` 构建的镜像里：Python 3.13 + pytest + pytest-json-report + FastAPI + Pydantic + HTTPX + SQLAlchemy，非 root、无网络、限内存/CPU/进程数，每请求独立 `.vitest-runs/pytest-*` 目录。
+- Python 30 节 MVP 在 `src/content/tracks/python.ts`；`grader` 是可见 pytest 文件，`hiddenGrader` 是隐藏测试，`entry` 默认 `lesson.py`。`coverage: true` 会从 pytest-cov JSON 读取覆盖率。
+
 ### 运行契约
 
 `POST /api/run-vitest`，body：
@@ -29,7 +38,7 @@
 
 返回 `RunResult`（`src/pages/vitest-learn/types.ts`）：`{ success, passed, failed, output, tests[], markers[], coverage? }`。
 
-**测试装配在服务端完成（防篡改）**：`grader` / `hiddenGrader` / `extraFiles` / 运行环境 / coverage / benchmark 均由服务端按课时数据（`data.ts`）装配，客户端只能提交课时 key 与当前代码；`code` 之外任何注入尝试会被 400 拒绝。
+**测试装配在服务端完成（防篡改）**：`grader` / `hiddenGrader` / `extraFiles` / 运行环境 / coverage / benchmark 均由服务端按课时数据（`vitest.ts`）装配，客户端只能提交课时 key 与当前代码；`code` 之外任何注入尝试会被 400 拒绝。
 
 两种课时模式（装配规则见 `vitestServerRunner.ts` 的 `buildLessonFiles`）：
 - **普通模式**：`code` 即用户编写的测试文件（`lesson.spec.ts`）。
@@ -57,12 +66,27 @@ pnpm test:ui          # vitest UI
 pnpm test:coverage    # 覆盖率
 ```
 
+Python pytest 试点需要先构建镜像（只需一次，改 Dockerfile 后重建）：
+
+```bash
+docker build -f docker/Dockerfile.python-runner -t vitest-playground-python-runner:latest .
+```
+
+Python 全量课程校验（会真实启动 60 个容器，默认不在 `pnpm test` 中运行）：
+
+```powershell
+$env:PYTHON_CURRICULUM_CHECK='1'; pnpm vitest run tests/python-curriculum.test.ts
+```
+
 ## 目录结构
 
 ```
 index.html                 # 入口；含 SEO/OG/JSON-LD 元信息
 vite.config.ts             # 插件（含 /api/run-vitest 中间件）、manualChunks、COEP/COOP 头、allowedHosts
 vitestServerRunner.ts      # 服务端 Vitest 运行器（替代 WebContainer）
+server/runner/             # 通用运行入口、Vitest/Python 适配器
+docker/Dockerfile.python-runner # Python 3.13 + pytest 沙箱镜像
+src/content/tracks/        # 按轨道拆分的课程数据（vitest/python/java）
 .vitest-runs/              # 运行临时目录根（每次运行独立 run-<rand> 子目录，跑完即删，已 gitignore）
 src/
   main.tsx, app.tsx        # 入口与路由（/、/vitest-learn/:chapterKey、/vitest-learn/:chapterKey/:lessonKey、/progress）
@@ -73,7 +97,7 @@ src/
     index.tsx              # 首页（课程中心）
     chapter.tsx            # 课时页（LessonPage），useRealVitest 在此驱动运行
     progressPage.tsx       # 学习进度总览
-    data.ts                # ★ 课程数据（chapters / lessons），扩展内容只改这里
+    data.ts                # 兼容入口：重导出 vitest 课程（新代码用 content/tracks）
     types.ts               # Lesson / Chapter / RunResult / Quiz 等类型
     runner.ts              # 前端请求 /api/run-vitest 的客户端
     monacoSetup.ts         # Monaco 仅加载 TS/JS 语言（体积优化）
@@ -87,7 +111,7 @@ public/
 
 ## 扩展课程内容（最常见改动）
 
-所有课程在 `src/pages/vitest-learn/data.ts` 的 `chapters: Chapter[]` 中。新增/修改仅编辑此文件，无需改组件。
+课程数据按轨道放在 `src/content/tracks/`：Vitest 在 `vitest.ts`，Python/Java 在各自文件。`src/pages/vitest-learn/data.ts` 只是兼容入口，新代码不要继续往 `data.ts` 堆内容。
 
 ```ts
 interface Lesson {
@@ -103,6 +127,9 @@ interface Lesson {
   environment?: 'jsdom';  // React 组件测试（注入 @vitest-environment jsdom + .tsx）
   extraFiles?: Record<string, string>; // 额外写入沙箱的文件（如 vi.mock 的真实模块）
   benchmark?: boolean;    // 以 vitest bench 运行
+  runtime?: TrackRuntime; // 单课时覆盖轨道运行时（pytest / junit）
+  entry?: string;         // 用户代码文件名（Python 默认 lesson.py）
+  coverage?: boolean;     // 是否为本课收集覆盖率
 }
 interface Chapter { key: string; title: string; description: string; lessons: Lesson[] }
 ```

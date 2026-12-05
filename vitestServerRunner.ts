@@ -14,9 +14,14 @@ import path from 'node:path';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import type { RunResult, CoverageSummary, CoverageFile } from './src/pages/vitest-learn/types';
 import { chapters, type Lesson } from './src/pages/vitest-learn/data';
+import { isTrackKey } from './src/pages/vitest-learn/trackCatalog';
+import { getTrackChapters } from './src/pages/vitest-learn/tracks.server';
 
 const ROOT = process.cwd();
 const VITEST_BIN = path.join(ROOT, 'node_modules', 'vitest', 'vitest.mjs');
+/** 可选 Docker 隔离模式：VITEST_RUNNER_MODE=docker 时不再在本机直接起 vitest */
+const RUNNER_MODE = process.env.VITEST_RUNNER_MODE === 'docker';
+const DOCKER_IMAGE = process.env.VITEST_RUNNER_IMAGE || 'vitest-playground-runner:latest';
 /** 每次运行的独立临时目录根（必须在项目根之下，vitest 才能向上解析到 node_modules） */
 export const RUNS_ROOT = path.join(ROOT, '.vitest-runs');
 /** 单次执行超时（毫秒） */
@@ -50,6 +55,7 @@ interface RunBody {
   chapterKey: unknown;
   lessonKey: unknown;
   code: unknown;
+  testName?: unknown;
 }
 
 /** 按课时 key 查找课时数据（服务端装配的唯一事实来源） */
@@ -74,6 +80,14 @@ export function buildLessonFiles(lesson: Lesson, userCode: string): Record<strin
   const ext = isJsdom ? 'tsx' : 'ts';
   const pragma = isJsdom ? '// @vitest-environment happy-dom\n\n' : '';
   const files: Record<string, string> = {};
+  // 变异测试课型：用户代码是测试文件，被测源码由服务端提供
+  if (lesson.mutation) {
+    files[lesson.mutation.sourceFile] = lesson.mutation.source;
+    files['lesson.spec.ts'] = userCode;
+    if (lesson.hiddenGrader?.trim()) files['lesson.hidden.spec.ts'] = lesson.hiddenGrader;
+    if (lesson.extraFiles) Object.assign(files, lesson.extraFiles);
+    return files;
+  }
   // 与旧前端 trim 守卫等价：纯空白的 grader/hiddenGrader 视为不存在
   if (lesson.grader?.trim()) {
     files[`lesson.${ext}`] = userCode;
@@ -126,22 +140,33 @@ function writeRunConfig(runDir: string, coverage: boolean, benchmark: boolean) {
   fs.writeFileSync(path.join(runDir, 'setup.ts'), `import '@testing-library/jest-dom/vitest';\n`);
 }
 
-/** 读取覆盖率摘要（vitest --coverage 写出的 coverage-summary.json） */
+/** 读取覆盖率摘要（vitest --coverage 写出的 coverage-summary.json）
+ *  普通课时把被测代码写在 spec 里，Vitest 默认排除测试文件，summary 没有源文件；
+ *  此时返回 undefined，前端不渲染覆盖率，而不是显示误导性的 0%。 */
 function readCoverage(runDir: string): CoverageSummary | undefined {
   try {
     const summaryPath = path.join(runDir, 'coverage', 'coverage-summary.json');
     if (!fs.existsSync(summaryPath)) return undefined;
     const raw = JSON.parse(fs.readFileSync(summaryPath, 'utf-8')) as Record<string, any>;
+    const toPct = (v: any): number | null => {
+      const n = Number(v?.pct);
+      return Number.isFinite(n) ? n : null;
+    };
     const toFile = (obj: any): CoverageFile => ({
-      lines: Number(obj?.lines?.pct ?? 0),
-      statements: Number(obj?.statements?.pct ?? 0),
-      branches: Number(obj?.branches?.pct ?? 0),
-      functions: Number(obj?.functions?.pct ?? 0),
+      lines: toPct(obj?.lines),
+      statements: toPct(obj?.statements),
+      branches: toPct(obj?.branches),
+      functions: toPct(obj?.functions),
     });
     const total = toFile(raw.total);
+    if (total.lines === null && total.statements === null && total.branches === null && total.functions === null) {
+      return undefined;
+    }
     const files: CoverageFile[] = Object.entries(raw)
       .filter(([k]) => k !== 'total')
-      .map(([k, v]) => ({ file: path.basename(k), ...toFile(v) }));
+      .map(([k, v]) => ({ file: path.basename(k), ...toFile(v) }))
+      .filter((f) => f.lines !== null || f.statements !== null || f.branches !== null || f.functions !== null);
+    if (files.length === 0) return undefined;
     return { total, files };
   } catch {
     return undefined;
@@ -196,6 +221,7 @@ function parseVitestJson(
           markers.push({
             line: t.location?.line ?? 1,
             message: (t.failureMessages[0].split('\n')[0] ?? '测试失败').slice(0, 200),
+            file: fileName,
           });
         }
       }
@@ -275,6 +301,10 @@ function readBody(req: IncomingMessage): Promise<RunBody> {
 export interface RunInSandboxOptions {
   coverage?: boolean;
   benchmark?: boolean;
+  /** 只跑匹配的用例（--testNamePattern） */
+  testName?: string;
+  /** 客户端断开时终止子进程 */
+  signal?: AbortSignal;
   /** 仅供测试注入；生产默认 RUN_TIMEOUT(60s)，不得调大 */
   timeoutMs?: number;
 }
@@ -293,7 +323,7 @@ export async function runInSandbox(
   files: Record<string, string>,
   options: RunInSandboxOptions = {},
 ): Promise<RunResult> {
-  const { coverage = false, benchmark = false, timeoutMs = RUN_TIMEOUT } = options;
+  const { coverage = false, benchmark = false, timeoutMs = RUN_TIMEOUT, testName, signal } = options;
   // 防线纵深：运行超时即便被注入也不得超过生产默认 RUN_TIMEOUT
   const effectiveTimeoutMs = Math.min(timeoutMs, RUN_TIMEOUT);
   const names = Object.keys(files ?? {});
@@ -307,9 +337,9 @@ export async function runInSandbox(
     for (const [name, contents] of Object.entries(files)) {
       await fs.promises.writeFile(path.join(runDir, name), contents);
     }
-    return await spawnVitest(runDir, { coverage, benchmark, timeoutMs: effectiveTimeoutMs });
+    return await spawnVitest(runDir, { coverage, benchmark, timeoutMs: effectiveTimeoutMs, testName, signal });
   } finally {
-    await fs.promises.rm(runDir, { recursive: true, force: true });
+    await fs.promises.rm(runDir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
   }
 }
 
@@ -343,18 +373,76 @@ export function createRunLimiter(maxConcurrent: number, maxQueue: number) {
 
 const limiter = createRunLimiter(MAX_CONCURRENT_RUNS, MAX_QUEUE);
 
+/** 占用一个全局运行槽位执行一组沙箱运行（供变异测试等多轮任务使用） */
+export async function runWithSlot<T>(fn: () => Promise<T>): Promise<T> {
+  await limiter.acquire();
+  try {
+    return await fn();
+  } finally {
+    limiter.release();
+  }
+}
+
+function escapeRegExp(value: string): string {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
 function spawnVitest(
   runDir: string,
-  opts: { coverage: boolean; benchmark: boolean; timeoutMs: number },
+  opts: {
+    coverage: boolean;
+    benchmark: boolean;
+    timeoutMs: number;
+    testName?: string;
+    signal?: AbortSignal;
+  },
 ): Promise<RunResult> {
   return new Promise((resolve) => {
-    const args = opts.benchmark
-      ? ['bench', '--root', runDir]
-      : ['run', '--root', runDir, '--reporter=json', '--outputFile.json=result.json'];
-    if (opts.coverage && !opts.benchmark) args.push('--coverage');
-    const child = spawn('node', [VITEST_BIN, ...args], {
-      cwd: runDir,
-      env: buildChildEnv(runDir),
+    const containerName = `vitest-run-${process.pid}-${Date.now().toString(36)}`;
+    const rootArg = RUNNER_MODE ? '/app/run' : runDir;
+    const vitestArgs = opts.benchmark
+      ? ['bench', '--root', rootArg]
+      : ['run', '--root', rootArg, '--reporter=json', '--outputFile.json=result.json'];
+    if (opts.coverage && !opts.benchmark) vitestArgs.push('--coverage');
+    if (opts.testName && !opts.benchmark) {
+      vitestArgs.push(`--testNamePattern=${escapeRegExp(opts.testName)}`);
+    }
+    const dockerArgs = [
+      'run',
+      '--rm',
+      '--name',
+      containerName,
+      '--network',
+      'none',
+      '--memory',
+      '512m',
+      '--cpus',
+      '1',
+      '--pids-limit',
+      '128',
+      '--cap-drop',
+      'ALL',
+      '--security-opt',
+      'no-new-privileges',
+      '-v',
+      `${path.resolve(runDir).replace(/\\/g, '/')}:/app/run`,
+      '-w',
+      '/app/run',
+      DOCKER_IMAGE,
+      'node',
+      '/app/node_modules/vitest/vitest.mjs',
+      ...vitestArgs,
+    ];
+    const child = spawn(RUNNER_MODE ? 'docker' : 'node', RUNNER_MODE ? dockerArgs : [VITEST_BIN, ...vitestArgs], {
+      cwd: RUNNER_MODE ? ROOT : runDir,
+      env: RUNNER_MODE
+        ? {
+            PATH: process.env.PATH ?? '',
+            HOME: process.env.HOME ?? process.env.USERPROFILE ?? '',
+            DOCKER_HOST: process.env.DOCKER_HOST ?? '',
+            DOCKER_CONFIG: process.env.DOCKER_CONFIG ?? '',
+          }
+        : buildChildEnv(runDir),
       detached: true, // 独立进程组：超时可整组 kill，避免 vitest worker 孤儿
       stdio: ['ignore', 'pipe', 'pipe'],
     });
@@ -368,31 +456,77 @@ function spawnVitest(
       if (out.length < 1_000_000) out += d.toString();
     });
 
-    let killed = false;
+    let settled = false;
+    let timer: NodeJS.Timeout | undefined;
+    let fallbackTimer: NodeJS.Timeout | undefined;
+    let terminalMessage: string | null = null;
+    const finish = (result: RunResult) => {
+      if (settled) return;
+      settled = true;
+      if (timer) clearTimeout(timer);
+      if (fallbackTimer) clearTimeout(fallbackTimer);
+      opts.signal?.removeEventListener('abort', onAbort);
+      resolve(result);
+    };
+
     const killGroup = () => {
-      killed = true;
       try {
-        if (child.pid) process.kill(-child.pid, 'SIGKILL');
+        if (RUNNER_MODE) {
+          spawn('docker', ['kill', containerName], { stdio: 'ignore' });
+        }
+        if (!child.pid) return;
+        if (process.platform === 'win32') {
+          // Windows 没有 POSIX 进程组；用 taskkill /T 连带 vitest worker
+          spawn('taskkill', ['/pid', String(child.pid), '/T', '/F'], { stdio: 'ignore' });
+        } else {
+          process.kill(-child.pid, 'SIGKILL');
+        }
       } catch {
         /* 进程组可能已退出 */
       }
     };
 
-    const timer = setTimeout(() => {
+    const onAbort = () => {
+      if (terminalMessage) return;
+      terminalMessage = '已取消本次运行';
       killGroup();
-      resolve(failResult(`Vitest 运行超时（${opts.timeoutMs / 1000}s，可能有用例陷入死循环）:\n${out.slice(-2000)}`));
+      // 等子进程真正退出再返回，避免 Windows 上 worker 仍占用临时目录导致清理失败
+      fallbackTimer = setTimeout(() => finish(failResult(terminalMessage!)), 5000);
+    };
+    if (opts.signal) {
+      if (opts.signal.aborted) {
+        onAbort();
+        return;
+      }
+      opts.signal.addEventListener('abort', onAbort, { once: true });
+    }
+
+    timer = setTimeout(() => {
+      if (terminalMessage) return;
+      terminalMessage = `Vitest 运行超时（${opts.timeoutMs / 1000}s，可能有用例陷入死循环）:\n${out.slice(-2000)}`;
+      killGroup();
+      // 同上：先等 close，最多再兜底 5s
+      fallbackTimer = setTimeout(() => finish(failResult(terminalMessage!)), 5000);
     }, opts.timeoutMs);
 
     child.on('close', () => {
-      clearTimeout(timer);
-      if (killed) return; // 超时分支已 resolve
+      if (settled) return;
+      if (terminalMessage) {
+        finish(failResult(terminalMessage));
+        return;
+      }
       const coverageData = opts.coverage ? readCoverage(runDir) : undefined;
-      resolve(finishRun(runDir, out, coverageData, opts.benchmark));
+      finish(finishRun(runDir, out, coverageData, opts.benchmark));
     });
 
     child.on('error', (err) => {
-      clearTimeout(timer);
-      resolve(failResult(`启动 Vitest 失败: ${err.message}\n（请确认项目已安装 vitest：pnpm install）`));
+      finish(
+        failResult(
+          RUNNER_MODE
+            ? `启动 Docker 沙箱失败: ${err.message}\n（请先构建镜像：docker build -f docker/Dockerfile.runner -t vitest-playground-runner:latest .）`
+            : `启动 Vitest 失败: ${err.message}\n（请确认项目已安装 vitest：pnpm install）`,
+        ),
+      );
     });
   });
 }
@@ -427,10 +561,42 @@ function extractJson(text: string): string {
   return text.slice(start, end + 1);
 }
 
-function sendJson(res: ServerResponse, statusCode: number, payload: RunResult) {
+function sendJson(res: ServerResponse, statusCode: number, payload: unknown) {
   res.statusCode = statusCode;
   res.setHeader('Content-Type', 'application/json');
   res.end(JSON.stringify(payload));
+}
+
+/**
+ * 参考答案按需下发：solution 不进入客户端 bundle，避免“打开 DevTools 即得答案”。
+ * GET /api/lesson-solution?chapterKey=...&lessonKey=...
+ */
+export async function handleLessonSolution(req: IncomingMessage, res: ServerResponse): Promise<void> {
+  if (req.method !== 'GET') {
+    res.statusCode = 405;
+    res.end('Method Not Allowed');
+    return;
+  }
+  const url = new URL(req.url ?? '/', 'http://localhost');
+  const chapterKey = url.searchParams.get('chapterKey') ?? '';
+  const lessonKey = url.searchParams.get('lessonKey') ?? '';
+  const requestedTrack = url.searchParams.get('track') ?? 'vitest';
+  if (!isTrackKey(requestedTrack)) {
+    sendJson(res, 400, { error: '未知的学习轨道' });
+    return;
+  }
+  const lesson = getTrackChapters(requestedTrack)
+    .find((chapter) => chapter.key === chapterKey)
+    ?.lessons.find((item) => item.key === lessonKey);
+  if (!lesson) {
+    sendJson(res, 404, { error: '未知课时' });
+    return;
+  }
+  if (!lesson.solution) {
+    sendJson(res, 404, { error: '该课时没有参考答案' });
+    return;
+  }
+  sendJson(res, 200, { solution: lesson.solution });
 }
 
 /** Vite 中间件处理函数 */
@@ -459,6 +625,13 @@ export async function handleRunVitest(req: IncomingMessage, res: ServerResponse)
     sendJson(res, 400, failResult('请求无效: 需要 chapterKey / lessonKey / code 三个字符串字段'));
     return;
   }
+  if (
+    body.testName !== undefined &&
+    (typeof body.testName !== 'string' || body.testName.length === 0 || body.testName.length > 200)
+  ) {
+    sendJson(res, 400, failResult('请求无效: testName 必须是 1-200 字符的字符串'));
+    return;
+  }
   const lesson = findLesson(body.chapterKey, body.lessonKey);
   if (!lesson) {
     sendJson(res, 400, failResult(`未知课时: ${body.chapterKey}/${body.lessonKey}`));
@@ -471,10 +644,20 @@ export async function handleRunVitest(req: IncomingMessage, res: ServerResponse)
     sendJson(res, 429, failResult('运行排队已满，请稍后再试'));
     return;
   }
+  const controller = new AbortController();
+  res.on('close', () => {
+    // 响应已结束时 close 是正常收尾；未结束时说明客户端断开
+    if (!res.writableEnded) controller.abort();
+  });
   try {
     const files = buildLessonFiles(lesson, body.code);
     const { coverage, benchmark } = resolveRunOptions(lesson);
-    const result = await runInSandbox(files, { coverage, benchmark });
+    const result = await runInSandbox(files, {
+      coverage,
+      benchmark,
+      testName: typeof body.testName === 'string' ? body.testName : undefined,
+      signal: controller.signal,
+    });
     sendJson(res, 200, result);
   } catch (e) {
     const msg = e instanceof Error ? e.message : String(e);

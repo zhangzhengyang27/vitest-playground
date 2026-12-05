@@ -1,0 +1,51 @@
+import { describe, expect, test } from 'vitest';
+import {
+  TRACK_CATALOG,
+  getTrackMeta,
+  isTrackKey,
+} from '../src/pages/vitest-learn/trackCatalog';
+import { getTrackChapters, serverTracks } from '../src/pages/vitest-learn/tracks.server';
+import { tracks } from '../src/pages/vitest-learn/publicData';
+
+describe('学习轨道目录', () => {
+  test('三条轨道 key / route 唯一，首发顺序稳定', () => {
+    const keys = TRACK_CATALOG.map((track) => track.key);
+    const routes = TRACK_CATALOG.map((track) => track.route);
+    expect(new Set(keys).size).toBe(keys.length);
+    expect(new Set(routes).size).toBe(routes.length);
+    expect(keys).toEqual(['vitest', 'python', 'java']);
+    expect(TRACK_CATALOG.find((track) => track.key === 'python')?.status).toBe('coming-soon');
+  });
+
+  test('轨道校验与查找只接受已知 key', () => {
+    expect(isTrackKey('python')).toBe(true);
+    expect(isTrackKey('unknown')).toBe(false);
+    expect(getTrackMeta('java').runtime).toBe('junit');
+  });
+
+  test('服务端轨道保留 Vitest 65 课、Python 30 节 MVP，Java 为空', () => {
+    expect(serverTracks.map((track) => track.key)).toEqual(['vitest', 'python', 'java']);
+    expect(getTrackChapters('vitest').reduce((sum, chapter) => sum + chapter.lessons.length, 0)).toBe(65);
+    expect(getTrackChapters('python').reduce((sum, chapter) => sum + chapter.lessons.length, 0)).toBe(30);
+    expect(getTrackChapters('python').map((chapter) => chapter.key)).toEqual([
+      'python-basics',
+      'python-pytest',
+      'python-fastapi',
+      'python-engineering',
+    ]);
+    expect(getTrackChapters('java')).toEqual([]);
+  });
+
+  test('公开数据包含三条轨道，且不包含课时答案', () => {
+    expect(tracks.map((track) => track.key)).toEqual(['vitest', 'python', 'java']);
+    const vitest = tracks.find((track) => track.key === 'vitest');
+    const lesson = vitest?.chapters[0]?.lessons[0];
+    expect(lesson).toBeTruthy();
+    expect(Object.prototype.hasOwnProperty.call(lesson, 'solution')).toBe(false);
+    expect(Object.prototype.hasOwnProperty.call(lesson, 'hiddenGrader')).toBe(false);
+    const pythonLesson = tracks.find((track) => track.key === 'python')?.chapters[0]?.lessons[0];
+    expect(pythonLesson).toBeTruthy();
+    expect(Object.prototype.hasOwnProperty.call(pythonLesson, 'solution')).toBe(false);
+    expect(Object.prototype.hasOwnProperty.call(pythonLesson, 'hiddenGrader')).toBe(false);
+  });
+});

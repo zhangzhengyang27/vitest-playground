@@ -1,0 +1,243 @@
+/**
+ * 结业考试：服务端随机组卷 + 服务端判分。
+ * 前端只拿到题干/选项；提交后由 /api/exam 返回分数、正确答案与解析。
+ */
+import { useCallback, useEffect, useState } from 'react';
+import { Alert, Button, Card, Progress, Radio, Space, Spin, Typography, message } from 'antd';
+import { ReloadOutlined, SafetyCertificateOutlined } from '@ant-design/icons';
+import { useNavigate } from 'react-router-dom';
+import AppLayout from '../../components/AppLayout';
+import { useAuth } from './auth';
+import { usePageMeta } from '../../usePageMeta';
+import styles from './welcome.module.css';
+
+const { Paragraph, Text } = Typography;
+const RESULT_KEY = 'vitest-playground-exam-result-v1';
+
+interface ExamQuestion {
+  id: string;
+  prompt: string;
+  options: string[];
+}
+
+interface ExamPaper {
+  examId: string;
+  expiresAt: number;
+  total: number;
+  passScore: number;
+  questions: ExamQuestion[];
+}
+
+interface ExamDetail {
+  id: string;
+  selected: number;
+  correct: number;
+  ok: boolean;
+}
+
+interface ExamResult {
+  score: number;
+  passed: boolean;
+  total: number;
+  correct: number;
+  details: ExamDetail[];
+  explanations: Record<string, string>;
+}
+
+export default function ExamPage() {
+  const navigate = useNavigate();
+  const { user } = useAuth();
+  const [paper, setPaper] = useState<ExamPaper | null>(null);
+  const [answers, setAnswers] = useState<Record<string, number>>({});
+  const [result, setResult] = useState<ExamResult | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState('');
+
+  usePageMeta(
+    '结业考试 | Vitest 可视化学习平台',
+    '服务端随机组卷、服务端判分，10 题 80 分通过，检验你对断言、Mock、TDD 与测试质量的掌握。',
+  );
+
+  const startExam = useCallback(async () => {
+    setLoading(true);
+    setError('');
+    setResult(null);
+    setAnswers({});
+    try {
+      const resp = await fetch('/api/exam');
+      if (!resp.ok) throw new Error((await resp.json().catch(() => ({}))).error ?? '组卷失败');
+      setPaper((await resp.json()) as ExamPaper);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : '组卷失败');
+      setPaper(null);
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    void startExam();
+  }, [startExam]);
+
+  const submit = async () => {
+    if (!paper) return;
+    if (Object.keys(answers).length < paper.questions.length) {
+      message.warning('还有题目没有作答');
+      return;
+    }
+    setSubmitting(true);
+    try {
+      const resp = await fetch('/api/exam', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ examId: paper.examId, answers }),
+      });
+      if (!resp.ok) {
+        const data = (await resp.json().catch(() => ({}))) as { error?: string };
+        throw new Error(data.error ?? `提交失败（${resp.status}）`);
+      }
+      const data = (await resp.json()) as ExamResult;
+      setResult(data);
+      localStorage.setItem(
+        RESULT_KEY,
+        JSON.stringify({ score: data.score, total: data.total, at: Date.now(), examId: paper.examId, server: true }),
+      );
+      if (data.passed) message.success('考试通过，可以生成结业证书了');
+      else message.info('还没到 80 分，看看解析再来一次');
+    } catch (e) {
+      message.error(e instanceof Error ? e.message : '提交失败');
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  return (
+    <AppLayout>
+      <section className={styles.section}>
+        <div className={styles.sectionHeader}>
+          <h2 className={styles.sectionTitle}>
+            <SafetyCertificateOutlined /> 结业考试
+          </h2>
+          <span className={styles.sectionHint}>服务端组卷 · 10 题 · 80 分通过</span>
+        </div>
+
+        <Alert
+          type="info"
+          showIcon
+          message="服务端判分"
+          description={
+            user
+              ? `已登录 ${user.name}：本次成绩会保存到账号，可用于生成可核验的证书。`
+              : '题目和答案只存在于服务端，前端无法提前读取；登录后成绩会保存到账号。'
+          }
+        />
+
+        {loading && (
+          <Card style={{ marginTop: 16 }}>
+            <Space>
+              <Spin />
+              <Text>正在从服务端组卷…</Text>
+            </Space>
+          </Card>
+        )}
+
+        {!loading && error && (
+          <Alert
+            style={{ marginTop: 16 }}
+            type="error"
+            showIcon
+            message="考试暂时不可用"
+            description={error}
+            action={<Button onClick={() => void startExam()}>重试</Button>}
+          />
+        )}
+
+        {result && paper && (
+          <Card style={{ marginTop: 16 }}>
+            <Space align="center" size={20} wrap>
+              <Progress
+                type="circle"
+                percent={result.score}
+                size={84}
+                status={result.passed ? 'success' : 'exception'}
+              />
+              <div>
+                <div style={{ fontSize: 20, fontWeight: 700 }}>
+                  {result.passed ? '通过' : '未通过'} · {result.score} 分
+                </div>
+                <Text type="secondary">
+                  答对 {result.correct}/{result.total} 题 · 服务端判定
+                </Text>
+              </div>
+              <Space>
+                <Button icon={<ReloadOutlined />} onClick={() => void startExam()}>
+                  再考一次
+                </Button>
+                {result.passed && (
+                  <Button type="primary" onClick={() => navigate('/certificate')}>
+                    去生成证书
+                  </Button>
+                )}
+              </Space>
+            </Space>
+          </Card>
+        )}
+
+        {!loading && paper && (
+          <div style={{ marginTop: 16 }}>
+            {paper.questions.map((q, index) => {
+              const chosen = answers[q.id];
+              const detail = result?.details.find((d) => d.id === q.id);
+              const showAnswer = Boolean(result && detail);
+              return (
+                <Card key={q.id} size="small" style={{ marginBottom: 12 }}>
+                  <Paragraph strong>
+                    {index + 1}. {q.prompt}
+                  </Paragraph>
+                  <Radio.Group
+                    value={chosen}
+                    onChange={(e) => setAnswers((prev) => ({ ...prev, [q.id]: e.target.value as number }))}
+                    disabled={Boolean(result)}
+                  >
+                    <Space direction="vertical">
+                      {q.options.map((opt, i) => {
+                        const isCorrect = showAnswer && detail?.correct === i;
+                        const isWrong = showAnswer && detail?.selected === i && !detail?.ok;
+                        return (
+                          <Radio key={i} value={i}>
+                            <span style={{ color: isCorrect ? '#16a34a' : isWrong ? '#dc2626' : undefined }}>
+                              {opt}
+                              {isCorrect ? ' ✓' : isWrong ? ' ✗' : ''}
+                            </span>
+                          </Radio>
+                        );
+                      })}
+                    </Space>
+                  </Radio.Group>
+                  {detail && (
+                    <Paragraph type="secondary" style={{ marginTop: 8, marginBottom: 0 }}>
+                      解析：{result?.explanations[q.id] ?? '见题库解析'}
+                    </Paragraph>
+                  )}
+                </Card>
+              );
+            })}
+
+            {!result && (
+              <Button type="primary" size="large" loading={submitting} onClick={() => void submit()}>
+                提交试卷（服务端判分）
+              </Button>
+            )}
+          </div>
+        )}
+
+        {paper && (
+          <Paragraph type="secondary" style={{ marginTop: 12 }}>
+            试卷有效期至 {new Date(paper.expiresAt).toLocaleTimeString('zh-CN')}；提交后会话立即失效。
+          </Paragraph>
+        )}
+      </section>
+    </AppLayout>
+  );
+}
