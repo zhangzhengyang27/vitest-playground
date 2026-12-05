@@ -46,11 +46,12 @@ docker build -f docker/Dockerfile.python-runner -t vitest-playground-python-runn
 ### Java JUnit 5 课程（新增）
 
 - 入口：`/java`，已开放 6 章 30 节 MVP（Java 基础 8 + JUnit 5 测试 4 + 集合与泛型 5 + 面向对象进阶 4 + 函数式与常用类 5 + JUnit 5 进阶 4），课时页 `/java/:chapterKey/:lessonKey`。
-- 运行时：`server/runner/javaRunner.ts`，`POST /api/run` 按 `runtime: 'junit'` 分派。每节课在 `.vitest-runs/java-*` 独立目录装配 Maven 工程，用本机 JDK 21+ 与 Maven 执行 `mvn test`，解析 Surefire XML 返回逐用例结果。
+- 运行时：`server/runner/javaRunner.ts`，`POST /api/run` 按 `runtime: 'junit'` 分派。每节课在 `.vitest-runs/java-*` 独立目录装配 Maven 工程。默认 `JAVA_RUNNER_MODE=auto`：检测到 `vitest-playground-java-runner:latest` 时用一次性 Docker 容器（`--network none`、内存/CPU/PID 限制、`/opt/m2` 离线缓存、`--cap-drop ALL`）运行，否则回退本机 JDK/Maven；`JAVA_RUNNER_MODE=docker` 强制容器，`local` 强制本机。
+- 镜像：`docker build -f docker/Dockerfile.java-runner -t vitest-playground-java-runner:latest docker/java-runner`。Dockerfile 会先真实跑一次 SeedTest，把 JUnit 5、Mockito、Surefire 与编译插件预装进镜像；容器内 Maven 使用 `-o` 离线运行。
 - 装配：`pom.xml`（JUnit 5.11.4 + Mockito 5.25.0）、可见测试 `LessonTest.java`、隐藏测试 `LessonHiddenTest.java` 均由服务端生成；用户只提交默认包中的单个 public 类，文件名走白名单。
 - 课程模式：全部为 TDD，用户编辑实现，`grader` 是可见 JUnit 测试，`hiddenGrader` 覆盖边界；参考答案只存服务端。
 - 考试与证书：`GET /api/exam?track=java` 从 15 道 Java 题库随机抽 10 题；Java 30 节 + 80 分可生成独立结业证书。
-- 环境变量：`MAVEN_BIN`（Windows 默认 `mvn.cmd`）、`MAVEN_REPO_LOCAL`（默认 `~/.m2/repository`）、`JAVA_RUN_TIMEOUT`（默认 120 秒）。
+- 环境变量：`JAVA_RUNNER_MODE`（`auto` / `docker` / `local`，默认 `auto`）、`JAVA_DOCKER_IMAGE`、`JAVA_DOCKER_MEMORY`（默认 512m）、`JAVA_DOCKER_CPUS`（默认 1）、`JAVA_DOCKER_PIDS`（默认 256）、`DOCKER_BIN`；本机回退时使用 `MAVEN_BIN`（Windows 默认 `mvn.cmd`）、`MAVEN_REPO_LOCAL`（默认 `~/.m2/repository`）、`JAVA_RUN_TIMEOUT`（默认 120 秒）。
 - 验证：`pnpm test` 默认抽 5 节真实运行；`$env:JAVA_CURRICULUM_CHECK='1'; pnpm vitest run tests/java-runner.test.ts` 会跑完 30 节参考答案。
 
 ### 测试出口作品集与就业证书（新增）

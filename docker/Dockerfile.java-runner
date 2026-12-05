@@ -1,0 +1,26 @@
+# Java 课时运行器：JDK 21 + Maven 3.9 + JUnit 5 / Mockito 离线依赖。
+# 构建（在仓库根目录）：
+#   docker build -f docker/Dockerfile.java-runner -t vitest-playground-java-runner:latest docker/java-runner
+FROM maven:3.9.9-eclipse-temurin-21 AS deps
+
+WORKDIR /seed
+COPY pom.xml ./pom.xml
+COPY SeedTest.java ./src/test/java/SeedTest.java
+# 真正跑一次测试，确保 compiler / surefire / junit / mockito 及其插件全部落盘。
+RUN mvn -B -q -Dmaven.repo.local=/opt/m2 test
+
+FROM maven:3.9.9-eclipse-temurin-21
+
+RUN useradd --create-home --uid 10001 --shell /bin/bash runner \
+    && mkdir -p /workspace /home/runner/.m2 \
+    && chown -R runner:runner /workspace /home/runner
+
+COPY --from=deps --chown=runner:runner /opt/m2 /opt/m2
+# Linux 下运行器会用宿主 UID 覆盖容器用户以写 bind mount；离线仓库允许读写。
+RUN chmod -R a+rwX /opt/m2
+
+ENV MAVEN_CONFIG=/tmp/.m2 \
+    MAVEN_OPTS="-Xmx192m -XX:+UseSerialGC"
+
+WORKDIR /workspace
+USER runner

@@ -5,10 +5,11 @@
  * 与 Vitest / pytest 一样，客户端只能提交实现代码；可见测试、隐藏测试、
  * pom.xml 和文件名都由服务端课时数据决定。
  */
-import { spawn } from 'node:child_process';
+import { execFile, spawn } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { promisify } from 'node:util';
 import type { ErrorMarker, Lesson, RunResult, TestCaseSummary } from '../../src/pages/vitest-learn/types';
 import { failResult, type RunContext, type RunnerAdapter } from './core';
 
@@ -18,6 +19,38 @@ const MAVEN_BIN = process.env.MAVEN_BIN || (process.platform === 'win32' ? 'mvn.
 const MAVEN_REPO = process.env.MAVEN_REPO_LOCAL || path.join(os.homedir(), '.m2', 'repository');
 const JAVA_TIMEOUT = Number(process.env.JAVA_RUN_TIMEOUT || 120_000);
 const MAX_FILE_BYTES = 200_000;
+const DOCKER_BIN = process.env.DOCKER_BIN || 'docker';
+const JAVA_DOCKER_IMAGE = process.env.JAVA_DOCKER_IMAGE || 'vitest-playground-java-runner:latest';
+const JAVA_RUNNER_MODE = (process.env.JAVA_RUNNER_MODE || 'auto').toLowerCase();
+const JAVA_DOCKER_MEMORY = process.env.JAVA_DOCKER_MEMORY || '512m';
+const JAVA_DOCKER_CPUS = process.env.JAVA_DOCKER_CPUS || '1';
+const JAVA_DOCKER_PIDS = process.env.JAVA_DOCKER_PIDS || '256';
+const execFileAsync = promisify(execFile);
+
+type JavaRunnerMode = 'local' | 'docker' | 'docker-missing';
+
+let dockerImageReady = false;
+async function hasDockerImage(): Promise<boolean> {
+  if (dockerImageReady) return true;
+  try {
+    await execFileAsync(DOCKER_BIN, ['image', 'inspect', JAVA_DOCKER_IMAGE], {
+      timeout: 8_000,
+      windowsHide: true,
+    });
+    dockerImageReady = true;
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+async function resolveRunnerMode(): Promise<JavaRunnerMode> {
+  if (JAVA_RUNNER_MODE === 'local') return 'local';
+  const ready = await hasDockerImage();
+  if (ready) return 'docker';
+  return JAVA_RUNNER_MODE === 'docker' ? 'docker-missing' : 'local';
+}
+
 
 export const JAVA_POM = `<?xml version="1.0" encoding="UTF-8"?>
 <project xmlns="http://maven.apache.org/POM/4.0.0"
@@ -191,6 +224,7 @@ interface MavenRun {
   code: number | null;
   timedOut: boolean;
   aborted: boolean;
+  mode: 'local' | 'docker';
   error?: string;
 }
 
@@ -206,7 +240,7 @@ function killProcessTree(pid: number) {
   }
 }
 
-function runMaven(runDir: string, signal?: AbortSignal): Promise<MavenRun> {
+function runMavenLocal(runDir: string, signal?: AbortSignal): Promise<MavenRun> {
   return new Promise((resolve) => {
     const args = [
       '-B',
@@ -232,6 +266,7 @@ function runMaven(runDir: string, signal?: AbortSignal): Promise<MavenRun> {
         code: null,
         timedOut: false,
         aborted: false,
+        mode: 'local',
         error: error instanceof Error ? error.message : String(error),
       });
       return;
@@ -275,13 +310,162 @@ function runMaven(runDir: string, signal?: AbortSignal): Promise<MavenRun> {
         code: null,
         timedOut,
         aborted,
+        mode: 'local',
         error: error.message,
       });
     });
     child.on('close', (code) => {
-      finish({ stdout, stderr, code, timedOut, aborted });
+      finish({ stdout, stderr, code, timedOut, aborted, mode: 'local' });
     });
   });
+}
+
+function dockerUserArgs(): string[] {
+  if (process.platform === 'win32') return [];
+  const uid = typeof process.getuid === 'function' ? process.getuid() : 1000;
+  const gid = typeof process.getgid === 'function' ? process.getgid() : 1000;
+  return ['--user', `${uid}:${gid}`];
+}
+
+function killDockerContainer(name: string) {
+  try {
+    spawn(DOCKER_BIN, ['kill', name], { stdio: 'ignore', windowsHide: true });
+  } catch {
+    // 容器可能已经退出
+  }
+}
+
+function runMavenDocker(runDir: string, signal?: AbortSignal): Promise<MavenRun> {
+  return new Promise((resolve) => {
+    const containerName = `vp-java-${process.pid}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
+    const args = [
+      'run',
+      '--rm',
+      '--name',
+      containerName,
+      '--network',
+      'none',
+      '--memory',
+      JAVA_DOCKER_MEMORY,
+      '--memory-swap',
+      JAVA_DOCKER_MEMORY,
+      '--cpus',
+      JAVA_DOCKER_CPUS,
+      '--pids-limit',
+      JAVA_DOCKER_PIDS,
+      '--security-opt',
+      'no-new-privileges',
+      '--cap-drop',
+      'ALL',
+      '--tmpfs',
+      '/tmp:rw,exec,size=64m',
+      ...dockerUserArgs(),
+      '-e',
+      'HOME=/tmp',
+      '-e',
+      'MAVEN_CONFIG=/tmp/.m2',
+      '-e',
+      'MAVEN_OPTS=-Xmx192m -XX:+UseSerialGC',
+      '-v',
+      `${runDir}:/workspace`,
+      '-w',
+      '/workspace',
+      JAVA_DOCKER_IMAGE,
+      'mvn',
+      '-B',
+      '-q',
+      '-o',
+      '-Dmaven.repo.local=/opt/m2',
+      '-Duser.home=/tmp',
+      '-Dmaven.test.failure.ignore=true',
+      '-DargLine=-Xmx256m -XX:ActiveProcessorCount=2',
+      'test',
+    ];
+    let child: ReturnType<typeof spawn>;
+    try {
+      child = spawn(DOCKER_BIN, args, {
+        cwd: runDir,
+        env: buildMavenEnv(runDir),
+        detached: process.platform !== 'win32',
+        stdio: ['ignore', 'pipe', 'pipe'],
+        windowsHide: true,
+      });
+    } catch (error) {
+      resolve({
+        stdout: '',
+        stderr: '',
+        code: null,
+        timedOut: false,
+        aborted: false,
+        mode: 'docker',
+        error: error instanceof Error ? error.message : String(error),
+      });
+      return;
+    }
+
+    let stdout = '';
+    let stderr = '';
+    let timedOut = false;
+    let aborted = false;
+    let settled = false;
+    const finish = (result: MavenRun) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      signal?.removeEventListener('abort', onAbort);
+      resolve(result);
+    };
+    const onAbort = () => {
+      if (settled) return;
+      aborted = true;
+      killDockerContainer(containerName);
+    };
+    const timer = setTimeout(() => {
+      timedOut = true;
+      killDockerContainer(containerName);
+    }, JAVA_TIMEOUT);
+    signal?.addEventListener('abort', onAbort, { once: true });
+
+    child.stdout?.on('data', (chunk) => {
+      stdout += String(chunk);
+      if (stdout.length > 300_000) stdout = stdout.slice(-300_000);
+    });
+    child.stderr?.on('data', (chunk) => {
+      stderr += String(chunk);
+      if (stderr.length > 120_000) stderr = stderr.slice(-120_000);
+    });
+    child.on('error', (error) => {
+      finish({
+        stdout,
+        stderr,
+        code: null,
+        timedOut,
+        aborted,
+        mode: 'docker',
+        error: error.message,
+      });
+    });
+    child.on('close', (code) => {
+      finish({ stdout, stderr, code, timedOut, aborted, mode: 'docker' });
+    });
+  });
+}
+
+async function runMaven(runDir: string, signal?: AbortSignal): Promise<MavenRun> {
+  const mode = await resolveRunnerMode();
+  if (mode === 'docker-missing') {
+    return {
+      stdout: '',
+      stderr: '',
+      code: null,
+      timedOut: false,
+      aborted: false,
+      mode: 'docker',
+      error: `Docker 镜像 ${JAVA_DOCKER_IMAGE} 不存在。请先构建：docker build -f docker/Dockerfile.java-runner -t ${JAVA_DOCKER_IMAGE} docker/java-runner`,
+    };
+  }
+  if (mode === 'docker') return runMavenDocker(runDir, signal);
+  return runMavenLocal(runDir, signal);
 }
 
 function parseReports(runDir: string, entry: string): ParsedJavaTest {
@@ -305,7 +489,8 @@ function formatResult(parsed: ParsedJavaTest, raw: MavenRun, entry: string): Run
   let passed = 0;
   let failed = 0;
   let pending = 0;
-  const lines = ['JUnit 5 Results', '================', ''];
+  const runtime = raw.mode === 'docker' ? 'Docker 隔离容器' : '本机 Maven';
+  const lines = ['JUnit 5 Results', '================', '', `运行环境: ${runtime}`, ''];
   for (const test of parsed.tests) {
     if (test.status === 'passed') passed += 1;
     else if (test.status === 'failed') failed += 1;
@@ -360,9 +545,11 @@ export const junitAdapter: RunnerAdapter = {
         return failResult(`Java 运行超过 ${Math.round(JAVA_TIMEOUT / 1000)} 秒，已终止。\n${raw.stdout.slice(-3000)}`);
       }
       if (raw.error) {
-        return failResult(
-          `无法启动 Maven（${MAVEN_BIN}）：${raw.error}\n请安装 JDK 21+ 与 Maven 3.9+，或设置 MAVEN_BIN / JAVA_HOME。`,
-        );
+        const hint =
+          raw.mode === 'docker'
+            ? '请确认 Docker 可用、镜像已构建；也可设置 JAVA_RUNNER_MODE=local 使用本机 Maven。'
+            : '请安装 JDK 21+ 与 Maven 3.9+，或设置 MAVEN_BIN / JAVA_HOME。';
+        return failResult(`无法启动 Java 运行环境（${raw.mode === 'docker' ? 'Docker' : MAVEN_BIN}）：${raw.error}\n${hint}`);
       }
 
       const parsed = parseReports(runDir, entry);

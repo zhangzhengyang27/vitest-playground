@@ -4,7 +4,31 @@
 
 - 生产形态：服务器上 `pnpm build && pnpm preview`（Vite preview :8000，内置 `/api/run-vitest` 中间件），nginx 反代 443 → 127.0.0.1:8000。
 - 运行器当前为「受限执行」：文件名白名单、最小 env、每请求独立临时目录、2 并发 / 8 排队（满则 429）、60s 超时进程组 kill。
+- Java 运行器默认 `JAVA_RUNNER_MODE=auto`：服务器有 `vitest-playground-java-runner:latest` 时用一次性 Docker 容器，否则回退本机 Maven。生产建议显式设置 `JAVA_RUNNER_MODE=docker`，并在部署时构建镜像；容器使用 `--network none`、`--cap-drop ALL`、内存/CPU/PID 限制。
 - 更新发布：`git pull && pnpm install --frozen-lockfile && pnpm build`，然后重启 preview 进程（建议用 systemd 或 pm2 托管，避免裸 nohup）。
+
+## Java Docker 运行器
+
+首次部署或修改 `docker/java-runner/pom.xml`、`server/runner/javaRunner.ts` 的 POM 后重建：
+
+```bash
+docker build -f docker/Dockerfile.java-runner -t vitest-playground-java-runner:latest docker/java-runner
+docker image inspect vitest-playground-java-runner:latest >/dev/null
+```
+
+以 preview 用户验证容器可写临时目录：
+
+```bash
+cd /path/to/vitest-playground
+JAVA_RUNNER_MODE=docker pnpm vitest run tests/java-runner.test.ts
+```
+
+说明：
+
+- 镜像内置 Maven 离线仓库；容器内使用 `mvn -o`，不会在课时运行时访问外网。
+- 运行容器需要 preview 用户有 Docker 权限；建议只给该用户 Docker 组权限，并用独立主机/受限 Docker socket，避免把 Docker 控制面暴露给课程代码。
+- `JAVA_RUNNER_MODE=docker` 且镜像不存在时，Java 课时会返回构建提示而不是静默回退本机；不要在未构建镜像的生产环境使用该值。
+- 卡死容器排查：`docker ps --filter name=vp-java-`；正常请求结束应无残留。超时由 `JAVA_RUN_TIMEOUT`（默认 120s）触发 `docker kill`。
 
 ## nginx 限流（必须配置）
 

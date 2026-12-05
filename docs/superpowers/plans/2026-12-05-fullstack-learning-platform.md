@@ -474,12 +474,14 @@ MVP 的单文件练习可以只使用临时目录；**项目课直接使用 Post
 
 **目标**：复制 Python 已验证的底座，不重新设计产品。
 
-> 2026-12-05 进展：`runtime: 'junit'` + Maven/Surefire 运行器已落地；Java 30 节 MVP（6 章：基础、JUnit 5、集合、OOP、函数式、JUnit 5 进阶）与 `/java` 课时页已开放，30 节参考答案已全量真实运行通过；Java 15 道题库、结业考试与按轨道证书已接入。当前使用本机 JDK 21+ / Maven，尚未做容器镜像。
+> 2026-12-05 第三批：`docker/Dockerfile.java-runner` 已落地，镜像内置 JDK 21 + Maven + JUnit/Mockito 离线缓存；`JAVA_RUNNER_MODE=auto/docker/local` 可切换，Docker 模式使用 `--network none`、内存/CPU/PID 限制、`--cap-drop ALL`，默认超时 120s 并自动 kill。
+> 2026-12-05 第二批：`runtime: 'junit'` + Maven/Surefire 运行器已落地；Java 30 节 MVP（6 章：基础、JUnit 5、集合、OOP、函数式、JUnit 5 进阶）与 `/java` 课时页已开放，30 节参考答案已全量真实运行通过；Java 15 道题库、结业考试与按轨道证书已接入。
+> 2026-12-05 第一批：`runtime: 'junit'` + Maven/Surefire 运行器已落地；首批 12 节与 `/java` 课时页已开放。
 
 - [x] Java 基础 25～30 节（30 节 MVP 已落地）。
 - [x] JUnit 5 + Mockito 课时 runner（JUnit 5 生命周期、嵌套测试、Mockito 已落地）。
 - [ ] Spring Boot + JPA + MySQL 项目课。
-- [ ] Maven 离线缓存、镜像构建、JVM 资源配额。
+- [x] Maven 离线缓存、镜像构建、JVM 资源配额（`Dockerfile.java-runner`，镜像约 860MB，容器内离线 Maven + 512m/1 CPU/256 PIDs）。
 - [ ] Java 项目课验收与预览。
 - [x] Java 证书、考试、SEO（15 道题库、80 分通过、证书按 30 节核验，课时深链已进 sitemap）。
 

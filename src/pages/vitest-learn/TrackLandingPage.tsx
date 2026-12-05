@@ -50,7 +50,7 @@ export default function TrackLandingPage({ trackKey }: { trackKey: TrackKey }) {
           ]
         : [
             'Java 30 节 MVP 已开放：基础、集合、OOP、函数式与 JUnit 5 进阶',
-            'JUnit 运行器使用本机 JDK 21+ 与 Maven，JUnit 5 + Mockito 真实编译并执行测试',
+            'JUnit 运行器优先使用 Docker 隔离镜像（离线 Maven）；无镜像时回退本机 JDK 21+ 与 Maven',
             'Spring Boot + MySQL 项目课仍在开发，第一批项目验收完成后再扩项目课',
           ];
 

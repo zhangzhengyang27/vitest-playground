@@ -1,5 +1,7 @@
+import fs from 'node:fs';
+import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { buildJavaLessonFiles, parseSurefireXml, sanitizeJavaFileName } from '../server/runner/javaRunner';
+import { buildJavaLessonFiles, parseSurefireXml, sanitizeJavaFileName, JAVA_POM } from '../server/runner/javaRunner';
 import { getTrackChapters } from '../src/pages/vitest-learn/tracks.server';
 
 const javaChapters = getTrackChapters('java');
@@ -28,6 +30,15 @@ describe('Java 课程与装配', () => {
     expect(files['src/main/java/Lesson.java']).toContain('class Lesson');
     expect(files['src/test/java/LessonTest.java']).toContain('class LessonTest');
     expect(files['src/test/java/LessonHiddenTest.java']).toContain('class LessonHiddenTest');
+  });
+
+  it('Docker 预热 POM 与运行时 POM 一致', () => {
+    const dockerPom = fs
+      .readFileSync(path.join(process.cwd(), 'docker', 'java-runner', 'pom.xml'), 'utf-8')
+      .replace(/\r\n/g, '\n')
+      .trim();
+    expect(dockerPom).toBe(JAVA_POM.trim());
+    expect(fs.existsSync(path.join(process.cwd(), 'docker', 'Dockerfile.java-runner'))).toBe(true);
   });
 
   it('拒绝路径穿越和非 Java 文件名', () => {

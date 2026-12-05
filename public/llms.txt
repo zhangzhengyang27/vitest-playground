@@ -23,7 +23,7 @@ Vitest 可视化学习平台（vitest-playground）是一个面向前端工程�
 - [API 契约项目](https://vitest-playground.zhangzhengyang.com/testing/project/vitest-api-contract)：Todo API 客户端，隐藏注入 4 个 MSW 验收用例，验证查询参数、POST JSON、错误映射和网络失败。
 - [测试出口作品集](https://vitest-playground.zhangzhengyang.com/testing/portfolio)：三个项目通过服务端隐藏验收后收录，记录验收明细、代码审查与文件哈希。
 - [测试工程师就业证书](https://vitest-playground.zhangzhengyang.com/testing/certificate)：在 76 课 + 考试 80 分基础上，要求三个项目代码审查 ≥80，服务端核验。
-- [Java 全栈实验室](https://vitest-playground.zhangzhengyang.com/java)：6 章 30 节 MVP 已开放，Java 21 基础、集合、OOP、函数式、JUnit 5 与 Mockito；使用本机 Maven 编译并执行真实测试。
+- [Java 全栈实验室](https://vitest-playground.zhangzhengyang.com/java)：6 章 30 节 MVP 已开放，Java 21 基础、集合、OOP、函数式、JUnit 5 与 Mockito；默认优先使用一次性 Docker 容器离线运行 Maven，未构建镜像时回退本机 JDK/Maven。
 
 ## Python 30 节课程
 - [Python 基础](https://vitest-playground.zhangzhengyang.com/python/python-basics)：8 节，函数、容器、控制流、模块、异常与 dataclass。
