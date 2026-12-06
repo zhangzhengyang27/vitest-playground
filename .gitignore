@@ -10,6 +10,7 @@ npm-debug.log*
 .vitest-sandbox
 .vitest-runs
 .data
+/backups
 test-results/
 playwright-report/
 .env

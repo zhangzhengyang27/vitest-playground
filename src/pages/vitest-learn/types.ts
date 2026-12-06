@@ -384,6 +384,7 @@ export interface BetaMetrics {
       rate: number;
       p95Ms: number;
       avgMs: number;
+      suspiciousPasses: number;
     };
     project: { learners: number; submitters: number; rate: number };
     retention7d: { eligible: number; retained: number; rate: number };
@@ -396,6 +397,17 @@ export interface BetaMetrics {
     runs: number;
     passed: number;
     rate: number;
+  }>;
+  runtimes: Array<{
+    runtime: string;
+    label: string;
+    containerized: boolean;
+    runs: number;
+    passed: number;
+    failed: number;
+    rate: number;
+    p95Ms: number;
+    totalMinutes: number;
   }>;
   outcomes: {
     lessonsPassed: number;

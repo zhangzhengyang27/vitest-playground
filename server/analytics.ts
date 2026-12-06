@@ -10,7 +10,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { getSessionUser, listUserSummaries } from '../auth';
-import { getServerTrack } from '../src/pages/vitest-learn/tracks.server';
+import { getServerTrack, serverTracks } from '../src/pages/vitest-learn/tracks.server';
 import type { BetaMetrics } from '../src/pages/vitest-learn/types';
 
 export type AnalyticsEventName =
@@ -30,6 +30,8 @@ export interface AnalyticsEvent {
   projectKey?: string;
   passed?: boolean;
   durationMs?: number;
+  /** 服务端判定的疑似异常通过；目前只有 fast_pass。 */
+  anomaly?: 'fast_pass';
 }
 
 const DATA_DIR = path.join(process.cwd(), '.data', 'analytics');
@@ -47,6 +49,25 @@ const TRACK_LABELS: Record<string, string> = {
   python: 'Python 全栈',
   java: 'Java 全栈',
 };
+const RUNTIME_LABELS: Record<string, string> = {
+  vitest: 'Vitest（本机）',
+  pytest: 'Python 容器',
+  junit: 'Java 容器',
+  playwright: 'Playwright（本机）',
+  next: 'Next.js（本机）',
+};
+const CONTAINER_RUNTIMES = new Set(['pytest', 'junit']);
+const RUNTIME_BY_LESSON = new Map<string, string>();
+for (const track of serverTracks) {
+  for (const chapter of track.chapters) {
+    for (const lesson of chapter.lessons) {
+      RUNTIME_BY_LESSON.set(
+        `${track.key}:${chapter.key}:${lesson.key}`,
+        lesson.runtime ?? track.runtime,
+      );
+    }
+  }
+}
 
 const CLIENT_EVENTS = new Set<AnalyticsEventName>(['lesson_open']);
 const SERVER_EVENTS = new Set<AnalyticsEventName>([
@@ -164,6 +185,7 @@ export async function recordAnalyticsEvent(
     payload.durationMs <= MAX_DURATION_MS
       ? { durationMs: Math.round(payload.durationMs) }
       : {}),
+    ...(payload.anomaly === 'fast_pass' ? { anomaly: 'fast_pass' as const } : {}),
   };
 
   if (name === 'lesson_open' || name === 'certificate_issued') {
@@ -238,6 +260,7 @@ export function buildBetaMetrics(
   );
   const lessonRuns = events.filter((event) => event.name === 'lesson_run');
   const lessonPassed = lessonRuns.filter((event) => event.passed).length;
+  const suspiciousPasses = lessonRuns.filter((event) => event.passed && event.anomaly === 'fast_pass').length;
   const durations = lessonRuns
     .map((event) => event.durationMs)
     .filter((value): value is number => typeof value === 'number' && Number.isFinite(value) && value >= 0);
@@ -265,6 +288,23 @@ export function buildBetaMetrics(
       item.durations.push(event.durationMs);
     }
     lessonStats.set(key, item);
+  }
+  const runtimeStats = new Map<
+    string,
+    { runs: number; passed: number; durations: number[]; totalMs: number }
+  >();
+  for (const event of lessonRuns) {
+    if (!event.trackKey || !event.chapterKey || !event.lessonKey) continue;
+    const runtime = RUNTIME_BY_LESSON.get(`${event.trackKey}:${event.chapterKey}:${event.lessonKey}`);
+    if (!runtime) continue;
+    const item = runtimeStats.get(runtime) ?? { runs: 0, passed: 0, durations: [], totalMs: 0 };
+    item.runs += 1;
+    if (event.passed) item.passed += 1;
+    if (typeof event.durationMs === 'number' && Number.isFinite(event.durationMs) && event.durationMs >= 0) {
+      item.durations.push(event.durationMs);
+      item.totalMs += event.durationMs;
+    }
+    runtimeStats.set(runtime, item);
   }
   const lessons = Array.from(lessonStats.values())
     .map((item) => ({
@@ -417,6 +457,7 @@ export function buildBetaMetrics(
         rate: rate(lessonPassed, lessonRuns.length),
         p95Ms: percentile(durations, 0.95),
         avgMs: average(durations),
+        suspiciousPasses,
       },
       project: {
         learners: learners.size,
@@ -445,6 +486,19 @@ export function buildBetaMetrics(
         rate: rate(item.passed, item.runs),
       };
     }),
+    runtimes: Array.from(runtimeStats.entries())
+      .map(([runtime, item]) => ({
+        runtime,
+        label: RUNTIME_LABELS[runtime] ?? runtime,
+        containerized: CONTAINER_RUNTIMES.has(runtime),
+        runs: item.runs,
+        passed: item.passed,
+        failed: item.runs - item.passed,
+        rate: rate(item.passed, item.runs),
+        p95Ms: percentile(item.durations, 0.95),
+        totalMinutes: Math.round((item.totalMs / 60_000) * 10) / 10,
+      }))
+      .sort((a, b) => b.runs - a.runs),
     outcomes: {
       lessonsPassed: allLessons.size,
       lessonLearners: allLessonLearners.size,

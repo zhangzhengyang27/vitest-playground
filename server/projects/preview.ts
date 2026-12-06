@@ -16,10 +16,13 @@ import { writePythonFiles } from '../runner/pytestRunner';
 
 const RUNS_ROOT = path.join(process.cwd(), '.vitest-runs');
 const PREVIEW_PORT = 8010;
-const MAX_PREVIEWS = 4;
+const MAX_PREVIEWS = Math.max(1, Number(process.env.MAX_PREVIEWS) || 4);
+const MAX_PREVIEWS_PER_USER = Math.max(1, Number(process.env.MAX_PREVIEWS_PER_USER) || 1);
 const IDLE_MS = 15 * 60 * 1000;
 const MAX_BODY_BYTES = 2 * 1024 * 1024;
 const PREFIX = '/api/project-preview/';
+
+class PreviewQuotaError extends Error {}
 
 interface PreviewState {
   user: PublicUser;
@@ -157,7 +160,15 @@ async function startPreview(user: PublicUser, projectKey: string, incoming: Reco
 
   const existing = previews.get(userKey(user, projectKey));
   if (existing) await stopPreview(existing);
-  if (previews.size >= MAX_PREVIEWS) throw new Error(`同时预览数量已达上限（${MAX_PREVIEWS}），请先停止其他预览`);
+  const userPreviews = [...previews.values()].filter((state) => state.user.id === user.id);
+  if (userPreviews.length >= MAX_PREVIEWS_PER_USER) {
+    throw new PreviewQuotaError(
+      `同一账号同时只能保留 ${MAX_PREVIEWS_PER_USER} 个项目预览，请先停止当前预览再启动新项目`,
+    );
+  }
+  if (previews.size >= MAX_PREVIEWS) {
+    throw new PreviewQuotaError(`同时预览数量已达上限（${MAX_PREVIEWS}），请先停止其他预览`);
+  }
 
   const database = project.database
     ? await ensureProjectDatabase(project.key).catch((error) => {
@@ -327,6 +338,10 @@ export async function handleProjectPreview(req: IncomingMessage, res: ServerResp
       sendJson(res, 200, { success: true, url: state.url, expiresIn: IDLE_MS });
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
+      if (error instanceof PreviewQuotaError) {
+        sendJson(res, 429, { error: message });
+        return;
+      }
       sendJson(res, 400, { error: message.includes('PostgreSQL') ? message : `预览启动失败：${message}` });
     }
     return;

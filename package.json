@@ -8,6 +8,8 @@
   "scripts": {
     "gen:data": "node --experimental-strip-types scripts/gen-public-data.ts",
     "gen:sitemap": "node --experimental-strip-types scripts/gen-sitemap.ts",
+    "backup:data": "node --experimental-strip-types scripts/backup-data.ts",
+    "restore:data": "node --experimental-strip-types scripts/restore-data.ts",
     "predev": "pnpm gen:data",
     "prebuild": "pnpm gen:data && pnpm gen:sitemap",
     "pretsc": "pnpm gen:data",
@@ -34,7 +36,7 @@
     "playwright": "1.65.2",
     "react": "^19.2.5",
     "react-dom": "^19.2.5",
-    "react-router-dom": "^7.1.0"
+    "react-router-dom": "^7.18.7"
   },
   "devDependencies": {
     "@testing-library/dom": "^10.4.1",
@@ -56,5 +58,10 @@
   },
   "engines": {
     "node": ">=22.0.0"
+  },
+  "pnpm": {
+    "overrides": {
+      "source-map-js": "^1.2.2"
+    }
   }
 }

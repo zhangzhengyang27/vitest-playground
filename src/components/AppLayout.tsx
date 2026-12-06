@@ -47,6 +47,7 @@ const PAGE_LABELS: Array<[string, string]> = [
   ['/testing/project', '测试出口项目'],
   ['/testing/portfolio', '测试作品集'],
   ['/testing/certificate', '测试工程师证书'],
+  ['/testing/path', '测试工程师路径'],
   ['/testing', '前端开发实验室'],
   ['/foundation', '前端共同基础'],
   ['/python/projects', 'Python 项目实战'],

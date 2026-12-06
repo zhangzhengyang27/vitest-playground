@@ -3,7 +3,9 @@
 ## 架构与部署形态
 
 - 生产形态：服务器上 `pnpm build && pnpm preview`（Vite preview :8000，内置 `/api/run-vitest` 中间件），nginx 反代 443 → 127.0.0.1:8000。
-- 运行器当前为「受限执行」：文件名白名单、最小 env、每请求独立临时目录、2 并发 / 8 排队（满则 429）、60s 超时进程组 kill。
+- 运行器当前为「受限执行」：文件名白名单、最小 env、每请求独立临时目录、全局 2 并发 / 8 排队（满则 429）、60s 超时进程组 kill。
+- 通用 `/api/run` 额外按账号限流：登录账号默认 1 个运行 + 1 个排队（`MAX_RUNS_PER_USER` / `MAX_RUN_QUEUE_PER_USER`），超出返回明确 429；匿名请求只受全局约束，生产仍应保留 nginx 按 IP 限流。
+- Python 项目预览默认每个账号只保留 1 个容器（`MAX_PREVIEWS_PER_USER`），全局最多 4 个（`MAX_PREVIEWS`），空闲 15 分钟回收；超限返回 429。
 - Java 运行器默认 `JAVA_RUNNER_MODE=auto`：服务器有 `vitest-playground-java-runner:latest` 时用一次性 Docker 容器，否则回退本机 Maven。生产建议显式设置 `JAVA_RUNNER_MODE=docker`，并在部署时构建镜像；容器使用 `--network none`、`--cap-drop ALL`、内存/CPU/PID 限制。
 - 更新发布：`git pull && pnpm install --frozen-lockfile && pnpm build`，然后重启 preview 进程（建议用 systemd 或 pm2 托管，避免裸 nohup）。
 
@@ -14,6 +16,33 @@
 - 项目人工审查在 `/admin/reviews`，使用同一管理员白名单；结果存 `.data/reviews/project-reviews.json`，备份/迁移时把 `.data/reviews/` 一并纳入。
 - 事件写在 `.data/analytics/events.jsonl`，保留 90 天；`lesson_open` 由客户端上报，运行、项目提交、考试与证书事件只由服务端在真实结果发生后写入。
 - 备份/迁移时把 `.data/analytics/` 一并纳入；多实例部署需把事件存储换成共享数据库或事件服务，当前进程内去重不跨实例。
+
+## 数据备份与恢复演练
+
+`.data/` 保存账号进度、项目提交、作品集、人工审查、社区与埋点事件；`.vitest-runs/` 只是每次运行的临时目录，不需要单独备份。项目数据库（Python PostgreSQL / Java MySQL）使用独立 Docker 卷，若需要完整灾备，应同时按数据库工具做 `pg_dump` / `mysqldump`，本脚本只覆盖文件型数据。
+
+```bash
+# 备份到 backups/testlab-data-<时间戳>/，并生成逐文件 SHA-256 manifest.json
+pnpm backup:data
+
+# 恢复到默认 .data；覆盖前会生成 .data.pre-restore-<时间戳> 副本
+pnpm restore:data --backup backups/testlab-data-20261206-143000 --yes
+
+# 不碰生产数据，恢复到临时目录做演练
+pnpm restore:data --backup backups/testlab-data-20261206-143000 --target .data-restore-drill --yes
+```
+
+恢复脚本会先校验清单版本、文件大小与 SHA-256，发现清单外文件或哈希不符时拒绝覆盖。`backups/` 已在 `.gitignore` 中，不要提交到仓库；生产建议把 `backups/` 放到独立磁盘或对象存储，并定期做一次 `--target` 演练。
+
+## 依赖安全审计
+
+发布前用 npm 官方源审计生产依赖（国内镜像通常没有 audit endpoint）：
+
+```bash
+pnpm audit --prod --registry=https://registry.npmjs.org
+```
+
+当前已通过（0 个已知漏洞）。若出现 high/critical，先用 `pnpm up <pkg>` 或 `pnpm.overrides` 升级到公告中的 patched 版本，再跑 `pnpm tsc && pnpm test && pnpm build`，不要直接在 `node_modules` 里改。
 
 ## Java Docker 运行器
 

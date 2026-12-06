@@ -163,6 +163,44 @@ export default function AdminMetricsPage() {
     },
   ];
 
+  const runtimeColumns = [
+    { title: '运行时', dataIndex: 'label', key: 'label', width: 160 },
+    {
+      title: '执行环境',
+      key: 'containerized',
+      width: 110,
+      render: (_: unknown, row: BetaMetrics['runtimes'][number]) => (
+        <Tag color={row.containerized ? 'geekblue' : 'default'}>{row.containerized ? '容器' : '本机'}</Tag>
+      ),
+    },
+    { title: '运行次数', dataIndex: 'runs', key: 'runs', width: 100 },
+    {
+      title: '通过率',
+      key: 'rate',
+      width: 170,
+      render: (_: unknown, row: BetaMetrics['runtimes'][number]) => (
+        <span style={{ display: 'inline-flex', gap: 8, alignItems: 'center' }}>
+          <Progress percent={ratePercent(row.rate)} size="small" showInfo={false} style={{ width: 80 }} />
+          <Text type="secondary">{row.runs ? `${row.rate}%` : '—'}</Text>
+        </span>
+      ),
+    },
+    {
+      title: 'P95 耗时',
+      dataIndex: 'p95Ms',
+      key: 'p95Ms',
+      width: 110,
+      render: (value: number) => (value ? formatMs(value) : '—'),
+    },
+    {
+      title: '累计运行时长',
+      dataIndex: 'totalMinutes',
+      key: 'totalMinutes',
+      width: 130,
+      render: (value: number) => (value ? `${value} 分钟` : '0 分钟'),
+    },
+  ];
+
   const outcomeColumns = [
     { title: '轨道', dataIndex: 'label', key: 'label', width: 130 },
     {
@@ -311,6 +349,13 @@ export default function AdminMetricsPage() {
                 detail={`${metrics?.funnel.lessonRun.runs ?? 0} 次运行 · ${metrics?.funnel.lessonRun.passed ?? 0} 次通过 · P95 ${formatMs(metrics?.funnel.lessonRun.p95Ms ?? 0)}`}
               />
               <MetricCard
+                label="异常通过"
+                value={metrics?.funnel.lessonRun.suspiciousPasses ?? 0}
+                detail="有用例通过但总耗时低于 250ms，需人工复核"
+                color="#b45309"
+                suffix="次"
+              />
+              <MetricCard
                 label="项目提交率"
                 value={`${metrics?.funnel.project.rate ?? 0}%`}
                 detail={`${metrics?.funnel.project.submitters ?? 0}/${metrics?.funnel.project.learners ?? 0} 名学习者提交`}
@@ -415,6 +460,24 @@ export default function AdminMetricsPage() {
                 </div>
               </Card>
             </div>
+
+            <Card
+              title={<span><BarChartOutlined /> 运行时长与容器占用</span>}
+              extra={<Text type="secondary">按运行时聚合，作为容器成本代理</Text>}
+              style={{ marginTop: 16 }}
+            >
+              <Table
+                rowKey="runtime"
+                size="small"
+                pagination={false}
+                columns={runtimeColumns}
+                dataSource={metrics?.runtimes ?? []}
+                locale={{ emptyText: '还没有运行时数据' }}
+              />
+              <Text type="secondary" style={{ display: 'block', marginTop: 10, fontSize: 12 }}>
+                累计运行时长来自服务端测量的 `durationMs`，不是云账单金额；Python / Java 课时在一次性 Docker 容器中运行，可作为资源占用与扩容评估依据。
+              </Text>
+            </Card>
 
             <Card
               title={<span><WarningOutlined /> 课时运行质量</span>}

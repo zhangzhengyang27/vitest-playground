@@ -32,6 +32,7 @@ describe('内测指标聚合', () => {
       rate: 33.3,
       p95Ms: 4000,
       avgMs: 2000,
+      suspiciousPasses: 0,
     });
     expect(metrics.funnel.project).toEqual({ learners: 2, submitters: 1, rate: 50 });
     expect(metrics.funnel.retention7d).toEqual({ eligible: 1, retained: 1, rate: 100 });
@@ -79,14 +80,38 @@ describe('内测指标聚合', () => {
       failed: 1,
       p95Ms: 800,
     });
+    expect(metrics.runtimes).toEqual([
+      {
+        runtime: 'vitest',
+        label: 'Vitest（本机）',
+        containerized: false,
+        runs: 3,
+        passed: 1,
+        failed: 2,
+        rate: 33.3,
+        p95Ms: 4000,
+        totalMinutes: 0.1,
+      },
+    ]);
     expect(metrics.daily).toHaveLength(14);
+  });
+
+  it('单独统计疑似异常通过', () => {
+    const metrics = buildBetaMetrics(
+      [{ id: 'u1' }],
+      [event({ at: NOW, uid: 'u1', name: 'lesson_run', chapterKey: 'basics', lessonKey: 'first-test', passed: true, durationMs: 30, anomaly: 'fast_pass' })],
+      NOW,
+    );
+    expect(metrics.funnel.lessonRun.suspiciousPasses).toBe(1);
+    expect(metrics.funnel.lessonRun.passed).toBe(1);
   });
 
   it('没有事件时返回零值而不是 NaN', () => {
     const metrics = buildBetaMetrics([], [], NOW);
     expect(metrics.users.total).toBe(0);
-    expect(metrics.funnel.lessonRun).toEqual({ runs: 0, passed: 0, failed: 0, rate: 0, p95Ms: 0, avgMs: 0 });
+    expect(metrics.funnel.lessonRun).toEqual({ runs: 0, passed: 0, failed: 0, rate: 0, p95Ms: 0, avgMs: 0, suspiciousPasses: 0 });
     expect(metrics.funnel.retention7d).toEqual({ eligible: 0, retained: 0, rate: 0 });
+    expect(metrics.runtimes).toEqual([]);
     expect(metrics.outcomes).toMatchObject({
       lessonsPassed: 0,
       lessonLearners: 0,

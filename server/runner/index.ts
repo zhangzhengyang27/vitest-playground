@@ -8,11 +8,11 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { getServerTrack } from '../../src/pages/vitest-learn/tracks.server';
 import { isTrackKey } from '../../src/pages/vitest-learn/trackCatalog';
-import type { Chapter, Lesson, TrackKey } from '../../src/pages/vitest-learn/types';
+import type { Chapter, Lesson, RunResult, TrackKey } from '../../src/pages/vitest-learn/types';
 import { runWithSlot } from '../../vitestServerRunner';
 import { getSessionUser } from '../../auth';
 import { recordAnalyticsEvent } from '../analytics';
-import { failResult, type RunnerAdapter } from './core';
+import { failResult, createKeyedLimiter, detectRunAnomaly, type RunnerAdapter } from './core';
 import { pytestAdapter } from './pytestRunner';
 import { vitestAdapter } from './vitestAdapter';
 import { playwrightAdapter } from './playwrightRunner';
@@ -45,6 +45,12 @@ const ADAPTERS: Partial<Record<string, RunnerAdapter>> = {
   next: nextAdapter,
   junit: junitAdapter,
 };
+
+const MAX_RUNS_PER_USER = Math.max(1, Number(process.env.MAX_RUNS_PER_USER) || 1);
+const MAX_RUN_QUEUE_PER_USER = Math.max(0, Number(process.env.MAX_RUN_QUEUE_PER_USER ?? 1) || 0);
+
+// 登录账号默认 1 个运行 + 1 个排队；匿名请求只受全局 2 并发 / 8 排队约束。
+const userRunLimiter = createKeyedLimiter(MAX_RUNS_PER_USER, MAX_RUN_QUEUE_PER_USER);
 
 function sendJson(res: ServerResponse, status: number, payload: unknown) {
   res.statusCode = status;
@@ -144,28 +150,47 @@ export async function handleRunLesson(req: IncomingMessage, res: ServerResponse)
 
   try {
     const startedAt = Date.now();
-    const result = await runWithSlot(() =>
-      adapter.run({
-        lesson: found.lesson,
-        userCode: body.code as string,
-        testName: typeof body.testName === 'string' ? body.testName : undefined,
-        signal: controller.signal,
-      }),
-    );
+    const releaseUserSlot = user
+      ? await userRunLimiter.acquire(user.id, controller.signal)
+      : () => undefined;
+    let result: RunResult;
+    try {
+      result = await runWithSlot(() =>
+        adapter.run({
+          lesson: found.lesson,
+          userCode: body.code as string,
+          testName: typeof body.testName === 'string' ? body.testName : undefined,
+          signal: controller.signal,
+        }),
+      );
+    } finally {
+      releaseUserSlot();
+    }
     if (user) {
+      const durationMs = Date.now() - startedAt;
+      const anomaly = detectRunAnomaly(result, durationMs);
       void recordAnalyticsEvent(user.id, 'lesson_run', {
         trackKey: body.trackKey as string,
         chapterKey: body.chapterKey as string,
         lessonKey: body.lessonKey as string,
         passed: result.success,
-        durationMs: Date.now() - startedAt,
+        durationMs,
+        ...(anomaly ? { anomaly } : {}),
       });
     }
     sendJson(res, 200, result);
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
+    if (message === 'USER_RUNNER_BUSY') {
+      sendJson(res, 429, failResult('同一账号运行过多：已有运行在进行或排队，请等待当前运行结束后再试'));
+      return;
+    }
     if (message === 'RUNNER_BUSY') {
       sendJson(res, 429, failResult('运行排队已满，请稍后再试'));
+      return;
+    }
+    if (message === 'RUN_ABORTED') {
+      // 浏览器已断开，不再写入响应。
       return;
     }
     sendJson(res, 500, failResult(`服务端错误: ${message}`));

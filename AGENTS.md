@@ -21,7 +21,7 @@
 
 ### Python / 多轨运行链路
 
-`POST /api/run` 是通用入口，body：`{ trackKey, chapterKey, lessonKey, code, testName? }`。
+`POST /api/run` 是通用入口，body：`{ trackKey, chapterKey, lessonKey, code, testName? }`。登录账号默认 1 个运行 + 1 个排队（`MAX_RUNS_PER_USER` / `MAX_RUN_QUEUE_PER_USER`），超出 429；匿名请求只受全局 2 并发 / 8 排队约束。
 
 - `server/runner/index.ts` 按 `track.runtime` 选择适配器；旧 `/api/run-vitest` 保持兼容。
 - `server/runner/vitestAdapter.ts` 包装现有 `vitestServerRunner`；`server/runner/pytestRunner.ts` 负责 Python 文件装配、pytest 容器执行与 JSON 报告解析。
@@ -29,6 +29,7 @@
 - Python 30 节就业核心 + 70 节进阶选修在 `src/content/tracks/python.ts`、`python-advanced.ts`（工程/FastAPI 进阶）、`python-pytest-advanced.ts`（测试编写进阶）、`python-database-advanced.ts`（SQL/SQLAlchemy 进阶）、`python-stdlib.ts`（标准库）、`python-docker.ts`（Docker/部署）与 `python-ci.ts`（CI/质量）；进阶课 `optional: true`，就业/结业证书只统计核心课时，完课证书统计全部课时。`grader` 是可见 pytest 文件，`hiddenGrader` 是隐藏测试，`entry` 默认 `lesson.py`。`coverage: true` 会从 pytest-cov JSON 读取覆盖率。
 - Java 30 节 MVP 在 `src/content/tracks/java.ts`（6 章：Java 基础、JUnit 5、集合与泛型、面向对象、函数式与常用类、JUnit 5 进阶）。`server/runner/javaRunner.ts` 把课时装配成 Maven 工程，在 `.vitest-runs/java-*` 运行 `mvn test` 并解析 Surefire XML；`grader` 是可见 JUnit 测试，`hiddenGrader` 只在服务端注入，`entry` 默认 `Lesson.java`。默认 `JAVA_RUNNER_MODE=auto`：检测到 `vitest-playground-java-runner:latest` 时在一次性 Docker 容器中离线运行（`--network none`、内存/CPU/PID 限制、`/opt/m2` 预热），否则回退本机 JDK 21+ / Maven 3.9+；`JAVA_RUNNER_MODE=docker` 强制容器，`local` 强制本机。镜像在 `docker/Dockerfile.java-runner`，POM 必须与 `JAVA_POM` 保持一致（测试会校验）。
 - 测试出口作品集在 `/testing/portfolio`：`POST /api/testing/portfolio` 由服务端重跑隐藏验收，只有通过才写入 `.data/users/<uid>/testing-portfolio.json`；记录验收明细、代码审查、文件哈希。`GET /api/testing/portfolio` 读取记录。
+- 测试工程师路径在 `/testing/path`：`testingPath.ts` 把 Vitest 全部 20 个测试章节（76 节）重组为 6 个阶段，只做导航与进度聚合，不复制课时内容；`tests/testing-path.test.ts` 锁定章节全覆盖、无重复与总课时 76。
 - 测试工程师就业证书在 `/testing/certificate`：`GET /api/me/testing-certificate` 在 Vitest 76 课测试专项（`chapter.category === 'testing'`）+ 考试 80 分基础上，要求三个测试出口项目均收录且代码审查 ≥80；与原有 `certificate.ts` 的结业证书分开，避免改变旧证书语义。前端基础章节 `category: 'foundation'` 不计入测试工程师证书。
 - Capstone 项目工作区在 `/python/project`：starter 在 `src/content/projects/python-task-api.ts`，服务端验收与参考实现只在 `server/projects/taskApiProject.ts`；运行入口为 `POST /api/project-run`，文件走 allowlist 校验，验收测试强制服务端覆盖。登录后走 `POST /api/python-capstone` 提交，服务端重新验收通过才写入 `.data/users/<uid>/python-project.json`；`GET /api/python-capstone` 恢复记录。项目数据库由 `server/projects/database.ts` 管理，使用 `docker/docker-compose.project-db.yml` 的独立 PostgreSQL 实例，每项目独立 database/role，`DATABASE_URL` 只注入容器。`buildProjectReport` 只读取 `test_acceptance.py` 的结果，避免用户同名测试覆盖验收项；`buildProjectReview` 提供静态代码审查规则（连接串、错误处理、自有测试、README）。Python 项目证书在 `/python/project/certificate`，由 `server/pythonProjectCertificate.ts` 核验 30 节 + Python 考试 80 + 项目验收 8/8 + 代码审查 ≥80，签发 `VP-PY-` 证书。
 - Java Spring Boot 项目在 `/java/project`（key `java-library-api`）：starter 在 `src/content/projects/java-library-api.ts`，服务端隐藏验收/参考实现/代码审查只在 `server/projects/javaProject.ts`，固定 POM 为 `JAVA_PROJECT_POM`。`POST /api/project-run` 先按 `isVitestProject`、`isJavaProject` 分派；验收在 Docker 内运行 `-Dtest=AcceptanceTest`，强制覆盖 `pom.xml` 与验收测试并删除用户测试。MySQL 隔离库由 `server/projects/javaDatabase.ts` 管理，使用 `docker/docker-compose.java-project-db.yml` 的独立实例，一项目一 database/user，JDBC 只注入容器。项目记录走 `POST/GET /api/java-capstone`，证书走 `GET /api/me/java-capstone-certificate`，预览走 `/api/java-project-preview/start|stop`（与 Python 的 `/api/project-preview` 分开）。
@@ -40,9 +41,9 @@
 - MSW 2.x 放在 `dependencies` 供课程用户代码在服务端沙箱 `import 'msw/node'`；它不会进入前端 bundle。修改 MSW 主版本前先确认与 `@vitest/mocker` 的 peer 范围兼容。
 - Playwright E2E 课时在 `src/content/tracks/vitest.ts` 的第三十二章，`runtime: 'playwright'`、`e2eFixture` 指向 `server/fixtures/e2e/*.html`。`server/runner/playwrightRunner.ts` 为每次运行启动一次性夹具 HTTP 服务，在 `.vitest-runs/e2e-*` 里用 `@playwright/test` 驱动本机 Chromium，解析 JSON reporter；浏览器路径由 `chromium.executablePath()` 显式传入，部署机需先 `pnpm exec playwright install chromium`。课时页统一走 `/api/run`，不要再假设只有 Vitest。
 - 真实 Next.js 课时在 `src/content/tracks/frontend/nextjs.ts` 的 10.5–10.10，`runtime: 'next'`、`entry` 指向 `app/**/page.tsx` 或 `app/**/route.ts`。`server/runner/nextRunner.ts` 在 `.vitest-runs/next-*` 装配最小 Next 工程，启动真实 `next dev`，再用 Playwright Chromium 验证页面、Route Handler、Server Actions 与缓存失效；`grader` 是可见 Playwright 测试，`hiddenGrader` 只在服务端注入。`chapter.tsx` 对 Next 课时使用 `entry` 作为编辑器文件名。部署机需安装 Next 16（`pnpm install` 已包含）与 Playwright Chromium。
-- 项目预览在 `server/projects/preview.ts`：`POST /api/project-preview/start|stop`，按登录用户 + 项目 key 启动 uvicorn 容器，Node 反向代理隐藏容器端口；预览仅当前登录账号可访问，空闲 15 分钟回收。
+- 项目预览在 `server/projects/preview.ts`：`POST /api/project-preview/start|stop`，按登录用户 + 项目 key 启动 uvicorn 容器，Node 反向代理隐藏容器端口；预览仅当前登录账号可访问，默认每账号 1 个（`MAX_PREVIEWS_PER_USER`）、全局 4 个（`MAX_PREVIEWS`），空闲 15 分钟回收。
 - 考试题库在 `examBank.ts`（Vitest 与 Python），服务端 `exam.ts` 按 `?track=` 随机组卷、判分；证书在 `certificate.ts`，按 `track:chapter:lesson` 核验服务端进度与考试成绩。
-- 内测埋点在 `server/analytics.ts`：事件写 `.data/analytics/events.jsonl`，保留 90 天；客户端只允许 `POST /api/analytics` 上报 `lesson_open`，`lesson_run` / `project_submit` / `exam_pass` / `certificate_issued` 只在服务端真实结果发生后写入。`GET /api/admin/metrics` 仅 `COMMUNITY_ADMIN_EMAILS` 白名单账号可读，页面 `/admin/metrics` 不进入 sitemap。除漏斗、运行质量与留存外，`outcomes` 按用户去重统计已通过课时、项目提交、考试通过、证书签发并分轨道展示。事件只记录账号 id 与课时/项目 key、通过状态、耗时，不记录代码、邮箱或 IP；`lesson_run` 的 `durationMs` 由服务端测量，用于 P95 与失败课时排行。
+- 内测埋点在 `server/analytics.ts`：事件写 `.data/analytics/events.jsonl`，保留 90 天；客户端只允许 `POST /api/analytics` 上报 `lesson_open`，`lesson_run` / `project_submit` / `exam_pass` / `certificate_issued` 只在服务端真实结果发生后写入。`GET /api/admin/metrics` 仅 `COMMUNITY_ADMIN_EMAILS` 白名单账号可读，页面 `/admin/metrics` 不进入 sitemap。除漏斗、运行质量与留存外，`outcomes` 按用户去重统计已通过课时、项目提交、考试通过、证书签发并分轨道展示。事件只记录账号 id 与课时/项目 key、通过状态、耗时，不记录代码、邮箱或 IP；`lesson_run` 的 `durationMs` 由服务端测量，用于 P95、运行时累计时长、异常通过检测与失败课时排行。`detectRunAnomaly` 在 `server/runner/core.ts` 标记“有用例通过但总耗时 <250ms”的异常运行，管理员看板展示为“异常通过”，仅作人工复核线索，不自动判作弊。
 - 项目人工审查在 `server/projectReviews.ts`：`GET/POST /api/admin/project-reviews` 仅管理员可用，队列从 Python/Java 项目记录和测试出口作品集生成；状态存 `.data/reviews/project-reviews.json`，只记录 `approved` / `changes_requested` / `pending`、500 字以内备注、审核人、时间和对应提交时间，不复制源码；重新提交后旧结论自动失效。`GET /api/me/project-reviews` 供 `/portfolio` 展示当前账号的人工状态；页面 `/admin/reviews` 不进入 sitemap，人工审查不改变自动验收、代码审查和证书判定。
 
 ### 运行契约
@@ -84,6 +85,9 @@ pnpm vitest run tests/analytics.test.ts # 只跑内测指标聚合
 pnpm test:watch       # vitest watch
 pnpm test:ui          # vitest UI
 pnpm test:coverage    # 覆盖率
+pnpm backup:data      # 备份 .data 并生成 SHA-256 清单
+pnpm restore:data --backup <备份目录> --target .data-restore-drill --yes  # 恢复演练
+pnpm audit --prod --registry=https://registry.npmjs.org  # 生产依赖漏洞审计
 ```
 
 真实 Next.js 运行验证（会启动 12 次 next dev，约 2–3 分钟）：
@@ -197,6 +201,8 @@ src/
     InterviewPage.tsx      # 模拟面试题库与 0–3 分自评
     interviewReport.ts     # 面试自评聚合与 Markdown 报告（纯函数）
     TestingCertificatePage.tsx # 测试工程师就业证书
+    TestingPathPage.tsx    # 测试工程师 6 阶段路径（/testing/path）
+    testingPath.ts         # 路径阶段分组（测试校验覆盖 76 节）
     AdminMetricsPage.tsx   # 管理员内测数据看板
     AdminReviewsPage.tsx   # 管理员项目人工审查队列
     analytics.ts           # 客户端课时打开埋点
@@ -246,7 +252,7 @@ interface Chapter { key: string; title: string; description: string; lessons: Le
 ## 铁律（改动前务必遵守）
 
 1. **不要删除或绕过** `vitestRunnerMiddleware`（`vite.config.ts`）与 `vitestServerRunner.ts`——这是产品的核心能力。本地预览/测试都依赖它。
-2. **安全敏感**：运行器在本机执行用户代码，仅用于本地/受信学习环境。不要把它暴露到公网或不可信网络；已加超时与 kill 兜底，改动时不要削弱。运行器已按「受限执行」加固：文件名白名单、最小 env、独立临时目录、2 并发/8 排队（满则 429）。修改时不要放宽这些限制；如需更强隔离应迁移到一次性容器，而不是回退共享目录模式。
+2. **安全敏感**：运行器在本机执行用户代码，仅用于本地/受信学习环境。不要把它暴露到公网或不可信网络；已加超时与 kill 兜底，改动时不要削弱。运行器已按「受限执行」加固：文件名白名单、最小 env、独立临时目录、全局 2 并发/8 排队、每账号 1 运行 + 1 排队（满则 429）。修改时不要放宽这些限制；如需更强隔离应迁移到一次性容器，而不是回退共享目录模式。
 3. **包管理器用 pnpm**，不要生成 `package-lock.json`；若误生成请删除（保留 `pnpm-lock.yaml`）。
 4. **Monaco 体积**：构建已用 `manualChunks` 把 monaco/antd/react 拆分，且 `chunkSizeWarningLimit: 2500`。不要引入其它重型依赖或改坏该拆分。
 5. **COEP/COOP 头**（`server` 与 `preview` 均已设 `Cross-Origin-Embedder-Policy: require-corp` 与 `Cross-Origin-Opener-Policy: same-origin`）——Monaco worker 跨域隔离所需，**不要删除**。部署到生产宿主时也要配置同样的响应头。

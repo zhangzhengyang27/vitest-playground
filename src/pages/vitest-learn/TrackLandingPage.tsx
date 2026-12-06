@@ -409,6 +409,12 @@ export default function TrackLandingPage({ trackKey }: { trackKey: TrackKey }) {
             <div className={styles.trackExtraActions}>
               <Button
                 type="primary"
+                icon={<ExperimentOutlined />}
+                onClick={() => navigate('/testing/path')}
+              >
+                测试工程师路径
+              </Button>
+              <Button
                 icon={<CloudUploadOutlined />}
                 onClick={() => navigate('/testing/portfolio')}
               >

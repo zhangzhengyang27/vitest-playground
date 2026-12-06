@@ -362,3 +362,12 @@ curl -b /tmp/vp-cookies.txt -X POST http://localhost:8000/api/community/appeal \
   -H "Content-Type: application/json" -d '{"postId":"<postId>","text":"这是正常讨论，请复核"}'
 curl -b /tmp/vp-admin-cookies.txt http://localhost:8000/api/community/appeals
 ```
+
+## 2026-12-06 生产化补强
+
+- `/testing/path`：测试工程师 6 阶段路径，覆盖全部 20 个测试章节 / 76 节；阶段进度复用本机课时进度，不复制课程内容。
+- `/api/run` 按账号限流：默认 1 个运行 + 1 个排队，超出返回 429；全局仍为 2 并发 / 8 排队。
+- Python 项目预览按账号限额：默认每账号 1 个、全局 4 个，空闲 15 分钟回收；超限返回 429。
+- `pnpm backup:data` 生成 `.data` 备份与逐文件 SHA-256 清单；`pnpm restore:data` 校验后恢复，支持 `--target` 做恢复演练。
+- 生产依赖审计：`pnpm audit --prod --registry=https://registry.npmjs.org`；已升级 `react-router-dom` 7.18.7 并覆盖 `source-map-js` 1.2.2，0 个已知漏洞。
+- 反作弊：`detectRunAnomaly` 在服务端标记“有用例通过但总耗时 <250ms”的异常运行，管理员看板新增“异常通过”指标与各运行时累计时长。

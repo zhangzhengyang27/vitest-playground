@@ -15,6 +15,7 @@ TestLab 测试实验室（vitest-playground）是一个面向工程师与前端�
 
 ## 多轨道入口
 - [前端开发实验室](https://vitest-playground.zhangzhengyang.com/testing)：32 章 / 130 课，54 节 HTML/CSS/JavaScript/TypeScript/React/React 进阶/真实 Next.js/状态管理/性能基础 + 76 节 Vitest/Playwright 测试专项，含 MSW、E2E、测试出口与质量门禁。
+- [测试工程师路径](https://vitest-playground.zhangzhengyang.com/testing/path)：把 76 节测试专项重组为 6 个阶段——测试基础与 TDD、Mock/异步与测试数据、组件测试、Playwright E2E、API 契约与质量门禁、覆盖率/项目/CI，按阶段聚合本机进度。
 - [前端共同基础](https://vitest-playground.zhangzhengyang.com/foundation)：24 节，从 HTML、CSS、JavaScript、TypeScript、浏览器网络 6 章各取 4 节，复用现有课时与进度。
 - [Python 全栈实验室](https://vitest-playground.zhangzhengyang.com/python)：11 章 100 节已开放（30 节就业核心 + 70 节进阶选修），覆盖 Python 基础、pytest、FastAPI、SQLAlchemy、工程化、并发/异步、FastAPI 进阶、pytest 进阶、数据库进阶、标准库、Docker 与 CI。
 - [Python 项目中心](https://vitest-playground.zhangzhengyang.com/python/projects)：4 个项目入口——任务 API Capstone、CLI 记账、图书借阅 REST API、FastAPI 全栈任务板；后三者不依赖外部数据库，在一次性 Docker 容器中跑 8 项隐藏验收。

@@ -103,6 +103,7 @@ export default function TestingCertificatePage() {
             <Button icon={<ArrowRightOutlined />} onClick={() => navigate('/exam?track=vitest')}>
               参加结业考试
             </Button>
+            <Button onClick={() => navigate('/testing/path')}>查看学习路径</Button>
             <Button onClick={load} loading={loading}>刷新核验</Button>
           </div>
         </section>
