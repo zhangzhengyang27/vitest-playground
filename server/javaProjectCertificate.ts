@@ -1,5 +1,5 @@
 /**
- * Java 后端项目证书：30 节 Java 课时 + Java 结业考试 80 分 +
+ * Java 后端项目证书：40 节 Java 课时 + Java 结业考试 80 分 +
  * Spring Boot 项目通过服务端隐藏验收且代码审查 ≥ 80。
  */
 import crypto from 'node:crypto';

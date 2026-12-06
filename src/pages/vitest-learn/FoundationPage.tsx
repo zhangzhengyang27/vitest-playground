@@ -73,7 +73,7 @@ export default function FoundationPage() {
               前端共同基础 24 节
             </Title>
             <Paragraph style={{ color: '#4b5563', fontSize: 15, maxWidth: 760, marginTop: 8 }}>
-              Python / Java 后端学习者不需要先刷完 130 节前端课。这条路径从现有前端基础中选出 6 章 × 4 节，
+              Python / Java 后端学习者不需要先刷完 150 节前端课。这条路径从现有前端基础中选出 6 章 × 4 节，
               覆盖读懂页面、写接口文档、调浏览器 API 所需的最小前端能力。
             </Paragraph>
           </div>

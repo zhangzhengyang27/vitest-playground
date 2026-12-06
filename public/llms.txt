@@ -14,7 +14,7 @@ StackGym 全栈训练场（vitest-playground）是一个面向工程师与前端
 - 课程搜索与标签筛选、全局进度总览、代码导出。
 
 ## 多轨道入口
-- [前端开发实验室](https://vitest-playground.zhangzhengyang.com/testing)：32 章 / 130 课，54 节 HTML/CSS/JavaScript/TypeScript/React/React 进阶/真实 Next.js/状态管理/性能基础 + 76 节 Vitest/Playwright 测试专项，含 MSW、E2E、测试出口与质量门禁。
+- [前端开发实验室](https://vitest-playground.zhangzhengyang.com/testing)：37 章 / 150 课，74 节 HTML/CSS/JavaScript/TypeScript/React/React 进阶/真实 Next.js/状态管理/性能基础 + 76 节 Vitest/Playwright 测试专项，含 MSW、E2E、测试出口与质量门禁。
 - [测试工程师路径](https://vitest-playground.zhangzhengyang.com/testing/path)：把 76 节测试专项重组为 6 个阶段——测试基础与 TDD、Mock/异步与测试数据、组件测试、Playwright E2E、API 契约与质量门禁、覆盖率/项目/CI，按阶段聚合本机进度。
 - [前端共同基础](https://vitest-playground.zhangzhengyang.com/foundation)：24 节，从 HTML、CSS、JavaScript、TypeScript、浏览器网络 6 章各取 4 节，复用现有课时与进度。
 - [Python 全栈实验室](https://vitest-playground.zhangzhengyang.com/python)：11 章 100 节已开放（30 节就业核心 + 70 节进阶选修），覆盖 Python 基础、pytest、FastAPI、SQLAlchemy、工程化、并发/异步、FastAPI 进阶、pytest 进阶、数据库进阶、标准库、Docker 与 CI。
@@ -26,12 +26,13 @@ StackGym 全栈训练场（vitest-playground）是一个面向工程师与前端
 - [测试出口项目](https://vitest-playground.zhangzhengyang.com/testing/project)：CI 质量门禁项目，服务端隐藏注入 6 个 Vitest 验收用例，输出验收报告与代码审查。
 - [组件库测试项目](https://vitest-playground.zhangzhengyang.com/testing/project/vitest-component-library)：Button 组件项目，隐藏注入 4 个 happy-dom 验收用例，验证变体、禁用和点击语义。
 - [API 契约项目](https://vitest-playground.zhangzhengyang.com/testing/project/vitest-api-contract)：Todo API 客户端，隐藏注入 4 个 MSW 验收用例，验证查询参数、POST JSON、错误映射和网络失败。
+- [前端应用 Capstone](https://vitest-playground.zhangzhengyang.com/frontend/project/frontend-app-capstone)：React 任务看板，隐藏注入 6 个 Testing Library 验收用例，覆盖路由、API、表单与错误态。
 - [测试出口作品集](https://vitest-playground.zhangzhengyang.com/testing/portfolio)：三个项目通过服务端隐藏验收后收录，记录验收明细、代码审查与文件哈希。
-- [测试工程师就业证书](https://vitest-playground.zhangzhengyang.com/testing/certificate)：在 Vitest 测试专项 76 课 + 考试 80 分基础上，要求三个项目代码审查 ≥80，服务端核验；前端基础 54 节不计入该证书。
-- [Java 全栈实验室](https://vitest-playground.zhangzhengyang.com/java)：6 章 30 节 MVP 已开放，Java 21 基础、集合、OOP、函数式、JUnit 5 与 Mockito；默认优先使用一次性 Docker 容器离线运行 Maven，未构建镜像时回退本机 JDK/Maven。
+- [测试工程师就业证书](https://vitest-playground.zhangzhengyang.com/testing/certificate)：在 Vitest 测试专项 76 课 + 考试 80 分基础上，要求三个项目代码审查 ≥80，服务端核验；前端基础 74 节不计入该证书。
+- [Java 全栈实验室](https://vitest-playground.zhangzhengyang.com/java)：7 章 40 节已开放，Java 21 基础、集合、OOP、函数式、JUnit 5、Mockito 与 10 节 Spring Boot + JPA 实战；默认优先使用一次性 Docker 容器离线运行 Maven，未构建镜像时回退本机 JDK/Maven。
 - [Java Spring Boot Capstone](https://vitest-playground.zhangzhengyang.com/java/project)：图书管理 API，Spring Boot 3.4 + Spring Data JPA + MySQL 8.4，10 文件 starter、8 项服务端隐藏验收、独立数据库与预览。
-- [Java 后端项目证书](https://vitest-playground.zhangzhengyang.com/java/project/certificate)：Java 30 节 + 考试 80 分 + 项目验收 8/8 + 代码审查 ≥80，服务端核验后生成 `VP-JAVA-` 证书。
-- [模拟面试与自评](https://vitest-playground.zhangzhengyang.com/interview)：前端、测试、Python 与 Java 共 24 道面试题，含答题要点、追问、0–3 分自评与 Markdown 报告导出；自评只保存在本机浏览器。
+- [Java 后端项目证书](https://vitest-playground.zhangzhengyang.com/java/project/certificate)：Java 40 节 + 考试 80 分 + 项目验收 8/8 + 代码审查 ≥80，服务端核验后生成 `VP-JAVA-` 证书。
+- [模拟面试与自评](https://vitest-playground.zhangzhengyang.com/interview)：前端、测试、Python 与 Java 共 32 道面试题，含答题要点、追问、0–3 分自评与 Markdown 报告导出；自评只保存在本机浏览器。
 
 ## Python 100 节课程（30 核心 + 70 进阶）
 - [Python 基础](https://vitest-playground.zhangzhengyang.com/python/python-basics)：8 节，函数、容器、控制流、模块、异常与 dataclass。
@@ -46,17 +47,18 @@ StackGym 全栈训练场（vitest-playground）是一个面向工程师与前端
 - [Docker 与部署](https://vitest-playground.zhangzhengyang.com/python/python-docker)：10 节，基础/多阶段 Dockerfile、.dockerignore、Compose API+DB、环境配置、健康检查、pg_dump 备份、资源限制、上线清单与蓝绿回滚（选修）。
 - [CI 与质量门禁](https://vitest-playground.zhangzhengyang.com/python/python-ci)：10 节，GitHub Actions、矩阵、缓存键、质量门禁、覆盖率门禁、artifact、semver、changelog、发布门禁与流水线摘要（选修）。
 
-## Java 30 节课程
+## Java 40 节课程
 - [Java 基础](https://vitest-playground.zhangzhengyang.com/java/java-basics)：8 节，类、方法、分支、循环、数组、对象与异常。
 - [JUnit 5 测试](https://vitest-playground.zhangzhengyang.com/java/java-junit)：4 节，第一个测试、断言与边界、参数化测试、异常测试。
 - [集合与泛型](https://vitest-playground.zhangzhengyang.com/java/java-collections)：5 节，List、Map、Set、泛型方法与分组。
 - [面向对象进阶](https://vitest-playground.zhangzhengyang.com/java/java-oop)：4 节，继承、接口、多态、record 与 enum。
 - [函数式与常用类](https://vitest-playground.zhangzhengyang.com/java/java-functional)：5 节，lambda、Stream、Optional 与 java.time。
 - [JUnit 5 进阶](https://vitest-playground.zhangzhengyang.com/java/java-junit-advanced)：4 节，生命周期、嵌套测试、Mockito 与 assertAll。
+- [Spring Boot 与 JPA 实战](https://vitest-playground.zhangzhengyang.com/java/java-spring)：10 节，启动类、REST Controller、构造器注入、Bean Validation、JPA 实体与 Repository、事务回滚、统一异常、类型安全配置与 CORS。
 
-## 课程大纲（32 章 / 130 课）
+## 课程大纲（37 章 / 150 课）
 
-### 前端开发基础（54 节）
+### 前端开发基础（74 节）
 - [HTML 语义与可访问性](https://vitest-playground.zhangzhengyang.com/vitest-learn/html-foundations)：页面骨架、文章结构、登录表单、数据表格。
 - [CSS 布局与设计系统](https://vitest-playground.zhangzhengyang.com/vitest-learn/css-layout)：盒模型、Flex、Grid、主题变量。
 - [JavaScript 核心](https://vitest-playground.zhangzhengyang.com/vitest-learn/javascript-core)：分组、字符串清洗、闭包、不可变更新。
@@ -69,6 +71,11 @@ StackGym 全栈训练场（vitest-playground）是一个面向工程师与前端
 - [Next.js 应用与真实运行时](https://vitest-playground.zhangzhengyang.com/vitest-learn/nextjs-architecture)：10 节，App Router 动态路由、searchParams、缓存标签、Metadata，以及真实 next dev 页面、动态路由、Server Component、Route Handler、Server Actions 与缓存失效。
 - [状态管理与数据流](https://vitest-playground.zhangzhengyang.com/vitest-learn/state-management)：可订阅 Store、选择器、乐观更新、撤销/重做。
 - [Web 性能与可观测性](https://vitest-playground.zhangzhengyang.com/vitest-learn/web-performance)：性能预算、虚拟列表、并发队列、错误归一化与上报。
+- [响应式界面](https://vitest-playground.zhangzhengyang.com/vitest-learn/responsive-ui)：断点、流体字号 clamp、响应式网格与容器查询。
+- [DOM 与浏览器渲染](https://vitest-playground.zhangzhengyang.com/vitest-learn/dom-rendering)：DOM 查询、列表渲染、事件委托与安全写入文本。
+- [表单与鉴权](https://vitest-playground.zhangzhengyang.com/vitest-learn/forms-auth)：注册校验、FormData、JWT 过期判断与路由守卫。
+- [Web 安全](https://vitest-playground.zhangzhengyang.com/vitest-learn/web-security)：HTML 转义、危险 URL、CSRF 请求头与 CORS 白名单。
+- [部署与持续交付](https://vitest-playground.zhangzhengyang.com/vitest-learn/frontend-delivery)：环境变量、CI 缓存键、健康检查与语义化版本。
 
 ### 测试专项（76 节）
 - [第十三章：Vitest 基础入门](https://vitest-playground.zhangzhengyang.com/vitest-learn/basics)：第一个测试用例、常用匹配器、测试运行模式。

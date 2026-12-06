@@ -129,6 +129,11 @@ export const JAVA_PROJECT_POM = `<?xml version="1.0" encoding="UTF-8"?>
       <artifactId>spring-boot-starter-validation</artifactId>
     </dependency>
     <dependency>
+      <groupId>com.h2database</groupId>
+      <artifactId>h2</artifactId>
+      <scope>test</scope>
+    </dependency>
+    <dependency>
       <groupId>com.mysql</groupId>
       <artifactId>mysql-connector-j</artifactId>
       <scope>runtime</scope>
@@ -145,6 +150,61 @@ export const JAVA_PROJECT_POM = `<?xml version="1.0" encoding="UTF-8"?>
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-maven-plugin</artifactId>
       </plugin>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-surefire-plugin</artifactId>
+        <version>3.5.2</version>
+      </plugin>
+    </plugins>
+  </build>
+</project>
+`;
+
+/** Spring Boot 课时固定 POM：真实 Spring Boot + Web + Validation + JPA + H2。 */
+export const JAVA_SPRING_POM = `<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+  <parent>
+    <groupId>org.springframework.boot</groupId>
+    <artifactId>spring-boot-starter-parent</artifactId>
+    <version>3.4.1</version>
+    <relativePath/>
+  </parent>
+  <groupId>com.stackgym</groupId>
+  <artifactId>spring-lesson</artifactId>
+  <version>1.0</version>
+  <properties>
+    <java.version>21</java.version>
+    <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+  </properties>
+  <dependencies>
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-web</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-data-jpa</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-validation</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>com.h2database</groupId>
+      <artifactId>h2</artifactId>
+      <scope>test</scope>
+    </dependency>
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-test</artifactId>
+      <scope>test</scope>
+    </dependency>
+  </dependencies>
+  <build>
+    <plugins>
       <plugin>
         <groupId>org.apache.maven.plugins</groupId>
         <artifactId>maven-surefire-plugin</artifactId>
@@ -186,6 +246,51 @@ export function buildJavaLessonFiles(lesson: Lesson, userCode: string): Record<s
     files[`src/test/java/${safe}`] = content;
   }
   return files;
+}
+
+/** Spring Boot 课时：入口类、测试类与额外类都放进统一包，固定 POM 和 H2 配置。 */
+export function buildJavaSpringLessonFiles(lesson: Lesson, userCode: string): Record<string, string> {
+  const entry = sanitizeJavaFileName(lesson.entry?.trim() || 'Lesson.java');
+  if (!lesson.grader?.trim()) {
+    throw new Error('Spring Boot 课时缺少可见 JUnit 测试');
+  }
+  const pkg = 'com/stackgym/lesson';
+  const files: Record<string, string> = {
+    'pom.xml': JAVA_SPRING_POM,
+    [`src/main/java/${pkg}/${entry}`]: userCode,
+    [`src/test/java/${pkg}/LessonTest.java`]: lesson.grader,
+    [`src/test/java/${pkg}/TestApplication.java`]: `package com.stackgym.lesson;
+
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+
+@SpringBootApplication
+public class TestApplication {
+}
+`,
+    'src/test/resources/application.properties': `spring.main.banner-mode=off
+spring.datasource.url=jdbc:h2:mem:lesson;MODE=MySQL;DB_CLOSE_DELAY=-1
+spring.datasource.driver-class-name=org.h2.Driver
+spring.jpa.hibernate.ddl-auto=create-drop
+spring.jpa.open-in-view=false
+`,
+  };
+  if (lesson.hiddenGrader?.trim()) {
+    files[`src/test/java/${pkg}/LessonHiddenTest.java`] = lesson.hiddenGrader;
+  }
+  for (const [name, content] of Object.entries(lesson.extraFiles ?? {})) {
+    const isTest = name.startsWith('test:');
+    const safe = sanitizeJavaFileName(isTest ? name.slice('test:'.length) : name);
+    if (!isTest && safe === entry) throw new Error('额外文件不能覆盖入口类');
+    const dir = isTest ? 'src/test/java' : 'src/main/java';
+    files[`${dir}/${pkg}/${safe}`] = content;
+  }
+  return files;
+}
+
+function buildLessonFiles(lesson: Lesson, userCode: string): Record<string, string> {
+  return lesson.runtime === 'java-spring'
+    ? buildJavaSpringLessonFiles(lesson, userCode)
+    : buildJavaLessonFiles(lesson, userCode);
 }
 
 function xmlDecode(value: string): string {
@@ -613,10 +718,10 @@ function formatResult(parsed: ParsedJavaTest, raw: MavenRun, entry: string): Run
 
 export const junitAdapter: RunnerAdapter = {
   runtime: 'junit',
-  buildFiles: (ctx: RunContext) => buildJavaLessonFiles(ctx.lesson, ctx.userCode),
+  buildFiles: (ctx: RunContext) => buildLessonFiles(ctx.lesson, ctx.userCode),
   async run(ctx: RunContext): Promise<RunResult> {
     const entry = sanitizeJavaFileName(ctx.lesson.entry?.trim() || 'Lesson.java');
-    const files = buildJavaLessonFiles(ctx.lesson, ctx.userCode);
+    const files = buildLessonFiles(ctx.lesson, ctx.userCode);
     for (const [name, content] of Object.entries(files)) {
       if (Buffer.byteLength(content, 'utf-8') > MAX_FILE_BYTES) {
         return failResult(`文件过大: ${name}`);

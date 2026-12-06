@@ -1,5 +1,5 @@
 /**
- * Java 后端项目证书：30 节 + Java 考试 + Spring Boot 项目服务端验收 + 代码审查。
+ * Java 后端项目证书：40 节 + Java 考试 + Spring Boot 项目服务端验收 + 代码审查。
  */
 import { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -35,7 +35,7 @@ export default function JavaProjectCertificatePage() {
 
   usePageMeta(
     'Java 后端项目证书 | Spring Boot + JPA + MySQL | StackGym 全栈训练场',
-    '完成 Java 30 节、结业考试并通过 Spring Boot 图书管理项目验收与代码审查后，申请服务端核验的 Java 后端项目证书。',
+    '完成 Java 40 节、结业考试并通过 Spring Boot 图书管理项目验收与代码审查后，申请服务端核验的 Java 后端项目证书。',
   );
 
   const load = useCallback(() => {
@@ -63,7 +63,7 @@ export default function JavaProjectCertificatePage() {
 
   const share = async () => {
     if (!cert?.certificateId) return;
-    const text = `我完成了 Java 30 节、结业考试与 Spring Boot 图书管理项目，获得 Java 后端项目证书：${cert.certificateId}`;
+    const text = `我完成了 Java 40 节、结业考试与 Spring Boot 图书管理项目，获得 Java 后端项目证书：${cert.certificateId}`;
     try {
       await navigator.clipboard.writeText(text);
       message.success('证书信息已复制');
@@ -93,7 +93,7 @@ export default function JavaProjectCertificatePage() {
             Java 后端项目证书
           </h1>
           <Paragraph style={{ maxWidth: 720, margin: 0, color: '#4b5563', lineHeight: 1.9, fontSize: 15 }}>
-            证书要求完成 Java 30 节、通过 Java 结业考试 80 分，并让 Spring Boot + JPA + MySQL
+            证书要求完成 Java 40 节、通过 Java 结业考试 80 分，并让 Spring Boot + JPA + MySQL
             图书管理项目通过服务端隐藏验收且代码审查达到 80 分。
           </Paragraph>
           <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginTop: 20 }}>
@@ -261,7 +261,7 @@ export default function JavaProjectCertificatePage() {
         <Card style={{ marginTop: 22, background: '#f8fafc', borderColor: '#e2e8f0' }}>
           <Text strong>和 Java 结业证书的区别</Text>
           <ul style={{ margin: '10px 0 0', paddingLeft: 20, color: '#4b5563', lineHeight: 1.9 }}>
-            <li>结业证书：完成 Java 30 节 + 通过 Java 考试。</li>
+            <li>结业证书：完成 Java 40 节 + 通过 Java 考试。</li>
             <li>项目证书：额外要求 Spring Boot + JPA + MySQL 项目通过隐藏验收，代码审查 ≥ 80。</li>
             <li>项目验收由服务端重新运行，前端 localStorage 不能伪造。</li>
           </ul>

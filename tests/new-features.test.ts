@@ -81,13 +81,17 @@ describe('服务端考试题库', () => {
 
   it('随机抽 10 题不重复，且不超过题库', () => {
     const picked = pickExamQuestions(10);
-    expect(picked).toHaveLength(Math.min(10, EXAM_BANK.length));
+    expect(picked).toHaveLength(Math.min(10, EXAM_BANKS.frontend.length));
     expect(new Set(picked.map((q) => q.id)).size).toBe(picked.length);
-    expect(pickExamQuestions(1000)).toHaveLength(EXAM_BANK.length);
+    expect(pickExamQuestions(1000)).toHaveLength(EXAM_BANKS.frontend.length);
   });
 
-  it('Vitest、Python、Java 题库独立且都可组卷', () => {
-    expect(EXAM_BANKS.vitest).toBe(EXAM_BANK);
+  it('前端基础、测试专项、Python、Java 题库独立且都可组卷', () => {
+    expect(EXAM_BANKS.frontend).not.toBe(EXAM_BANK);
+    expect(EXAM_BANKS.frontend.length).toBeGreaterThanOrEqual(15);
+    expect(EXAM_BANKS.vitest.length).toBeGreaterThanOrEqual(10);
+    expect(EXAM_BANKS.frontend.some((q) => q.id.startsWith('q-basic-matcher'))).toBe(false);
+    expect(EXAM_BANKS.vitest.some((q) => q.id.startsWith('q-html-nav'))).toBe(false);
     expect(EXAM_BANKS.python.length).toBeGreaterThanOrEqual(10);
     expect(new Set(EXAM_BANKS.python.map((q) => q.id)).size).toBe(EXAM_BANKS.python.length);
     expect(EXAM_BANKS.java.length).toBeGreaterThanOrEqual(10);
@@ -178,16 +182,16 @@ describe('服务端证书校验', () => {
     expect(completion.certificateId).toBeNull();
   });
 
-  it('Java 30 节全部通过 + 80 分可发独立证书', () => {
+  it('Java 40 节全部通过 + 80 分可发独立证书', () => {
     const javaChapters = tracks.find((track) => track.key === 'java')?.chapters ?? [];
-    expect(javaChapters.flatMap((c) => c.lessons)).toHaveLength(30);
+    expect(javaChapters.flatMap((c) => c.lessons)).toHaveLength(40);
     const javaPassed = Object.fromEntries(
       javaChapters.flatMap((c) => c.lessons.map((l) => [`java:${c.key}:${l.key}`, { status: 'passed' }])),
     );
     const cert = evaluateCertificate('u_java', javaPassed, 789, { score: 85, at: 3000 }, 'java');
     expect(cert.trackKey).toBe('java');
-    expect(cert.total).toBe(30);
-    expect(cert.passed).toBe(30);
+    expect(cert.total).toBe(40);
+    expect(cert.passed).toBe(40);
     expect(cert.eligible).toBe(true);
     expect(cert.certificateId).toMatch(/^VP-\d{4}-[A-F0-9]{10}$/);
     const again = evaluateCertificate('u_java', javaPassed, 789, { score: 85, at: 3000 }, 'java');

@@ -698,3 +698,82 @@
     flex-wrap: wrap;
   }
 }
+
+/* 章节导读：课时页共享的知识地图 */
+.chapterGuide {
+  margin: 0 0 14px;
+  padding: 16px 18px;
+  border: 1px solid #dbeafe;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #f8fbff 0%, #ffffff 72%);
+}
+
+.chapterGuideHeader {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+  color: #1d4ed8;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.chapterGuideHint {
+  margin-left: auto;
+  color: #94a3b8;
+  font-size: 12px;
+  font-weight: 400;
+}
+
+.chapterGuideGoal {
+  margin: 0 0 12px;
+  color: #334155;
+  line-height: 1.8;
+}
+
+.chapterGuideGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.chapterGuideConcept {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  font-size: 13px;
+  line-height: 1.65;
+}
+
+.chapterGuideConcept strong {
+  color: #0f172a;
+}
+
+.chapterGuideConcept span {
+  color: #64748b;
+}
+
+.chapterGuidePitfalls {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin-top: 12px;
+  color: #9a3412;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.chapterGuidePitfalls ul {
+  margin: 0;
+  padding-left: 18px;
+}
+
+@media (max-width: 900px) {
+  .chapterGuideGrid {
+    grid-template-columns: 1fr;
+  }
+}

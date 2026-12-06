@@ -20,6 +20,7 @@ import { usePageMeta } from '../../usePageMeta';
 import { tracks } from './publicData';
 import CodeEditor from './CodeEditor';
 import QuizCard from './Quiz';
+import ChapterGuideCard from './ChapterGuide';
 import AiHint from './AiHint';
 import { getChapterQuiz } from './chapterQuiz';
 import { fetchSolution, runLesson } from './runner';
@@ -90,8 +91,8 @@ export default function PythonLessonPage() {
     ? Math.round((chapterPassedCount / chapter.lessons.length) * 100)
     : 0;
   const chapterQuiz = useMemo(
-    () => (chapter && effectiveLessonKey === chapter.lessons[0]?.key ? getChapterQuiz(chapter.key) : []),
-    [chapter, effectiveLessonKey],
+    () => (chapter ? getChapterQuiz(chapter.key) : []),
+    [chapter],
   );
 
   const handleCodeChange = useCallback(
@@ -248,6 +249,8 @@ export default function PythonLessonPage() {
         </div>
       </section>
 
+      <ChapterGuideCard chapterKey={chapter.key} />
+
       <div className={styles.workbench}>
         <aside className={styles.sidebar}>
           <div className={styles.sidebarHeader}>
@@ -347,7 +350,7 @@ export default function PythonLessonPage() {
             onUseSolution={handleSolution}
           />
 
-          {chapterQuiz.length > 0 && <QuizCard quizzes={chapterQuiz} />}
+          {chapterQuiz.length > 0 && <QuizCard quizzes={chapterQuiz} title="📝 本章检查" />}
 
           <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, marginTop: 22, flexWrap: 'wrap' }}>
             <Button

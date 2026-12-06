@@ -28,6 +28,7 @@ const NOTIFICATIONS_FILE = path.join(DATA_DIR, 'notifications.json');
 const APPEALS_FILE = path.join(DATA_DIR, 'appeals.json');
 const COMMENTS_FILE = path.join(DATA_DIR, 'comments.json');
 const LIKES_FILE = path.join(DATA_DIR, 'likes.json');
+const SEED_MARKER = path.join(DATA_DIR, '.seeded');
 const MAX_POSTS = 200;
 const MAX_REPORTS = 1000;
 const MAX_NOTIFICATIONS = 500;
@@ -39,6 +40,68 @@ const COMMENTS_PAGE_SIZE = 50;
 const COMMENT_INTERVAL = 3000;
 const AUTO_HIDE_REPORTS = 3;
 const REASONS = new Set(['spam', 'abuse', 'off-topic', 'other']);
+
+const SEED_POSTS: Array<Pick<CommunityPost, 'id' | 'authorId' | 'authorName' | 'text'>> = [
+  {
+    id: 'seed-welcome',
+    authorId: 'system',
+    authorName: 'StackGym 教练',
+    text: `欢迎来到 StackGym 学习社区 👋
+
+这里可以：
+· 贴出你卡住的测试/报错，附上最小复现代码
+· 分享今天完成的一节课或一个项目
+· 找同轨道的学习搭子
+
+提问模板：
+1. 我在哪一节、想做什么
+2. 期望结果与实际结果
+3. 报错全文或最小代码
+
+先读规则再发帖：不泄露密钥、不人身攻击、不刷屏。`,
+  },
+  {
+    id: 'seed-weekly-challenge',
+    authorId: 'system',
+    authorName: 'StackGym 教练',
+    text: `本周挑战：给一个登录表单写 3 个测试
+
+要求：
+· 邮箱格式错误时显示字段错误
+· 密码少于 8 位时阻止提交
+· 合法输入调用一次 onSubmit
+
+可以先用前端应用篇的 validateSignup 练手，再把测试贴到评论区。`,
+  },
+  {
+    id: 'seed-roadmap',
+    authorId: 'system',
+    authorName: 'StackGym 教练',
+    text: `四条轨道怎么选？
+
+· 想转前端：HTML/CSS/JS/TS → React → Next.js → Vitest/Playwright
+· 想转测试：前端基础 → Vitest 76 节 → 三个测试出口项目
+· 想转后端：Python 30 节核心 → FastAPI/PostgreSQL → Capstone
+· 想走 Java：Java 40 节 → Spring Boot 10 节 → MySQL 项目
+
+不用四条全学。先选一条能做完的，再补第二语言。`,
+  },
+  {
+    id: 'seed-portfolio',
+    authorId: 'system',
+    authorName: 'StackGym 教练',
+    text: `作品集里怎么讲测试项目？
+
+不要只写“用了 Vitest”。按这个结构讲：
+· 项目目标：质量门禁/组件库/API 契约
+· 关键决策：为什么这样分层、为什么选这个断言
+· 失败案例：抓到过什么真实 bug
+· 结果：验收项、覆盖率、CI 阻断效果
+
+三个测试出口项目 + 一个全栈 Capstone，已经能支撑一轮初中级面试。`,
+  },
+];
+
 
 export type PostStatus = 'visible' | 'hidden';
 
@@ -166,8 +229,35 @@ function writeJson(file: string, value: unknown) {
 }
 
 function readPosts(): CommunityPost[] {
+  const exists = fs.existsSync(POSTS_FILE);
   const posts = readJson<CommunityPost[]>(POSTS_FILE, []);
-  return Array.isArray(posts) ? posts : [];
+  if (!Array.isArray(posts)) return [];
+  if (!exists && posts.length === 0) {
+    const now = Date.now();
+    const seeded = SEED_POSTS.map((post, index) => ({
+      ...post,
+      createdAt: now - index * 60_000,
+      status: 'visible' as const,
+    }));
+    writePosts(seeded);
+    fs.writeFileSync(SEED_MARKER, '1', 'utf-8');
+    return seeded;
+  }
+  if (!fs.existsSync(SEED_MARKER)) {
+    if (posts.length === 0) {
+      const now = Date.now();
+      const seeded = SEED_POSTS.map((post, index) => ({
+        ...post,
+        createdAt: now - index * 60_000,
+        status: 'visible' as const,
+      }));
+      writePosts(seeded);
+      fs.writeFileSync(SEED_MARKER, '1', 'utf-8');
+      return seeded;
+    }
+    fs.writeFileSync(SEED_MARKER, '1', 'utf-8');
+  }
+  return posts;
 }
 
 function writePosts(posts: CommunityPost[]) {

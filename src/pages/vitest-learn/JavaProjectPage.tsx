@@ -514,7 +514,7 @@ export default function JavaProjectPage() {
 
       <Card style={{ marginTop: 18, borderColor: '#fcd34d' }} title="Java 后端项目证书">
         <Text type="secondary" style={{ display: 'block', lineHeight: 1.8 }}>
-          完成 30 节 Java 课时、Java 结业考试 80 分，并让本项目通过服务端隐藏验收且代码审查 ≥ 80，可生成服务端核验的 Java 后端项目证书。
+          完成 40 节 Java 课时、Java 结业考试 80 分，并让本项目通过服务端隐藏验收且代码审查 ≥ 80，可生成服务端核验的 Java 后端项目证书。
         </Text>
         <Button
           style={{ marginTop: 12 }}

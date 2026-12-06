@@ -50,14 +50,17 @@ function statusOf(submission: TestingPortfolioSubmission | undefined) {
 }
 
 function portfolioMarkdown(portfolio: TestingPortfolioResponse): string {
+  const requiredSubmissions = portfolio.submissions.filter((record) =>
+    portfolio.required.some((requiredItem) => requiredItem.key === record.projectKey),
+  );
   const lines = [
     '# 测试出口作品集',
     '',
     `生成时间：${new Date().toLocaleString('zh-CN')}`,
-    `已收录：${portfolio.submissions.length}/${portfolio.required.length}`,
+    `已收录：${requiredSubmissions.length}/${portfolio.required.length}`,
     '',
   ];
-  for (const item of portfolio.submissions) {
+  for (const item of requiredSubmissions) {
     lines.push(`## ${item.title}`, '', `- 项目 key：${item.projectKey}`);
     lines.push(`- 验收：${item.report.passed}/${item.report.total} 通过（${item.report.status}）`);
     lines.push(`- 代码审查：${item.report.review?.score ?? 0}/100`);
@@ -100,7 +103,8 @@ export default function TestingPortfolioPage() {
 
   const required = portfolio?.required ?? FALLBACK_REQUIRED;
   const submissions = portfolio?.submissions ?? [];
-  const accepted = submissions.filter((item) => (item.report.review?.score ?? 0) >= 80).length;
+  const requiredSubmissions = submissions.filter((item) => required.some((requiredItem) => requiredItem.key === item.projectKey));
+  const accepted = requiredSubmissions.filter((item) => (item.report.review?.score ?? 0) >= 80).length;
   const percent = required.length ? Math.round((accepted / required.length) * 100) : 0;
 
   const download = () => {

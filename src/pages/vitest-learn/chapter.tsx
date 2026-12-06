@@ -32,6 +32,8 @@ import { chapters } from './publicData';
 import { useRealVitest, fetchSolution, type RunOptions } from './runner';
 import CodeEditor from './CodeEditor';
 import QuizCard from './Quiz';
+import ChapterGuideCard from './ChapterGuide';
+import { getChapterQuiz } from './chapterQuiz';
 import AiHint from './AiHint';
 import MutationPanel from './MutationPanel';
 import ReviewPanel from './ReviewPanel';
@@ -59,6 +61,10 @@ const LessonPage: React.FC = () => {
   const effectiveLessonKey = lessonKey || chapter?.lessons[0]?.key;
   const currentLessonIndex = chapter?.lessons.findIndex((l) => l.key === effectiveLessonKey) ?? 0;
   const currentLesson = chapter?.lessons[currentLessonIndex];
+  const chapterQuiz = useMemo(
+    () => (chapter ? getChapterQuiz(chapter.key) : []),
+    [chapter],
+  );
 
   // 逐路由 SEO：动态设置页面标题（如「第三章：Mock 与 Stub | StackGym 全栈训练场」）
   const lessonJsonLd = useMemo(() => {
@@ -329,6 +335,8 @@ const LessonPage: React.FC = () => {
         </div>
       </section>
 
+      <ChapterGuideCard chapterKey={chapter.key} />
+
       {/* ===== 工作台：左侧课时导航 + 右侧学习内容 ===== */}
       <div className={styles.workbench}>
         {/* 左侧课时导航 */}
@@ -558,6 +566,9 @@ const LessonPage: React.FC = () => {
               {/* 知识小测：放在动手练习之后，避免把编辑器推到首屏之外 */}
               {currentLesson.quiz && currentLesson.quiz.length > 0 && (
                 <QuizCard quizzes={currentLesson.quiz} />
+              )}
+              {(!currentLesson.quiz || currentLesson.quiz.length === 0) && chapterQuiz.length > 0 && (
+                <QuizCard quizzes={chapterQuiz} title="📝 本章检查" />
               )}
 
               {/* 上下课时导航 */}

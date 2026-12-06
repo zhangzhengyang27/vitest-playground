@@ -24,16 +24,16 @@ describe('学习轨道目录', () => {
     expect(getTrackMeta('java').runtime).toBe('junit');
   });
 
-  test('服务端轨道保留前端 130 课、Python 100 节、Java 30 节', () => {
+  test('服务端轨道保留前端 150 课、Python 100 节、Java 40 节', () => {
     expect(serverTracks.map((track) => track.key)).toEqual(['vitest', 'python', 'java']);
-    expect(getTrackChapters('vitest').reduce((sum, chapter) => sum + chapter.lessons.length, 0)).toBe(130);
-    expect(getTrackChapters('vitest')).toHaveLength(32);
+    expect(getTrackChapters('vitest').reduce((sum, chapter) => sum + chapter.lessons.length, 0)).toBe(150);
+    expect(getTrackChapters('vitest')).toHaveLength(37);
     expect(getTrackChapters('vitest').at(-1)?.key).toBe('playwright-e2e');
-    expect(getTrackChapters('vitest').filter((chapter) => chapter.category === 'foundation')).toHaveLength(12);
+    expect(getTrackChapters('vitest').filter((chapter) => chapter.category === 'foundation')).toHaveLength(17);
     const foundationLessons = getTrackChapters('vitest')
       .filter((chapter) => chapter.category === 'foundation')
       .reduce((sum, chapter) => sum + chapter.lessons.length, 0);
-    expect(foundationLessons).toBe(54);
+    expect(foundationLessons).toBe(74);
     const nextjsChapter = getTrackChapters('vitest').find((chapter) => chapter.key === 'nextjs-architecture');
     expect(nextjsChapter?.lessons).toHaveLength(10);
     expect(nextjsChapter?.lessons.filter((lesson) => lesson.runtime === 'next')).toHaveLength(6);
@@ -55,7 +55,7 @@ describe('学习轨道目录', () => {
       .flatMap((chapter) => chapter.lessons)
       .filter((lesson) => lesson.optional);
     expect(optionalPythonLessons).toHaveLength(70);
-    expect(getTrackChapters('java').reduce((sum, chapter) => sum + chapter.lessons.length, 0)).toBe(30);
+    expect(getTrackChapters('java').reduce((sum, chapter) => sum + chapter.lessons.length, 0)).toBe(40);
     expect(getTrackChapters('java').map((chapter) => chapter.key)).toEqual([
       'java-basics',
       'java-junit',
@@ -63,6 +63,7 @@ describe('学习轨道目录', () => {
       'java-oop',
       'java-functional',
       'java-junit-advanced',
+      'java-spring',
     ]);
   });
 

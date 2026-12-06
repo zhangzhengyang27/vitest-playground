@@ -44,6 +44,7 @@ const ADAPTERS: Partial<Record<string, RunnerAdapter>> = {
   playwright: playwrightAdapter,
   next: nextAdapter,
   junit: junitAdapter,
+  'java-spring': junitAdapter,
 };
 
 const MAX_RUNS_PER_USER = Math.max(1, Number(process.env.MAX_RUNS_PER_USER) || 1);

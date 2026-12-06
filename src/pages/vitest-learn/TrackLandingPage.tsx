@@ -62,12 +62,13 @@ export default function TrackLandingPage({ trackKey }: { trackKey: TrackKey }) {
         ]
       : track.key === 'vitest'
         ? [
-            '前端开发基础 54 节 + 测试专项 76 节，共 130 课',
+            '前端开发基础 74 节 + 测试专项 76 节，共 150 课',
             'HTML/CSS/JavaScript/TypeScript/浏览器/React，再到 React 进阶、真实 Next.js、状态管理、性能与工程化',
+            '新增响应式、DOM 渲染、表单鉴权、Web 安全与部署交付 5 个应用章节',
             '测试工程师就业证书继续只按 76 节测试专项核验',
           ]
         : [
-            'Java 30 节核心课已开放：基础、集合、OOP、函数式与 JUnit 5 进阶',
+            'Java 40 节核心课已开放：基础、集合、OOP、函数式、JUnit 5 进阶与 Spring Boot 10 节',
             'Spring Boot + JPA + MySQL 图书管理项目已接入，使用独立 MySQL 项目库与登录态预览',
             'JUnit 运行器优先使用 Docker 隔离镜像（离线 Maven）；无镜像时回退本机 JDK 21+ 与 Maven',
           ];
@@ -394,7 +395,7 @@ export default function TrackLandingPage({ trackKey }: { trackKey: TrackKey }) {
             <Card
               className={styles.trackExtraCard}
               title="Spring Boot + JPA + MySQL 项目"
-              extra={<Tag color="gold">30 节后实战</Tag>}
+              extra={<Tag color="gold">40 节后实战</Tag>}
             >
               <p style={{ margin: '0 0 14px', color: '#475569', lineHeight: 1.8 }}>
                 在文件树里完成图书管理 API 的 CRUD、分页搜索、ISBN 去重、参数校验与错误处理；服务端隐藏注入 8 个
@@ -420,11 +421,11 @@ export default function TrackLandingPage({ trackKey }: { trackKey: TrackKey }) {
             <Card
               className={styles.trackExtraCard}
               title="Java 结业考试与证书"
-              extra={<Tag color="gold">30 节后认证</Tag>}
+              extra={<Tag color="gold">40 节后认证</Tag>}
             >
               <p style={{ margin: '0 0 14px', color: '#475569', lineHeight: 1.8 }}>
                 服务端从 Java 题库随机抽取 10 题，覆盖集合、OOP、函数式、JUnit 5 与 Mockito，80 分通过；
-                全部 30 节通过后可生成按 Java 轨道核验的结业证书。
+                全部 40 节通过后可生成按 Java 轨道核验的结业证书。
               </p>
               <div className={styles.trackExtraActions}>
                 <Button type="primary" onClick={() => navigate('/exam?track=java')}>
@@ -441,7 +442,7 @@ export default function TrackLandingPage({ trackKey }: { trackKey: TrackKey }) {
             className={styles.trackExtraCard}
             style={{ marginTop: 20 }}
             title="测试出口项目"
-            extra={<Tag color="blue">3 个实战项目</Tag>}
+            extra={<Tag color="blue">4 个实战项目</Tag>}
           >
             <div className={styles.projectGrid}>
               <div className={styles.projectCard}>
@@ -471,6 +472,16 @@ export default function TrackLandingPage({ trackKey }: { trackKey: TrackKey }) {
                   查询参数、POST JSON、404/500 与网络错误，服务端隐藏注入 4 个契约用例。
                 </p>
                 <Button onClick={() => navigate('/testing/project/vitest-api-contract')}>
+                  进入项目 <ArrowRightOutlined />
+                </Button>
+              </div>
+              <div className={styles.projectCard}>
+                <Tag color="green">前端应用 Capstone</Tag>
+                <h3 className={styles.projectTitle}>路由、表单、API 与错误态</h3>
+                <p className={styles.projectDesc}>
+                  React 任务看板，服务端隐藏注入 6 个验收用例，覆盖真实应用最小闭环。
+                </p>
+                <Button onClick={() => navigate('/frontend/project/frontend-app-capstone')}>
                   进入项目 <ArrowRightOutlined />
                 </Button>
               </div>
@@ -505,7 +516,7 @@ export default function TrackLandingPage({ trackKey }: { trackKey: TrackKey }) {
           <div className={styles.trackExtraGrid}>
             <Card className={styles.trackExtraCard} title="这个轨道现在能做什么">
               <div className={styles.trackBulletList}>
-                <div>· 54 节前端基础：HTML、CSS、JavaScript、TypeScript、浏览器、React、React 进阶、真实 Next.js、状态管理与性能</div>
+                <div>· 74 节前端基础：HTML、CSS、JavaScript、TypeScript、浏览器、React、React 进阶、真实 Next.js、状态管理、性能与 5 个应用章节</div>
                 <div>· 76 节测试专项：Vitest、Playwright、Mock、TDD、覆盖率与质量门禁</div>
                 <div>· 在浏览器里写代码，服务端运行真实测试；学习进度、考试、证书与社区记录</div>
               </div>

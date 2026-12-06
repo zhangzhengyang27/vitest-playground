@@ -4,7 +4,7 @@
 
 ## 项目简介
 
-**StackGym 全栈训练场**（仓库仍名 `vitest-playground`）：基于 Vite + React + 真实 Vitest / pytest / JUnit 5 的交互式全栈开发与测试学习网站。前端轨道先学 HTML/CSS/JavaScript/TypeScript/React/工程化，再进入 Vitest/Playwright 测试专项。用户在浏览器内编写/运行代码，页面用**本机真实安装的测试运行器**实时跑测试并返回结构化结果。前端为桌面工作台布局，900px 以下切换为抽屉导航；Python 100 节 + 4 个项目，Java 30 节 + 1 个项目。
+**StackGym 全栈训练场**（仓库仍名 `vitest-playground`）：基于 Vite + React + 真实 Vitest / pytest / JUnit 5 的交互式全栈开发与测试学习网站。前端轨道先学 HTML/CSS/JavaScript/TypeScript/React/工程化，再进入 Vitest/Playwright 测试专项。用户在浏览器内编写/运行代码，页面用**本机真实安装的测试运行器**实时跑测试并返回结构化结果。前端为桌面工作台布局，900px 以下切换为抽屉导航；Python 100 节 + 4 个项目，Java 40 节（含 Spring Boot 10 节）+ 1 个项目，前端 37 章 / 150 课。
 
 站点域名：`https://vitest-playground.zhangzhengyang.com`
 
@@ -27,7 +27,7 @@
 - `server/runner/vitestAdapter.ts` 包装现有 `vitestServerRunner`；`server/runner/pytestRunner.ts` 负责 Python 文件装配、pytest 容器执行与 JSON 报告解析。
 - Python 运行在 `docker/Dockerfile.python-runner` 构建的镜像里：Python 3.13 + pytest + pytest-json-report + FastAPI + Pydantic + HTTPX + SQLAlchemy + psycopg，非 root、限内存/CPU/进程数，每请求独立 `.vitest-runs/pytest-*` 目录。普通课时无网络；Capstone 仅加入项目数据库专用网络。
 - Python 30 节就业核心 + 70 节进阶选修在 `src/content/tracks/python.ts`、`python-advanced.ts`（工程/FastAPI 进阶）、`python-pytest-advanced.ts`（测试编写进阶）、`python-database-advanced.ts`（SQL/SQLAlchemy 进阶）、`python-stdlib.ts`（标准库）、`python-docker.ts`（Docker/部署）与 `python-ci.ts`（CI/质量）；进阶课 `optional: true`，就业/结业证书只统计核心课时，完课证书统计全部课时。`grader` 是可见 pytest 文件，`hiddenGrader` 是隐藏测试，`entry` 默认 `lesson.py`。`coverage: true` 会从 pytest-cov JSON 读取覆盖率。
-- Java 30 节 MVP 在 `src/content/tracks/java.ts`（6 章：Java 基础、JUnit 5、集合与泛型、面向对象、函数式与常用类、JUnit 5 进阶）。`server/runner/javaRunner.ts` 把课时装配成 Maven 工程，在 `.vitest-runs/java-*` 运行 `mvn test` 并解析 Surefire XML；`grader` 是可见 JUnit 测试，`hiddenGrader` 只在服务端注入，`entry` 默认 `Lesson.java`。默认 `JAVA_RUNNER_MODE=auto`：检测到 `vitest-playground-java-runner:latest` 时在一次性 Docker 容器中离线运行（`--network none`、内存/CPU/PID 限制、`/opt/m2` 预热），否则回退本机 JDK 21+ / Maven 3.9+；`JAVA_RUNNER_MODE=docker` 强制容器，`local` 强制本机。镜像在 `docker/Dockerfile.java-runner`，POM 必须与 `JAVA_POM` 保持一致（测试会校验）。
+- Java 40 节在 `src/content/tracks/java.ts`（7 章：Java 基础、JUnit 5、集合与泛型、面向对象、函数式与常用类、JUnit 5 进阶、Spring Boot 与 JPA 实战）。Spring 10 节在同目录 `java-spring.ts`，`runtime: 'java-spring'`，使用真实 Spring Boot 3.4.1 + Web/Validation/JPA/H2；`server/runner/javaRunner.ts` 的 `JAVA_SPRING_POM` 与 `buildJavaSpringLessonFiles()` 装配固定包 `com.stackgym.lesson`，自动生成 `TestApplication` 与 H2 测试配置。普通 Java 课时装配成 Maven 工程，在 `.vitest-runs/java-*` 运行 `mvn test` 并解析 Surefire XML；`grader` 是可见 JUnit 测试，`hiddenGrader` 只在服务端注入，`entry` 默认 `Lesson.java`。默认 `JAVA_RUNNER_MODE=auto`：检测到 `vitest-playground-java-runner:latest` 时在一次性 Docker 容器中离线运行（`--network none`、内存/CPU/PID 限制、`/opt/m2` 预热），否则回退本机 JDK 21+ / Maven 3.9+；`JAVA_RUNNER_MODE=docker` 强制容器，`local` 强制本机。镜像在 `docker/Dockerfile.java-runner`，`pom.xml` 必须与 `JAVA_POM`、`spring-pom.xml` 必须与 `JAVA_PROJECT_POM` 保持一致（测试会校验）。
 - 测试出口作品集在 `/testing/portfolio`：`POST /api/testing/portfolio` 由服务端重跑隐藏验收，只有通过才写入 `.data/users/<uid>/testing-portfolio.json`；记录验收明细、代码审查、文件哈希。`GET /api/testing/portfolio` 读取记录。
 - 测试工程师路径在 `/testing/path`：`testingPath.ts` 把 Vitest 全部 20 个测试章节（76 节）重组为 6 个阶段，只做导航与进度聚合，不复制课时内容；顶部按本机进度显示“继续下一节”并直达下一课时，阶段卡片标记当前/未开始/进行中/已完成；`tests/testing-path.test.ts` 锁定章节全覆盖、无重复、总课时 76 与阶段产出文案。
 - 测试工程师就业证书在 `/testing/certificate`：`GET /api/me/testing-certificate` 在 Vitest 76 课测试专项（`chapter.category === 'testing'`）+ 考试 80 分基础上，要求三个测试出口项目均收录且代码审查 ≥80；与原有 `certificate.ts` 的结业证书分开，避免改变旧证书语义。前端基础章节 `category: 'foundation'` 不计入测试工程师证书。
@@ -35,6 +35,9 @@
 - Java Spring Boot 项目在 `/java/project`（key `java-library-api`）：starter 在 `src/content/projects/java-library-api.ts`，服务端隐藏验收/参考实现/代码审查只在 `server/projects/javaProject.ts`，固定 POM 为 `JAVA_PROJECT_POM`。`POST /api/project-run` 先按 `isVitestProject`、`isJavaProject` 分派；验收在 Docker 内运行 `-Dtest=AcceptanceTest`，强制覆盖 `pom.xml` 与验收测试并删除用户测试。MySQL 隔离库由 `server/projects/javaDatabase.ts` 管理，使用 `docker/docker-compose.java-project-db.yml` 的独立实例，一项目一 database/user，JDBC 只注入容器。项目记录走 `POST/GET /api/java-capstone`，证书走 `GET /api/me/java-capstone-certificate`，预览走 `/api/java-project-preview/start|stop`（与 Python 的 `/api/project-preview` 分开）。
 - Python 项目中心在 `/python/projects`，通用工作区 `/python/project/:projectKey`：3 个无外部数据库项目 starter 在 `src/content/projects/python-mini-projects.ts`，隐藏验收与参考实现只在 `server/projects/pythonMiniProjects.ts`；`PYTHON_MINI_PROJECTS` 合并进 `PYTHON_PROJECTS`，`POST /api/project-run` 按 projectKey 分派。验收在一次性 Python 容器中运行 8 项隐藏用例，结果只保存在浏览器，不计入 30 节就业证书；Capstone 任务 API 仍走 `/python/project` 的服务端提交与项目证书。
 - 前端共同基础页在 `/foundation`（`FoundationPage.tsx`）：从 `frontendFoundationChapters` 选 6 章 × 4 节共 24 节，使用现有课时与 `isLessonPassed`，不复制课程内容。
+- 前端应用篇在 `src/content/tracks/frontend/application.ts`：5 章 × 4 节（响应式界面、DOM 与浏览器渲染、表单与鉴权、Web 安全、部署与持续交付），合并进 `frontendFoundationChapters`；章节导读、章节检查题库分别同步到 `chapterGuides.ts` 与 `chapterQuiz.ts`。
+- 前端应用 Capstone 在 `/frontend/project/frontend-app-capstone`：公开 starter 在 `src/content/projects/vitest-frontend-app.ts`，隐藏 6 项验收与参考实现只在 `server/projects/frontendAppProject.ts`；`POST /api/project-run` 经 `VITEST_PROJECTS` 分派，React + happy-dom + Testing Library 验收路由、API、表单与错误态。
+- 社区种子帖在 `communityStore.ts`：首次读取空 `posts.json` 时写入 4 条官方帖并写 `.data/community/.seeded` 标记，之后不再覆盖用户内容。
 - 证书拆分：`/completion-certificate` 由 `evaluateCompletionCertificate`（`certificate.ts`）统计全部课时（含 optional），API 为 `GET /api/me/completion-certificate`，编号前缀 `VC-`；`/certificate` 的就业/结业证书仍走 `evaluateCertificate`，只统计核心课时并要求考试 80 分，编号前缀 `VP-`。
 - 应用壳层：`AppLayout` 桌面端固定侧边栏，900px 以下切换为抽屉导航；含“跳到主要内容”链接、`aria-current`、键盘焦点样式。新增页面时同步 `PAGE_LABELS` 与 sitemap。
 - 响应式布局：首页与轨道落地页在 1240px 以下 Hero 改单列，900px 以下章节/模块/项目网格降列，560px 以下单列；课时工作台与三类项目工作区在 900px 以下改为纵向堆叠，课时导航变成横向滑轨。轨道页主按钮按真实进度显示“继续下一节”，Python / Java 的模块卡可直达各章第一节，完整课时索引默认折叠。
@@ -143,7 +146,7 @@ docker compose -f docker/docker-compose.java-project-db.yml up -d
 $env:JAVA_PROJECT_CHECK='1'; pnpm vitest run tests/java-project.test.ts
 ```
 
-Java 全量课程校验（真实 Maven + JUnit 5 + Mockito，30 节约 90 秒，默认不在 `pnpm test` 中运行）：
+Java 全量课程校验（真实 Maven + JUnit 5 + Mockito，40 节约 2 分钟，默认不在 `pnpm test` 中运行）：
 
 ```powershell
 $env:JAVA_CURRICULUM_CHECK='1'; pnpm vitest run tests/java-runner.test.ts
@@ -153,6 +156,18 @@ $env:JAVA_CURRICULUM_CHECK='1'; pnpm vitest run tests/java-runner.test.ts
 
 ```powershell
 $env:JAVA_CURRICULUM_CHECK='1'; $env:JAVA_RUNNER_MODE='docker'; pnpm vitest run tests/java-runner.test.ts
+```
+
+Spring Boot 10 节真实运行（本机或 Docker，建议先 `JAVA_RUNNER_MODE=local` 快速定位）：
+
+```powershell
+$env:JAVA_SPRING_CHECK='1'; $env:JAVA_RUNNER_MODE='local'; pnpm vitest run tests/java-spring.test.ts
+```
+
+前端应用 Capstone 参考实现验收：
+
+```powershell
+pnpm vitest run tests/frontend-app-project.test.ts
 ```
 
 ## 目录结构
@@ -175,8 +190,9 @@ docker/Dockerfile.python-runner # Python 3.13 + pytest 沙箱镜像
 docker/Dockerfile.java-runner   # JDK 21 + Maven + JUnit/Mockito + Spring Boot 离线镜像
 docker/docker-compose.java-project-db.yml # Java 项目 MySQL 8.4 隔离库
 docker/java-runner/             # Java 镜像预热 POM 与 SeedTest
-src/content/tracks/        # 按轨道拆分的课程数据（vitest/python/java）
-src/content/projects/      # 项目 starter（Python Capstone/3 个 mini、Java、3 个测试出口）
+src/content/tracks/        # 按轨道拆分的课程数据（vitest/python/java；java-spring.ts 为 Spring 10 节，frontend/application.ts 为前端应用 5 章）
+src/content/projects/      # 项目 starter（Python Capstone/3 个 mini、Java、3 个测试出口与前端应用 Capstone）
+server/projects/frontendAppProject.ts # 前端应用 Capstone 隐藏验收与参考实现
 src/content/interview.ts   # 模拟面试题库（24 题，四轨道）
 .vitest-runs/              # 运行临时目录根（每次运行独立 run-<rand> 子目录，跑完即删，已 gitignore）
 src/

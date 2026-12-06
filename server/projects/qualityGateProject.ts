@@ -8,6 +8,7 @@ import { runInSandbox } from '../../vitestServerRunner';
 import { vitestQualityGateProject, type VitestProjectTemplate } from '../../src/content/projects/vitest-quality-gate';
 import { vitestComponentLibraryProject } from '../../src/content/projects/vitest-component-library';
 import { vitestApiContractProject } from '../../src/content/projects/vitest-api-contract';
+import { vitestFrontendAppProjectServer } from './frontendAppProject';
 import type { ProjectAcceptanceReport, ProjectCodeReview, RunResult } from '../../src/pages/vitest-learn/types';
 
 export interface VitestProjectDefinition extends VitestProjectTemplate {
@@ -398,6 +399,7 @@ export const VITEST_PROJECTS: Record<string, VitestProjectDefinition> = {
   [vitestQualityGateProject.key]: vitestQualityGateProjectServer,
   [vitestComponentLibraryProject.key]: vitestComponentLibraryProjectServer,
   [vitestApiContractProject.key]: vitestApiContractProjectServer,
+  [vitestFrontendAppProjectServer.key]: vitestFrontendAppProjectServer,
 };
 
 const MAX_FILE_BYTES = 200_000;

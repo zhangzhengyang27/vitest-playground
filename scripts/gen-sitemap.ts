@@ -20,6 +20,7 @@ const urls: Array<{ loc: string; priority: string; changefreq: string }> = [
   { loc: '/testing/project/vitest-quality-gate', priority: '0.8', changefreq: 'weekly' },
   { loc: '/testing/project/vitest-component-library', priority: '0.8', changefreq: 'weekly' },
   { loc: '/testing/project/vitest-api-contract', priority: '0.8', changefreq: 'weekly' },
+  { loc: '/frontend/project/frontend-app-capstone', priority: '0.8', changefreq: 'weekly' },
   { loc: '/testing/portfolio', priority: '0.8', changefreq: 'weekly' },
   { loc: '/testing/certificate', priority: '0.7', changefreq: 'monthly' },
   { loc: '/python', priority: '0.9', changefreq: 'weekly' },

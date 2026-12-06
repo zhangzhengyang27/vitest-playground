@@ -52,7 +52,7 @@ describe('面试自评报告', () => {
     });
 
     expect(markdown).toContain('# 张三 · 模拟面试自评');
-    expect(markdown).toContain('已自评：2/24');
+    expect(markdown).toContain('已自评：2/32');
     expect(markdown).toContain('平均自评：1.0/3');
     expect(markdown).toContain('待补（≤1 分）：1');
     expect(markdown).toContain('### 前端开发 · 事件循环与宏微任务 [2/3 能结合项目]');
@@ -70,16 +70,16 @@ describe('面试自评报告', () => {
     });
 
     expect(markdown).toContain('# StackGym 学员 · 模拟面试自评');
-    expect(markdown).toContain('已自评：0/24');
+    expect(markdown).toContain('已自评：0/32');
     expect(markdown).toContain('暂无自评');
     expect(markdown).not.toContain('## 待补清单');
   });
 
   it('题库覆盖四条轨道且每题都有答题要点', () => {
     expect(interviewTracks.map((track) => track.key)).toEqual(['frontend', 'testing', 'python', 'java']);
-    expect(interviewQuestions).toHaveLength(24);
+    expect(interviewQuestions).toHaveLength(32);
     for (const track of interviewTracks) {
-      expect(interviewQuestions.filter((question) => question.track === track.key)).toHaveLength(6);
+      expect(interviewQuestions.filter((question) => question.track === track.key)).toHaveLength(8);
     }
     expect(interviewQuestions.every((question) => question.points.length >= 3)).toBe(true);
   });

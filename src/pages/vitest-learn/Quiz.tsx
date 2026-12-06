@@ -9,16 +9,17 @@ import styles from './chapter.module.css';
 
 interface QuizCardProps {
   quizzes: QuizType[];
+  title?: string;
 }
 
-const QuizCard: React.FC<QuizCardProps> = ({ quizzes }) => {
+const QuizCard: React.FC<QuizCardProps> = ({ quizzes, title = '📝 知识小测' }) => {
   const [answers, setAnswers] = useState<Record<number, number>>({});
   const [submitted, setSubmitted] = useState<Record<number, boolean>>({});
 
   if (!quizzes.length) return null;
 
   return (
-    <Card className={styles.quizCard} title="📝 知识小测">
+    <Card className={styles.quizCard} title={title}>
       {quizzes.map((q, i) => {
         const answered = answers[i];
         const isCorrect = answered === q.answer;

@@ -16,13 +16,13 @@ export const tracks: Track[] = [
     "language": "typescript",
     "runtime": "vitest",
     "status": "live",
-    "plannedLessons": 130,
+    "plannedLessons": 150,
     "accent": "#059669",
     "icon": "experiment",
     "highlights": [
-      "32 章 / 130 课",
-      "54 节前端基础",
-      "76 节测试专项",
+      "37 章 / 150 课",
+      "74 节前端基础",
+      "5 个应用章节",
       "Vitest + Playwright + 真实 Next.js"
     ],
     "modules": [
@@ -38,6 +38,9 @@ export const tracks: Track[] = [
       "Next.js 应用与真实运行时",
       "状态管理与数据流",
       "Web 性能与可观测性",
+      "响应式与浏览器渲染",
+      "表单鉴权与 Web 安全",
+      "部署与持续交付",
       "测试工程"
     ],
     "certificateTitle": "前端开发与测试工程证书",
@@ -1459,6 +1462,291 @@ export const tracks: Track[] = [
                 "answer": 1
               }
             ]
+          }
+        ],
+        "category": "foundation"
+      },
+      {
+        "key": "responsive-ui",
+        "title": "应用篇 1：响应式界面",
+        "description": "从断点、流式字号、响应式网格到容器查询，把页面做成真正适配手机与桌面的界面。",
+        "lessons": [
+          {
+            "key": "responsive-breakpoint",
+            "title": "响应式断点",
+            "description": "实现 toBreakpoint：手机 < 640、平板 < 1024、其余为桌面，并覆盖边界值。",
+            "code": "export type Breakpoint = 'mobile' | 'tablet' | 'desktop';\n\nexport function toBreakpoint(width: number): Breakpoint {\n  // TODO: 按 640 / 1024 两个断点返回设备类型\n  return 'mobile';\n}\n",
+            "tips": [
+              "断点边界要用 639/640 这类相邻值测试，避免“刚好差一像素”回归。",
+              "移动优先时先写小屏样式，再用 min-width 逐级增强。",
+              "断点应由内容决定，不要机械照抄某个设备的固定宽度。"
+            ],
+            "grader": "import { describe, expect, test } from 'vitest';\n\nimport { toBreakpoint } from './lesson';\n\ndescribe('toBreakpoint', () => {\n  test('在断点边界返回正确设备类型', () => {\n    expect(toBreakpoint(390)).toBe('mobile');\n    expect(toBreakpoint(639)).toBe('mobile');\n    expect(toBreakpoint(640)).toBe('tablet');\n    expect(toBreakpoint(1023)).toBe('tablet');\n    expect(toBreakpoint(1024)).toBe('desktop');\n  });\n});\n"
+          },
+          {
+            "key": "responsive-fluid-type",
+            "title": "流式字号 clamp()",
+            "description": "实现 fluidType，把最小字号、视口单位和最大字号组合成 clamp() 表达式。",
+            "code": "export function fluidType(min: number, preferredVw: number, max: number): string {\n  // TODO: 校验范围并返回 clamp(minpx, preferredvw, maxpx)\n  return '';\n}\n",
+            "tips": [
+              "clamp() 的三个参数依次是最小值、首选值、最大值。",
+              "字号用 rem/px 做上下限，中间值用 vw，兼顾可读性与缩放。",
+              "把非法范围尽早抛错，比生成坏 CSS 更容易排查。"
+            ],
+            "grader": "import { describe, expect, test } from 'vitest';\n\nimport { fluidType } from './lesson';\n\ndescribe('fluidType', () => {\n  test('生成 clamp 表达式', () => {\n    expect(fluidType(16, 4, 24)).toBe('clamp(16px, 4vw, 24px)');\n    expect(fluidType(14, 2.5, 18)).toBe('clamp(14px, 2.5vw, 18px)');\n  });\n  test('最小字号大于最大字号时抛错', () => {\n    expect(() => fluidType(24, 4, 16)).toThrow();\n  });\n});\n"
+          },
+          {
+            "key": "responsive-grid-columns",
+            "title": "响应式网格列数",
+            "description": "实现 gridColumns：手机 1 列、平板 2 列、桌面 3 列，供 CSS Grid 的 repeat() 使用。",
+            "code": "export function gridColumns(width: number): number {\n  // TODO: 返回 1 / 2 / 3\n  return 1;\n}\n",
+            "tips": [
+              "列数变化要配合 gap 和 minmax()，避免卡片被挤扁。",
+              "响应式网格优先用 auto-fit/minmax，不一定需要 JS 计算列数。",
+              "本课用 JS 返回列数，是为了让你能对断点逻辑写快速单测。"
+            ],
+            "grader": "import { describe, expect, test } from 'vitest';\n\nimport { gridColumns } from './lesson';\n\ndescribe('gridColumns', () => {\n  test('窄屏单列，中屏两列，宽屏三列', () => {\n    expect(gridColumns(390)).toBe(1);\n    expect(gridColumns(768)).toBe(2);\n    expect(gridColumns(1440)).toBe(3);\n  });\n});\n"
+          },
+          {
+            "key": "responsive-container-rule",
+            "title": "容器查询规则",
+            "description": "实现 containerRule，生成带容器名和最小宽度的 @container 规则，并校验非法名称。",
+            "code": "export function containerRule(name: string, minWidth: number, declarations: string): string {\n  // TODO: 生成 @container 规则；name 只允许字母、数字和短横线\n  return '';\n}\n",
+            "tips": [
+              "容器查询让组件按父容器宽度响应，而不是只看整个视口。",
+              "容器名要符合 CSS 标识符规则，拼接前先校验。",
+              "组件库里的卡片、侧栏特别适合容器查询。"
+            ],
+            "grader": "import { describe, expect, test } from 'vitest';\n\nimport { containerRule } from './lesson';\n\ndescribe('containerRule', () => {\n  test('生成容器查询规则', () => {\n    expect(containerRule('card', 420, 'display: grid;')).toBe(\n      '@container card (min-width: 420px) {\\n  display: grid;\\n}',\n    );\n  });\n  test('非法容器名抛错', () => {\n    expect(() => containerRule('card; body', 420, 'display: grid;')).toThrow();\n  });\n});\n"
+          }
+        ],
+        "category": "foundation"
+      },
+      {
+        "key": "dom-rendering",
+        "title": "应用篇 2：DOM 与浏览器渲染",
+        "description": "用真实 DOM API 查询、渲染列表、做事件委托，并理解浏览器如何安全地更新界面。",
+        "lessons": [
+          {
+            "environment": "jsdom",
+            "key": "dom-read-title",
+            "title": "查询与读取 DOM",
+            "description": "实现 readTitle：从根节点查询 [data-testid=\"title\"]，返回去空格后的文本。",
+            "code": "export function readTitle(root: ParentNode): string {\n  // TODO: 查询 [data-testid=\"title\"] 并读取 textContent\n  return '';\n}\n",
+            "tips": [
+              "优先用 data-testid 或语义角色查询，避免依赖脆弱的样式类名。",
+              "textContent 可能包含空白，展示前要 trim。",
+              "查询结果可能为 null，类型上要显式处理。"
+            ],
+            "grader": "import { describe, expect, test } from 'vitest';\n\nimport { readTitle } from './lesson';\n\ndescribe('readTitle', () => {\n  test('读取并去掉首尾空格', () => {\n    const root = document.createElement('section');\n    root.innerHTML = '<h1 data-testid=\"title\">  StackGym  </h1>';\n    expect(readTitle(root)).toBe('StackGym');\n  });\n});\n"
+          },
+          {
+            "environment": "jsdom",
+            "key": "dom-render-list",
+            "title": "渲染列表",
+            "description": "实现 renderList：清空容器，把字符串数组渲染成 li，并保留顺序。",
+            "code": "export function renderList(root: HTMLElement, items: string[]): void {\n  // TODO: 清空 root，并为每个 item 创建 li\n}\n",
+            "tips": [
+              "replaceChildren 一次替换全部子节点，比先 innerHTML=\"\" 再逐个 append 更清晰。",
+              "列表项文本用 textContent，天然避免 HTML 注入。",
+              "真实 React/Vue 会做 diff，但理解手动 DOM 更新有助于排查渲染问题。"
+            ],
+            "grader": "import { describe, expect, test } from 'vitest';\n\nimport { renderList } from './lesson';\n\ndescribe('renderList', () => {\n  test('渲染数量、顺序和文本', () => {\n    const root = document.createElement('ul');\n    renderList(root, ['HTML', 'CSS', 'JavaScript']);\n    const items = [...root.querySelectorAll('li')];\n    expect(items).toHaveLength(3);\n    expect(items.map((item) => item.textContent)).toEqual(['HTML', 'CSS', 'JavaScript']);\n  });\n});\n"
+          },
+          {
+            "environment": "jsdom",
+            "key": "dom-event-delegation",
+            "title": "事件委托",
+            "description": "实现 bindDelete：在列表根节点监听 click，通过 closest 找到 data-id，并返回解绑函数。",
+            "code": "export function bindDelete(root: HTMLElement, onDelete: (id: string) => void): () => void {\n  // TODO: 事件委托 + 返回清理函数\n  return () => {};\n}\n",
+            "tips": [
+              "事件委托把监听器放在父节点，列表增删时不用反复绑定。",
+              "closest 要确认命中的元素仍在 root 内，避免外部节点冒泡误伤。",
+              "组件卸载时一定要移除监听器，否则会泄漏。"
+            ],
+            "grader": "import { describe, expect, test } from 'vitest';\n\nimport { bindDelete } from './lesson';\n\ndescribe('bindDelete', () => {\n  test('点击子按钮时把对应 id 传给回调', () => {\n    const root = document.createElement('ul');\n    root.innerHTML = '<li data-id=\"a\"><button>删除</button></li><li data-id=\"b\"><button>删除</button></li>';\n    const seen: string[] = [];\n    bindDelete(root, (id) => seen.push(id));\n    (root.querySelector('li[data-id=\"b\"] button') as HTMLButtonElement).click();\n    expect(seen).toEqual(['b']);\n  });\n});\n"
+          },
+          {
+            "environment": "jsdom",
+            "key": "dom-safe-html",
+            "title": "安全写入文本",
+            "description": "实现 renderMessage：用 textContent 写入用户消息，保证 HTML 标签不会被浏览器执行。",
+            "code": "export function renderMessage(root: HTMLElement, message: string): void {\n  // TODO: 安全地把 message 写入 root\n}\n",
+            "tips": [
+              "textContent 把输入当纯文本，是展示用户内容最安全的默认选择。",
+              "innerHTML 只在内容可信或已经过严格 sanitize 时使用。",
+              "安全测试要断言“没有生成元素”，而不只是检查文本包含。"
+            ],
+            "grader": "import { describe, expect, test } from 'vitest';\n\nimport { renderMessage } from './lesson';\n\ndescribe('renderMessage', () => {\n  test('HTML 被当作纯文本而不是元素', () => {\n    const root = document.createElement('div');\n    renderMessage(root, '<img src=x onerror=alert(1)>你好');\n    expect(root.querySelector('img')).toBeNull();\n    expect(root.textContent).toBe('<img src=x onerror=alert(1)>你好');\n  });\n});\n"
+          }
+        ],
+        "category": "foundation"
+      },
+      {
+        "key": "forms-auth",
+        "title": "应用篇 3：表单与鉴权",
+        "description": "从表单校验、FormData 取值到 token 过期判断和路由守卫，完成真实应用的输入与访问控制。",
+        "lessons": [
+          {
+            "key": "form-validate-signup",
+            "title": "注册表单校验",
+            "description": "实现 validateSignup，返回 email/password 字段错误；邮箱格式错误或密码少于 8 位都要报错。",
+            "code": "export type SignupInput = { email: string; password: string };\n\nexport function validateSignup(input: SignupInput): Record<string, string> {\n  // TODO: 返回字段错误对象\n  return {};\n}\n",
+            "tips": [
+              "校验函数返回字段错误对象，UI 才能把错误显示在对应输入框下。",
+              "前端校验是体验优化，服务端仍必须重复校验。",
+              "错误文案要具体，避免只返回一个布尔值。"
+            ],
+            "grader": "import { describe, expect, test } from 'vitest';\n\nimport { validateSignup } from './lesson';\n\ndescribe('validateSignup', () => {\n  test('返回具体字段错误', () => {\n    expect(validateSignup({ email: 'bad', password: '123' })).toEqual({\n      email: '请输入有效邮箱',\n      password: '密码至少 8 位',\n    });\n  });\n  test('合法输入没有错误', () => {\n    expect(validateSignup({ email: 'a@b.com', password: '12345678' })).toEqual({});\n  });\n});\n"
+          },
+          {
+            "environment": "jsdom",
+            "key": "form-read-values",
+            "title": "读取 FormData",
+            "description": "实现 readForm，把原生表单的 name/value 读成普通对象，供提交前校验或请求体使用。",
+            "code": "export function readForm(form: HTMLFormElement): Record<string, string> {\n  // TODO: 用 FormData 读取表单值\n  return {};\n}\n",
+            "tips": [
+              "FormData 只会收集有 name 的控件，这是很多“表单值丢失”问题的根因。",
+              "多选框和文件字段的值类型不同，真实项目要按字段单独处理。",
+              "把读取和校验拆开，提交逻辑更容易测试。"
+            ],
+            "grader": "import { describe, expect, test } from 'vitest';\n\nimport { readForm } from './lesson';\n\ndescribe('readForm', () => {\n  test('读取 input 的 name 和 value', () => {\n    const form = document.createElement('form');\n    form.innerHTML = '<input name=\"email\" value=\"a@b.com\"><input name=\"plan\" value=\"pro\">';\n    expect(readForm(form)).toEqual({ email: 'a@b.com', plan: 'pro' });\n  });\n});\n"
+          },
+          {
+            "key": "auth-token-expiry",
+            "title": "判断 Token 过期",
+            "description": "实现 isTokenExpired：解析 JWT 的 payload.exp，与当前时间比较；格式错误按过期处理。",
+            "code": "export function isTokenExpired(token: string, nowSeconds = Math.floor(Date.now() / 1000)): boolean {\n  // TODO: 解析 JWT 第二段 payload，比较 exp\n  return true;\n}\n",
+            "tips": [
+              "这里只解析 payload 做前端体验判断，绝不能替代服务端签名校验。",
+              "JWT 使用 base64url，解析前要把 -/_ 换回 +// 并补 padding。",
+              "过期或格式错误都应保守地视为不可用。"
+            ],
+            "grader": "import { describe, expect, test } from 'vitest';\n\nimport { isTokenExpired } from './lesson';\n\nfunction tokenWith(exp: number): string {\n  return `x.${btoa(JSON.stringify({ exp }))}.y`;\n}\n\ndescribe('isTokenExpired', () => {\n  test('比较 exp 与当前时间', () => {\n    expect(isTokenExpired(tokenWith(200), 100)).toBe(false);\n    expect(isTokenExpired(tokenWith(100), 100)).toBe(true);\n    expect(isTokenExpired(tokenWith(50), 100)).toBe(true);\n  });\n  test('格式错误按过期处理', () => {\n    expect(isTokenExpired('not-a-jwt', 100)).toBe(true);\n  });\n});\n"
+          },
+          {
+            "key": "auth-route-guard",
+            "title": "路由访问守卫",
+            "description": "实现 canAccess：token 未过期且用户角色包含目标角色时放行，否则拒绝。",
+            "code": "export type Session = { tokenExpired: boolean; roles: string[] };\n\nexport function canAccess(session: Session | null, requiredRole: string): boolean {\n  // TODO: 未登录、过期、角色不足都返回 false\n  return false;\n}\n",
+            "tips": [
+              "前端守卫只负责跳转和隐藏入口，真正的权限必须在服务端校验。",
+              "把 session 建模为可空，强迫调用方处理未登录分支。",
+              "角色判断用 includes，不要用字符串包含（admin 不应匹配 superadmin）。"
+            ],
+            "grader": "import { describe, expect, test } from 'vitest';\n\nimport { canAccess } from './lesson';\n\ndescribe('canAccess', () => {\n  test('登录、未过期且角色匹配才放行', () => {\n    expect(canAccess({ tokenExpired: false, roles: ['admin'] }, 'admin')).toBe(true);\n    expect(canAccess({ tokenExpired: false, roles: ['user'] }, 'admin')).toBe(false);\n  });\n});\n"
+          }
+        ],
+        "category": "foundation"
+      },
+      {
+        "key": "web-security",
+        "title": "应用篇 4：Web 安全",
+        "description": "覆盖 XSS 转义、危险 URL、CSRF 请求头和 CORS 决策，建立前端安全边界。",
+        "lessons": [
+          {
+            "key": "security-escape-html",
+            "title": "HTML 转义",
+            "description": "实现 escapeHtml，转义 & < > \" '，让用户输入可以安全地放进 HTML 模板。",
+            "code": "export function escapeHtml(input: string): string {\n  // TODO: 转义 5 个 HTML 特殊字符\n  return input;\n}\n",
+            "tips": [
+              "转义顺序要先处理 &，否则会把已经生成的实体再转义一次。",
+              "现代框架默认转义插值，危险的是 v-html、dangerouslySetInnerHTML 等逃生口。",
+              "能用 textContent 就不要手写 HTML 拼接。"
+            ],
+            "grader": "import { describe, expect, test } from 'vitest';\n\nimport { escapeHtml } from './lesson';\n\ndescribe('escapeHtml', () => {\n  test('转义所有关键字符', () => {\n    expect(escapeHtml('<script>alert(\"x\")</script>')).toBe(\n      '&lt;script&gt;alert(&quot;x&quot;)&lt;/script&gt;',\n    );\n  });\n  test('保留普通文本', () => {\n    expect(escapeHtml('A & B')).toBe('A &amp; B');\n  });\n});\n"
+          },
+          {
+            "key": "security-safe-url",
+            "title": "安全跳转 URL",
+            "description": "实现 safeUrl：只允许 http/https 和站内相对路径，拦截 javascript:、data: 等危险协议。",
+            "code": "export function safeUrl(raw: string, base = 'https://example.com'): string {\n  // TODO: 解析 URL，只放行 http/https，否则返回 '#'\n  return raw;\n}\n",
+            "tips": [
+              "用 URL 解析而不是字符串 startsWith，协议判断才可靠。",
+              "跳转地址来自用户输入时，还要防开放重定向。",
+              "相对路径会基于 base 解析，部署到子路径时要传对 base。"
+            ],
+            "grader": "import { describe, expect, test } from 'vitest';\n\nimport { safeUrl } from './lesson';\n\ndescribe('safeUrl', () => {\n  test('允许 https 和站内相对路径', () => {\n    expect(safeUrl('https://stackgym.dev')).toBe('https://stackgym.dev/');\n    expect(safeUrl('/account')).toBe('https://example.com/account');\n  });\n  test('拦截 javascript: 协议', () => {\n    expect(safeUrl('javascript:alert(1)')).toBe('#');\n  });\n});\n"
+          },
+          {
+            "key": "security-csrf-header",
+            "title": "CSRF 请求头",
+            "description": "实现 withCsrf，把 token 加进请求头且不修改原对象；空 token 直接抛错。",
+            "code": "export function withCsrf(headers: Record<string, string>, token: string): Record<string, string> {\n  // TODO: 返回带 X-CSRF-Token 的新对象\n  return headers;\n}\n",
+            "tips": [
+              "CSRF token 要放在服务端校验的自定义头里，不要只放在 Cookie。",
+              "返回新对象能避免多个请求共享同一个 headers 对象时互相污染。",
+              "SameSite Cookie 能降低风险，但不能完全替代 CSRF token。"
+            ],
+            "grader": "import { describe, expect, test } from 'vitest';\n\nimport { withCsrf } from './lesson';\n\ndescribe('withCsrf', () => {\n  test('添加请求头且不修改原对象', () => {\n    const original = { Accept: 'application/json' };\n    const next = withCsrf(original, 'abc123');\n    expect(next).toEqual({ Accept: 'application/json', 'X-CSRF-Token': 'abc123' });\n    expect(original).toEqual({ Accept: 'application/json' });\n  });\n  test('空 token 抛错', () => {\n    expect(() => withCsrf({}, '  ')).toThrow();\n  });\n});\n"
+          },
+          {
+            "key": "security-cors-decision",
+            "title": "CORS 响应决策",
+            "description": "实现 corsHeaders：origin 在白名单内时返回允许头，否则返回 null，供服务端拒绝跨域。",
+            "code": "export function corsHeaders(origin: string, allowedOrigins: string[]): Record<string, string> | null {\n  // TODO: 精确匹配白名单，返回 ACAO/ACAC\n  return null;\n}\n",
+            "tips": [
+              "带 credentials 的 CORS 不能用 Access-Control-Allow-Origin: *。",
+              "origin 必须精确匹配，不要用 startsWith 做白名单。",
+              "CORS 是浏览器读取响应的规则，不是服务端鉴权。"
+            ],
+            "grader": "import { describe, expect, test } from 'vitest';\n\nimport { corsHeaders } from './lesson';\n\ndescribe('corsHeaders', () => {\n  test('白名单 origin 返回允许头', () => {\n    expect(corsHeaders('https://app.example.com', ['https://app.example.com'])).toEqual({\n      'Access-Control-Allow-Origin': 'https://app.example.com',\n      'Access-Control-Allow-Credentials': 'true',\n    });\n  });\n  test('非白名单返回 null', () => {\n    expect(corsHeaders('https://evil.example', ['https://app.example.com'])).toBeNull();\n  });\n});\n"
+          }
+        ],
+        "category": "foundation"
+      },
+      {
+        "key": "frontend-delivery",
+        "title": "应用篇 5：部署与持续交付",
+        "description": "把环境变量、构建缓存、健康检查和版本发布串成一条可验证的前端交付链路。",
+        "lessons": [
+          {
+            "key": "delivery-client-env",
+            "title": "校验构建环境变量",
+            "description": "实现 readClientEnv：读取 VITE_API_URL 和 VITE_APP_ENV，缺失或 URL 非法时抛错。",
+            "code": "export type ClientEnv = { apiUrl: string; appEnv: string };\n\nexport function readClientEnv(env: Record<string, string | undefined>): ClientEnv {\n  // TODO: 校验必填项与 URL\n  return { apiUrl: '', appEnv: '' };\n}\n",
+            "tips": [
+              "Vite 只暴露 VITE_ 前缀变量给浏览器，别把服务端密钥放进去。",
+              "构建时缺失变量应尽早失败，不要等到运行时白屏。",
+              "环境变量文件不要提交真实密钥，用 .env.example 记录字段。"
+            ],
+            "grader": "import { describe, expect, test } from 'vitest';\n\nimport { readClientEnv } from './lesson';\n\ndescribe('readClientEnv', () => {\n  test('读取并去掉空格', () => {\n    expect(readClientEnv({ VITE_API_URL: ' https://api.example.com ', VITE_APP_ENV: ' production ' })).toEqual({\n      apiUrl: 'https://api.example.com',\n      appEnv: 'production',\n    });\n  });\n  test('缺少变量抛错', () => {\n    expect(() => readClientEnv({ VITE_API_URL: 'https://api.example.com' })).toThrow();\n  });\n});\n"
+          },
+          {
+            "key": "delivery-cache-key",
+            "title": "CI 缓存键",
+            "description": "实现 cacheKey：用 Node 主版本和 lockfile 哈希生成稳定缓存键，哈希只取前 12 位。",
+            "code": "export function cacheKey(lockHash: string, nodeVersion: string): string {\n  // TODO: 生成 node-<major>-<hash12>\n  return '';\n}\n",
+            "tips": [
+              "缓存键要同时包含运行时版本和依赖锁文件哈希。",
+              "哈希截断到 12 位通常足够区分，又能保持键短。",
+              "缓存键变了要能自动失效，不要把随机数放进去。"
+            ],
+            "grader": "import { describe, expect, test } from 'vitest';\n\nimport { cacheKey } from './lesson';\n\ndescribe('cacheKey', () => {\n  test('组合主版本和哈希前缀', () => {\n    expect(cacheKey('abcdef1234567890', 'v22.12.0')).toBe('node-22-abcdef123456');\n    expect(cacheKey('abcdef1234567890', '20.1.0')).toBe('node-20-abcdef123456');\n  });\n});\n"
+          },
+          {
+            "key": "delivery-health-check",
+            "title": "部署健康检查",
+            "description": "实现 isDeployHealthy：状态码 2xx 且延迟不超过预算才视为健康。",
+            "code": "export type Health = { status: number; latencyMs: number };\n\nexport function isDeployHealthy(health: Health, budgetMs: number): boolean {\n  // TODO: 2xx 且 latencyMs <= budgetMs\n  return false;\n}\n",
+            "tips": [
+              "健康检查要同时看状态码和延迟，避免“能返回但慢到不可用”。",
+              "部署后先跑 smoke test，再切流量。",
+              "健康端点不要依赖过多下游，否则会把局部故障放大成整体不可用。"
+            ],
+            "grader": "import { describe, expect, test } from 'vitest';\n\nimport { isDeployHealthy } from './lesson';\n\ndescribe('isDeployHealthy', () => {\n  test('2xx 且延迟在预算内才健康', () => {\n    expect(isDeployHealthy({ status: 200, latencyMs: 120 }, 300)).toBe(true);\n    expect(isDeployHealthy({ status: 500, latencyMs: 120 }, 300)).toBe(false);\n    expect(isDeployHealthy({ status: 200, latencyMs: 301 }, 300)).toBe(false);\n  });\n});\n"
+          },
+          {
+            "key": "delivery-bump-version",
+            "title": "发布版本号",
+            "description": "实现 bumpVersion：支持 patch/minor/major 三种语义化版本递增，非法输入抛错。",
+            "code": "export type Bump = 'patch' | 'minor' | 'major';\n\nexport function bumpVersion(current: string, bump: Bump): string {\n  // TODO: 解析 x.y.z 并递增对应位\n  return current;\n}\n",
+            "tips": [
+              "语义化版本的主版本用于不兼容变更，次版本用于向后兼容的新功能。",
+              "发版脚本要拒绝非法版本，不要静默返回原值。",
+              "版本号通常由 CI 根据提交类型自动计算，避免手改漏改。"
+            ],
+            "grader": "import { describe, expect, test } from 'vitest';\n\nimport { bumpVersion } from './lesson';\n\ndescribe('bumpVersion', () => {\n  test('按语义化版本递增并清零低位', () => {\n    expect(bumpVersion('1.2.3', 'patch')).toBe('1.2.4');\n    expect(bumpVersion('1.2.3', 'minor')).toBe('1.3.0');\n    expect(bumpVersion('1.2.3', 'major')).toBe('2.0.0');\n  });\n  test('非法版本抛错', () => {\n    expect(() => bumpVersion('1.2', 'patch')).toThrow();\n  });\n});\n"
           }
         ],
         "category": "foundation"
@@ -4470,14 +4758,14 @@ export const tracks: Track[] = [
     "language": "java",
     "runtime": "junit",
     "status": "live",
-    "plannedLessons": 30,
+    "plannedLessons": 40,
     "accent": "#d97706",
     "icon": "java",
     "highlights": [
-      "30 节核心课",
+      "40 节核心课",
       "Java 21 + JUnit 5 + Mockito",
-      "Spring Boot + JPA + MySQL 项目",
-      "Maven 真实测试"
+      "Spring Boot + JPA 实战 10 节",
+      "MySQL Capstone 项目"
     ],
     "modules": [
       "Java 基础",
@@ -4485,7 +4773,8 @@ export const tracks: Track[] = [
       "集合与泛型",
       "面向对象进阶",
       "函数式与常用类",
-      "JUnit 5 进阶"
+      "JUnit 5 进阶",
+      "Spring Boot 与 JPA 实战"
     ],
     "certificateTitle": "Java 后端证书",
     "examKey": "java",
@@ -4861,6 +5150,150 @@ export const tracks: Track[] = [
               "校验函数返回错误列表，比抛第一个异常更容易展示表单错误。"
             ],
             "grader": "import org.junit.jupiter.api.Test;\nimport java.util.List;\nimport static org.junit.jupiter.api.Assertions.assertAll;\nimport static org.junit.jupiter.api.Assertions.assertEquals;\nimport static org.junit.jupiter.api.Assertions.assertTrue;\n\npublic class LessonTest {\n    @Test\n    void reportsAllFieldErrors() {\n        List<String> errors = Lesson.validate(\"\", -1);\n        assertAll(\n            () -> assertTrue(errors.contains(\"name required\")),\n            () -> assertTrue(errors.contains(\"age must be >= 0\"))\n        );\n    }\n\n    @Test\n    void validProfileHasNoErrors() {\n        assertEquals(List.of(), Lesson.validate(\"Ada\", 36));\n    }\n}\n"
+          }
+        ]
+      },
+      {
+        "key": "java-spring",
+        "title": "Spring Boot 与 JPA 实战",
+        "description": "从启动类、REST Controller、依赖注入到 JPA、事务、异常处理与 CORS，用真实 Spring Boot 测试验证每一层。",
+        "lessons": [
+          {
+            "key": "spring-boot-start",
+            "title": "Spring Boot 启动类",
+            "description": "写一个 @SpringBootApplication 启动类，并让 Spring 上下文真正加载。",
+            "runtime": "java-spring",
+            "code": "package com.stackgym.lesson;\n\nimport org.springframework.boot.SpringApplication;\nimport org.springframework.boot.autoconfigure.SpringBootApplication;\n\npublic class Lesson {\n    public static void main(String[] args) {\n        // TODO: 给 Lesson 加上 @SpringBootApplication，并启动 SpringApplication\n    }\n}\n",
+            "tips": [
+              "@SpringBootApplication 组合了配置、自动配置与组件扫描。",
+              "启动类通常放在业务包的最外层，才能扫描到子包。"
+            ],
+            "grader": "package com.stackgym.lesson;\n\nimport org.junit.jupiter.api.Test;\nimport org.springframework.boot.test.context.SpringBootTest;\n\n@SpringBootTest(classes = Lesson.class)\nclass LessonTest {\n    @Test\n    void contextLoads() {\n        // 能加载上下文就说明启动类与自动配置有效\n    }\n}\n"
+          },
+          {
+            "key": "spring-rest-controller",
+            "title": "REST Controller 与 MockMvc",
+            "description": "用 @RestController / @GetMapping 暴露 /hello，并用 MockMvc 验证状态码与响应体。",
+            "runtime": "java-spring",
+            "code": "package com.stackgym.lesson;\n\nimport org.springframework.web.bind.annotation.GetMapping;\nimport org.springframework.web.bind.annotation.RequestParam;\nimport org.springframework.web.bind.annotation.RestController;\n\n@RestController\npublic class Lesson {\n    @GetMapping(\"/hello\")\n    public String hello(@RequestParam(defaultValue = \"world\") String name) {\n        // TODO: 返回 \"Hello, 名字!\"\n        return \"\";\n    }\n}\n",
+            "tips": [
+              "@RestController 等于 @Controller + @ResponseBody，返回值直接写响应体。",
+              "用 MockMvc 验证 HTTP 契约，不要只调用方法本身。"
+            ],
+            "grader": "package com.stackgym.lesson;\n\nimport org.junit.jupiter.api.Test;\nimport org.springframework.beans.factory.annotation.Autowired;\nimport org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;\nimport org.springframework.test.web.servlet.MockMvc;\n\nimport static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;\nimport static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;\nimport static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;\n\n@WebMvcTest(Lesson.class)\nclass LessonTest {\n    @Autowired\n    MockMvc mockMvc;\n\n    @Test\n    void greetsByName() throws Exception {\n        mockMvc.perform(get(\"/hello\").param(\"name\", \"Ada\"))\n            .andExpect(status().isOk())\n            .andExpect(content().string(\"Hello, Ada!\"));\n    }\n}\n"
+          },
+          {
+            "key": "spring-service-di",
+            "title": "Service 与构造器注入",
+            "description": "把业务逻辑放进 @Service，通过构造器注入 Repository，并用 Spring 上下文验证装配。",
+            "runtime": "java-spring",
+            "code": "package com.stackgym.lesson;\n\nimport org.springframework.stereotype.Service;\n\n@Service\npublic class Lesson {\n    private final GreetingRepository repository;\n\n    public Lesson(GreetingRepository repository) {\n        this.repository = repository;\n    }\n\n    public String greet(String name) {\n        // TODO: 用 repository.prefix() 拼接姓名\n        return \"\";\n    }\n}\n",
+            "tips": [
+              "构造器注入让依赖显式、可测试，也避免字段注入的可变性问题。",
+              "Service 不应该自己 new Repository，而应由容器装配。"
+            ],
+            "extraFiles": {
+              "GreetingRepository.java": "package com.stackgym.lesson;\n\nimport org.springframework.stereotype.Repository;\n\n@Repository\npublic class GreetingRepository {\n    public String prefix() {\n        return \"Hello, \";\n    }\n}\n"
+            },
+            "grader": "package com.stackgym.lesson;\n\nimport org.junit.jupiter.api.Test;\nimport org.springframework.beans.factory.annotation.Autowired;\nimport org.springframework.boot.test.context.SpringBootTest;\n\nimport static org.junit.jupiter.api.Assertions.assertEquals;\n\n@SpringBootTest\nclass LessonTest {\n    @Autowired\n    Lesson lesson;\n\n    @Test\n    void greetsThroughInjectedRepository() {\n        assertEquals(\"Hello, Ada!\", lesson.greet(\"Ada\"));\n    }\n}\n"
+          },
+          {
+            "key": "spring-validation",
+            "title": "Bean Validation 参数校验",
+            "description": "用 @NotBlank / @Min / @Max 声明约束，并用 Validator 验证合法与非法输入。",
+            "runtime": "java-spring",
+            "code": "package com.stackgym.lesson;\n\nimport jakarta.validation.constraints.Max;\nimport jakarta.validation.constraints.Min;\nimport jakarta.validation.constraints.NotBlank;\n\npublic class Lesson {\n    private String name;\n\n    @Min(0)\n    @Max(150)\n    private int age;\n\n    public Lesson() {\n    }\n\n    public Lesson(String name, int age) {\n        this.name = name;\n        this.age = age;\n    }\n\n    public String getName() {\n        return name;\n    }\n\n    public int getAge() {\n        return age;\n    }\n}\n",
+            "tips": [
+              "约束注解只是声明，必须由 Validator 或 @Valid 触发校验。",
+              "先测合法输入，再测空值和边界值，避免只验证正常路径。"
+            ],
+            "grader": "package com.stackgym.lesson;\n\nimport jakarta.validation.Validation;\nimport jakarta.validation.Validator;\nimport org.junit.jupiter.api.Test;\n\nimport static org.junit.jupiter.api.Assertions.assertEquals;\nimport static org.junit.jupiter.api.Assertions.assertTrue;\n\nclass LessonTest {\n    private final Validator validator = Validation.buildDefaultValidatorFactory().getValidator();\n\n    @Test\n    void validProfileHasNoErrors() {\n        assertEquals(0, validator.validate(new Lesson(\"Ada\", 36)).size());\n    }\n\n    @Test\n    void rejectsBlankName() {\n        assertTrue(validator.validate(new Lesson(\"  \", 20)).stream()\n            .anyMatch(v -> v.getPropertyPath().toString().equals(\"name\")));\n    }\n}\n"
+          },
+          {
+            "key": "spring-jpa-entity",
+            "title": "JPA 实体与 @DataJpaTest",
+            "description": "把 Lesson 声明为 @Entity，用 TestEntityManager 验证持久化与主键生成。",
+            "runtime": "java-spring",
+            "code": "package com.stackgym.lesson;\n\nimport jakarta.persistence.Column;\nimport jakarta.persistence.Entity;\nimport jakarta.persistence.GeneratedValue;\nimport jakarta.persistence.GenerationType;\nimport jakarta.persistence.Id;\nimport jakarta.persistence.Table;\n\npublic class Lesson {\n    private Long id;\n\n    private String title;\n\n    protected Lesson() {\n    }\n\n    public Lesson(String title) {\n        this.title = title;\n    }\n\n    public Long getId() {\n        return id;\n    }\n\n    public String getTitle() {\n        return title;\n    }\n}\n",
+            "tips": [
+              "JPA 实体需要无参构造器，可以是 protected。",
+              "@DataJpaTest 默认使用内存数据库并回滚每个测试。"
+            ],
+            "grader": "package com.stackgym.lesson;\n\nimport org.junit.jupiter.api.Test;\nimport org.springframework.beans.factory.annotation.Autowired;\nimport org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;\nimport org.springframework.boot.test.autoconfigure.orm.jpa.TestEntityManager;\n\nimport static org.junit.jupiter.api.Assertions.assertEquals;\nimport static org.junit.jupiter.api.Assertions.assertNotNull;\n\n@DataJpaTest\nclass LessonTest {\n    @Autowired\n    TestEntityManager entityManager;\n\n    @Test\n    void persistsAndGeneratesId() {\n        Lesson saved = entityManager.persistAndFlush(new Lesson(\"Spring Boot\"));\n        assertNotNull(saved.getId());\n        assertEquals(\"Spring Boot\", saved.getTitle());\n    }\n}\n"
+          },
+          {
+            "key": "spring-jpa-repository",
+            "title": "Repository 派生查询",
+            "description": "写一个 JpaRepository 接口与 findByTitle 派生查询，用 H2 验证真实 SQL 行为。",
+            "runtime": "java-spring",
+            "entry": "LessonRepository.java",
+            "code": "package com.stackgym.lesson;\n\nimport java.util.List;\nimport org.springframework.data.jpa.repository.JpaRepository;\n\npublic interface LessonRepository extends JpaRepository<Book, Long> {\n    // TODO: 声明按 title 查询的派生方法\n}\n",
+            "tips": [
+              "派生查询由方法名生成，字段名必须与实体属性一致。",
+              "返回 List 适合可能有多条结果的查询；唯一结果可用 Optional。"
+            ],
+            "extraFiles": {
+              "Book.java": "package com.stackgym.lesson;\n\nimport jakarta.persistence.Column;\nimport jakarta.persistence.Entity;\nimport jakarta.persistence.GeneratedValue;\nimport jakarta.persistence.GenerationType;\nimport jakarta.persistence.Id;\nimport jakarta.persistence.Table;\n\n@Entity\n@Table(name = \"books\")\npublic class Book {\n    @Id\n    @GeneratedValue(strategy = GenerationType.IDENTITY)\n    private Long id;\n\n    @Column(nullable = false)\n    private String title;\n\n    protected Book() {\n    }\n\n    public Book(String title) {\n        this.title = title;\n    }\n\n    public Long getId() {\n        return id;\n    }\n\n    public String getTitle() {\n        return title;\n    }\n}\n"
+            },
+            "grader": "package com.stackgym.lesson;\n\nimport org.junit.jupiter.api.Test;\nimport org.springframework.beans.factory.annotation.Autowired;\nimport org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;\n\nimport java.util.List;\n\nimport static org.junit.jupiter.api.Assertions.assertEquals;\n\n@DataJpaTest\nclass LessonTest {\n    @Autowired\n    LessonRepository repository;\n\n    @Test\n    void findsByDerivedQuery() {\n        repository.save(new Book(\"Spring\"));\n        repository.save(new Book(\"JPA\"));\n        assertEquals(List.of(\"Spring\"), repository.findByTitle(\"Spring\").stream().map(Book::getTitle).toList());\n    }\n}\n"
+          },
+          {
+            "key": "spring-transaction",
+            "title": "事务边界与回滚",
+            "description": "在 @Transactional 方法里先写入再抛异常，验证整个事务回滚。",
+            "runtime": "java-spring",
+            "code": "package com.stackgym.lesson;\n\nimport org.springframework.stereotype.Service;\nimport org.springframework.transaction.annotation.Transactional;\n\n@Service\npublic class Lesson {\n    private final BookRepository repository;\n\n    public Lesson(BookRepository repository) {\n        this.repository = repository;\n    }\n\n    @Transactional\n    public void createThenFail(String title) {\n        repository.save(new Book(title));\n        // TODO: 抛出 IllegalStateException 触发回滚\n    }\n}\n",
+            "tips": [
+              "默认只有 RuntimeException 会触发回滚，受检异常需要 rollbackFor。",
+              "测试事务回滚时不要在测试方法上加 @Transactional，否则边界会混在一起。"
+            ],
+            "extraFiles": {
+              "Book.java": "package com.stackgym.lesson;\n\nimport jakarta.persistence.Column;\nimport jakarta.persistence.Entity;\nimport jakarta.persistence.GeneratedValue;\nimport jakarta.persistence.GenerationType;\nimport jakarta.persistence.Id;\nimport jakarta.persistence.Table;\n\n@Entity\n@Table(name = \"books\")\npublic class Book {\n    @Id\n    @GeneratedValue(strategy = GenerationType.IDENTITY)\n    private Long id;\n\n    @Column(nullable = false)\n    private String title;\n\n    protected Book() {\n    }\n\n    public Book(String title) {\n        this.title = title;\n    }\n\n    public Long getId() {\n        return id;\n    }\n\n    public String getTitle() {\n        return title;\n    }\n}\n",
+              "BookRepository.java": "package com.stackgym.lesson;\n\nimport org.springframework.data.jpa.repository.JpaRepository;\n\npublic interface BookRepository extends JpaRepository<Book, Long> {\n}\n"
+            },
+            "grader": "package com.stackgym.lesson;\n\nimport org.junit.jupiter.api.Test;\nimport org.springframework.beans.factory.annotation.Autowired;\nimport org.springframework.boot.test.context.SpringBootTest;\n\nimport static org.junit.jupiter.api.Assertions.assertEquals;\nimport static org.junit.jupiter.api.Assertions.assertThrows;\n\n@SpringBootTest\nclass LessonTest {\n    @Autowired\n    Lesson lesson;\n\n    @Autowired\n    BookRepository repository;\n\n    @Test\n    void rollsBackWhenRuntimeExceptionThrown() {\n        assertThrows(IllegalStateException.class, () -> lesson.createThenFail(\"Rollback\"));\n        assertEquals(0, repository.count());\n    }\n}\n"
+          },
+          {
+            "key": "spring-exception-handler",
+            "title": "全局异常处理",
+            "description": "用 @RestControllerAdvice 把 IllegalArgumentException 映射为 400 错误信封。",
+            "runtime": "java-spring",
+            "code": "package com.stackgym.lesson;\n\nimport java.util.Map;\nimport org.springframework.http.ResponseEntity;\nimport org.springframework.web.bind.annotation.ExceptionHandler;\nimport org.springframework.web.bind.annotation.RestControllerAdvice;\n\n@RestControllerAdvice\npublic class Lesson {\n    @ExceptionHandler(IllegalArgumentException.class)\n    public ResponseEntity<Map<String, String>> handle(IllegalArgumentException error) {\n        // TODO: 返回 400 与 {\"error\": 错误信息}\n        return null;\n    }\n}\n",
+            "tips": [
+              "@RestControllerAdvice 让异常处理跨 Controller 复用。",
+              "错误响应要有稳定字段，前端和测试才能形成契约。"
+            ],
+            "extraFiles": {
+              "DemoController.java": "package com.stackgym.lesson;\n\nimport org.springframework.web.bind.annotation.GetMapping;\nimport org.springframework.web.bind.annotation.RestController;\n\n@RestController\npublic class DemoController {\n    @GetMapping(\"/boom\")\n    public String boom() {\n        throw new IllegalArgumentException(\"bad request\");\n    }\n}\n"
+            },
+            "grader": "package com.stackgym.lesson;\n\nimport org.junit.jupiter.api.Test;\nimport org.springframework.beans.factory.annotation.Autowired;\nimport org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;\nimport org.springframework.test.web.servlet.MockMvc;\n\nimport static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;\nimport static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;\nimport static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;\n\n@WebMvcTest(DemoController.class)\nclass LessonTest {\n    @Autowired\n    MockMvc mockMvc;\n\n    @Test\n    void mapsIllegalArgumentToBadRequest() throws Exception {\n        mockMvc.perform(get(\"/boom\"))\n            .andExpect(status().isBadRequest())\n            .andExpect(jsonPath(\"$.error\").value(\"bad request\"));\n    }\n}\n"
+          },
+          {
+            "key": "spring-config-properties",
+            "title": "类型安全配置",
+            "description": "用 @ConfigurationProperties 绑定 app.name / app.retries，并通过 ApplicationContextRunner 验证。",
+            "runtime": "java-spring",
+            "code": "package com.stackgym.lesson;\n\nimport org.springframework.boot.context.properties.ConfigurationProperties;\n\npublic class Lesson {\n    private String name;\n    private int retries;\n\n    public String getName() {\n        return name;\n    }\n\n    public void setName(String name) {\n        this.name = name;\n    }\n\n    public int getRetries() {\n        return retries;\n    }\n\n    public void setRetries(int retries) {\n        this.retries = retries;\n    }\n}\n",
+            "tips": [
+              "@ConfigurationProperties 需要注册（@EnableConfigurationProperties 或扫描）。",
+              "配置类要有 getter/setter 或使用 record/构造器绑定。"
+            ],
+            "grader": "package com.stackgym.lesson;\n\nimport org.junit.jupiter.api.Test;\nimport org.springframework.boot.context.properties.EnableConfigurationProperties;\nimport org.springframework.boot.test.context.runner.ApplicationContextRunner;\nimport org.springframework.context.annotation.Configuration;\n\nimport static org.junit.jupiter.api.Assertions.assertEquals;\n\nclass LessonTest {\n    private final ApplicationContextRunner runner = new ApplicationContextRunner()\n        .withUserConfiguration(Config.class);\n\n    @Test\n    void bindsProperties() {\n        runner.withPropertyValues(\"app.name=StackGym\", \"app.retries=3\").run(context -> {\n            Lesson props = context.getBean(Lesson.class);\n            assertEquals(\"StackGym\", props.getName());\n            assertEquals(3, props.getRetries());\n        });\n    }\n\n    @Configuration\n    @EnableConfigurationProperties(Lesson.class)\n    static class Config {\n    }\n}\n"
+          },
+          {
+            "key": "spring-cors",
+            "title": "CORS 跨域配置",
+            "description": "用 WebMvcConfigurer 为 /api/** 放行指定来源，并用预检请求验证响应头。",
+            "runtime": "java-spring",
+            "code": "package com.stackgym.lesson;\n\nimport org.springframework.context.annotation.Configuration;\nimport org.springframework.web.servlet.config.annotation.CorsRegistry;\nimport org.springframework.web.servlet.config.annotation.WebMvcConfigurer;\n\n@Configuration\npublic class Lesson implements WebMvcConfigurer {\n    @Override\n    public void addCorsMappings(CorsRegistry registry) {\n        // TODO: 允许 https://example.com 访问 /api/**\n    }\n}\n",
+            "tips": [
+              "CORS 是浏览器策略，服务端要明确 allowedOrigins，不要用 * 搭配凭证。",
+              "预检请求是 OPTIONS，测试要带 Origin 和 Access-Control-Request-Method。"
+            ],
+            "extraFiles": {
+              "DemoController.java": "package com.stackgym.lesson;\n\nimport org.springframework.web.bind.annotation.GetMapping;\nimport org.springframework.web.bind.annotation.RestController;\n\n@RestController\npublic class DemoController {\n    @GetMapping(\"/api/hello\")\n    public String hello() {\n        return \"ok\";\n    }\n}\n"
+            },
+            "grader": "package com.stackgym.lesson;\n\nimport org.junit.jupiter.api.Test;\nimport org.springframework.beans.factory.annotation.Autowired;\nimport org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;\nimport org.springframework.context.annotation.Import;\nimport org.springframework.http.HttpHeaders;\nimport org.springframework.test.web.servlet.MockMvc;\n\nimport static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.options;\nimport static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;\nimport static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;\n\n@WebMvcTest(DemoController.class)\n@Import(Lesson.class)\nclass LessonTest {\n    @Autowired\n    MockMvc mockMvc;\n\n    @Test\n    void allowsConfiguredOrigin() throws Exception {\n        mockMvc.perform(options(\"/api/hello\")\n                .header(HttpHeaders.ORIGIN, \"https://example.com\")\n                .header(HttpHeaders.ACCESS_CONTROL_REQUEST_METHOD, \"GET\"))\n            .andExpect(status().isOk())\n            .andExpect(header().string(HttpHeaders.ACCESS_CONTROL_ALLOW_ORIGIN, \"https://example.com\"));\n    }\n}\n"
           }
         ]
       }

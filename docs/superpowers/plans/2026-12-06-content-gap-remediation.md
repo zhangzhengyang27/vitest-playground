@@ -133,46 +133,46 @@
 
 ### Task 6：课时 brief 字段与讲解卡片
 
-- `Lesson` 增加可选 `brief?: { goal: string; prerequisites?: string[]; body: string[]; mistakes?: string[] }`。
-- `chapter.tsx`、`PythonLessonPage.tsx`、`JavaLessonPage.tsx` 在描述下方渲染“本节目标 / 前置 / 讲解 / 常见错误”。
-- 先覆盖 54 节前端基础和 Python/Java 30 节核心课；不一次性写满 260 节。
+- [x] 以章节导读落地：`chapterGuides.ts` 为 55 个章节各写目标、3 个核心概念和 2 个常见错误；`ChapterGuide.tsx` 在三个课时页的章节总览下方渲染。
+- [x] 没有引入 `Lesson.brief` 长文字段，避免把 260 节课时一次性灌成不可维护的正文；导读先解决“这一章在讲什么、会踩什么坑”。
+- [x] 覆盖前端 17 章、测试专项 20 章、Python 11 章、Java 7 章。<br>
 
 ### Task 7：完整小测覆盖
 
-- 前端 56 节缺 quiz 的课时按章补检查点；Python/Java 每章至少 2 题。
-- 增加 `tests/quiz-coverage.test.ts`：每个核心章节至少 1 个 quiz，选项/答案合法。
-- 不把未讲内容写进题。
+- [x] `chapterQuiz.ts` 覆盖上述 55 章，每章 2 题；Python/Java 页面改为每节都显示“本章检查”，前端课时在没有自身 quiz 时用章节检查兜底。
+- [x] `tests/chapter-quiz.test.ts` 遍历三轨全部章节，校验题干、选项、答案索引和选项去重。<br>
 
 ### Task 8：考试题库分层
 
-- 如果前端基础题与测试题混抽影响测试证书语义，拆成 `frontend` 与 `vitest` 两个考试口径；前端证书用 `frontend`，测试工程师证书用 `vitest`。
-- 每轨题库至少覆盖各章；抽题规则保持不变。
+- [x] 前端基础 15 题与测试专项 14 题拆成 `frontend` / `vitest` 两个口径；Python、Java 各自独立题库。
+- [x] `/exam?track=vitest&bank=frontend|vitest` 可切换；测试工程师证书显式读取 `vitest` 口径，普通前端证书读取 `frontend`。<br>
 
 ### Task 9：AI 助教内容质量
 
-- 为 Python/Java 增加轨道专属提示词与本地回退提示。
-- 增加“三层提示”回归用例，确保不泄露 `hiddenGrader`/`solution`。
+- [x] `aiTutor.ts` 增加 Vitest / Python / Java 轨道定位策略，本地回退按 `.ts` / `.py` / `.java` 识别行号并给最小下一步。
+- [x] `tests/ai-tutor-tracks.test.ts` 覆盖三轨三层提示，不读取 `hiddenGrader` / `solution`。<br>
 
 ---
 
-## 阶段 3：课程内容扩建（单独排期）
+## 阶段 3：课程内容扩建
 
 ### Task 10：Java Spring Boot 模块
 
-- 在 Capstone 前增加 10–15 节：Spring Boot 启动与分层、Controller/Service/Repository、JPA 实体与事务、MySQL 连接与迁移、校验与错误处理、Docker 运行。
-- 需要扩展 Java 课时运行器的 POM/镜像，或新增 `java-spring` runtime；不得用“纯 Java 模拟”冒充 Spring 课。
-- 验收：至少 3 节真实 Spring Boot 测试可在一次性容器中运行；Capstone starter 仍失败，参考实现通过。
+- [x] 新增 `src/content/tracks/java-spring.ts` 10 节：启动类、REST Controller、Service 构造器注入、Bean Validation、JPA 实体、JPA Repository、事务回滚、统一异常、类型安全配置、CORS。
+- [x] 新增 `java-spring` runtime：`JAVA_SPRING_POM`、固定包 `com.stackgym.lesson`、自动生成 `TestApplication` 与 H2 `application.properties`。
+- [x] `docker/java-runner/spring-pom.xml` 增加 H2 并重建镜像；10 节参考实现本机 10/10、Docker 抽样通过；4 节曾误通过的 starter 已改为真正缺失关键注解/逻辑，重新验证失败。
+- [x] Java 课程从 6 章 30 节扩到 7 章 40 节；证书、轨道目录、sitemap、公开数据与文案同步。<br>
 
 ### Task 11：前端基础补章
 
-- 新增响应式布局与媒体查询、DOM/浏览器渲染、表单校验与鉴权、XSS/CSRF/CORS、前端部署与 CI。
-- 每章 4 节，配可运行测试；不以“读文档”代替练习。
-- 新增前端应用 Capstone：React/Next.js + 路由 + 表单 + API + 测试 + 部署。
+- [x] 新增 `frontend/application.ts` 5 章 × 4 节：响应式界面、DOM 与浏览器渲染、表单与鉴权、Web 安全、部署与持续交付；全部有可运行 Vitest 测试。
+- [x] 前端从 12 章 54 节扩到 17 章 74 节，整轨 37 章 / 150 课；章节导读、章节检查、考试题库同步。
+- [x] 新增前端应用 Capstone `/frontend/project/frontend-app-capstone`：React 任务看板，覆盖路由、API、表单、错误态与 Testing Library 验收；参考实现 6/6，starter 失败。<br>
 
 ### Task 12：社区与面试内容
 
-- 增加 3–5 条官方欢迎/周挑战种子帖，明确标识官方内容；增加社区规则与举报说明。
-- 面试题库从 24 题扩到每轨 10 题以上，补行为面试、项目追问、系统设计基础。
+- [x] `communityStore.ts` 首次读取空社区时写入 4 条官方种子帖（欢迎、周挑战、路线选择、作品集表达），并用 `.seeded` 标记避免覆盖用户内容。
+- [x] 面试题库从 24 题扩到 32 题，每轨 8 题，新增项目追问、行为面试与系统设计基础；`tests/interview-report.test.ts` 同步。
 
 ---
 
@@ -196,3 +196,12 @@
 - 埋点：访客 `POST /api/analytics` 返回 204，消除课时页 401 噪声；登录用户仍正常入库。
 - 验证：`pnpm tsc` 通过；`pnpm test` 176 passed / 118 skipped；`pnpm build` 通过；Playwright 验收 `/java`、`/privacy`、`/terms`、`/exam?track=vitest`、`/certificate?track=vitest` 与 390px 宽度，无横向溢出、无旧品牌、无 401。
 - 阶段 2/3 未执行：属于内容生产，按本计划单独排期；当前不把“补几段导读”冒充成 Spring Boot 或前端应用课。
+
+### 2026-12-06：阶段 2 / 3 已执行
+
+- 呈现层：新增 55 章导读；章节检查覆盖 55 章 × 2 题；Python/Java 每节显示章节检查，前端课时无自带 quiz 时回退到章节检查。
+- 评估层：前端基础 15 题 / 测试专项 14 题拆库；测试工程师证书固定 `vitest` 口径；AI 助教支持三轨。
+- Java：新增 Spring Boot 10 节（真实 Spring Boot 3.4.1 + Web/Validation/JPA/H2），Java 40 节 / 7 章；Docker 镜像重建后 H2 可用。
+- 前端：新增 5 个应用章节 20 节，前端 150 课 / 37 章；新增 React 应用 Capstone，隐藏验收 6 项。
+- 社区/面试：4 条官方种子帖；面试题 32 题（每轨 8 题）。
+- 验证：`pnpm tsc`、`pnpm build`（375 个 sitemap URL）、`pnpm test`（191 passed / 128 skipped）；Spring 10 节本机 10/10，Docker 模式 10/10；前端应用 20 节参考答案 20/20、起始代码 20/20 未通过；Capstone 参考实现 6/6、starter 失败；1440px / 390px 浏览 10 个页面（首页、Java、响应式课时、前端 Capstone、社区、面试、两类考试、隐私、协议）均 h1=1、无横向溢出、无控制台错误。

@@ -7,13 +7,13 @@ import { getTrackChapters } from '../src/pages/vitest-learn/tracks.server';
 const javaChapters = getTrackChapters('java');
 const javaLessons = javaChapters.flatMap((chapter) => chapter.lessons);
 const ALL = process.env.JAVA_CURRICULUM_CHECK === '1';
-const SAMPLE_KEYS = ['hello', 'arrays', 'exception-test', 'stream-map', 'mockito'];
+const SAMPLE_KEYS = ['hello', 'arrays', 'exception-test', 'stream-map', 'mockito', 'spring-boot-start'];
 const sampleLessons = javaLessons.filter((lesson) => SAMPLE_KEYS.includes(lesson.key));
 
 describe('Java 课程与装配', () => {
-  it('30 节、6 章，全部为 JUnit TDD 课时', () => {
-    expect(javaChapters).toHaveLength(6);
-    expect(javaLessons).toHaveLength(30);
+  it('40 节、7 章，全部为 JUnit TDD 课时', () => {
+    expect(javaChapters).toHaveLength(7);
+    expect(javaLessons).toHaveLength(40);
     for (const lesson of javaLessons) {
       expect(lesson.grader).toBeTruthy();
       expect(lesson.hiddenGrader).toBeTruthy();

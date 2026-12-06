@@ -49,6 +49,7 @@ const PAGE_LABELS: Array<[string, string]> = [
   ['/testing/certificate', '测试工程师证书'],
   ['/testing/path', '测试工程师路径'],
   ['/testing', '前端开发实验室'],
+  ['/frontend/project', '前端应用 Capstone'],
   ['/foundation', '前端共同基础'],
   ['/python/projects', 'Python 项目实战'],
   ['/python/project/certificate', 'Python 项目证书'],
@@ -81,7 +82,9 @@ function pageLabel(pathname: string) {
 const AppLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const navigate = useNavigate();
   const location = useLocation();
-  const progressTrack = new URLSearchParams(location.search).get('track');
+  const searchParams = new URLSearchParams(location.search);
+  const progressTrack = searchParams.get('track');
+  const progressBank = searchParams.get('bank');
   const trackScopedPage = ['/progress', '/exam', '/certificate', '/completion-certificate'].includes(
     location.pathname,
   );
@@ -94,8 +97,10 @@ const AppLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
         : 'vitest';
   const activeChapters = tracks.find((track) => track.key === activeTrackKey)?.chapters ?? [];
   const activeTrackMeta = TRACK_CATALOG.find((track) => track.key === activeTrackKey) ?? TRACK_CATALOG[0];
-  // /testing 是前端总轨道；/testing/path、/testing/project 等出口页只统计 76 节测试专项。
-  const testingScope = location.pathname.startsWith('/testing/');
+  // /testing 是前端总轨道；测试出口页与测试专项考试只统计 76 节测试专项。
+  const testingScope =
+    location.pathname.startsWith('/testing/') ||
+    (location.pathname === '/exam' && progressTrack === 'vitest' && progressBank === 'vitest');
   const contextChapters = useMemo(
     () => (testingScope ? activeChapters.filter((chapter) => chapter.category === 'testing') : activeChapters),
     [activeChapters, testingScope],

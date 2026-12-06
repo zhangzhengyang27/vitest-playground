@@ -140,7 +140,7 @@ export async function handleTestingCertificate(req: IncomingMessage, res: Server
   }
   const [stored, exam, portfolio] = await Promise.all([
     readUserProgress(user.id),
-    readExamResult(user.id, 'vitest'),
+    readExamResult(user.id, 'vitest', 'vitest'),
     readTestingPortfolio(user.id),
   ]);
   const cert = evaluateTestingCertificate(user.id, stored.progress, exam, portfolio.submissions);

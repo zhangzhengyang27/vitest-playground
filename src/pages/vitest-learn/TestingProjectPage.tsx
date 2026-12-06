@@ -22,6 +22,7 @@ import { usePageMeta } from '../../usePageMeta';
 import { vitestQualityGateProject, type VitestProjectTemplate } from '../../content/projects/vitest-quality-gate';
 import { vitestComponentLibraryProject } from '../../content/projects/vitest-component-library';
 import { vitestApiContractProject } from '../../content/projects/vitest-api-contract';
+import { vitestFrontendAppProject } from '../../content/projects/vitest-frontend-app';
 import CodeEditor from './CodeEditor';
 import { fetchTestingPortfolio, runProject, submitTestingProject } from './runner';
 import { useAuth } from './auth';
@@ -32,6 +33,7 @@ const PROJECTS: Record<string, VitestProjectTemplate> = {
   [vitestQualityGateProject.key]: vitestQualityGateProject,
   [vitestComponentLibraryProject.key]: vitestComponentLibraryProject,
   [vitestApiContractProject.key]: vitestApiContractProject,
+  [vitestFrontendAppProject.key]: vitestFrontendAppProject,
 };
 const DEFAULT_PROJECT = vitestQualityGateProject;
 const LEGACY_STORAGE = {
@@ -40,8 +42,8 @@ const LEGACY_STORAGE = {
   submitted: 'vitest-quality-gate-submitted-v1',
 };
 
-function resolveProject(projectKey?: string): VitestProjectTemplate {
-  return (projectKey && PROJECTS[projectKey]) || DEFAULT_PROJECT;
+function resolveProject(projectKey?: string, defaultProjectKey?: string): VitestProjectTemplate {
+  return (projectKey && PROJECTS[projectKey]) || (defaultProjectKey && PROJECTS[defaultProjectKey]) || DEFAULT_PROJECT;
 }
 
 function storageKeys(project: VitestProjectTemplate) {
@@ -97,11 +99,12 @@ function reportMarkdown(report: ProjectAcceptanceReport): string {
   return lines.join('\n');
 }
 
-export default function TestingProjectPage() {
+export default function TestingProjectPage({ defaultProjectKey }: { defaultProjectKey?: string }) {
   const navigate = useNavigate();
   const { projectKey } = useParams();
   const { user } = useAuth();
-  const project = resolveProject(projectKey);
+  const project = resolveProject(projectKey, defaultProjectKey);
+  const isFrontendApp = project.key === vitestFrontendAppProject.key;
   const keys = storageKeys(project);
   const [files, setFiles] = useState<Record<string, string>>(() => loadFiles(project));
   const [selectedFile, setSelectedFile] = useState(project.entry);
@@ -161,8 +164,8 @@ export default function TestingProjectPage() {
     localStorage.removeItem(keys.files);
     localStorage.removeItem(keys.passed);
     localStorage.removeItem(keys.submitted);
-    message.info('已恢复测试出口 starter');
-  }, [keys.files, keys.passed, keys.submitted, project]);
+    message.info(`已恢复${isFrontendApp ? '前端应用' : '测试出口'} starter`);
+  }, [isFrontendApp, keys.files, keys.passed, keys.submitted, project]);
 
   const handleRun = useCallback(() => {
     abortRef.current?.abort();
@@ -189,7 +192,7 @@ export default function TestingProjectPage() {
         if (runResult.success) {
           setPassed(true);
           localStorage.setItem(keys.passed, '1');
-          message.success('测试出口项目验收通过！');
+          message.success(`${project.title} 验收通过！`);
         } else {
           message.error(runResult.failed > 0 ? '还有验收用例未通过' : '验收运行失败');
         }
@@ -198,7 +201,7 @@ export default function TestingProjectPage() {
         if (controller.signal.aborted) return;
         setResult({ status: 'error', output: `运行错误: ${error.message}`, passed: 0, failed: 1 });
       });
-  }, [files, keys.passed, project.key]);
+  }, [files, keys.passed, project.key, project.title]);
 
   const handleCancel = useCallback(() => {
     abortRef.current?.abort();
@@ -211,7 +214,7 @@ export default function TestingProjectPage() {
       return;
     }
     if (!user) {
-      message.warning('登录后才能把项目提交到作品集并申请就业证书');
+      message.warning('登录后才能把项目提交到作品集');
       return;
     }
     setSubmitting(true);
@@ -229,13 +232,13 @@ export default function TestingProjectPage() {
         }
         setSubmitted(true);
         localStorage.setItem(keys.submitted, '1');
-        message.success('项目已通过服务端复验，写入测试出口作品集');
+        message.success(isFrontendApp ? '项目已通过服务端复验，写入项目作品集' : '项目已通过服务端复验，写入测试出口作品集');
       })
       .catch((error: Error) => {
         message.error(error.message);
       })
       .finally(() => setSubmitting(false));
-  }, [files, keys.submitted, passed, project.key, user]);
+  }, [files, isFrontendApp, keys.submitted, passed, project.key, user]);
 
   const handleDownloadReport = useCallback(() => {
     if (!result.report) return;
@@ -256,12 +259,20 @@ export default function TestingProjectPage() {
     <AppLayout>
       <Breadcrumb
         style={{ marginBottom: 16 }}
-        items={[
-          { title: <Link to="/">课程中心</Link> },
-          { title: <Link to="/testing">Vitest 测试出口</Link> },
-          { title: <Link to="/testing/portfolio">测试出口作品集</Link> },
-          { title: '测试出口项目' },
-        ]}
+        items={
+          isFrontendApp
+            ? [
+                { title: <Link to="/">课程中心</Link> },
+                { title: <Link to="/testing">前端开发</Link> },
+                { title: '前端应用 Capstone' },
+              ]
+            : [
+                { title: <Link to="/">课程中心</Link> },
+                { title: <Link to="/testing">Vitest 测试出口</Link> },
+                { title: <Link to="/testing/portfolio">测试出口作品集</Link> },
+                { title: '测试出口项目' },
+              ]
+        }
       />
 
       <section
@@ -275,7 +286,7 @@ export default function TestingProjectPage() {
         <div style={{ display: 'flex', justifyContent: 'space-between', gap: 16, flexWrap: 'wrap' }}>
           <div style={{ maxWidth: 760 }}>
             <Tag color={submitted ? 'success' : passed ? 'processing' : 'default'} icon={passed ? <CheckCircleOutlined /> : undefined}>
-              {submitted ? '已进入作品集' : passed ? '验收已通过' : '测试出口项目 · 服务端验收'}
+              {submitted ? '已进入作品集' : passed ? '验收已通过' : isFrontendApp ? '前端应用 Capstone · 服务端验收' : '测试出口项目 · 服务端验收'}
             </Tag>
             <h1 style={{ margin: '12px 0 8px', fontSize: '32px', color: '#111827' }}>
               {project.title}
@@ -283,7 +294,9 @@ export default function TestingProjectPage() {
             <p style={{ margin: 0, color: '#4b5563', lineHeight: 1.8 }}>{project.description}</p>
           </div>
           <div style={{ display: 'flex', gap: 8, alignItems: 'flex-start', flexWrap: 'wrap' }}>
-            <Button icon={<ArrowLeftOutlined />} onClick={() => navigate('/testing')}>返回轨道</Button>
+            <Button icon={<ArrowLeftOutlined />} onClick={() => navigate('/testing')}>
+              {isFrontendApp ? '返回前端轨道' : '返回轨道'}
+            </Button>
             <Button icon={<SaveOutlined />} onClick={handleSave}>保存</Button>
             <Button icon={<ReloadOutlined />} onClick={handleReset}>重置</Button>
             <Button type="primary" icon={<PlayCircleOutlined />} onClick={handleRun}>运行验收</Button>

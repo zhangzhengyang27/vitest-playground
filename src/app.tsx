@@ -1,4 +1,4 @@
-import { createBrowserRouter, RouterProvider } from 'react-router-dom';
+import { createBrowserRouter, Navigate, RouterProvider } from 'react-router-dom';
 import Welcome from './pages/vitest-learn';
 import Chapter from './pages/vitest-learn/chapter';
 import ProgressPage from './pages/vitest-learn/progressPage';
@@ -62,6 +62,14 @@ const router = createBrowserRouter([
   {
     path: '/testing/project/:projectKey',
     element: <TestingProjectPage />,
+  },
+  {
+    path: '/frontend/project',
+    element: <Navigate to="/frontend/project/frontend-app-capstone" replace />,
+  },
+  {
+    path: '/frontend/project/:projectKey',
+    element: <TestingProjectPage defaultProjectKey="frontend-app-capstone" />,
   },
   {
     path: '/python',

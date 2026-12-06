@@ -1,9 +1,8 @@
 /**
  * 服务端考试题库。只在 Node 端使用，不进入浏览器 bundle。
- * Vitest 题库覆盖前端基础（HTML/CSS/JS/TS/React/Next）与测试专项；
+ * frontend 覆盖 HTML/CSS/JS/TS/React/Next 基础；vitest 只覆盖测试专项；
  * Python/Java 题库覆盖各自核心课与项目知识。
  */
-import type { TrackKey } from './src/pages/vitest-learn/types';
 
 export interface ExamQuestion {
   id: string;
@@ -232,11 +231,72 @@ export const EXAM_BANK: ExamQuestion[] = [
     answer: 1,
     explanation: 'Server Component 在服务端渲染，不能使用 useState、useEffect 或浏览器事件；需要交互时使用 Client Component。',
   },
+  {
+    id: 'q-css-flex',
+    prompt: '让 Flex 子项在主轴方向上均分剩余空间，应设置什么？',
+    options: ['flex: 1', 'position: absolute', 'display: block', 'float: left'],
+    answer: 0,
+    explanation: 'flex: 1 等价于 flex-grow:1、flex-shrink:1、flex-basis:0，子项会均分主轴剩余空间。',
+  },
+  {
+    id: 'q-js-promise',
+    prompt: '`Promise.all([p1, p2])` 中只要有一个 Promise 拒绝，默认结果是什么？',
+    options: ['等待全部完成并返回所有结果', '立即以第一个拒绝原因失败', '忽略失败项', '返回 undefined'],
+    answer: 1,
+    explanation: 'Promise.all 是快速失败；需要收集全部结果（含失败）时应使用 Promise.allSettled。',
+  },
+  {
+    id: 'q-ts-generics',
+    prompt: 'TypeScript 泛型 `<T>` 的主要价值是什么？',
+    options: ['表达输入与输出之间的类型关系', '让代码在运行时更快', '自动生成单元测试', '替代 JavaScript'],
+    answer: 0,
+    explanation: '泛型让函数/类型在保持类型安全的同时复用；它不是运行时特性。',
+  },
+  {
+    id: 'q-react-state',
+    prompt: 'React 中哪类值最适合放进 state？',
+    options: ['会随交互变化、需要触发重新渲染的值', '所有常量', 'CSS 文件内容', '从 props 能直接算出的值'],
+    answer: 0,
+    explanation: 'state 用于驱动 UI 变化；能从 props/现有 state 计算出的值不应重复存储，避免不同步。',
+  },
+  {
+    id: 'q-next-route-handler',
+    prompt: 'Next.js App Router 中，`app/api/health/route.ts` 主要用来做什么？',
+    options: ['定义 HTTP Route Handler', '定义页面布局', '定义 CSS 变量', '定义数据库迁移'],
+    answer: 0,
+    explanation: 'route.ts 在 App Router 中导出 GET/POST 等函数，对应一个 HTTP 接口。',
+  },
 ];
 
-/** 按轨道组织题库；Python 30 节核心 + 70 节进阶、Java 30 节核心都已接入。 */
-export const EXAM_BANKS: Record<TrackKey, ExamQuestion[]> = {
-  vitest: EXAM_BANK,
+const FRONTEND_QUESTION_IDS = new Set([
+  'q-html-nav',
+  'q-css-border-box',
+  'q-css-grid-repeat',
+  'q-js-closure',
+  'q-js-microtask',
+  'q-ts-typeof-narrow',
+  'q-react-controlled-input',
+  'q-react-effect-empty-deps',
+  'q-next-app-page',
+  'q-next-server-component',
+  'q-css-flex',
+  'q-js-promise',
+  'q-ts-generics',
+  'q-react-state',
+  'q-next-route-handler',
+]);
+
+export type ExamBankKey = 'frontend' | 'vitest' | 'python' | 'java';
+
+/** 前端基础题库：HTML/CSS/JS/TS/React/Next，不含测试专项题。 */
+export const FRONTEND_EXAM_BANK = EXAM_BANK.filter((question) => FRONTEND_QUESTION_IDS.has(question.id));
+/** 测试专项题库：Vitest/Playwright/测试策略，不含前端基础题。 */
+export const TESTING_EXAM_BANK = EXAM_BANK.filter((question) => !FRONTEND_QUESTION_IDS.has(question.id));
+
+/** 按考试口径组织题库；vitest 这个 key 仅保留测试专项语义。 */
+export const EXAM_BANKS: Record<ExamBankKey, ExamQuestion[]> = {
+  frontend: FRONTEND_EXAM_BANK,
+  vitest: TESTING_EXAM_BANK,
   python: [
     {
       id: 'py-list-mutability',
@@ -538,9 +598,9 @@ export const EXAM_BANKS: Record<TrackKey, ExamQuestion[]> = {
   ],
 };
 
-/** 随机抽题，默认 10 题；不修改原题库顺序。 */
-export function pickExamQuestions(count = 10, trackKey: TrackKey = 'vitest'): ExamQuestion[] {
-  const shuffled = [...(EXAM_BANKS[trackKey] ?? [])];
+/** 随机抽题，默认从前端基础题库抽 10 题；不修改原题库顺序。 */
+export function pickExamQuestions(count = 10, bankKey: ExamBankKey = 'frontend'): ExamQuestion[] {
+  const shuffled = [...(EXAM_BANKS[bankKey] ?? [])];
   for (let i = shuffled.length - 1; i > 0; i -= 1) {
     const j = Math.floor(Math.random() * (i + 1));
     [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
