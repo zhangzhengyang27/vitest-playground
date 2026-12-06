@@ -5,7 +5,7 @@ const NOW = Date.UTC(2026, 11, 6, 12, 0, 0);
 const DAY = 86_400_000;
 
 function event(partial: Partial<AnalyticsEvent> & Pick<AnalyticsEvent, 'at' | 'uid' | 'name'>): AnalyticsEvent {
-  return { ...partial, trackKey: 'vitest' };
+  return { trackKey: 'vitest', ...partial };
 }
 
 describe('内测指标聚合', () => {
@@ -14,6 +14,7 @@ describe('内测指标聚合', () => {
     event({ at: NOW - 10 * DAY + 1000, uid: 'u1', name: 'lesson_run', chapterKey: 'html-foundations', lessonKey: 'html-page-shell', passed: true, durationMs: 1200 }),
     event({ at: NOW - 5 * DAY, uid: 'u1', name: 'lesson_run', chapterKey: 'basics', lessonKey: 'first-test', passed: false, durationMs: 800 }),
     event({ at: NOW - 5 * DAY, uid: 'u1', name: 'project_submit', trackKey: 'python', projectKey: 'python-task-api' }),
+    event({ at: NOW - 2 * DAY, uid: 'u1', name: 'exam_pass', trackKey: 'python' }),
     event({ at: NOW - 1 * DAY, uid: 'u1', name: 'certificate_issued', trackKey: 'python' }),
     event({ at: NOW - 3 * DAY, uid: 'u2', name: 'lesson_open', chapterKey: 'html-foundations', lessonKey: 'html-page-shell' }),
     event({ at: NOW - 3 * DAY, uid: 'u2', name: 'lesson_run', chapterKey: 'html-foundations', lessonKey: 'html-page-shell', passed: false, durationMs: 4000 }),
@@ -41,6 +42,26 @@ describe('内测指标聚合', () => {
       passed: 1,
       rate: 33.3,
     });
+    expect(metrics.outcomes).toMatchObject({
+      lessonsPassed: 1,
+      lessonLearners: 1,
+      projectsSubmitted: 2,
+      examPassers: 1,
+      certificateEarners: 1,
+    });
+    expect(metrics.outcomes.tracks.find((track) => track.trackKey === 'vitest')).toMatchObject({
+      lessonsPassed: 1,
+      lessonLearners: 1,
+      projectsSubmitted: 0,
+      examPassers: 0,
+      certificateEarners: 0,
+    });
+    expect(metrics.outcomes.tracks.find((track) => track.trackKey === 'python')).toMatchObject({
+      lessonsPassed: 0,
+      projectsSubmitted: 2,
+      examPassers: 1,
+      certificateEarners: 1,
+    });
     expect(metrics.lessons[0]).toMatchObject({
       trackKey: 'vitest',
       chapterKey: 'html-foundations',
@@ -66,5 +87,12 @@ describe('内测指标聚合', () => {
     expect(metrics.users.total).toBe(0);
     expect(metrics.funnel.lessonRun).toEqual({ runs: 0, passed: 0, failed: 0, rate: 0, p95Ms: 0, avgMs: 0 });
     expect(metrics.funnel.retention7d).toEqual({ eligible: 0, retained: 0, rate: 0 });
+    expect(metrics.outcomes).toMatchObject({
+      lessonsPassed: 0,
+      lessonLearners: 0,
+      projectsSubmitted: 0,
+      examPassers: 0,
+      certificateEarners: 0,
+    });
   });
 });

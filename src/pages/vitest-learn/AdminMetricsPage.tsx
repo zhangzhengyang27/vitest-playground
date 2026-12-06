@@ -22,6 +22,7 @@ import {
   LockOutlined,
   ReloadOutlined,
   TeamOutlined,
+  TrophyOutlined,
   WarningOutlined,
 } from '@ant-design/icons';
 import AppLayout from '../../components/AppLayout';
@@ -162,6 +163,42 @@ export default function AdminMetricsPage() {
     },
   ];
 
+  const outcomeColumns = [
+    { title: '轨道', dataIndex: 'label', key: 'label', width: 130 },
+    {
+      title: '已通过课时',
+      key: 'lessonsPassed',
+      width: 150,
+      render: (_: unknown, row: BetaMetrics['outcomes']['tracks'][number]) => (
+        <span>
+          <Text strong>{row.lessonsPassed}</Text>
+          <Text type="secondary" style={{ marginLeft: 6, fontSize: 12 }}>{row.lessonLearners} 人</Text>
+        </span>
+      ),
+    },
+    {
+      title: '项目提交',
+      dataIndex: 'projectsSubmitted',
+      key: 'projectsSubmitted',
+      width: 110,
+      render: (value: number) => <Text strong>{value}</Text>,
+    },
+    {
+      title: '考试通过',
+      dataIndex: 'examPassers',
+      key: 'examPassers',
+      width: 110,
+      render: (value: number) => <Text strong>{value}</Text>,
+    },
+    {
+      title: '证书签发',
+      dataIndex: 'certificateEarners',
+      key: 'certificateEarners',
+      width: 110,
+      render: (value: number) => <Text strong>{value}</Text>,
+    },
+  ];
+
   const lessonColumns = [
     { title: '轨道', dataIndex: 'trackLabel', key: 'trackLabel', width: 110 },
     { title: '章节', dataIndex: 'chapterKey', key: 'chapterKey', width: 180 },
@@ -297,6 +334,51 @@ export default function AdminMetricsPage() {
               />
             </div>
 
+            <Card
+              title={<span><TrophyOutlined /> 学习成果</span>}
+              extra={<Text type="secondary">按用户去重 · 90 天保留窗口</Text>}
+              style={{ marginTop: 20 }}
+            >
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: 12 }}>
+                <div style={{ padding: 14, borderRadius: 10, background: '#f8fafc' }}>
+                  <Text type="secondary">已通过课时</Text>
+                  <div style={{ fontSize: 28, fontWeight: 800, color: '#111827', margin: '4px 0' }}>
+                    {metrics?.outcomes.lessonsPassed ?? 0}
+                  </div>
+                  <Text type="secondary" style={{ fontSize: 12 }}>{metrics?.outcomes.lessonLearners ?? 0} 名学员至少通过 1 节</Text>
+                </div>
+                <div style={{ padding: 14, borderRadius: 10, background: '#f5f3ff' }}>
+                  <Text type="secondary">项目提交</Text>
+                  <div style={{ fontSize: 28, fontWeight: 800, color: '#7c3aed', margin: '4px 0' }}>
+                    {metrics?.outcomes.projectsSubmitted ?? 0}
+                  </div>
+                  <Text type="secondary" style={{ fontSize: 12 }}>服务端验收通过并写入记录</Text>
+                </div>
+                <div style={{ padding: 14, borderRadius: 10, background: '#eff6ff' }}>
+                  <Text type="secondary">考试通过</Text>
+                  <div style={{ fontSize: 28, fontWeight: 800, color: '#2563eb', margin: '4px 0' }}>
+                    {metrics?.outcomes.examPassers ?? 0}
+                  </div>
+                  <Text type="secondary" style={{ fontSize: 12 }}>至少通过 1 次轨道考试的学员</Text>
+                </div>
+                <div style={{ padding: 14, borderRadius: 10, background: '#ecfdf5' }}>
+                  <Text type="secondary">证书签发</Text>
+                  <div style={{ fontSize: 28, fontWeight: 800, color: '#059669', margin: '4px 0' }}>
+                    {metrics?.outcomes.certificateEarners ?? 0}
+                  </div>
+                  <Text type="secondary" style={{ fontSize: 12 }}>至少获得 1 张证书的学员</Text>
+                </div>
+              </div>
+              <Table
+                style={{ marginTop: 16 }}
+                rowKey="trackKey"
+                size="small"
+                pagination={false}
+                columns={outcomeColumns}
+                dataSource={metrics?.outcomes.tracks ?? []}
+              />
+            </Card>
+
             <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1.3fr) minmax(0, 1fr)', gap: 16, marginTop: 20 }}>
               <Card
                 title={<span><BarChartOutlined /> 近 14 天活跃与运行</span>}
@@ -328,6 +410,7 @@ export default function AdminMetricsPage() {
                     <li>项目提交率：至少完成 1 次课时运行的用户中，服务端成功写入项目记录的比例。</li>
                     <li>7 日留存：首次事件满 7 天的用户中，7 天内再次活跃的比例。</li>
                     <li>证书转化率：有课时运行记录的用户中，获得过任一证书的比例。</li>
+                    <li>学习成果：按用户 + 课时 / 项目 / 考试 / 证书去重；课时只算 `passed=true` 的运行，项目只算服务端验收通过后的提交。</li>
                   </ul>
                 </div>
               </Card>

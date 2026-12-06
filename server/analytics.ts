@@ -346,6 +346,56 @@ export function buildBetaMetrics(
     };
   });
 
+  const outcomeMap = new Map<string, {
+    lessons: Set<string>;
+    learners: Set<string>;
+    projects: Set<string>;
+    exams: Set<string>;
+    certificates: Set<string>;
+  }>();
+  for (const trackKey of Object.keys(TRACK_LABELS)) {
+    outcomeMap.set(trackKey, {
+      lessons: new Set(),
+      learners: new Set(),
+      projects: new Set(),
+      exams: new Set(),
+      certificates: new Set(),
+    });
+  }
+  const allLessons = new Set<string>();
+  const allLessonLearners = new Set<string>();
+  const allProjects = new Set<string>();
+  const allExamPassers = new Set<string>();
+  const allCertificateEarners = new Set<string>();
+
+  for (const event of events) {
+    const trackKey = event.trackKey;
+    if (!trackKey || !TRACK_LABELS[trackKey]) continue;
+    const item = outcomeMap.get(trackKey);
+    if (!item) continue;
+
+    if (event.name === 'lesson_run' && event.passed && event.chapterKey && event.lessonKey) {
+      const lesson = `${event.uid}:${event.chapterKey}:${event.lessonKey}`;
+      item.lessons.add(lesson);
+      item.learners.add(event.uid);
+      allLessons.add(`${trackKey}:${lesson}`);
+      allLessonLearners.add(event.uid);
+    }
+    if (event.name === 'project_submit' && event.projectKey) {
+      const project = `${event.uid}:${event.projectKey}`;
+      item.projects.add(project);
+      allProjects.add(`${trackKey}:${project}`);
+    }
+    if (event.name === 'exam_pass') {
+      item.exams.add(event.uid);
+      allExamPassers.add(event.uid);
+    }
+    if (event.name === 'certificate_issued') {
+      item.certificates.add(event.uid);
+      allCertificateEarners.add(event.uid);
+    }
+  }
+
   return {
     generatedAt: now,
     windowDays: 14,
@@ -395,6 +445,25 @@ export function buildBetaMetrics(
         rate: rate(item.passed, item.runs),
       };
     }),
+    outcomes: {
+      lessonsPassed: allLessons.size,
+      lessonLearners: allLessonLearners.size,
+      projectsSubmitted: allProjects.size,
+      examPassers: allExamPassers.size,
+      certificateEarners: allCertificateEarners.size,
+      tracks: Object.keys(TRACK_LABELS).map((trackKey) => {
+        const item = outcomeMap.get(trackKey)!;
+        return {
+          trackKey,
+          label: TRACK_LABELS[trackKey],
+          lessonsPassed: item.lessons.size,
+          lessonLearners: item.learners.size,
+          projectsSubmitted: item.projects.size,
+          examPassers: item.exams.size,
+          certificateEarners: item.certificates.size,
+        };
+      }),
+    },
     lessons,
     daily,
   };

@@ -115,6 +115,7 @@ docker build -f docker/Dockerfile.python-runner -t vitest-playground-python-runn
 - 看板：`/admin/metrics`，只对 `COMMUNITY_ADMIN_EMAILS` 中的邮箱开放；非管理员只能看到无权限提示，页面带 `noindex,nofollow`，不进入 sitemap。
 - 五个内测指标：第一课完成率（`vitest/html-foundations/html-page-shell` 打开→通过）、课时运行通过率、项目提交率、7 日留存、证书转化率；另展示注册/活跃/学习者数、近 14 天活跃与分轨道表现。
 - 运行质量：`lesson_run` 额外记录服务端真实耗时 `durationMs`，看板展示 P95/平均耗时和按失败次数排序的课时表，便于定位慢课时与内容/运行器问题。
+- 学习成果：按用户去重统计已通过课时、项目提交、考试通过和证书签发，并按前端/Python/Java 三条轨道拆分；课时只算 `passed=true` 的真实运行，项目只算服务端验收通过后写入的记录。
 - 事件：`lesson_open`、`lesson_run`、`project_submit`、`exam_pass`、`certificate_issued`。`lesson_open` 由客户端上报，其余事件只由服务端在真实运行、提交、考试或证书核验后写入；客户端伪造 `lesson_run` 会返回 400。
 - 隐私边界：只存账号 id、轨道/章节/课时/项目 key、`passed` 与时间戳，不存代码、邮箱、IP 或自由文本；管理员接口只返回聚合值，不返回用户明细。
 - 存储：`.data/analytics/events.jsonl`，读取时保留最近 90 天；`lesson_open` 与 `certificate_issued` 在进程内按用户/对象/日期去重。单机 5–10 人内测足够；多实例部署需替换为数据库或事件服务。

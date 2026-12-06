@@ -395,6 +395,22 @@ export interface BetaMetrics {
     passed: number;
     rate: number;
   }>;
+  outcomes: {
+    lessonsPassed: number;
+    lessonLearners: number;
+    projectsSubmitted: number;
+    examPassers: number;
+    certificateEarners: number;
+    tracks: Array<{
+      trackKey: string;
+      label: string;
+      lessonsPassed: number;
+      lessonLearners: number;
+      projectsSubmitted: number;
+      examPassers: number;
+      certificateEarners: number;
+    }>;
+  };
   lessons: Array<{
     trackKey: string;
     trackLabel: string;
