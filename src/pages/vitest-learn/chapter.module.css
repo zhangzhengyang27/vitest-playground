@@ -387,7 +387,36 @@
   border-bottom: 1px solid #3c3c3c;
 }
 
-.toolbarLeft {
+@media (max-width: 560px) {
+  .toolbar {
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 8px 10px;
+  }
+
+  .toolbarLeft {
+    flex: 1 1 100%;
+    min-width: 0;
+  }
+
+  .toolbarTitle {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .toolbar :global(.ant-space) {
+    width: 100%;
+  }
+
+  .toolbar :global(.ant-space-item) {
+    flex: 1;
+  }
+
+  .toolbar :global(.ant-btn) {
+    width: 100%;
+  }
+}.toolbarLeft {
   display: flex;
   align-items: center;
   gap: 6px;

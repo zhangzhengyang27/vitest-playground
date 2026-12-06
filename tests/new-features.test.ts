@@ -5,7 +5,7 @@ import { buildHintMessages, fallbackHint } from '../aiTutor';
 import { findLesson } from '../vitestServerRunner';
 import { isValidSyncCode, sanitizeGamification, sanitizeProgress } from '../progressStore';
 import { EXAM_BANK, EXAM_BANKS, pickExamQuestions } from '../examBank';
-import { evaluateCertificate } from '../certificate';
+import { evaluateCertificate, evaluateCompletionCertificate } from '../certificate';
 import { chapters, tracks } from '../src/pages/vitest-learn/publicData';
 import {
   awardLessonXp,
@@ -116,8 +116,8 @@ describe('服务端证书校验', () => {
 
   it('Python 30 节核心全部通过 + 80 分可发独立证书', () => {
     const pythonChapters = tracks.find((track) => track.key === 'python')?.chapters ?? [];
-    expect(pythonChapters.flatMap((c) => c.lessons)).toHaveLength(70);
-    expect(pythonChapters.flatMap((c) => c.lessons).filter((lesson) => lesson.optional)).toHaveLength(40);
+    expect(pythonChapters.flatMap((c) => c.lessons)).toHaveLength(100);
+    expect(pythonChapters.flatMap((c) => c.lessons).filter((lesson) => lesson.optional)).toHaveLength(70);
     const pythonPassed = Object.fromEntries(
       pythonChapters.flatMap((c) => c.lessons.map((l) => [`python:${c.key}:${l.key}`, { status: 'passed' }])),
     );
@@ -144,6 +144,38 @@ describe('服务端证书校验', () => {
     expect(cert.total).toBe(30);
     expect(cert.passed).toBe(0);
     expect(cert.eligible).toBe(false);
+  });
+
+  it('Python 全部 100 节通过发完课证书，30 节核心仍发就业证书', () => {
+    const pythonChapters = tracks.find((track) => track.key === 'python')?.chapters ?? [];
+    const allPython = Object.fromEntries(
+      pythonChapters.flatMap((c) => c.lessons.map((l) => [`python:${c.key}:${l.key}`, { status: 'passed' }])),
+    );
+    const completion = evaluateCompletionCertificate('u_python', allPython, 456, 'python');
+    expect(completion.total).toBe(100);
+    expect(completion.passed).toBe(100);
+    expect(completion.eligible).toBe(true);
+    expect(completion.certificateId).toMatch(/^VC-\d{4}-[A-F0-9]{10}$/);
+    const employment = evaluateCertificate('u_python', allPython, 456, { score: 90, at: 2000 }, 'python');
+    expect(employment.total).toBe(30);
+    expect(employment.passed).toBe(30);
+    expect(employment.eligible).toBe(true);
+  });
+
+  it('只完成 30 节核心不误发完课证书', () => {
+    const pythonChapters = tracks.find((track) => track.key === 'python')?.chapters ?? [];
+    const coreOnly = Object.fromEntries(
+      pythonChapters.flatMap((c) =>
+        c.lessons
+          .filter((lesson) => !lesson.optional)
+          .map((lesson) => [`python:${c.key}:${lesson.key}`, { status: 'passed' }]),
+      ),
+    );
+    const completion = evaluateCompletionCertificate('u_core', coreOnly, 1, 'python');
+    expect(completion.total).toBe(100);
+    expect(completion.passed).toBe(30);
+    expect(completion.eligible).toBe(false);
+    expect(completion.certificateId).toBeNull();
   });
 
   it('Java 30 节全部通过 + 80 分可发独立证书', () => {

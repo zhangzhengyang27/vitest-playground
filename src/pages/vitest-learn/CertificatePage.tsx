@@ -282,6 +282,7 @@ export default function CertificatePage() {
                 value={name}
                 onChange={(e) => saveName(e.target.value)}
                 placeholder="输入证书姓名"
+                aria-label="证书姓名"
                 style={{ width: 220 }}
                 maxLength={30}
               />
@@ -349,6 +350,12 @@ export default function CertificatePage() {
             </Button>
           </div>
         )}
+        <div style={{ marginTop: 18, textAlign: 'center' }}>
+          <Text type="secondary">完成全部课时（含进阶选修）可领取完课证书，不要求考试。 </Text>
+          <Button type="link" onClick={() => navigate(`/completion-certificate?track=${encodeURIComponent(trackKey)}`)}>
+            查看完课证书
+          </Button>
+        </div>
       </section>
     </AppLayout>
   );

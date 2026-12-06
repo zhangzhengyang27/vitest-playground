@@ -23,7 +23,7 @@ describe('学习轨道目录', () => {
     expect(getTrackMeta('java').runtime).toBe('junit');
   });
 
-  test('服务端轨道保留前端 130 课、Python 70 节、Java 30 节', () => {
+  test('服务端轨道保留前端 130 课、Python 100 节、Java 30 节', () => {
     expect(serverTracks.map((track) => track.key)).toEqual(['vitest', 'python', 'java']);
     expect(getTrackChapters('vitest').reduce((sum, chapter) => sum + chapter.lessons.length, 0)).toBe(130);
     expect(getTrackChapters('vitest')).toHaveLength(32);
@@ -36,7 +36,7 @@ describe('学习轨道目录', () => {
     const nextjsChapter = getTrackChapters('vitest').find((chapter) => chapter.key === 'nextjs-architecture');
     expect(nextjsChapter?.lessons).toHaveLength(10);
     expect(nextjsChapter?.lessons.filter((lesson) => lesson.runtime === 'next')).toHaveLength(6);
-    expect(getTrackChapters('python').reduce((sum, chapter) => sum + chapter.lessons.length, 0)).toBe(70);
+    expect(getTrackChapters('python').reduce((sum, chapter) => sum + chapter.lessons.length, 0)).toBe(100);
     expect(getTrackChapters('python').map((chapter) => chapter.key)).toEqual([
       'python-basics',
       'python-pytest',
@@ -46,11 +46,14 @@ describe('学习轨道目录', () => {
       'python-fastapi-advanced',
       'python-pytest-advanced',
       'python-database-advanced',
+      'python-stdlib',
+      'python-docker',
+      'python-ci',
     ]);
     const optionalPythonLessons = getTrackChapters('python')
       .flatMap((chapter) => chapter.lessons)
       .filter((lesson) => lesson.optional);
-    expect(optionalPythonLessons).toHaveLength(40);
+    expect(optionalPythonLessons).toHaveLength(70);
     expect(getTrackChapters('java').reduce((sum, chapter) => sum + chapter.lessons.length, 0)).toBe(30);
     expect(getTrackChapters('java').map((chapter) => chapter.key)).toEqual([
       'java-basics',

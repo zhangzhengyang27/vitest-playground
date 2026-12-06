@@ -5,7 +5,7 @@
  * 服务端注入隐藏 Vitest 验收测试并在一次性沙箱中运行。
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import { Alert, Breadcrumb, Button, Card, Tag, Typography, message } from 'antd';
 import {
   ArrowLeftOutlined,
@@ -257,9 +257,9 @@ export default function TestingProjectPage() {
       <Breadcrumb
         style={{ marginBottom: 16 }}
         items={[
-          { title: <a onClick={() => navigate('/')}>课程中心</a> },
-          { title: <a onClick={() => navigate('/testing')}>Vitest 测试出口</a> },
-          { title: <a onClick={() => navigate('/testing/portfolio')}>测试出口作品集</a> },
+          { title: <Link to="/">课程中心</Link> },
+          { title: <Link to="/testing">Vitest 测试出口</Link> },
+          { title: <Link to="/testing/portfolio">测试出口作品集</Link> },
           { title: '测试出口项目' },
         ]}
       />

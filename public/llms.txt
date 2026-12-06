@@ -1,9 +1,9 @@
 # TestLab 测试实验室
 
-> 在浏览器里真实运行测试的全栈开发学习平台。三条学习轨道共用代码编辑器、项目验收、考试与证书体系：前端开发（HTML/CSS/JavaScript/TypeScript/React/React 进阶/真实 Next.js/状态管理/性能 + Vitest/Playwright）、Python 全栈（pytest / FastAPI / SQLAlchemy）、Java 全栈（Java 21 / JUnit 5 / Mockito / Maven）。
+> 在浏览器里真实运行测试的全栈开发学习平台。三条学习轨道共用代码编辑器、项目验收、考试与证书体系：前端开发（HTML/CSS/JavaScript/TypeScript/React/React 进阶/真实 Next.js/状态管理/性能 + Vitest/Playwright）、Python 全栈（pytest / FastAPI / SQLAlchemy / Docker / CI，100 节 + 4 个项目）、Java 全栈（Java 21 / JUnit 5 / Mockito / Maven）。
 
 ## 它是什么
-TestLab 测试实验室（vitest-playground）是一个面向工程师与前端初学者的桌面学习工作台。前端轨道先打 HTML、CSS、JavaScript、TypeScript、浏览器、React、React 进阶、真实 Next.js、状态管理与性能基础，再进入 Vitest / Playwright 测试专项；与纯文档不同，它把“编辑器 + 真实测试运行器”放在浏览器里，用户改代码就能拿到通过/失败、覆盖率、逐用例耗时与失败行内定位。
+TestLab 测试实验室（vitest-playground）是一个面向工程师与前端初学者的桌面/移动端学习工作台。前端轨道先打 HTML、CSS、JavaScript、TypeScript、浏览器、React、React 进阶、真实 Next.js、状态管理与性能基础，再进入 Vitest / Playwright 测试专项；与纯文档不同，它把“编辑器 + 真实测试运行器”放在浏览器里，用户改代码就能拿到通过/失败、覆盖率、逐用例耗时与失败行内定位。
 
 ## 核心能力
 - 真实 Vitest 运行：多文件、vi.mock、快照、覆盖率与本地完全一致；离线可用（只要本机 pnpm install 过）。
@@ -15,10 +15,13 @@ TestLab 测试实验室（vitest-playground）是一个面向工程师与前端�
 
 ## 多轨道入口
 - [前端开发实验室](https://vitest-playground.zhangzhengyang.com/testing)：32 章 / 130 课，54 节 HTML/CSS/JavaScript/TypeScript/React/React 进阶/真实 Next.js/状态管理/性能基础 + 76 节 Vitest/Playwright 测试专项，含 MSW、E2E、测试出口与质量门禁。
-- [Python 全栈实验室](https://vitest-playground.zhangzhengyang.com/python)：8 章 70 节已开放（30 节就业核心 + 40 节进阶选修），覆盖 Python 基础、pytest、FastAPI、SQLAlchemy、工程化、并发/异步、FastAPI 进阶、pytest 进阶与数据库进阶。
+- [前端共同基础](https://vitest-playground.zhangzhengyang.com/foundation)：24 节，从 HTML、CSS、JavaScript、TypeScript、浏览器网络 6 章各取 4 节，复用现有课时与进度。
+- [Python 全栈实验室](https://vitest-playground.zhangzhengyang.com/python)：11 章 100 节已开放（30 节就业核心 + 70 节进阶选修），覆盖 Python 基础、pytest、FastAPI、SQLAlchemy、工程化、并发/异步、FastAPI 进阶、pytest 进阶、数据库进阶、标准库、Docker 与 CI。
+- [Python 项目中心](https://vitest-playground.zhangzhengyang.com/python/projects)：4 个项目入口——任务 API Capstone、CLI 记账、图书借阅 REST API、FastAPI 全栈任务板；后三者不依赖外部数据库，在一次性 Docker 容器中跑 8 项隐藏验收。
 - [Python Capstone 项目工作区](https://vitest-playground.zhangzhengyang.com/python/project)：多文件编辑、本地保存、服务端隐藏验收与登录后服务端提交记录；项目使用独立 PostgreSQL database 与账号，连接串只在服务端注入；登录用户可启动独立 API 预览，空闲自动停止。
-- [Python 后端项目证书](https://vitest-playground.zhangzhengyang.com/python/project/certificate)：Python 30 节核心 + 考试 80 分 + Capstone 验收 8/8 + 代码审查 ≥80，服务端核验后生成 `VP-PY-` 证书；40 节进阶选修不计入。
+- [Python 后端项目证书](https://vitest-playground.zhangzhengyang.com/python/project/certificate)：Python 30 节核心 + 考试 80 分 + Capstone 验收 8/8 + 代码审查 ≥80，服务端核验后生成 `VP-PY-` 证书；70 节进阶选修不计入。
 - [Python 结业考试与证书](https://vitest-playground.zhangzhengyang.com/exam?track=python)：从 Python 基础、pytest、FastAPI、PostgreSQL 与工程化题库随机抽 10 题，80 分通过；证书按轨道核验 30 节核心进度与考试成绩。
+- [完课证书](https://vitest-playground.zhangzhengyang.com/completion-certificate)：完成该轨道全部课时（含进阶选修）即可签发，不要求考试，编号前缀 `VC-`；与就业/结业证书分开。
 - [测试出口项目](https://vitest-playground.zhangzhengyang.com/testing/project)：CI 质量门禁项目，服务端隐藏注入 6 个 Vitest 验收用例，输出验收报告与代码审查。
 - [组件库测试项目](https://vitest-playground.zhangzhengyang.com/testing/project/vitest-component-library)：Button 组件项目，隐藏注入 4 个 happy-dom 验收用例，验证变体、禁用和点击语义。
 - [API 契约项目](https://vitest-playground.zhangzhengyang.com/testing/project/vitest-api-contract)：Todo API 客户端，隐藏注入 4 个 MSW 验收用例，验证查询参数、POST JSON、错误映射和网络失败。
@@ -29,7 +32,7 @@ TestLab 测试实验室（vitest-playground）是一个面向工程师与前端�
 - [Java 后端项目证书](https://vitest-playground.zhangzhengyang.com/java/project/certificate)：Java 30 节 + 考试 80 分 + 项目验收 8/8 + 代码审查 ≥80，服务端核验后生成 `VP-JAVA-` 证书。
 - [模拟面试与自评](https://vitest-playground.zhangzhengyang.com/interview)：前端、测试、Python 与 Java 共 24 道面试题，含答题要点、追问、0–3 分自评与 Markdown 报告导出；自评只保存在本机浏览器。
 
-## Python 70 节课程（30 核心 + 40 进阶）
+## Python 100 节课程（30 核心 + 70 进阶）
 - [Python 基础](https://vitest-playground.zhangzhengyang.com/python/python-basics)：8 节，函数、容器、控制流、模块、异常与 dataclass。
 - [pytest 测试](https://vitest-playground.zhangzhengyang.com/python/python-pytest)：6 节，断言、异常、fixture、参数化、mock 与覆盖率。
 - [FastAPI 与数据](https://vitest-playground.zhangzhengyang.com/python/python-fastapi)：8 节，HTTP、Pydantic、错误处理、SQL 与 SQLAlchemy。
@@ -38,6 +41,9 @@ TestLab 测试实验室（vitest-playground）是一个面向工程师与前端�
 - [FastAPI 进阶](https://vitest-playground.zhangzhengyang.com/python/python-fastapi-advanced)：10 节，APIRouter、依赖注入、分页、过滤、统一错误、请求 ID、后台任务、API Key、lifespan 与请求体校验（选修）。
 - [pytest 进阶](https://vitest-playground.zhangzhengyang.com/python/python-pytest-advanced)：10 节，多参数化、fixture 工厂/清理、monkeypatch、capsys、tmp_path、异常消息、approx 与测试类（选修）。
 - [数据库进阶](https://vitest-playground.zhangzhengyang.com/python/python-database-advanced)：10 节，GROUP BY、JOIN、事务、窗口函数、UPSERT、SQLAlchemy 查询/关系/事务/分页/聚合（选修）。
+- [标准库实战](https://vitest-playground.zhangzhengyang.com/python/python-stdlib)：10 节，pathlib、JSON 配置、CSV 汇总、日期区间、正则、Counter、itertools 分批、subprocess、argparse 与 lru_cache（选修）。
+- [Docker 与部署](https://vitest-playground.zhangzhengyang.com/python/python-docker)：10 节，基础/多阶段 Dockerfile、.dockerignore、Compose API+DB、环境配置、健康检查、pg_dump 备份、资源限制、上线清单与蓝绿回滚（选修）。
+- [CI 与质量门禁](https://vitest-playground.zhangzhengyang.com/python/python-ci)：10 节，GitHub Actions、矩阵、缓存键、质量门禁、覆盖率门禁、artifact、semver、changelog、发布门禁与流水线摘要（选修）。
 
 ## Java 30 节课程
 - [Java 基础](https://vitest-playground.zhangzhengyang.com/java/java-basics)：8 节，类、方法、分支、循环、数组、对象与异常。
@@ -86,7 +92,7 @@ TestLab 测试实验室（vitest-playground）是一个面向工程师与前端�
 - [第三十二章：Playwright E2E 测试](https://vitest-playground.zhangzhengyang.com/vitest-learn/playwright-e2e)：真实 Chromium 打开页面、表单交互、筛选定位与 page.route 网络拦截。
 
 ## 适合谁
-零基础到进阶的前端开发者：想系统学习 HTML/CSS/JavaScript/TypeScript/React、补齐 React 进阶、Next.js、状态管理与性能能力，或进一步掌握 Vitest、Playwright、TDD、覆盖率与质量门禁的人。
+零基础到进阶的前端、Python 或 Java 开发者：想系统学习 HTML/CSS/JavaScript/TypeScript/React、补齐 React 进阶、Next.js、状态管理与性能能力，或进一步掌握 Vitest、Playwright、TDD、覆盖率与质量门禁的人；也适合想通过 100 节 Python 全栈课与 4 个项目练通 pytest、FastAPI、SQLAlchemy、Docker 与 CI 的后端学习者。
 
 ## 内测与运营
 - 内测埋点只记录账号 id、课时/项目 key、通过状态与时间戳，不记录代码、邮箱或 IP；运行、项目提交、考试与证书事件只由服务端在真实结果发生后写入。

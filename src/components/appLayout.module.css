@@ -1,9 +1,38 @@
 /* 桌面端工作台壳层：固定侧边栏 + 顶部状态条 */
 .layout {
   min-height: 100vh;
-  min-width: 1180px;
+  min-width: 0;
   background: #f3f5f7;
   color: #0f172a;
+}
+
+.skipLink {
+  position: fixed;
+  top: 8px;
+  left: 8px;
+  z-index: 500;
+  padding: 10px 14px;
+  border-radius: 9px;
+  background: #0f172a;
+  color: #f8fafc;
+  font-size: 13px;
+  text-decoration: none;
+  transform: translateY(-160%);
+  transition: transform 0.15s ease;
+}
+
+.skipLink:focus {
+  transform: translateY(0);
+  outline: 2px solid #34d399;
+  outline-offset: 2px;
+}
+
+.navItem:focus-visible,
+.trackItem:focus-visible,
+.accountCard:focus-visible,
+.menuButton:focus-visible {
+  outline: 2px solid #34d399;
+  outline-offset: 2px;
 }
 
 .sidebar {
@@ -392,4 +421,117 @@
   margin: 0 auto;
   padding: 32px 36px 56px;
   box-sizing: border-box;
+}
+
+.mobileBar {
+  display: none;
+}
+
+.sidebarOverlay {
+  display: none;
+}
+
+@media (max-width: 900px) {
+  .sidebar {
+    width: min(86vw, 300px);
+    transform: translateX(-102%);
+    transition: transform 0.22s ease;
+    box-shadow: 0 24px 80px rgba(2, 6, 23, 0.46);
+  }
+
+  .sidebarOpen {
+    transform: translateX(0);
+  }
+
+  .sidebarOverlay {
+    position: fixed;
+    inset: 0;
+    z-index: 150;
+    display: block;
+    border: 0;
+    padding: 0;
+    background: rgba(2, 6, 23, 0.46);
+    cursor: pointer;
+  }
+
+  .main {
+    margin-left: 0;
+  }
+
+  .contextbar {
+    display: none;
+  }
+
+  .mobileBar {
+    position: sticky;
+    top: 0;
+    z-index: 120;
+    min-height: 56px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 12px;
+    box-sizing: border-box;
+    background: rgba(255, 255, 255, 0.94);
+    border-bottom: 1px solid #e5e9ef;
+    backdrop-filter: blur(14px);
+  }
+
+  .menuButton {
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid #e2e8f0;
+    border-radius: 11px;
+    background: #fff;
+    color: #0f172a;
+    font-size: 17px;
+    cursor: pointer;
+  }
+
+  .mobileBrand {
+    min-width: 0;
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    line-height: 1.15;
+  }
+
+  .mobileBrand strong {
+    overflow: hidden;
+    color: #0f172a;
+    font-size: 14px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .mobileBrand small {
+    overflow: hidden;
+    margin-top: 2px;
+    color: #64748b;
+    font-size: 10.5px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .mobileTrack {
+    flex-shrink: 0;
+    color: #475569;
+    font-size: 11px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .content {
+    padding: 20px 16px 40px;
+  }
+}
+
+@media (max-width: 560px) {
+  .mobileTrack {
+    display: none;
+  }
 }

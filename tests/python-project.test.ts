@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { pythonTaskApiProject } from '../src/content/projects/python-task-api';
+import { pythonMiniProjectTemplates } from '../src/content/projects/python-mini-projects';
+import { PYTHON_MINI_PROJECTS } from '../server/projects/pythonMiniProjects';
 import {
   buildProjectFiles,
   buildProjectReport,
@@ -71,6 +73,30 @@ describe('Capstone 项目文件装配', () => {
     expect(unsafe.score).toBeLessThan(100);
     expect(unsafe.issues.some((issue) => issue.severity === 'high' && issue.message.includes('硬编码'))).toBe(true);
     expect(unsafe.issues.some((issue) => issue.file === 'test_app.py')).toBe(true);
+  });
+});
+
+describe('Phase 5 三个无数据库项目', () => {
+  it('项目中心包含 Capstone 之外的三个模板，且都有 8 项验收', () => {
+    expect(pythonMiniProjectTemplates.map((project) => project.key)).toEqual([
+      'python-cli-expense',
+      'python-rest-library',
+      'python-fullstack-board',
+    ]);
+    expect(Object.keys(PYTHON_MINI_PROJECTS)).toHaveLength(3);
+    for (const project of Object.values(PYTHON_MINI_PROJECTS)) {
+      expect(project.acceptanceCriteria).toHaveLength(8);
+      expect(project.database).toBeUndefined();
+      expect(project.acceptance).toContain('def test_');
+    }
+  });
+
+  it('服务端拒绝项目路径穿越，并保留公开 starter', () => {
+    const project = PYTHON_MINI_PROJECTS['python-cli-expense'];
+    expect(() => buildProjectFiles(project.key, { '../evil.py': 'x' })).toThrow();
+    const { files } = buildProjectFiles(project.key, {});
+    expect(files['expense.py']).toContain('def add_expense');
+    expect(files['test_acceptance.py']).toContain('def test_add_expense');
   });
 });
 

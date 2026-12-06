@@ -16,7 +16,7 @@ const lessons = pythonChapters
   .filter((chapter) => !chapterFilter || chapter.key === chapterFilter)
   .flatMap((chapter) => chapter.lessons.map((lesson) => ({ chapter, lesson })));
 
-describe.skipIf(!enabled).sequential('Python 30 核心 + 40 进阶课程真实运行校验', () => {
+describe.skipIf(!enabled).sequential('Python 30 核心 + 70 进阶课程真实运行校验', () => {
   for (const { chapter, lesson } of lessons) {
     it(`${chapter.key}/${lesson.key} starter 必须失败、solution 必须通过`, async () => {
       expect(lesson.solution?.trim()).toBeTruthy();

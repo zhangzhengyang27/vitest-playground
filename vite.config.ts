@@ -14,7 +14,7 @@ import { handleAnalytics, handleAdminMetrics } from './server/analytics';
 import { handleExam, handleMyExamResult } from './exam';
 import { handleCommunity } from './communityStore';
 import { handleMyAudit } from './audit';
-import { handleMyCertificate } from './certificate';
+import { handleMyCertificate, handleMyCompletionCertificate } from './certificate';
 import { handleTestingPortfolio } from './server/testingPortfolio';
 import { handleTestingCertificate } from './server/testingCertificate';
 import { handleJavaProject } from './server/projects/javaProjectStore';
@@ -85,6 +85,9 @@ function vitestRunnerMiddleware() {
       });
       server.middlewares.use('/api/me/certificate', (req, res, next) => {
         handleMyCertificate(req, res).catch(next);
+      });
+      server.middlewares.use('/api/me/completion-certificate', (req, res, next) => {
+        handleMyCompletionCertificate(req, res).catch(next);
       });
       server.middlewares.use('/api/me/testing-certificate', (req, res, next) => {
         handleTestingCertificate(req, res).catch(next);
@@ -171,6 +174,9 @@ function vitestRunnerMiddleware() {
       });
       server.middlewares.use('/api/me/certificate', (req, res, next) => {
         handleMyCertificate(req, res).catch(next);
+      });
+      server.middlewares.use('/api/me/completion-certificate', (req, res, next) => {
+        handleMyCompletionCertificate(req, res).catch(next);
       });
       server.middlewares.use('/api/me/testing-certificate', (req, res, next) => {
         handleTestingCertificate(req, res).catch(next);

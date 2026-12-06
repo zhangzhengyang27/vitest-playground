@@ -1,6 +1,6 @@
 /**
- * 全局应用布局：桌面端固定侧边栏 + 顶部状态条 + 内容工作区。
- * 站点按桌面工作台设计，不再提供移动端折叠导航。
+ * 全局应用布局：桌面端固定侧边栏 + 顶部状态条 + 内容工作区；
+ * 900px 以下切换为抽屉导航，保留同一套导航与进度入口。
  */
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
@@ -16,6 +16,8 @@ import {
   ExperimentOutlined,
   FireOutlined,
   FolderOpenOutlined,
+  GlobalOutlined,
+  MenuOutlined,
   ReadOutlined,
   RightOutlined,
   SafetyCertificateOutlined,
@@ -46,7 +48,10 @@ const PAGE_LABELS: Array<[string, string]> = [
   ['/testing/portfolio', '测试作品集'],
   ['/testing/certificate', '测试工程师证书'],
   ['/testing', '前端开发实验室'],
+  ['/foundation', '前端共同基础'],
+  ['/python/projects', 'Python 项目实战'],
   ['/python/project/certificate', 'Python 项目证书'],
+  ['/python/project/', 'Python 项目'],
   ['/python/project', 'Python Capstone'],
   ['/python', 'Python 全栈实验室'],
   ['/java/project/certificate', 'Java 项目证书'],
@@ -59,6 +64,7 @@ const PAGE_LABELS: Array<[string, string]> = [
   ['/admin/reviews', '项目审查'],
   ['/progress', '学习进度'],
   ['/certificate', '证书与认证'],
+  ['/completion-certificate', '完课证书'],
   ['/exam', '结业考试'],
   ['/community', '学习社区'],
   ['/visual-lab', '视觉回归实验室'],
@@ -73,7 +79,9 @@ const AppLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const navigate = useNavigate();
   const location = useLocation();
   const progressTrack = new URLSearchParams(location.search).get('track');
-  const trackScopedPage = ['/progress', '/exam', '/certificate'].includes(location.pathname);
+  const trackScopedPage = ['/progress', '/exam', '/certificate', '/completion-certificate'].includes(
+    location.pathname,
+  );
   const activeTrackKey: 'vitest' | 'python' | 'java' = location.pathname.startsWith('/python')
     ? 'python'
     : location.pathname.startsWith('/java')
@@ -86,6 +94,20 @@ const AppLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { user } = useAuth();
   useCloudProgressSync();
   const [version, setVersion] = useState(0);
+  const [mobileOpen, setMobileOpen] = useState(false);
+
+  useEffect(() => {
+    setMobileOpen(false);
+  }, [location.pathname]);
+
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const close = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setMobileOpen(false);
+    };
+    window.addEventListener('keydown', close);
+    return () => window.removeEventListener('keydown', close);
+  }, [mobileOpen]);
 
   useEffect(() => {
     const bump = () => setVersion((v) => v + 1);
@@ -143,6 +165,7 @@ const AppLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const certificateActive =
     location.pathname === '/exam' ||
     location.pathname === '/certificate' ||
+    location.pathname === '/completion-certificate' ||
     location.pathname === '/testing/certificate' ||
     location.pathname === '/python/project/certificate' ||
     location.pathname === '/java/project/certificate';
@@ -154,6 +177,13 @@ const AppLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
       icon: <AppstoreOutlined />,
       active: courseActive,
       onClick: () => navigate('/'),
+    },
+    {
+      key: 'foundation',
+      label: '前端共同基础',
+      icon: <GlobalOutlined />,
+      active: location.pathname === '/foundation',
+      onClick: () => navigate('/foundation'),
     },
     {
       key: 'progress',
@@ -218,7 +248,22 @@ const AppLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
 
   return (
     <div className={styles.layout}>
-      <aside className={styles.sidebar}>
+      <a className={styles.skipLink} href="#main-content">
+        跳到主要内容
+      </a>
+      {mobileOpen && (
+        <button
+          type="button"
+          className={styles.sidebarOverlay}
+          aria-label="关闭导航菜单"
+          onClick={() => setMobileOpen(false)}
+        />
+      )}
+      <aside
+        id="app-sidebar"
+        className={`${styles.sidebar} ${mobileOpen ? styles.sidebarOpen : ''}`}
+        aria-label="主导航"
+      >
         <div
           className={styles.brand}
           onClick={() => navigate('/')}
@@ -309,6 +354,25 @@ const AppLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
       </aside>
 
       <div className={styles.main}>
+        <div className={styles.mobileBar}>
+          <button
+            type="button"
+            className={styles.menuButton}
+            aria-label="打开导航菜单"
+            aria-expanded={mobileOpen}
+            aria-controls="app-sidebar"
+            onClick={() => setMobileOpen(true)}
+          >
+            <MenuOutlined />
+          </button>
+          <div className={styles.mobileBrand}>
+            <strong>{BRAND_NAME}</strong>
+            <small>{page}</small>
+          </div>
+          <span className={styles.mobileTrack}>
+            {activeTrackMeta.shortTitle} {passed}/{total}
+          </span>
+        </div>
         <header className={styles.contextbar}>
           <div className={styles.breadcrumb}>
             <span className={styles.breadcrumbBrand}>{BRAND_NAME}</span>
@@ -338,7 +402,9 @@ const AppLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
           </div>
         </header>
 
-        <main className={styles.content}>{children}</main>
+        <main id="main-content" tabIndex={-1} className={styles.content}>
+          {children}
+        </main>
       </div>
     </div>
   );

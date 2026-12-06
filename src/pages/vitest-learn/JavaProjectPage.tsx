@@ -5,7 +5,7 @@
  * 并在连接 MySQL 项目库的一次性 Docker 容器中执行。预览走 /api/java-project-preview。
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { Alert, Breadcrumb, Button, Card, Tag, Typography, message } from 'antd';
 import {
   ArrowLeftOutlined,
@@ -283,8 +283,8 @@ export default function JavaProjectPage() {
       <Breadcrumb
         style={{ marginBottom: 16 }}
         items={[
-          { title: <a onClick={() => navigate('/')}>课程中心</a> },
-          { title: <a onClick={() => navigate('/java')}>Java 全栈</a> },
+          { title: <Link to="/">课程中心</Link> },
+          { title: <Link to="/java">Java 全栈</Link> },
           { title: 'Capstone 项目' },
         ]}
       />

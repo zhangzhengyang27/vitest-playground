@@ -1232,6 +1232,7 @@
 
 .trackExtraActions {
   display: flex;
+  flex-wrap: wrap;
   gap: 9px;
   margin-top: 16px;
 }
@@ -1263,4 +1264,10 @@
 
 .trackExtraCard :global(.ant-card-head) {
   border-bottom-color: #eef2f6;
+}
+
+@media (max-width: 760px) {
+  .trackExtraGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }

@@ -2,7 +2,7 @@
  * Java 全栈轨道课时页：复用 Monaco 与结果面板，运行入口走通用 /api/run。
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import { Alert, Breadcrumb, Button, Progress, Tag, Typography, message } from 'antd';
 import {
   ArrowLeftOutlined,
@@ -202,8 +202,8 @@ export default function JavaLessonPage() {
       <Breadcrumb
         className={styles.breadcrumb}
         items={[
-          { title: <a onClick={() => navigate('/')}>课程中心</a> },
-          { title: <a onClick={() => navigate('/java')}>Java 全栈</a> },
+          { title: <Link to="/">课程中心</Link> },
+          { title: <Link to="/java">Java 全栈</Link> },
           { title: chapter.title },
           { title: currentLesson.title },
         ]}

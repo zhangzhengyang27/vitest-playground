@@ -1,8 +1,8 @@
 # 零基础到就业全栈教学平台实施方案
 
-> 状态：执行中。Phase 0–4、6、7 的核心闭环已落地；Phase 5/5B 的课程扩容与独立入口、Phase 8 的生产化仍待推进。
+> 状态：执行中。Phase 0–7 的核心闭环已落地，Phase 5 的 Python 100 课、4 个项目、前端共同基础与证书拆分已完成；Phase 8 的生产化仍待推进。
 >
-> 当前基线（2026-12-06）：Vitest 32 章 / 130 课、Python 8 章 / 70 课（30 核心 + 40 进阶选修）、Java 6 章 / 30 课；`pnpm test` 156 passed / 85 skipped，Chromium 浏览器测试 2 passed；真实 Vitest / pytest / JUnit 5 / Playwright / Next.js runner、账号、云进度、考试、证书、社区、AI 助教、统一作品集、人工审查与管理员学习成果看板均已存在。
+> 当前基线（2026-12-06）：Vitest 32 章 / 130 课、Python 11 章 / 100 课（30 核心 + 70 进阶选修）、Java 6 章 / 30 课；Python 4 个项目（Capstone + CLI 记账 + 图书 REST API + 全栈任务板），前端共同基础 24 节，完课证书与就业证书拆分；真实 Vitest / pytest / JUnit 5 / Playwright / Next.js runner、账号、云进度、考试、证书、社区、AI 助教、统一作品集、人工审查与管理员学习成果看板均已存在。
 >
 > 本计划把现有产品扩展为「一个底座 + 多条全栈/测试轨道」，首发 Python，随后把 Vitest 测试出口产品化，Java 后置；不接邮件、不做视频课、不做支付。
 
@@ -447,15 +447,17 @@ MVP 的单文件练习可以只使用临时目录；**项目课直接使用 Post
 
 > 2026-12-06 第一批：Python 从 4 章 30 课扩到 6 章 50 课，新增“Python 工程进阶”10 节与“FastAPI 进阶”10 节；20 节均标记 `optional: true`，已完成真实 pytest 校验（starter 失败、solution 通过），可记录进度，但暂不计入 30 节就业证书。下一步继续补 Python 基础、pytest 进阶、数据库、Docker/CI，并规划 CLI、REST API、全栈任务板三个项目。
 >
-> 2026-12-06 第二批：Python 从 6 章 50 课扩到 8 章 70 课，新增“pytest 进阶”10 节（参数化、fixture 工厂/清理、monkeypatch、capsys、tmp_path、异常消息、approx、测试类）与“数据库进阶”10 节（GROUP BY、JOIN、事务、窗口函数、UPSERT、SQLAlchemy select/关系/事务/分页/聚合）。20 节仍为 `optional: true`，已完成真实 Docker pytest 校验；证书继续只认 30 节核心。下一步补 Python 基础缺口、Docker/CI 与三个项目。
+> 2026-12-06 第二批：Python 从 6 章 50 课扩到 8 章 70 课，新增“pytest 进阶”10 节（参数化、fixture 工厂/清理、monkeypatch、capsys、tmp_path、异常消息、approx、测试类）与“数据库进阶”10 节（GROUP BY、JOIN、事务、窗口函数、UPSERT、SQLAlchemy select/关系/事务/分页/聚合）。20 节仍为 `optional: true`，已完成真实 Docker pytest 校验；证书继续只认 30 节核心。
+>
+> 2026-12-06 第三批：Python 从 8 章 70 课扩到 11 章 100 课，新增“标准库实战”10 节（pathlib、JSON 配置、CSV、日期区间、正则、Counter、itertools、subprocess、argparse、lru_cache）、“Docker 与部署”10 节（基础/多阶段 Dockerfile、.dockerignore、Compose API+DB、环境配置、健康检查、pg_dump、资源限制、上线清单、蓝绿回滚）与“CI 与质量门禁”10 节（GitHub Actions、矩阵、缓存键、质量门禁、覆盖率门禁、artifact、semver、changelog、发布门禁、流水线摘要）。30 节均为 `optional: true`，已逐章真实 Docker 校验；同时新增 3 个无数据库项目、前端共同基础 24 节、完课证书与移动端导航。
 
 - [x] pytest 进阶、FastAPI 进阶、数据库进阶（共 30 节选修，真实 pytest 校验通过）。
-- [ ] 补 Python 基础缺口、Docker 与 CI 课程。
-- [ ] 补前端共同基础 20～25 节。
-- [ ] 增加 3 个项目：CLI、REST API、全栈任务板。
+- [x] 补 Python 基础缺口、标准库、Docker 与 CI 课程（100 课收口）。
+- [x] 补前端共同基础 24 节（`/foundation`，复用现有课时）。
+- [x] 增加 3 个项目：CLI 记账、图书 REST API、FastAPI 全栈任务板（每个 8 项隐藏验收）。
 - [x] 项目审查与作品集页面（`/portfolio` 统一作品集 + `/admin/reviews` 人工审查队列）。
-- [ ] 课程 SEO、移动端、可访问性验收。
-- [ ] 证书拆分：完课证书 / 就业证书。
+- [x] 课程 SEO、移动端、可访问性验收（sitemap 335 URLs、抽屉导航、跳转链接与真实面包屑）。
+- [x] 证书拆分：完课证书 `/completion-certificate`（全部课时，`VC-`）/ 就业证书 `/certificate`（核心课时 + 考试，`VP-`）。
 
 **退出标准**：完整 Python 轨道可报名；4 个项目可验收；证书逻辑按 track。
 

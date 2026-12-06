@@ -3,16 +3,20 @@ import Welcome from './pages/vitest-learn';
 import Chapter from './pages/vitest-learn/chapter';
 import ProgressPage from './pages/vitest-learn/progressPage';
 import CertificatePage from './pages/vitest-learn/CertificatePage';
+import CompletionCertificatePage from './pages/vitest-learn/CompletionCertificatePage';
 import CommunityPage from './pages/vitest-learn/CommunityPage';
 import ExamPage from './pages/vitest-learn/ExamPage';
 import VisualLabPage from './pages/vitest-learn/VisualLabPage';
 import AccountPage from './pages/vitest-learn/AccountPage';
 import TrackLandingPage from './pages/vitest-learn/TrackLandingPage';
+import FoundationPage from './pages/vitest-learn/FoundationPage';
 import PythonLessonPage from './pages/vitest-learn/PythonLessonPage';
 import JavaLessonPage from './pages/vitest-learn/JavaLessonPage';
 import JavaProjectPage from './pages/vitest-learn/JavaProjectPage';
 import JavaProjectCertificatePage from './pages/vitest-learn/JavaProjectCertificatePage';
 import PythonProjectPage from './pages/vitest-learn/PythonProjectPage';
+import PythonProjectsPage from './pages/vitest-learn/PythonProjectsPage';
+import PythonMiniProjectPage from './pages/vitest-learn/PythonMiniProjectPage';
 import PythonProjectCertificatePage from './pages/vitest-learn/PythonProjectCertificatePage';
 import PortfolioPage from './pages/vitest-learn/PortfolioPage';
 import InterviewPage from './pages/vitest-learn/InterviewPage';
@@ -32,6 +36,10 @@ const router = createBrowserRouter([
   {
     path: '/testing',
     element: <TrackLandingPage trackKey="vitest" />,
+  },
+  {
+    path: '/foundation',
+    element: <FoundationPage />,
   },
   {
     path: '/testing/project',
@@ -58,8 +66,16 @@ const router = createBrowserRouter([
     element: <PythonProjectPage />,
   },
   {
+    path: '/python/projects',
+    element: <PythonProjectsPage />,
+  },
+  {
     path: '/python/project/certificate',
     element: <PythonProjectCertificatePage />,
+  },
+  {
+    path: '/python/project/:projectKey',
+    element: <PythonMiniProjectPage />,
   },
   {
     path: '/python/:chapterKey',
@@ -120,6 +136,10 @@ const router = createBrowserRouter([
   {
     path: '/certificate',
     element: <CertificatePage />,
+  },
+  {
+    path: '/completion-certificate',
+    element: <CompletionCertificatePage />,
   },
   {
     path: '/community',

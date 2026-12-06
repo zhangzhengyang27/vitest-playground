@@ -9,6 +9,7 @@ import { pythonTaskApiProject, type PythonProjectTemplate } from '../../src/cont
 import { runPythonFiles, sanitizePythonPath } from '../runner/pytestRunner';
 import type { ProjectAcceptanceReport, ProjectCodeReview, RunResult } from '../../src/pages/vitest-learn/types';
 import { ensureProjectDatabase, projectDatabaseError, PROJECT_DB_NETWORK } from './database';
+import { PYTHON_MINI_PROJECTS } from './pythonMiniProjects';
 
 export interface PythonProjectDefinition extends PythonProjectTemplate {
   acceptance: string;
@@ -237,6 +238,7 @@ export const pythonTaskApiProjectServer: PythonProjectDefinition = {
 
 export const PYTHON_PROJECTS: Record<string, PythonProjectDefinition> = {
   [pythonTaskApiProject.key]: pythonTaskApiProjectServer,
+  ...PYTHON_MINI_PROJECTS,
 };
 
 const MAX_FILE_BYTES = 200_000;
@@ -262,26 +264,40 @@ export function buildProjectFiles(projectKey: string, incoming: Record<string, s
   return { project, files };
 }
 
-export function buildProjectReview(files: Record<string, string>): ProjectCodeReview {
+export function buildProjectReview(
+  files: Record<string, string>,
+  project?: PythonProjectDefinition,
+): ProjectCodeReview {
   const issues: ProjectCodeReview['issues'] = [];
-  const app = files['app.py'] ?? '';
-  const tests = files['test_app.py'] ?? '';
+  const entry = project?.entry ?? 'app.py';
+  const code = files[entry] ?? '';
+  const testFile = Object.keys(files)
+    .filter((name) => /^test_.*\.py$/.test(name))
+    .sort()[0] ?? 'test_app.py';
+  const tests = files[testFile] ?? '';
   const readme = files['README.md'] ?? '';
   const add = (severity: ProjectCodeReview['issues'][number]['severity'], file: string, message: string) => {
     issues.push({ severity, file, message });
   };
 
-  if (!/FastAPI\s*\(/.test(app)) add('high', 'app.py', '未创建 FastAPI 应用实例');
-  if (/DATABASE_URL\s*=\s*["'][^"']*(?:postgresql|sqlite)/i.test(app)) {
-    add('high', 'app.py', '数据库连接串被硬编码，应该从环境变量读取');
+  if (project?.key === 'python-cli-expense') {
+    if (!/def main\s*\(/.test(code)) add('high', entry, '缺少 main() 命令行入口');
+    if (!/argparse|sys\.argv/.test(code)) add('medium', entry, '未处理命令行参数');
+  } else {
+    if (!/FastAPI\s*\(/.test(code)) add('high', entry, '未创建 FastAPI 应用实例');
+    if (!/HTTPException\s*\(/.test(code)) add('medium', entry, '缺少 HTTPException 错误处理（如 404/409）');
   }
-  if (/password\s*=\s*["'][^"']+["']/i.test(app)) add('high', 'app.py', '疑似硬编码密码，不能提交到项目文件');
-  if (!/os\.environ\.get\(\s*["']DATABASE_URL/.test(app)) {
-    add('high', 'app.py', '未通过 os.environ.get("DATABASE_URL") 读取连接串');
+  if (project?.database === true || (project === undefined && entry === 'app.py')) {
+    if (/DATABASE_URL\s*=\s*["'][^"']*(?:postgresql|sqlite)/i.test(code)) {
+      add('high', entry, '数据库连接串被硬编码，应该从环境变量读取');
+    }
+    if (!/os\.environ\.get\(\s*["']DATABASE_URL/.test(code)) {
+      add('high', entry, '未通过 os.environ.get("DATABASE_URL") 读取连接串');
+    }
   }
-  if (!/HTTPException\s*\(/.test(app)) add('medium', 'app.py', '缺少 HTTPException 错误处理（如 404）');
+  if (/password\s*=\s*["'][^"']+["']/i.test(code)) add('high', entry, '疑似硬编码密码，不能提交到项目文件');
   const testCount = (tests.match(/^\s*def test_/gm) ?? []).length;
-  if (testCount < 2) add('medium', 'test_app.py', `自有测试只有 ${testCount} 个，建议至少 2 个覆盖核心路径`);
+  if (testCount < 2) add('medium', testFile, `自有测试只有 ${testCount} 个，建议至少 2 个覆盖核心路径`);
   if (readme.trim().length < 80) add('low', 'README.md', '项目说明过短，建议补充运行方式与接口说明');
 
   const penalty = { high: 20, medium: 8, low: 3 } as const;
@@ -337,7 +353,7 @@ export function buildProjectReport(
       ...(project.database ? ['PostgreSQL 16 隔离库'] : []),
     ],
     criteria,
-    review: files ? buildProjectReview(files) : undefined,
+    review: files ? buildProjectReview(files, project) : undefined,
   };
 }
 

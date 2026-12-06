@@ -6,7 +6,7 @@
  * 服务端创建，DATABASE_URL 只注入容器。
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { Alert, Breadcrumb, Button, Card, Tag, Typography, message } from 'antd';
 import {
   ArrowLeftOutlined,
@@ -281,8 +281,8 @@ export default function PythonProjectPage() {
       <Breadcrumb
         style={{ marginBottom: 16 }}
         items={[
-          { title: <a onClick={() => navigate('/')}>课程中心</a> },
-          { title: <a onClick={() => navigate('/python')}>Python 全栈</a> },
+          { title: <Link to="/">课程中心</Link> },
+          { title: <Link to="/python">Python 全栈</Link> },
           { title: 'Capstone 项目' },
         ]}
       />

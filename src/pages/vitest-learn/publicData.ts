@@ -2914,10 +2914,10 @@ export const tracks: Track[] = [
     "accent": "#059669",
     "icon": "python",
     "highlights": [
-      "30 核心 + 40 进阶已开放",
+      "30 核心 + 70 进阶已开放",
       "pytest + FastAPI",
       "SQLAlchemy + Docker",
-      "完整轨道目标 100 课"
+      "完整轨道已开放 100 课"
     ],
     "modules": [
       "Python 基础",
@@ -2927,7 +2927,10 @@ export const tracks: Track[] = [
       "Python 工程进阶",
       "FastAPI 进阶",
       "pytest 进阶",
-      "数据库进阶"
+      "数据库进阶",
+      "Python 标准库",
+      "Docker 与部署",
+      "CI 与质量"
     ],
     "certificateTitle": "Python 后端 / 全栈证书",
     "examKey": "python",
@@ -4011,6 +4014,447 @@ export const tracks: Track[] = [
               "`outerjoin` 才能保留没有匹配文章的用户；普通 join 会把 0 篇的用户丢掉。",
               "`func.count(Post.id)` 只统计非 NULL 的文章 id，正好得到 0。",
               "`group_by(User.id)` 比按 name 分组更稳妥，重名用户不会合并。"
+            ]
+          }
+        ]
+      },
+      {
+        "key": "python-stdlib",
+        "title": "Python 标准库实战",
+        "description": "不装第三方包也能解决大部分工程问题：路径扫描、配置合并、CSV 汇总、日期计算、正则提取、计数、分批、子进程、命令行参数与缓存。属于进阶选修，不计入当前 30 节就业证书。",
+        "lessons": [
+          {
+            "runtime": "pytest",
+            "optional": true,
+            "key": "pathlib-scan",
+            "title": "9.1 pathlib 递归扫描",
+            "description": "用 Path.rglob 找出目录下所有 Markdown 文件，返回排序后的相对路径。",
+            "code": "from pathlib import Path\n\n\ndef find_markdown(root: Path) -> list[str]:\n    # TODO: 递归查找 *.md，返回相对路径并排序\n    pass\n",
+            "grader": "from pathlib import Path\nfrom lesson import find_markdown\n\n\ndef test_finds_nested_markdown(tmp_path):\n    (tmp_path / \"README.md\").write_text(\"root\", encoding=\"utf-8\")\n    nested = tmp_path / \"docs\"\n    nested.mkdir()\n    (nested / \"guide.md\").write_text(\"guide\", encoding=\"utf-8\")\n    (nested / \"note.txt\").write_text(\"ignore\", encoding=\"utf-8\")\n    assert find_markdown(tmp_path) == [\"README.md\", \"docs/guide.md\"]\n",
+            "tips": [
+              "`Path.rglob(\"*.md\")` 会递归匹配，不需要自己写 os.walk。",
+              "`relative_to(root)` 只用于展示，不要拿它做安全校验。",
+              "目录也可能叫 `fake.md`，`is_file()` 能排除它。"
+            ]
+          },
+          {
+            "runtime": "pytest",
+            "optional": true,
+            "key": "json-config",
+            "title": "9.2 JSON 配置合并",
+            "description": "读取 JSON 配置文件并覆盖默认值；文件不存在时直接返回默认配置。",
+            "code": "import json\nfrom pathlib import Path\n\n\ndef load_config(path: Path, defaults: dict) -> dict:\n    # TODO: 文件存在时读取 JSON 并 update 到默认值副本\n    pass\n",
+            "grader": "import json\nfrom lesson import load_config\n\n\ndef test_uses_defaults_when_missing(tmp_path):\n    assert load_config(tmp_path / \"missing.json\", {\"debug\": False, \"port\": 8000}) == {\"debug\": False, \"port\": 8000}\n\n\ndef test_overrides_file_values(tmp_path):\n    target = tmp_path / \"config.json\"\n    target.write_text(json.dumps({\"port\": 9000}), encoding=\"utf-8\")\n    assert load_config(target, {\"debug\": False, \"port\": 8000}) == {\"debug\": False, \"port\": 9000}\n",
+            "tips": [
+              "先 `defaults.copy()`，避免修改调用方传入的字典。",
+              "`dict.update` 是浅合并；嵌套配置需要递归合并。",
+              "JSON 解析失败时让异常抛出，比静默使用默认值更容易排查。"
+            ]
+          },
+          {
+            "runtime": "pytest",
+            "optional": true,
+            "key": "csv-summary",
+            "title": "9.3 CSV 汇总",
+            "description": "用 csv.DictReader 读取 name,amount，返回条数与总额。",
+            "code": "import csv\nfrom pathlib import Path\n\n\ndef summarize_csv(path: Path) -> dict[str, int]:\n    # TODO: 返回 {\"count\": 行数, \"total\": amount 总和}\n    pass\n",
+            "grader": "from lesson import summarize_csv\n\n\ndef test_sums_amounts(tmp_path):\n    target = tmp_path / \"expenses.csv\"\n    target.write_text(\"name,amount\\nbook,20\\npen,5\\n\", encoding=\"utf-8\")\n    assert summarize_csv(target) == {\"count\": 2, \"total\": 25}\n",
+            "tips": [
+              "`newline=\"\"` 是 csv 模块的推荐写法，避免 Windows 换行重复。",
+              "`DictReader` 用表头做 key，比按列下标更抗字段调整。",
+              "金额在生产环境通常用 Decimal 或整数分，不要用 float。"
+            ]
+          },
+          {
+            "runtime": "pytest",
+            "optional": true,
+            "key": "datetime-window",
+            "title": "9.4 日期区间计算",
+            "description": "解析 ISO 日期并计算包含首尾的天数，覆盖闰年与跨月。",
+            "code": "from datetime import date\n\n\ndef parse_date(raw: str) -> date:\n    # TODO: 用 date.fromisoformat\n    pass\n\n\ndef days_inclusive(start: str, end: str) -> int:\n    # TODO: 包含首尾的天数\n    pass\n",
+            "grader": "from lesson import days_inclusive, parse_date\n\n\ndef test_parses_iso_date():\n    assert parse_date(\"2026-12-06\").isoformat() == \"2026-12-06\"\n\n\ndef test_counts_both_ends():\n    assert days_inclusive(\"2026-12-01\", \"2026-12-06\") == 6\n",
+            "tips": [
+              "两个 `date` 相减得到 `timedelta`，`.days` 不包含结束日。",
+              "包含首尾通常要 `+1`，先明确业务口径再写代码。",
+              "`date.fromisoformat` 只接受 `YYYY-MM-DD`，解析失败会抛 ValueError。"
+            ]
+          },
+          {
+            "runtime": "pytest",
+            "optional": true,
+            "key": "regex-extract",
+            "title": "9.5 正则提取邮箱",
+            "description": "从一段文本中提取邮箱，去重后排序，练习 re.findall 与集合。",
+            "code": "import re\n\n\ndef extract_emails(text: str) -> list[str]:\n    # TODO: 提取邮箱，去重并排序\n    pass\n",
+            "grader": "from lesson import extract_emails\n\n\ndef test_extracts_and_deduplicates():\n    text = \"联系 a@example.com 或 b@test.cn，再次 a@example.com\"\n    assert extract_emails(text) == [\"a@example.com\", \"b@test.cn\"]\n",
+            "tips": [
+              "正则里的 `.` 要转义成 `\\.`，否则会匹配任意字符。",
+              "`set` 去重后再 `sorted`，输出顺序才稳定。",
+              "邮箱正则不可能覆盖所有 RFC 边界，工程上要按业务放宽或收紧。"
+            ]
+          },
+          {
+            "runtime": "pytest",
+            "optional": true,
+            "key": "collections-count",
+            "title": "9.6 Counter 词频统计",
+            "description": "用正则切词并用 Counter 返回出现次数最多的 N 个词。",
+            "code": "from collections import Counter\nimport re\n\n\ndef top_words(text: str, limit: int) -> list[tuple[str, int]]:\n    # TODO: 转小写、只保留字母、统计 top N\n    pass\n",
+            "grader": "from lesson import top_words\n\n\ndef test_counts_words():\n    assert top_words(\"Python python test\", 2) == [(\"python\", 2), (\"test\", 1)]\n",
+            "tips": [
+              "`Counter.most_common(n)` 已按次数降序返回列表。",
+              "并列次数时保持首次出现顺序；需要严格字典序要再排序。",
+              "`[a-z]+` 会忽略数字和标点，按需求决定是否保留。"
+            ]
+          },
+          {
+            "runtime": "pytest",
+            "optional": true,
+            "key": "itertools-batches",
+            "title": "9.7 itertools 分批",
+            "description": "用 islice 把任意可迭代对象切成固定大小的批次，处理不能切片的数据流。",
+            "code": "from itertools import islice\n\n\ndef chunked(items, size: int) -> list[list]:\n    # TODO: size <= 0 抛 ValueError；按 size 分批\n    pass\n",
+            "grader": "from lesson import chunked\n\n\ndef test_splits_into_batches():\n    assert chunked([1, 2, 3, 4, 5], 2) == [[1, 2], [3, 4], [5]]\n\n\ndef test_rejects_non_positive_size():\n    import pytest\n\n    with pytest.raises(ValueError):\n        chunked([1], 0)\n",
+            "tips": [
+              "`islice` 消费迭代器，适合生成器、文件行、数据库游标。",
+              "不能用 `len()` 或切片处理迭代器，会直接报错。",
+              "`size` 必须校验，否则 `islice(..., 0)` 会死循环。"
+            ]
+          },
+          {
+            "runtime": "pytest",
+            "optional": true,
+            "key": "subprocess-python",
+            "title": "9.8 subprocess 子进程",
+            "description": "用 sys.executable 启动一个隔离的 Python 进程，捕获标准输出并检查退出码。",
+            "code": "import subprocess\nimport sys\n\n\ndef run_python(code: str) -> str:\n    # TODO: 用 sys.executable -c 执行，返回去掉首尾空白的 stdout\n    pass\n",
+            "grader": "from lesson import run_python\n\n\ndef test_runs_python_code():\n    assert run_python(\"print(2 + 3)\") == \"5\"\n\n\ndef test_returns_multiline_output():\n    assert run_python(\"print('a')\\nprint('b')\") == \"a\\nb\"\n",
+            "tips": [
+              "用 `sys.executable` 而不是硬编码 `python`，保证和当前解释器一致。",
+              "`check=True` 会在非零退出码时抛 CalledProcessError。",
+              "必须设置 timeout，避免子进程卡死拖垮服务。"
+            ]
+          },
+          {
+            "runtime": "pytest",
+            "optional": true,
+            "key": "argparse-parse",
+            "title": "9.9 argparse 命令行参数",
+            "description": "构建带必填参数、类型转换和默认值的命令行解析器，并返回字典。",
+            "code": "import argparse\n\n\ndef build_parser() -> argparse.ArgumentParser:\n    # TODO: --name 必填，--count 为 int 默认 1\n    pass\n\n\ndef parse_args(argv: list[str]) -> dict:\n    # TODO: 返回 vars(...)\n    pass\n",
+            "grader": "import pytest\nfrom lesson import parse_args\n\n\ndef test_parses_name_and_count():\n    assert parse_args([\"--name\", \"Ada\", \"--count\", \"3\"]) == {\"name\": \"Ada\", \"count\": 3}\n\n\ndef test_default_count():\n    assert parse_args([\"--name\", \"Ada\"])[\"count\"] == 1\n\n\ndef test_requires_name():\n    with pytest.raises(SystemExit):\n        parse_args([])\n",
+            "tips": [
+              "`required=True` 只对可选参数生效，位置参数默认就是必填。",
+              "`type=int` 会自动转换，并在非法输入时让 argparse 退出。",
+              "库函数不要直接读 `sys.argv`，传入 argv 才方便测试。"
+            ]
+          },
+          {
+            "runtime": "pytest",
+            "optional": true,
+            "key": "functools-cache",
+            "title": "9.10 functools 缓存",
+            "description": "用 lru_cache 缓存递归斐波那契，观察 cache_info 的命中次数。",
+            "code": "from functools import lru_cache\n\n\n@lru_cache(maxsize=None)\ndef fib(n: int) -> int:\n    # TODO: 递归实现，n < 2 返回 n\n    pass\n",
+            "grader": "from lesson import fib\n\n\ndef test_fib_values():\n    assert fib(0) == 0\n    assert fib(10) == 55\n\n\ndef test_cache_is_used():\n    fib.cache_clear()\n    fib(20)\n    assert fib.cache_info().hits > 0\n",
+            "tips": [
+              "`lru_cache(maxsize=None)` 等价于无上限缓存，适合纯函数。",
+              "缓存参数必须可哈希；列表、字典不能直接作为参数。",
+              "测试前用 `cache_clear()`，避免不同测试互相影响命中统计。"
+            ]
+          }
+        ]
+      },
+      {
+        "key": "python-docker",
+        "title": "Docker 与部署",
+        "description": "把 FastAPI 项目装进可复现的容器：Dockerfile、多阶段构建、.dockerignore、Compose、环境变量、健康检查、备份、资源限制、上线清单与回滚。属于进阶选修，不计入当前 30 节就业证书。",
+        "lessons": [
+          {
+            "runtime": "pytest",
+            "optional": true,
+            "key": "dockerfile-basic",
+            "title": "10.1 第一个 Dockerfile",
+            "description": "生成一个可复现的 Python 3.13 Slim 镜像：安装依赖、复制代码、暴露端口并启动 uvicorn。",
+            "code": "def render_dockerfile() -> str:\n    # TODO: FROM python:3.13-slim，安装 requirements，CMD 启动 uvicorn\n    return \"\"\n",
+            "grader": "from lesson import render_dockerfile\n\n\ndef test_uses_pinned_python_image():\n    text = render_dockerfile()\n    assert \"FROM python:3.13-slim\" in text\n    assert \"python:latest\" not in text\n\n\ndef test_installs_requirements_without_cache():\n    assert \"--no-cache-dir\" in render_dockerfile()\n    assert \"requirements.txt\" in render_dockerfile()\n\n\ndef test_starts_uvicorn():\n    text = render_dockerfile()\n    assert \"uvicorn\" in text\n    assert \"0.0.0.0\" in text\n",
+            "tips": [
+              "先 COPY requirements.txt 再安装依赖，能利用 Docker 层缓存。",
+              "固定 `python:3.13-slim`，不要用 `latest`，否则构建不可复现。",
+              "容器内必须监听 `0.0.0.0`，只监听 127.0.0.1 时宿主机访问不到。"
+            ]
+          },
+          {
+            "runtime": "pytest",
+            "optional": true,
+            "key": "dockerfile-multistage",
+            "title": "10.2 多阶段构建",
+            "description": "在 builder 阶段构建 wheel，在 runtime 阶段只安装 wheel，减少镜像体积。",
+            "code": "def render_multistage() -> str:\n    # TODO: 两个 FROM，builder 构建 wheel，runtime 从 builder 复制\n    return \"\"\n",
+            "grader": "from lesson import render_multistage\n\n\ndef test_has_builder_stage():\n    text = render_multistage()\n    assert \"AS builder\" in text\n    assert text.count(\"FROM \") >= 2\n\n\ndef test_copies_wheels_from_builder():\n    text = render_multistage()\n    assert \"COPY --from=builder\" in text\n    assert \"--no-index\" in text\n",
+            "tips": [
+              "builder 阶段可以有编译工具，runtime 阶段只保留运行所需文件。",
+              "`--no-index` 强制离线安装，避免 runtime 又去 PyPI 下载。",
+              "多阶段构建的收益是体积和攻击面，不是启动速度。"
+            ]
+          },
+          {
+            "runtime": "pytest",
+            "optional": true,
+            "key": "dockerignore",
+            "title": "10.3 .dockerignore",
+            "description": "排除 Git、虚拟环境、缓存、密钥和测试产物，避免把无关文件打进构建上下文。",
+            "code": "def render_dockerignore() -> str:\n    # TODO: 至少排除 .git、.venv、__pycache__、.env、*.pyc\n    return \"\"\n",
+            "grader": "from lesson import render_dockerignore\n\n\ndef test_excludes_secrets_and_git():\n    text = render_dockerignore()\n    assert \".git\" in text\n    assert \".env\" in text\n\n\ndef test_excludes_python_cache():\n    text = render_dockerignore()\n    assert \"__pycache__\" in text\n    assert \"*.pyc\" in text\n",
+            "tips": [
+              "`.dockerignore` 在构建上下文发送前生效，能显著减少传输量。",
+              "不要把 `.env` 打进镜像；生产配置应由运行环境注入。",
+              "测试目录是否排除取决于镜像用途，运行镜像通常不需要 tests。"
+            ]
+          },
+          {
+            "runtime": "pytest",
+            "optional": true,
+            "key": "compose-api-db",
+            "title": "10.4 Compose 编排 API 与数据库",
+            "description": "生成 docker compose 配置：API 依赖数据库健康检查，数据库使用卷持久化。",
+            "code": "def render_compose() -> str:\n    # TODO: services.api / services.db，db 有 healthcheck 和 volume\n    return \"\"\n",
+            "grader": "from lesson import render_compose\n\n\ndef test_defines_api_and_db():\n    text = render_compose()\n    assert \"api:\" in text\n    assert \"db:\" in text\n    assert \"postgres:16-alpine\" in text\n\n\ndef test_waits_for_healthy_database():\n    text = render_compose()\n    assert \"healthcheck:\" in text\n    assert \"condition: service_healthy\" in text\n",
+            "tips": [
+              "`depends_on` 只保证启动顺序，`condition: service_healthy` 才等健康检查。",
+              "数据库数据必须挂卷，否则容器删除后数据一起消失。",
+              "示例密码只用于本地；生产应使用密钥管理或环境变量。"
+            ]
+          },
+          {
+            "runtime": "pytest",
+            "optional": true,
+            "key": "env-settings",
+            "title": "10.5 环境变量与配置校验",
+            "description": "从环境变量读取端口、数据库地址和调试开关，非法端口或缺失必填项直接报错。",
+            "code": "REQUIRED = (\"DATABASE_URL\",)\n\n\ndef load_settings(env: dict[str, str]) -> dict:\n    # TODO: PORT 默认 8000，校验 1-65535；DATABASE_URL 必填\n    # DEBUG=1 转 bool\n    pass\n",
+            "grader": "import pytest\nfrom lesson import load_settings\n\n\ndef test_reads_required_settings():\n    settings = load_settings({\"DATABASE_URL\": \"postgresql://db/app\", \"PORT\": \"9000\", \"DEBUG\": \"1\"})\n    assert settings == {\"port\": 9000, \"database_url\": \"postgresql://db/app\", \"debug\": True}\n\n\ndef test_rejects_missing_database():\n    with pytest.raises(ValueError, match=\"missing\"):\n        load_settings({})\n\n\ndef test_rejects_invalid_port():\n    with pytest.raises(ValueError):\n        load_settings({\"DATABASE_URL\": \"x\", \"PORT\": \"70000\"})\n",
+            "tips": [
+              "环境变量永远是字符串，端口和布尔值要显式转换。",
+              "启动时快速失败，比运行到第一个请求才发现配置缺失更好。",
+              "不要把数据库密码写进代码或镜像，交给部署环境注入。"
+            ]
+          },
+          {
+            "runtime": "pytest",
+            "optional": true,
+            "key": "healthcheck-contract",
+            "title": "10.6 健康检查契约",
+            "description": "实现统一健康检查判断：HTTP 200 且 JSON 中 status 为 ok 才算健康。",
+            "code": "def is_healthy(status_code: int, payload: object) -> bool:\n    # TODO: 200 且 payload 是 dict 且 status == \"ok\"\n    pass\n",
+            "grader": "from lesson import is_healthy\n\n\ndef test_healthy_response():\n    assert is_healthy(200, {\"status\": \"ok\"}) is True\n\n\ndef test_rejects_non_200():\n    assert is_healthy(503, {\"status\": \"ok\"}) is False\n",
+            "tips": [
+              "健康检查要同时看状态码和业务字段，避免 200 但实际不可用。",
+              "不要把数据库密码、版本号等敏感信息放进健康检查响应。",
+              "容器编排的 healthcheck 应使用同一个 `/health` 契约。"
+            ]
+          },
+          {
+            "runtime": "pytest",
+            "optional": true,
+            "key": "backup-command",
+            "title": "10.7 数据库备份命令",
+            "description": "生成 docker exec + pg_dump 备份命令，处理容器名、数据库名和输出路径。",
+            "code": "def backup_command(container: str, database: str) -> list[str]:\n    # TODO: docker exec <container> pg_dump -U postgres -d <database> -f /tmp/backup.sql\n    pass\n",
+            "grader": "from lesson import backup_command\n\n\ndef test_builds_pg_dump_command():\n    assert backup_command(\"db\", \"app\") == [\n        \"docker\",\n        \"exec\",\n        \"db\",\n        \"pg_dump\",\n        \"-U\",\n        \"postgres\",\n        \"-d\",\n        \"app\",\n        \"-f\",\n        \"/tmp/backup.sql\",\n    ]\n",
+            "tips": [
+              "用参数列表而不是拼 shell 字符串，避免空格和注入问题。",
+              "备份文件先写容器内 `/tmp`，再用 `docker cp` 拷出或挂载卷。",
+              "生产备份要加密、校验恢复，并设置保留周期。"
+            ]
+          },
+          {
+            "runtime": "pytest",
+            "optional": true,
+            "key": "container-limits",
+            "title": "10.8 容器资源限制",
+            "description": "生成 docker run 的资源限制参数：内存、CPU、PID 上限与权限收敛。",
+            "code": "def run_args(memory_mb: int, cpus: float) -> list[str]:\n    # TODO: 校验正数；--memory、--cpus、--pids-limit、--cap-drop=ALL\n    pass\n",
+            "grader": "from lesson import run_args\n\n\ndef test_sets_memory_and_cpu():\n    args = run_args(512, 1.0)\n    assert args[args.index(\"--memory\") + 1] == \"512m\"\n    assert args[args.index(\"--cpus\") + 1] == \"1.0\"\n\n\ndef test_drops_capabilities():\n    assert \"--cap-drop=ALL\" in run_args(256, 0.5)\n\n\ndef test_rejects_zero_resources():\n    import pytest\n\n    with pytest.raises(ValueError):\n        run_args(0, 1)\n",
+            "tips": [
+              "内存单位写 `512m`，不要只写数字；Docker 默认单位是字节。",
+              "`--pids-limit` 能限制 fork 炸弹和进程泄漏。",
+              "普通 Web 服务不需要额外 Linux capabilities，直接 `--cap-drop=ALL`。"
+            ]
+          },
+          {
+            "runtime": "pytest",
+            "optional": true,
+            "key": "deploy-checklist",
+            "title": "10.9 上线前配置检查",
+            "description": "检查生产环境是否缺少数据库、密钥和监控配置，并返回可读的缺失清单。",
+            "code": "REQUIRED = (\"DATABASE_URL\", \"SECRET_KEY\", \"SENTRY_DSN\")\n\n\ndef missing_env(env: dict[str, str]) -> list[str]:\n    # TODO: 返回缺失或空值的 key，保持 REQUIRED 顺序\n    pass\n\n\ndef deployment_ready(env: dict[str, str]) -> bool:\n    # TODO: 没有缺失项才就绪\n    pass\n",
+            "grader": "from lesson import deployment_ready, missing_env\n\n\ndef test_lists_missing_keys_in_order():\n    assert missing_env({\"DATABASE_URL\": \"x\"}) == [\"SECRET_KEY\", \"SENTRY_DSN\"]\n\n\ndef test_ready_when_all_present():\n    env = {\"DATABASE_URL\": \"x\", \"SECRET_KEY\": \"y\", \"SENTRY_DSN\": \"z\"}\n    assert deployment_ready(env) is True\n",
+            "tips": [
+              "必填项列表放在模块常量里，部署脚本和测试共用同一口径。",
+              "空字符串和未设置应视为同类问题，避免把空密钥带上线。",
+              "真实上线还应检查数据库迁移、备份和回滚开关。"
+            ]
+          },
+          {
+            "runtime": "pytest",
+            "optional": true,
+            "key": "blue-green-rollback",
+            "title": "10.10 蓝绿发布与回滚",
+            "description": "实现蓝绿槽位切换与历史回滚，保证发布失败时能回到上一个稳定版本。",
+            "code": "def next_slot(active: str) -> str:\n    # TODO: blue -> green，green -> blue，其它抛 ValueError\n    pass\n\n\ndef rollback(history: list[str]) -> str | None:\n    # TODO: 至少两个版本才返回倒数第二个，否则 None\n    pass\n",
+            "grader": "import pytest\nfrom lesson import next_slot, rollback\n\n\ndef test_switches_slots():\n    assert next_slot(\"blue\") == \"green\"\n    assert next_slot(\"green\") == \"blue\"\n\n\ndef test_unknown_slot_rejected():\n    with pytest.raises(ValueError):\n        next_slot(\"red\")\n\n\ndef test_rolls_back_to_previous():\n    assert rollback([\"v1\", \"v2\"]) == \"v1\"\n",
+            "tips": [
+              "蓝绿发布同时保留两个环境，切换流量比原地替换更容易回滚。",
+              "回滚目标应来自已验证的历史版本，不要回滚到任意字符串。",
+              "真实发布还要做数据库迁移兼容，避免回滚后 schema 不匹配。"
+            ]
+          }
+        ]
+      },
+      {
+        "key": "python-ci",
+        "title": "CI 与质量",
+        "description": "让每次提交都自动跑测试、lint、类型检查和覆盖率门禁，并生成可追溯的构建产物与发布摘要。属于进阶选修，不计入当前 30 节就业证书。",
+        "lessons": [
+          {
+            "runtime": "pytest",
+            "optional": true,
+            "key": "ci-workflow",
+            "title": "11.1 第一个 GitHub Actions",
+            "description": "生成 push / pull_request 触发的测试工作流：检出代码、安装 Python、缓存 pip、运行 pytest。",
+            "code": "def render_workflow() -> str:\n    # TODO: actions/checkout@v4、setup-python@v5、pip cache、pytest\n    return \"\"\n",
+            "grader": "from lesson import render_workflow\n\n\ndef test_triggers_on_push_and_pr():\n    text = render_workflow()\n    assert \"push:\" in text\n    assert \"pull_request:\" in text\n\n\ndef test_installs_python_and_runs_pytest():\n    text = render_workflow()\n    assert \"actions/checkout@v4\" in text\n    assert \"actions/setup-python@v5\" in text\n    assert \"pytest -q\" in text\n",
+            "tips": [
+              "CI 至少覆盖 push 和 pull_request，合并前才能看到结果。",
+              "`setup-python` 的 `cache: pip` 能复用依赖下载缓存。",
+              "先跑最快的测试，再跑构建和部署，反馈越早越便宜。"
+            ]
+          },
+          {
+            "runtime": "pytest",
+            "optional": true,
+            "key": "ci-matrix",
+            "title": "11.2 测试矩阵",
+            "description": "用 matrix 同时测试 Python 3.11、3.12、3.13，避免只兼容当前解释器。",
+            "code": "def render_matrix() -> str:\n    # TODO: strategy.matrix.python-version 三个版本\n    return \"\"\n",
+            "grader": "from lesson import render_matrix\n\n\ndef test_lists_three_python_versions():\n    text = render_matrix()\n    assert '\"3.11\"' in text\n    assert '\"3.12\"' in text\n    assert '\"3.13\"' in text\n\n\ndef test_uses_matrix_variable():\n    assert \"matrix.python-version\" in render_matrix()\n",
+            "tips": [
+              "矩阵会为每个版本创建独立 job，失败时能看出具体版本。",
+              "依赖有最低版本要求时，矩阵下限要覆盖你承诺支持的版本。",
+              "矩阵数量越多越慢，按项目实际支持范围选择。"
+            ]
+          },
+          {
+            "runtime": "pytest",
+            "optional": true,
+            "key": "cache-key",
+            "title": "11.3 依赖缓存键",
+            "description": "用锁文件内容生成稳定缓存键：同一锁文件命中同一键，内容变化自动失效。",
+            "code": "import hashlib\n\n\ndef cache_key(lock_text: str) -> str:\n    # TODO: sha256 前 12 位，加 py- 前缀\n    pass\n",
+            "grader": "from lesson import cache_key\n\n\ndef test_is_stable_for_same_lockfile():\n    assert cache_key(\"fastapi==0.115\") == cache_key(\"fastapi==0.115\")\n\n\ndef test_changes_when_lockfile_changes():\n    assert cache_key(\"fastapi==0.115\") != cache_key(\"fastapi==0.116\")\n\n\ndef test_has_prefix():\n    assert cache_key(\"x\").startswith(\"py-\")\n",
+            "tips": [
+              "缓存键应基于锁文件，而不是手写版本号，才能自动失效。",
+              "SHA-256 前 12 位足够区分依赖组合，也方便阅读。",
+              "缓存键不要包含分支名，否则每个分支都重新下载依赖。"
+            ]
+          },
+          {
+            "runtime": "pytest",
+            "optional": true,
+            "key": "quality-gate",
+            "title": "11.4 质量门禁",
+            "description": "把测试失败、lint 错误和类型错误汇总成门禁结果，任一失败就阻止合并。",
+            "code": "def failed_stages(results: dict[str, int]) -> list[str]:\n    # TODO: 按 tests、lint、types 顺序返回值为正数的阶段\n    pass\n\n\ndef quality_gate(results: dict[str, int]) -> bool:\n    # TODO: 没有任何失败阶段才通过\n    pass\n",
+            "grader": "from lesson import failed_stages, quality_gate\n\n\ndef test_lists_failed_stages_in_order():\n    assert failed_stages({\"tests\": 0, \"lint\": 2, \"types\": 1}) == [\"lint\", \"types\"]\n\n\ndef test_gate_passes_when_clean():\n    assert quality_gate({\"tests\": 0, \"lint\": 0, \"types\": 0}) is True\n\n\ndef test_gate_fails_on_any_problem():\n    assert quality_gate({\"tests\": 1, \"lint\": 0, \"types\": 0}) is False\n",
+            "tips": [
+              "门禁顺序固定，报告和 UI 才能稳定展示。",
+              "缺失字段按 0 处理，但生产上应要求显式上报每个阶段。",
+              "质量门禁应和本地命令一致，避免“本地过、CI 不过”。"
+            ]
+          },
+          {
+            "runtime": "pytest",
+            "optional": true,
+            "key": "coverage-gate",
+            "title": "11.5 覆盖率门禁",
+            "description": "校验覆盖率在 0–100 之间，并按阈值返回通过状态与提示。",
+            "code": "def coverage_ok(percent: float, threshold: float) -> bool:\n    # TODO: 校验范围，percent >= threshold 才通过\n    pass\n\n\ndef coverage_message(percent: float, threshold: float) -> str:\n    # TODO: 返回 \"coverage 82.0% >= 80.0%\" 或失败提示\n    pass\n",
+            "grader": "import pytest\nfrom lesson import coverage_message, coverage_ok\n\n\ndef test_passes_at_threshold():\n    assert coverage_ok(80, 80) is True\n\n\ndef test_fails_below_threshold():\n    assert coverage_ok(79.9, 80) is False\n\n\ndef test_rejects_out_of_range():\n    with pytest.raises(ValueError):\n        coverage_ok(101, 80)\n\n\ndef test_message_is_readable():\n    assert coverage_message(82, 80) == \"coverage 82.0% passed (threshold 80.0%)\"\n",
+            "tips": [
+              "覆盖率阈值是团队契约，不是越高越好；先覆盖关键路径。",
+              "行覆盖率会漏掉分支，重要模块应同时看分支覆盖率。",
+              "门禁失败时输出实际值和阈值，方便定位。"
+            ]
+          },
+          {
+            "runtime": "pytest",
+            "optional": true,
+            "key": "artifact-name",
+            "title": "11.6 构建产物命名",
+            "description": "把分支名清洗成安全的 artifact 名称，处理斜杠、空格、大小写和超长分支。",
+            "code": "import re\n\n\ndef artifact_name(branch: str) -> str:\n    # TODO: 转小写，非字母数字替换为 -，合并连续 -，去首尾 -\n    # 空结果返回 unknown，最长 40\n    pass\n",
+            "grader": "from lesson import artifact_name\n\n\ndef test_cleans_feature_branch():\n    assert artifact_name(\"feature/Login Page\") == \"feature-login-page\"\n\n\ndef test_handles_empty_branch():\n    assert artifact_name(\"///\") == \"unknown\"\n\n\ndef test_truncates_long_branch():\n    assert len(artifact_name(\"a\" * 100)) == 40\n",
+            "tips": [
+              "artifact 名称通常只能包含字母、数字、短横线和下划线。",
+              "先替换再合并连续分隔符，顺序反了会留下双横线。",
+              "截断前保留可读前缀，避免所有长分支都变成同一串。"
+            ]
+          },
+          {
+            "runtime": "pytest",
+            "optional": true,
+            "key": "semver-bump",
+            "title": "11.7 语义化版本",
+            "description": "校验 X.Y.Z 版本并递增 patch，拒绝两位以上前导零和预发布后缀。",
+            "code": "import re\n\n\ndef is_semver(version: str) -> bool:\n    # TODO: 只接受 1.2.3 形式，每段非负整数且无前导零\n    pass\n\n\ndef bump_patch(version: str) -> str:\n    # TODO: 校验后 patch + 1\n    pass\n",
+            "grader": "import pytest\nfrom lesson import bump_patch, is_semver\n\n\ndef test_accepts_semver():\n    assert is_semver(\"1.2.3\") is True\n    assert is_semver(\"0.0.0\") is True\n\n\ndef test_rejects_invalid_semver():\n    assert is_semver(\"1.2\") is False\n    assert is_semver(\"01.2.3\") is False\n\n\ndef test_bumps_patch():\n    assert bump_patch(\"1.2.9\") == \"1.2.10\"\n\n\ndef test_bump_rejects_invalid():\n    with pytest.raises(ValueError):\n        bump_patch(\"1.2\")\n",
+            "tips": [
+              "语义化版本的核心是 major/minor/patch 各自表达兼容性。",
+              "前导零在 semver 中非法，正则要显式排除。",
+              "真实项目还要处理预发布版本 `1.2.3-rc.1`，本课先聚焦稳定版。"
+            ]
+          },
+          {
+            "runtime": "pytest",
+            "optional": true,
+            "key": "changelog-group",
+            "title": "11.8 变更日志分组",
+            "description": "按 Conventional Commits 前缀把提交分成 features、fixes、docs 三组。",
+            "code": "def group_commits(messages: list[str]) -> dict[str, list[str]]:\n    # TODO: feat / fix / docs 分组，保留原始消息，未知前缀忽略\n    pass\n",
+            "grader": "from lesson import group_commits\n\n\ndef test_groups_conventional_commits():\n    groups = group_commits([\"feat: add api\", \"fix: handle 404\", \"docs: update readme\"])\n    assert groups == {\n        \"features\": [\"feat: add api\"],\n        \"fixes\": [\"fix: handle 404\"],\n        \"docs\": [\"docs: update readme\"],\n    }\n\n\ndef test_ignores_unknown_prefixes():\n    assert group_commits([\"chore: bump\", \"random\"])[\"features\"] == []\n",
+            "tips": [
+              "按第一个冒号切分，提交正文里的冒号不会影响分组。",
+              "未知前缀先忽略，避免把 merge commit 当成功能。",
+              "变更日志应面向用户，不是简单罗列所有 commit。"
+            ]
+          },
+          {
+            "runtime": "pytest",
+            "optional": true,
+            "key": "deploy-gate",
+            "title": "11.9 发布门禁",
+            "description": "只有测试通过、覆盖率达标且没有高危漏洞时才允许部署。",
+            "code": "def can_deploy(report: dict) -> bool:\n    # TODO: tests == \"passed\"，coverage >= 80，high_vulnerabilities == 0\n    pass\n",
+            "grader": "from lesson import can_deploy\n\n\ndef test_allows_clean_report():\n    assert can_deploy({\"tests\": \"passed\", \"coverage\": 85, \"high_vulnerabilities\": 0}) is True\n\n\ndef test_blocks_failed_tests():\n    assert can_deploy({\"tests\": \"failed\", \"coverage\": 90, \"high_vulnerabilities\": 0}) is False\n\n\ndef test_blocks_low_coverage():\n    assert can_deploy({\"tests\": \"passed\", \"coverage\": 79, \"high_vulnerabilities\": 0}) is False\n\n\ndef test_blocks_high_vulnerabilities():\n    assert can_deploy({\"tests\": \"passed\", \"coverage\": 90, \"high_vulnerabilities\": 1}) is False\n",
+            "tips": [
+              "发布门禁要同时看测试、覆盖率和安全，不能只看一项。",
+              "缺失字段按最保守的值处理，避免报告不完整时误放行。",
+              "高危漏洞应阻断发布，中低危可以记录后分批修复。"
+            ]
+          },
+          {
+            "runtime": "pytest",
+            "optional": true,
+            "key": "pipeline-summary",
+            "title": "11.10 流水线摘要",
+            "description": "把各阶段状态渲染成 Markdown 摘要，成功用 ✅、失败用 ❌、跳过用 ⏭️。",
+            "code": "def render_summary(stages: list[dict]) -> str:\n    # TODO: 每行 \"- ✅ name\"；未知状态用 ⏭️\n    pass\n",
+            "grader": "from lesson import render_summary\n\n\ndef test_renders_statuses():\n    summary = render_summary(\n        [\n            {\"name\": \"tests\", \"status\": \"passed\"},\n            {\"name\": \"deploy\", \"status\": \"failed\"},\n            {\"name\": \"e2e\", \"status\": \"skipped\"},\n        ]\n    )\n    assert summary == \"- ✅ tests\\n- ❌ deploy\\n- ⏭️ e2e\"\n",
+            "tips": [
+              "摘要要适合直接贴到 PR 评论，Markdown 列表最通用。",
+              "未知状态按跳过处理，避免因为拼写错误显示成功。",
+              "生产上还应附带耗时、失败日志链接和重跑入口。"
             ]
           }
         ]

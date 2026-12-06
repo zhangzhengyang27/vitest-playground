@@ -49,7 +49,7 @@ export const TRACK_CATALOG: TrackMeta[] = [
     plannedLessons: 100,
     accent: '#059669',
     icon: 'python',
-    highlights: ['30 核心 + 40 进阶已开放', 'pytest + FastAPI', 'SQLAlchemy + Docker', '完整轨道目标 100 课'],
+    highlights: ['30 核心 + 70 进阶已开放', 'pytest + FastAPI', 'SQLAlchemy + Docker', '完整轨道已开放 100 课'],
     modules: [
       'Python 基础',
       'pytest 测试',
@@ -59,6 +59,9 @@ export const TRACK_CATALOG: TrackMeta[] = [
       'FastAPI 进阶',
       'pytest 进阶',
       '数据库进阶',
+      'Python 标准库',
+      'Docker 与部署',
+      'CI 与质量',
     ],
     certificateTitle: 'Python 后端 / 全栈证书',
     examKey: 'python',

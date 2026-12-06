@@ -3,7 +3,7 @@
  * 布局：面包屑 + 章节总览 + 左侧课时导航（sticky）+ 右侧学习内容（信息分区）。
  */
 import { useState, useCallback, useEffect, useMemo, useRef } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { Link, useParams, useNavigate } from 'react-router-dom';
 import { usePageMeta } from '../../usePageMeta';
 import {
   Button,
@@ -295,7 +295,7 @@ const LessonPage: React.FC = () => {
       <Breadcrumb
         className={styles.breadcrumb}
         items={[
-          { title: <a onClick={() => navigate('/')}>课程中心</a> },
+          { title: <Link to="/">课程中心</Link> },
           { title: chapter.title },
           { title: currentLesson?.title },
         ]}

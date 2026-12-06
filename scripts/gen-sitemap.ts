@@ -13,14 +13,20 @@ const today = new Date().toISOString().slice(0, 10);
 
 const urls: Array<{ loc: string; priority: string; changefreq: string }> = [
   { loc: '/', priority: '1.0', changefreq: 'weekly' },
+  { loc: '/foundation', priority: '0.8', changefreq: 'weekly' },
   { loc: '/testing', priority: '0.9', changefreq: 'weekly' },
   { loc: '/testing/project', priority: '0.8', changefreq: 'weekly' },
+  { loc: '/testing/project/vitest-quality-gate', priority: '0.8', changefreq: 'weekly' },
   { loc: '/testing/project/vitest-component-library', priority: '0.8', changefreq: 'weekly' },
   { loc: '/testing/project/vitest-api-contract', priority: '0.8', changefreq: 'weekly' },
   { loc: '/testing/portfolio', priority: '0.8', changefreq: 'weekly' },
   { loc: '/testing/certificate', priority: '0.7', changefreq: 'monthly' },
   { loc: '/python', priority: '0.9', changefreq: 'weekly' },
+  { loc: '/python/projects', priority: '0.8', changefreq: 'weekly' },
   { loc: '/python/project', priority: '0.8', changefreq: 'weekly' },
+  { loc: '/python/project/python-cli-expense', priority: '0.8', changefreq: 'weekly' },
+  { loc: '/python/project/python-rest-library', priority: '0.8', changefreq: 'weekly' },
+  { loc: '/python/project/python-fullstack-board', priority: '0.8', changefreq: 'weekly' },
   { loc: '/python/project/certificate', priority: '0.7', changefreq: 'monthly' },
   { loc: '/java', priority: '0.8', changefreq: 'weekly' },
   { loc: '/java/project', priority: '0.8', changefreq: 'weekly' },
@@ -29,6 +35,7 @@ const urls: Array<{ loc: string; priority: string; changefreq: string }> = [
   { loc: '/interview', priority: '0.7', changefreq: 'monthly' },
   { loc: '/community', priority: '0.6', changefreq: 'monthly' },
   { loc: '/certificate', priority: '0.5', changefreq: 'monthly' },
+  { loc: '/completion-certificate', priority: '0.5', changefreq: 'monthly' },
   { loc: '/exam', priority: '0.6', changefreq: 'monthly' },
   { loc: '/visual-lab', priority: '0.6', changefreq: 'monthly' },
 ];
