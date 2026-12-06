@@ -105,6 +105,8 @@ describe('Python 后端项目证书', () => {
   it('30 节 + 考试 80 + 项目审查 80 才可签发', () => {
     const cert = evaluatePythonProjectCertificate('u_test', progress, { score: 90, at: Date.now() }, record);
     expect(cert.eligible).toBe(true);
+    expect(cert.total).toBe(30);
+    expect(cert.passed).toBe(30);
     expect(cert.certificateId).toMatch(/^VP-PY-\d{4}-[A-F0-9]{10}$/);
     expect(cert.project.status).toBe('accepted');
   });

@@ -22,10 +22,14 @@ function sendJson(res: ServerResponse, status: number, payload: unknown) {
   res.end(JSON.stringify(payload));
 }
 
+/** 证书只统计核心课时；进阶选修可记录进度，但不改变已签发证书的口径。 */
 function lessonIds(trackKey: TrackKey): string[] {
-  return getTrackChapters(trackKey).flatMap((chapter) =>
-    chapter.lessons.map((lesson) => `${trackKey}:${chapter.key}:${lesson.key}`),
-  );
+  return getTrackChapters(trackKey)
+    .flatMap((chapter) =>
+      chapter.lessons
+        .filter((lesson) => lesson.optional !== true)
+        .map((lesson) => `${trackKey}:${chapter.key}:${lesson.key}`),
+    );
 }
 
 export interface CertificateStatus {

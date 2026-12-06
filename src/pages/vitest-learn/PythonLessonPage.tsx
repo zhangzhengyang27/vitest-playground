@@ -1,6 +1,6 @@
 /**
  * Python 全栈轨道课时页：复用 Monaco 编辑器与结果面板，运行入口走通用 /api/run。
- * 覆盖 30 节 Python MVP：基础、pytest、FastAPI/数据和工程化课程。
+ * 覆盖 30 节就业核心 + 20 节进阶选修：基础、pytest、FastAPI/数据、工程化与进阶课程。
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
@@ -218,9 +218,13 @@ export default function PythonLessonPage() {
             <Tag icon={<CodeOutlined />} className={styles.chapterTag}>
               {chapter.key === 'python-fastapi'
                 ? 'Python 3.13 · FastAPI · pytest'
-                : chapter.key === 'python-engineering'
-                  ? 'Python 3.13 · 工程化 · pytest'
-                  : 'Python 3.13 · pytest'}
+                : chapter.key === 'python-fastapi-advanced'
+                  ? 'FastAPI · 进阶选修 · pytest'
+                  : chapter.key === 'python-advanced'
+                    ? 'Python 3.13 · 进阶选修 · pytest'
+                    : chapter.key === 'python-engineering'
+                      ? 'Python 3.13 · 工程化 · pytest'
+                      : 'Python 3.13 · pytest'}
             </Tag>
             <Tag icon={<TrophyOutlined />} color={chapterPassedCount === chapter.lessons.length ? 'success' : 'default'}>
               {chapterPassedCount}/{chapter.lessons.length} 已通关
@@ -279,6 +283,7 @@ export default function PythonLessonPage() {
                   pytest 实战
                 </Tag>
                 <Tag className={styles.lessonBadge}>Docker 隔离</Tag>
+                {currentLesson.optional && <Tag color="purple" className={styles.lessonBadge}>进阶选修</Tag>}
               </div>
             </div>
             <p className={styles.lessonDesc}>{currentLesson.description}</p>

@@ -51,7 +51,8 @@ export default function TrackLandingPage({ trackKey }: { trackKey: TrackKey }) {
   const boundaries =
     track.key === 'python'
       ? [
-          '30 节 Python MVP 已开放；Capstone、PostgreSQL 项目库、登录态预览与结业考试已接入',
+          '50 节已开放：30 节就业核心 + 20 节进阶选修；Capstone、PostgreSQL 项目库、登录态预览与结业考试已接入',
+          '进阶选修可运行、可记录进度，但不改变当前 30 节就业证书口径',
           '课程运行在一次性 Python 容器中；SQL 课用 SQLite 兼容语法演练，生产连接 PostgreSQL',
           '只做站内通知，不接邮件；不承诺包就业',
         ]
@@ -180,11 +181,11 @@ export default function TrackLandingPage({ trackKey }: { trackKey: TrackKey }) {
               isMvpComplete
                 ? track.key === 'java'
                   ? `${track.shortTitle}已有 ${totalLessons} 节可运行课程，覆盖 Java 基础、集合与泛型、面向对象、函数式、JUnit 5 与 Mockito；Spring Boot + JPA + MySQL 项目、项目预览与 Java 后端项目证书已接入。`
-                  : `${track.shortTitle}已有 ${totalLessons} 节可运行课程，覆盖 Python 基础、pytest、FastAPI、SQLAlchemy 与工程化；Capstone、独立 PostgreSQL 项目库、登录态预览与结业考试均已接入。`
+                  : `${track.shortTitle}已有 ${totalLessons} 节可运行课程，覆盖 Python 基础、pytest、FastAPI、SQLAlchemy、工程化与进阶选修；Capstone、独立 PostgreSQL 项目库、登录态预览与结业考试均已接入。`
                 : hasLessons
                   ? track.key === 'java'
-                    ? `${track.shortTitle}已有 ${totalLessons} 节试点课可运行，使用 Java 21 + Maven + JUnit 5；完整 30 节仍在开发中。`
-                    : `${track.shortTitle}已有 ${totalLessons} 节试点课可运行，使用 Python 3.13 + pytest 容器；完整 30 节 MVP 仍在开发中。`
+                    ? `${track.shortTitle}已有 ${totalLessons} 节试点课可运行，使用 Java 21 + Maven + JUnit 5；完整 ${track.plannedLessons} 节轨道仍在开发中。`
+                    : `${track.shortTitle}已有 ${totalLessons} 节试点课可运行，使用 Python 3.13 + pytest 容器；完整 ${track.plannedLessons} 节轨道仍在开发中。`
                   : `${track.shortTitle}的课程内容尚未开放。当前可以先学习前端开发实验室，后续会在同一条学习轨道中接入课时、项目与证书。`
             }
           />
@@ -254,7 +255,14 @@ export default function TrackLandingPage({ trackKey }: { trackKey: TrackKey }) {
                     {String(index + 1).padStart(2, '0')}
                   </span>
                   <div>
-                    <div className={styles.trackLessonName}>{lesson.title}</div>
+                    <div className={styles.trackLessonName}>
+                      {lesson.title}
+                      {lesson.optional && (
+                        <Tag color="purple" style={{ marginInlineStart: 8 }}>
+                          选修
+                        </Tag>
+                      )}
+                    </div>
                     <div className={styles.trackLessonDesc}>{lesson.description}</div>
                   </div>
                   <Button
@@ -271,7 +279,7 @@ export default function TrackLandingPage({ trackKey }: { trackKey: TrackKey }) {
           </section>
         )}
 
-        {track.key === 'python' && isMvpComplete && (
+        {track.key === 'python' && totalLessons >= 30 && (
           <div className={styles.trackExtraGrid}>
             <Card
               className={styles.trackExtraCard}
@@ -297,7 +305,7 @@ export default function TrackLandingPage({ trackKey }: { trackKey: TrackKey }) {
             >
               <p style={{ margin: '0 0 14px', color: '#475569', lineHeight: 1.8 }}>
                 服务端随机抽取 10 道 Python 基础、pytest、FastAPI、PostgreSQL 与工程化题目，80 分通过；
-                全部课时通过后可生成服务端核验的 Python 结业证书。
+                30 节核心课时全部通过后可生成服务端核验的 Python 结业证书；20 节进阶选修不计入证书门槛。
               </p>
               <div className={styles.trackExtraActions}>
                 <Button type="primary" onClick={() => navigate('/exam?track=python')}>

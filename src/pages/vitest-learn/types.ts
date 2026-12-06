@@ -150,6 +150,8 @@ export interface Lesson {
   entry?: string;
   /** 是否为本课收集覆盖率；默认由运行时决定 */
   coverage?: boolean;
+  /** 进阶选修课：可运行、可记录进度，但不计入当前就业证书的核心课时 */
+  optional?: boolean;
   /** Playwright 课时的夹具页面 key（服务端 fixture，不下发 HTML） */
   e2eFixture?: string;
   /** 变异测试课型：用户编辑测试，源文件由服务端提供 */

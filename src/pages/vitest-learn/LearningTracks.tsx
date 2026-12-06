@@ -47,7 +47,7 @@ export default function LearningTracks() {
           const statusLabel = isMvpComplete
             ? track.key === 'vitest'
               ? '完整开放'
-              : '30 课 MVP'
+              : `${track.plannedLessons} 课完整轨`
             : hasLessons
               ? '试点开放'
               : '路线预览';

@@ -36,7 +36,7 @@ export default function PythonProjectCertificatePage() {
 
   usePageMeta(
     'Python 后端项目证书 | FastAPI + PostgreSQL',
-    '完成 Python 30 节、结业考试并通过 FastAPI + PostgreSQL 任务管理项目验收与代码审查后，申请服务端核验的 Python 后端项目证书。',
+    '完成 Python 30 节核心课时、结业考试并通过 FastAPI + PostgreSQL 任务管理项目验收与代码审查后，申请服务端核验的 Python 后端项目证书。',
   );
 
   const load = useCallback(() => {
@@ -64,7 +64,7 @@ export default function PythonProjectCertificatePage() {
 
   const share = async () => {
     if (!cert?.certificateId) return;
-    const text = `我完成了 Python 30 节、结业考试与 FastAPI + PostgreSQL 任务管理项目，获得 Python 后端项目证书：${cert.certificateId}`;
+    const text = `我完成了 Python 30 节核心课时、结业考试与 FastAPI + PostgreSQL 任务管理项目，获得 Python 后端项目证书：${cert.certificateId}`;
     try {
       await navigator.clipboard.writeText(text);
       message.success('证书信息已复制');
@@ -94,8 +94,8 @@ export default function PythonProjectCertificatePage() {
             Python 后端项目证书
           </h1>
           <Paragraph style={{ maxWidth: 760, margin: 0, color: '#4b5563', lineHeight: 1.9, fontSize: 15 }}>
-            证书要求完成 Python 30 节、通过 Python 结业考试 80 分，并让 FastAPI + PostgreSQL
-            任务管理 API 通过服务端隐藏验收且代码审查达到 80 分。
+            证书要求完成 Python 30 节核心课时、通过 Python 结业考试 80 分，并让 FastAPI + PostgreSQL
+            任务管理 API 通过服务端隐藏验收且代码审查达到 80 分。进阶选修 20 节可继续学习，但不计入本证书门槛。
           </Paragraph>
           <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginTop: 20 }}>
             <Button type="primary" icon={<CloudUploadOutlined />} onClick={() => navigate('/python/project')}>
@@ -220,7 +220,7 @@ export default function PythonProjectCertificatePage() {
                 title="距离 Python 项目证书还差几步"
                 description={
                   <div style={{ lineHeight: 1.9 }}>
-                    {!lessonsOk && <div>· 完成 Python 全部课时（当前 {cert?.passed ?? 0}/{cert?.total ?? 30}）</div>}
+                    {!lessonsOk && <div>· 完成 Python 30 节核心课时（当前 {cert?.passed ?? 0}/{cert?.total ?? 30}）</div>}
                     {!cert?.examPassed && <div>· 通过 Python 结业考试（当前 {cert?.examScore ?? 0}/100，需 80 分）</div>}
                     {!projectOk && <div>· 让 Python Capstone 通过服务端验收，且代码审查 ≥ 80（当前 {cert?.project.reviewScore ?? '—'}）</div>}
                   </div>
@@ -262,7 +262,7 @@ export default function PythonProjectCertificatePage() {
         <Card style={{ marginTop: 22, background: '#f8fafc', borderColor: '#e2e8f0' }}>
           <Text strong>和 Python 结业证书的区别</Text>
           <ul style={{ margin: '10px 0 0', paddingLeft: 20, color: '#4b5563', lineHeight: 1.9 }}>
-            <li>结业证书：完成 Python 30 节 + 通过 Python 考试。</li>
+            <li>结业证书：完成 Python 30 节核心课时 + 通过 Python 考试。</li>
             <li>项目证书：额外要求 FastAPI + SQLAlchemy + PostgreSQL 项目通过隐藏验收，代码审查 ≥ 80。</li>
             <li>项目验收由服务端重新运行，前端 localStorage 不能伪造。</li>
           </ul>

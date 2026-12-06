@@ -158,7 +158,7 @@ export const EXAM_BANK: ExamQuestion[] = [
   },
 ];
 
-/** 按轨道组织题库；Python 30 节 MVP、Java 30 节 MVP 都已接入。 */
+/** 按轨道组织题库；Python 30 节核心 + 20 节进阶、Java 30 节 MVP 都已接入。 */
 export const EXAM_BANKS: Record<TrackKey, ExamQuestion[]> = {
   vitest: EXAM_BANK,
   python: [

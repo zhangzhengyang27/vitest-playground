@@ -57,7 +57,7 @@ export default function CertificatePage() {
 
   usePageMeta(
     `${trackMeta.shortTitle} 结业证书 | TestLab 测试实验室`,
-    `完成全部 ${trackMeta.shortTitle} 课时并通过结业考试后，生成可打印的结业证书。`,
+    `完成全部核心课时并通过结业考试后，生成可打印的结业证书。`,
   );
 
   useEffect(() => {
@@ -96,9 +96,16 @@ export default function CertificatePage() {
   }, [user, version, trackKey]);
 
   const local = useMemo(() => {
-    const total = activeChapters.reduce((s, c) => s + c.lessons.length, 0);
+    const coreLessons = activeChapters.flatMap((chapter) =>
+      chapter.lessons.filter((lesson) => !lesson.optional),
+    );
+    const total = coreLessons.length;
     const passed = activeChapters.reduce(
-      (s, c) => s + c.lessons.filter((l) => isLessonPassed(c.key, l.key, trackKey)).length,
+      (sum, chapter) =>
+        sum +
+        chapter.lessons.filter(
+          (lesson) => !lesson.optional && isLessonPassed(chapter.key, lesson.key, trackKey),
+        ).length,
       0,
     );
     let examScore = 0;

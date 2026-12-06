@@ -114,9 +114,10 @@ describe('服务端证书校验', () => {
     expect(again.certificateId).toBe(ok.certificateId);
   });
 
-  it('Python 30 节全部通过 + 80 分可发独立证书', () => {
+  it('Python 30 节核心全部通过 + 80 分可发独立证书', () => {
     const pythonChapters = tracks.find((track) => track.key === 'python')?.chapters ?? [];
-    expect(pythonChapters.flatMap((c) => c.lessons)).toHaveLength(30);
+    expect(pythonChapters.flatMap((c) => c.lessons)).toHaveLength(50);
+    expect(pythonChapters.flatMap((c) => c.lessons).filter((lesson) => lesson.optional)).toHaveLength(20);
     const pythonPassed = Object.fromEntries(
       pythonChapters.flatMap((c) => c.lessons.map((l) => [`python:${c.key}:${l.key}`, { status: 'passed' }])),
     );
@@ -128,6 +129,21 @@ describe('服务端证书校验', () => {
     expect(cert.certificateId).toMatch(/^VP-\d{4}-[A-F0-9]{10}$/);
     const again = evaluateCertificate('u_python', pythonPassed, 456, { score: 80, at: 2000 }, 'python');
     expect(again.certificateId).toBe(cert.certificateId);
+  });
+
+  it('Python 只完成进阶选修不会误发证书', () => {
+    const pythonChapters = tracks.find((track) => track.key === 'python')?.chapters ?? [];
+    const optionalOnly = Object.fromEntries(
+      pythonChapters.flatMap((c) =>
+        c.lessons
+          .filter((lesson) => lesson.optional)
+          .map((lesson) => [`python:${c.key}:${lesson.key}`, { status: 'passed' }]),
+      ),
+    );
+    const cert = evaluateCertificate('u_optional', optionalOnly, 1, { score: 100, at: 1 }, 'python');
+    expect(cert.total).toBe(30);
+    expect(cert.passed).toBe(0);
+    expect(cert.eligible).toBe(false);
   });
 
   it('Java 30 节全部通过 + 80 分可发独立证书', () => {

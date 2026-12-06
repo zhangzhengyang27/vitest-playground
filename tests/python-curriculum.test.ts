@@ -3,7 +3,7 @@ import { pythonChapters } from '../src/content/tracks/python';
 import { runPytestLesson } from '../server/runner/pytestRunner';
 
 /**
- * 真实 Docker 课程校验，默认跳过，避免每次 pnpm test 都启动 30 个容器。
+ * 真实 Docker 课程校验，默认跳过，避免每次 pnpm test 都逐节启动容器。
  *
  * PowerShell:
  *   $env:PYTHON_CURRICULUM_CHECK='1'; pnpm vitest run tests/python-curriculum.test.ts
@@ -16,7 +16,7 @@ const lessons = pythonChapters
   .filter((chapter) => !chapterFilter || chapter.key === chapterFilter)
   .flatMap((chapter) => chapter.lessons.map((lesson) => ({ chapter, lesson })));
 
-describe.skipIf(!enabled).sequential('Python 30 节课程真实运行校验', () => {
+describe.skipIf(!enabled).sequential('Python 30 核心 + 20 进阶课程真实运行校验', () => {
   for (const { chapter, lesson } of lessons) {
     it(`${chapter.key}/${lesson.key} starter 必须失败、solution 必须通过`, async () => {
       expect(lesson.solution?.trim()).toBeTruthy();

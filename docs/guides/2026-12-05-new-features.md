@@ -26,14 +26,14 @@ pnpm build && pnpm preview
 docker build -f docker/Dockerfile.python-runner -t vitest-playground-python-runner:latest .
 ```
 
-- 入口：`/python`，已开放 4 章 30 节 MVP；课时页 `/python/:chapterKey/:lessonKey`。
+- 入口：`/python`，已开放 6 章 50 节（30 节就业核心 + 20 节进阶选修）；课时页 `/python/:chapterKey/:lessonKey`。
 - 通用运行接口：`POST /api/run`，body `{ trackKey, chapterKey, lessonKey, code, testName? }`。
 - 运行时：`server/runner/pytestRunner.ts`，在一次性 Docker 容器中运行 Python 3.13 + pytest；镜像同时包含 FastAPI、Pydantic、HTTPX、SQLAlchemy、psycopg，非 root、限内存/CPU/进程数。普通课时无网络；Capstone 只加入项目数据库内部网络。
-- 装配：`src/content/tracks/python.ts` 中 `grader` 为可见测试、`hiddenGrader` 为隐藏测试；答案与隐藏测试不下发客户端；`coverage: true` 的课时会解析 pytest-cov JSON。
-- 验证：30 节课的 starter 必须失败、solution 必须通过（含隐藏测试）。
+- 装配：`src/content/tracks/python.ts` 与 `python-advanced.ts` 中 `grader` 为可见测试、`hiddenGrader` 为隐藏测试；答案与隐藏测试不下发客户端；`coverage: true` 的课时会解析 pytest-cov JSON。进阶选修标记 `optional: true`，证书只统计核心课时。
+- 验证：50 节课的 starter 必须失败、solution 必须通过（含隐藏测试）；本轮新增 20 节已逐节真实运行验证。
 - Capstone 工作区：`/python/project`，支持 `app.py` / `test_app.py` / `README.md` 文件树、本地保存/重置、服务端隐藏验收与登录后服务端提交记录；接口 `POST /api/project-run` 负责验收，`GET/POST /api/python-capstone` 恢复/写入提交记录，项目使用独立 PostgreSQL database/role（`docker/docker-compose.project-db.yml`），`DATABASE_URL` 只在服务端注入容器。登录用户可启动 `POST /api/project-preview/start`，按用户隔离 uvicorn 容器并代理 `/api/project-preview/<project>/`，空闲 15 分钟自动停止；预览端口不直接暴露给浏览器。验收响应附带面向学习者的 `report`（8 个验收项、环境与耗时），页面可下载 Markdown。报告还包含静态代码审查：FastAPI 入口、环境变量连接串、硬编码密码、404 错误处理、自有测试数量与 README 完整度。
-- Python 后端项目证书：`/python/project/certificate`，`GET /api/me/python-capstone-certificate` 核验 Python 30 节 + 考试 80 分 + Capstone 8/8 + 代码审查 ≥80，签发 `VP-PY-<year>-<10 位大写 hex>`；项目记录写入 `.data/users/<id>/python-project.json`，前端不能伪造。
-- Python 结业考试：`examBank.ts` 已加入 15 道 Python 基础、pytest、FastAPI、SQLAlchemy 与工程化题目，`/api/exam?track=python` 随机抽 10 题、80 分通过；`/certificate?track=python` 由服务端核验 30 节进度与考试成绩，证书页支持 Vitest/Python 轨道切换。
+- Python 后端项目证书：`/python/project/certificate`，`GET /api/me/python-capstone-certificate` 核验 Python 30 节核心 + 考试 80 分 + Capstone 8/8 + 代码审查 ≥80，签发 `VP-PY-<year>-<10 位大写 hex>`；进阶选修 20 节不计入。项目记录写入 `.data/users/<id>/python-project.json`，前端不能伪造。
+- Python 结业考试：`examBank.ts` 已加入 15 道 Python 基础、pytest、FastAPI、SQLAlchemy 与工程化题目，`/api/exam?track=python` 随机抽 10 题、80 分通过；`/certificate?track=python` 由服务端核验 30 节核心进度与考试成绩，证书页支持 Vitest/Python 轨道切换。
 
 ### Playwright E2E 运行链路（新增）
 

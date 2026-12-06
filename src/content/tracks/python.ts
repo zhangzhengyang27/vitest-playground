@@ -1,11 +1,13 @@
 /**
  * Python 全栈轨道 - 课程数据。
  *
- * 30 节 MVP 按四个模块组织：Python 基础 8 节、pytest 6 节、
- * FastAPI 与数据 8 节、工程化与 Capstone 8 节。
+ * 30 节就业核心按四个模块组织：Python 基础 8 节、pytest 6 节、
+ * FastAPI 与数据 8 节、工程化与 Capstone 8 节；Phase 5 另加 20 节
+ * 进阶选修（Python 工程进阶 10 + FastAPI 进阶 10）。
  * 每节课都包含 starter、可见测试、隐藏测试与参考答案；答案只在服务端保留。
  */
 import type { Chapter, Lesson } from '../../pages/vitest-learn/types';
+import { pythonAdvanced, pythonFastapiAdvanced } from './python-advanced.ts';
 
 /** Python 课默认使用 pytest 运行时；个别课可以覆盖 entry 或额外文件。 */
 const lesson = (value: Lesson): Lesson => ({ runtime: 'pytest', ...value });
@@ -2123,4 +2125,11 @@ def test_total_is_before_pagination():
   ],
 };
 
-export const pythonChapters: Chapter[] = [pythonBasics, pythonPytest, pythonFastapi, pythonEngineering];
+export const pythonChapters: Chapter[] = [
+  pythonBasics,
+  pythonPytest,
+  pythonFastapi,
+  pythonEngineering,
+  pythonAdvanced,
+  pythonFastapiAdvanced,
+];

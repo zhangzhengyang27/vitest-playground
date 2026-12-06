@@ -2,7 +2,7 @@
 
 > 状态：执行中。Phase 0–4、6、7 的核心闭环已落地；Phase 5/5B 的课程扩容与独立入口、Phase 8 的生产化仍待推进。
 >
-> 当前基线（2026-12-06）：Vitest 32 章 / 130 课、Python 4 章 / 30 课、Java 6 章 / 30 课；`pnpm test` 155 passed / 45 skipped，Chromium 浏览器测试 2 passed；真实 Vitest / pytest / JUnit 5 / Playwright / Next.js runner、账号、云进度、考试、证书、社区、AI 助教、统一作品集、人工审查与管理员学习成果看板均已存在。
+> 当前基线（2026-12-06）：Vitest 32 章 / 130 课、Python 6 章 / 50 课（30 核心 + 20 进阶选修）、Java 6 章 / 30 课；`pnpm test` 156 passed / 65 skipped，Chromium 浏览器测试 2 passed；真实 Vitest / pytest / JUnit 5 / Playwright / Next.js runner、账号、云进度、考试、证书、社区、AI 助教、统一作品集、人工审查与管理员学习成果看板均已存在。
 >
 > 本计划把现有产品扩展为「一个底座 + 多条全栈/测试轨道」，首发 Python，随后把 Vitest 测试出口产品化，Java 后置；不接邮件、不做视频课、不做支付。
 
@@ -444,6 +444,8 @@ MVP 的单文件练习可以只使用临时目录；**项目课直接使用 Post
 ### Phase 5：Python 完整轨道 + 前端共同基础（约 6～8 周）
 
 **目标**：从 30 节扩展到 100～130 节。
+
+> 2026-12-06 第一批：Python 从 4 章 30 课扩到 6 章 50 课，新增“Python 工程进阶”10 节与“FastAPI 进阶”10 节；20 节均标记 `optional: true`，已完成真实 pytest 校验（starter 失败、solution 通过），可记录进度，但暂不计入 30 节就业证书。下一步继续补 Python 基础、pytest 进阶、数据库、Docker/CI，并规划 CLI、REST API、全栈任务板三个项目。
 
 - [ ] 补 Python 基础、pytest 进阶、FastAPI 进阶、数据库、Docker、CI。
 - [ ] 补前端共同基础 20～25 节。

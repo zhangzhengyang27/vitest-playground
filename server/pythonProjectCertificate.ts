@@ -1,5 +1,5 @@
 /**
- * Python 后端项目证书：30 节 Python 课时 + Python 结业考试 80 分 +
+ * Python 后端项目证书：30 节 Python 核心课时 + Python 结业考试 80 分 +
  * FastAPI + PostgreSQL Capstone 通过服务端隐藏验收且代码审查 ≥ 80。
  */
 import crypto from 'node:crypto';
@@ -30,7 +30,9 @@ export function evaluatePythonProjectCertificate(
   record: PythonProjectRecord | null,
 ): PythonProjectCertificate {
   const ids = getTrackChapters('python').flatMap((chapter) =>
-    chapter.lessons.map((lesson) => `python:${chapter.key}:${lesson.key}`),
+    chapter.lessons
+      .filter((lesson) => lesson.optional !== true)
+      .map((lesson) => `python:${chapter.key}:${lesson.key}`),
   );
   const records = progress as Record<string, LessonRecord | undefined>;
   const passed = ids.filter((id) => records[id]?.status === 'passed').length;

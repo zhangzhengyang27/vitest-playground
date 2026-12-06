@@ -2910,19 +2910,22 @@ export const tracks: Track[] = [
     "language": "python",
     "runtime": "pytest",
     "status": "coming-soon",
-    "plannedLessons": 30,
+    "plannedLessons": 100,
     "accent": "#059669",
     "icon": "python",
     "highlights": [
-      "首发 30 节 MVP",
+      "30 核心 + 20 进阶已开放",
       "pytest + FastAPI",
-      "PostgreSQL + Docker"
+      "PostgreSQL + Docker",
+      "完整轨道目标 100 课"
     ],
     "modules": [
       "Python 基础",
       "pytest 测试",
       "FastAPI 与 PostgreSQL",
-      "工程化与 Capstone"
+      "工程化与 Capstone",
+      "Python 工程进阶",
+      "FastAPI 进阶"
     ],
     "certificateTitle": "Python 后端 / 全栈证书",
     "examKey": "python",
@@ -3378,6 +3381,310 @@ export const tracks: Track[] = [
               "PATCH 只更新请求中出现的字段，用 model_dump(exclude_unset=True)。",
               "DELETE 成功返回 204；删除不存在的资源返回 404。",
               "课堂用内存仓库方便验证；生产把 TASKS 换成 SQLAlchemy/PostgreSQL 仓库。"
+            ]
+          }
+        ]
+      },
+      {
+        "key": "python-advanced",
+        "title": "Python 工程进阶",
+        "description": "在 30 节核心课后继续练习 dataclass、生成器、装饰器、上下文管理、并发、异步与命令行。每节课都有真实 pytest 校验，属于进阶选修，不计入当前就业证书的 30 节核心。",
+        "lessons": [
+          {
+            "runtime": "pytest",
+            "optional": true,
+            "key": "dataclass-aggregate",
+            "title": "5.1 dataclass 与订单聚合",
+            "description": "用 dataclass 表达订单，并聚合总件数与总金额，练习结构化数据与生成器表达式。",
+            "code": "from dataclasses import dataclass\n\n\n@dataclass\nclass Order:\n    item: str\n    quantity: int\n    unit_price: float\n\n\ndef summarize(orders: list[Order]) -> dict[str, float]:\n    # TODO: 返回 {\"items\": 总件数, \"total\": 总金额}，金额保留两位小数\n    pass\n",
+            "grader": "from lesson import Order, summarize\n\n\ndef test_summarizes_two_orders():\n    orders = [Order(\"Book\", 2, 19.99), Order(\"Pen\", 3, 2.5)]\n    assert summarize(orders) == {\"items\": 5, \"total\": 47.48}\n\n\ndef test_empty_orders():\n    assert summarize([]) == {\"items\": 0, \"total\": 0}\n",
+            "tips": [
+              "`@dataclass` 会自动生成 `__init__` 与 `__repr__`，适合表达订单这类数据。",
+              "总件数用 `sum(order.quantity ...)`，不要数订单行数。",
+              "金额最后再 `round(..., 2)`，避免每一步都四舍五入造成误差。"
+            ]
+          },
+          {
+            "runtime": "pytest",
+            "optional": true,
+            "key": "generator-chunks",
+            "title": "5.2 生成器与分批处理",
+            "description": "实现按固定大小切分的生成器，理解 yield、惰性求值与非法批次大小。",
+            "code": "from collections.abc import Iterator\n\n\ndef chunked(values: list[int], size: int) -> Iterator[list[int]]:\n    # TODO: 按 size 分批返回；size <= 0 时抛 ValueError\n    pass\n",
+            "grader": "import pytest\nfrom lesson import chunked\n\n\ndef test_chunks_evenly():\n    assert list(chunked([1, 2, 3, 4], 2)) == [[1, 2], [3, 4]]\n\n\ndef test_keeps_last_partial_chunk():\n    assert list(chunked([1, 2, 3, 4, 5], 2)) == [[1, 2], [3, 4], [5]]\n\n\ndef test_empty_values():\n    assert list(chunked([], 3)) == []\n\n\ndef test_rejects_non_positive_size():\n    with pytest.raises(ValueError):\n        list(chunked([1], 0))\n",
+            "tips": [
+              "生成器函数里出现 `yield` 后，调用函数不会立刻执行，而是返回迭代器。",
+              "`range(0, len(values), size)` 可以直接得到每一批的起点。",
+              "切片 `values[start:start + size]` 会自动处理最后一批不足 size 的情况。"
+            ]
+          },
+          {
+            "runtime": "pytest",
+            "optional": true,
+            "key": "decorator-retry",
+            "title": "5.3 装饰器与重试",
+            "description": "实现一个不带 sleep 的重试装饰器，练习闭包、可变参数和异常重新抛出。",
+            "code": "from collections.abc import Callable\nfrom typing import TypeVar\n\nT = TypeVar(\"T\")\n\n\ndef retry(times: int) -> Callable[[Callable[..., T]], Callable[..., T]]:\n    # TODO: 最多调用 times 次；捕获 ValueError，全部失败时抛最后一次\n    # times < 1 时在装饰时立即抛 ValueError\n    pass\n",
+            "grader": "import pytest\nfrom lesson import retry\n\n\ndef test_retries_until_success():\n    calls = {\"count\": 0}\n\n    @retry(3)\n    def flaky() -> str:\n        calls[\"count\"] += 1\n        if calls[\"count\"] < 3:\n            raise ValueError(\"not yet\")\n        return \"ok\"\n\n    assert flaky() == \"ok\"\n    assert calls[\"count\"] == 3\n\n\ndef test_reraises_last_error_after_all_attempts():\n    calls = {\"count\": 0}\n\n    @retry(2)\n    def always_fails() -> None:\n        calls[\"count\"] += 1\n        raise ValueError(f\"failure {calls['count']}\")\n\n    with pytest.raises(ValueError, match=\"failure 2\"):\n        always_fails()\n    assert calls[\"count\"] == 2\n\n\ndef test_rejects_invalid_times():\n    with pytest.raises(ValueError):\n        retry(0)\n",
+            "tips": [
+              "装饰器是“接收函数、返回新函数”的函数；带参数时多一层闭包。",
+              "`*args, **kwargs` 原样转发参数，才能装饰任意签名的函数。",
+              "不要用 `raise` 丢最后一次异常；循环结束后抛 `last_error` 才能保留报错信息。"
+            ]
+          },
+          {
+            "runtime": "pytest",
+            "optional": true,
+            "key": "context-manager-order",
+            "title": "5.4 上下文管理器",
+            "description": "用 @contextmanager 记录进入与退出顺序，并验证异常路径也会执行清理。",
+            "code": "from collections.abc import Iterator\nfrom contextlib import contextmanager\n\n\n@contextmanager\ndef tracked(events: list[str]) -> Iterator[list[str]]:\n    # TODO: 进入时追加 \"enter\"，退出时追加 \"exit\"\n    # yield events，异常也要执行退出逻辑\n    pass\n",
+            "grader": "import pytest\nfrom lesson import tracked\n\n\ndef test_records_enter_and_exit():\n    events: list[str] = []\n    with tracked(events) as current:\n        assert current is events\n        events.append(\"body\")\n    assert events == [\"enter\", \"body\", \"exit\"]\n\n\ndef test_exit_runs_on_exception():\n    events: list[str] = []\n    with pytest.raises(RuntimeError):\n        with tracked(events):\n            raise RuntimeError(\"boom\")\n    assert events == [\"enter\", \"exit\"]\n",
+            "tips": [
+              "`@contextmanager` 的函数在 `yield` 之前是进入逻辑，之后是退出逻辑。",
+              "把 `yield` 放进 `try/finally`，异常发生时也会执行清理。",
+              "`yield events` 而不是 `yield`，调用方才能拿到 with 的 as 值。"
+            ]
+          },
+          {
+            "runtime": "pytest",
+            "optional": true,
+            "key": "protocol-greeter",
+            "title": "5.5 Protocol 与结构化类型",
+            "description": "用 Protocol 描述“有 name 属性”的对象，并写不依赖具体类的 greet_all。",
+            "code": "from typing import Protocol\n\n\nclass Named(Protocol):\n    name: str\n\n\ndef greet_all(users: list[Named]) -> list[str]:\n    # TODO: 返回 [\"Hello, <name>!\", ...]\n    pass\n",
+            "grader": "from dataclasses import dataclass\nfrom lesson import greet_all\n\n\n@dataclass\nclass User:\n    name: str\n\n\ndef test_greets_dataclass_users():\n    assert greet_all([User(\"Ada\"), User(\"Lin\")]) == [\"Hello, Ada!\", \"Hello, Lin!\"]\n\n\ndef test_empty_users():\n    assert greet_all([]) == []\n",
+            "tips": [
+              "Protocol 是结构化类型：只要对象有 `name: str`，不需要继承这个 Protocol。",
+              "类型提示只用于静态检查，运行时仍然直接访问 `user.name`。",
+              "列表推导式可以让“输入顺序即输出顺序”。"
+            ]
+          },
+          {
+            "runtime": "pytest",
+            "optional": true,
+            "key": "exception-chain",
+            "title": "5.6 自定义异常与异常链",
+            "description": "把底层 ValueError 包装成业务异常，并用 raise ... from ... 保留原始原因。",
+            "code": "class AgeError(ValueError):\n    pass\n\n\ndef parse_age(raw: str) -> int:\n    # TODO: 转成整数；非整数时抛 AgeError 并保留 ValueError 作为 __cause__\n    # 范围必须是 0..150，越界抛 AgeError\n    pass\n",
+            "grader": "import pytest\nfrom lesson import AgeError, parse_age\n\n\ndef test_parses_valid_age():\n    assert parse_age(\"42\") == 42\n\n\ndef test_wraps_non_numeric_value():\n    with pytest.raises(AgeError) as info:\n        parse_age(\"abc\")\n    assert isinstance(info.value.__cause__, ValueError)\n\n\ndef test_rejects_out_of_range():\n    with pytest.raises(AgeError):\n        parse_age(\"151\")\n",
+            "tips": [
+              "`raise NewError(...) from error` 会把原始异常保存到 `__cause__`，便于排查。",
+              "业务异常继承 `ValueError` 后，调用方仍可按通用值错误捕获。",
+              "先转换再判断范围，两个失败路径都要给出明确错误。"
+            ]
+          },
+          {
+            "runtime": "pytest",
+            "optional": true,
+            "key": "json-store",
+            "title": "5.7 JSON 文件持久化",
+            "description": "用 pathlib 与 json 保存和读取 UTF-8 文件，练习目录创建、中文与嵌套数据。",
+            "code": "import json\nfrom pathlib import Path\n\n\ndef save_json(path: Path, data: dict[str, object]) -> None:\n    # TODO: 自动创建父目录，写 UTF-8 JSON，ensure_ascii=False\n    pass\n\n\ndef load_json(path: Path) -> dict[str, object]:\n    # TODO: 读取并返回 JSON 对象\n    pass\n",
+            "grader": "from lesson import load_json, save_json\n\n\ndef test_round_trips_nested_data(tmp_path):\n    target = tmp_path / \"nested\" / \"data.json\"\n    data = {\"name\": \"测试\", \"items\": [1, 2], \"meta\": {\"ok\": True}}\n    save_json(target, data)\n    assert load_json(target) == data\n\n\ndef test_creates_parent_directories(tmp_path):\n    target = tmp_path / \"a\" / \"b\" / \"data.json\"\n    save_json(target, {\"ok\": True})\n    assert target.exists()\n",
+            "tips": [
+              "`Path.parent.mkdir(parents=True, exist_ok=True)` 可以一次创建多级目录。",
+              "`ensure_ascii=False` 才能把中文按原字符写入，而不是 `\\uXXXX`。",
+              "读写都显式指定 `encoding=\"utf-8\"`，避免平台默认编码差异。"
+            ]
+          },
+          {
+            "runtime": "pytest",
+            "optional": true,
+            "key": "thread-pool-map",
+            "title": "5.8 线程池并行计算",
+            "description": "用 ThreadPoolExecutor.map 并行计算平方，并保持结果与输入顺序一致。",
+            "code": "from concurrent.futures import ThreadPoolExecutor\n\n\ndef parallel_square(values: list[int]) -> list[int]:\n    # TODO: 使用线程池并行计算平方，返回顺序与输入一致\n    pass\n",
+            "grader": "from lesson import parallel_square\n\n\ndef test_squares_values_in_order():\n    assert parallel_square([1, 2, 3, 4]) == [1, 4, 9, 16]\n\n\ndef test_empty_values():\n    assert parallel_square([]) == []\n\n\ndef test_handles_negative_values():\n    assert parallel_square([-2, 0, 3]) == [4, 0, 9]\n",
+            "tips": [
+              "`pool.map` 返回迭代器，`list(...)` 才会拿到全部结果。",
+              "map 的结果顺序与输入顺序一致，不受线程完成先后影响。",
+              "用 `with` 管理线程池，退出时会等待任务并释放线程。"
+            ]
+          },
+          {
+            "runtime": "pytest",
+            "optional": true,
+            "key": "async-gather",
+            "title": "5.9 asyncio.gather 并发",
+            "description": "用 async/await 与 asyncio.gather 并发处理一组值，练习协程和结果收集。",
+            "code": "import asyncio\n\n\nasync def fetch_all(values: list[int]) -> list[int]:\n    # TODO: 每个值异步等待后返回 value * 2，用 gather 并发执行\n    pass\n",
+            "grader": "import asyncio\nfrom lesson import fetch_all\n\n\ndef test_doubles_all_values():\n    assert asyncio.run(fetch_all([1, 2, 3])) == [2, 4, 6]\n\n\ndef test_empty_values():\n    assert asyncio.run(fetch_all([])) == []\n",
+            "tips": [
+              "`asyncio.gather` 接收多个 awaitable，返回结果列表，顺序与传入顺序一致。",
+              "`*(...)` 把生成器展开成多个位置参数，空列表会得到空结果。",
+              "协程函数要 `await` 才会执行；测试里用 `asyncio.run` 启动事件循环。"
+            ]
+          },
+          {
+            "runtime": "pytest",
+            "optional": true,
+            "key": "cli-args",
+            "title": "5.10 argparse 命令行参数",
+            "description": "用 argparse 解析必填参数、整数默认值和布尔开关，返回可断言的字典。",
+            "code": "import argparse\n\n\ndef parse_args(argv: list[str]) -> dict[str, object]:\n    # TODO: 解析 --name（必填）、--count（int，默认 1）、--verbose（开关）\n    # 返回 vars(namespace)\n    pass\n",
+            "grader": "import pytest\nfrom lesson import parse_args\n\n\ndef test_parses_required_name():\n    assert parse_args([\"--name\", \"Ada\"]) == {\"name\": \"Ada\", \"count\": 1, \"verbose\": False}\n\n\ndef test_parses_count_and_verbose():\n    args = parse_args([\"--name\", \"Ada\", \"--count\", \"3\", \"--verbose\"])\n    assert args[\"count\"] == 3\n    assert args[\"verbose\"] is True\n\n\ndef test_rejects_missing_name():\n    with pytest.raises(SystemExit):\n        parse_args([])\n",
+            "tips": [
+              "`required=True` 让 argparse 在缺少参数时直接退出并打印用法。",
+              "`type=int` 会在解析阶段转换，非法整数自动报错。",
+              "`action=\"store_true\"` 让开关默认为 False，出现时变为 True。"
+            ]
+          }
+        ]
+      },
+      {
+        "key": "python-fastapi-advanced",
+        "title": "FastAPI 进阶",
+        "description": "从单文件路由走向可维护 API：路由分组、依赖注入、分页、过滤、统一错误、请求 ID、后台任务、API Key、生命周期与请求体校验。属于进阶选修，不计入当前 30 节就业核心。",
+        "lessons": [
+          {
+            "runtime": "pytest",
+            "optional": true,
+            "key": "router-prefix",
+            "title": "6.1 APIRouter 与路由前缀",
+            "description": "把资源路由放进 APIRouter，再用 include_router 挂到 /api 前缀下，练习模块化路由。",
+            "entry": "app.py",
+            "code": "from fastapi import APIRouter, FastAPI\n\napp = FastAPI()\nrouter = APIRouter()\n\n\n# TODO: 给 router 注册 GET /items，返回 [{\"id\": 1}]\n# TODO: 用 app.include_router(router, prefix=\"/api\") 挂载\n",
+            "grader": "from fastapi.testclient import TestClient\nfrom app import app\n\nclient = TestClient(app)\n\n\ndef test_router_is_mounted_under_api():\n    response = client.get(\"/api/items\")\n    assert response.status_code == 200\n    assert response.json() == [{\"id\": 1}]\n\n\ndef test_router_path_is_not_public_without_prefix():\n    assert client.get(\"/items\").status_code == 404\n",
+            "tips": [
+              "APIRouter 把一组路由收在一起，include_router 时才决定最终前缀。",
+              "先注册 router 上的路径，再挂载到 app；顺序反了会少路由。",
+              "前缀只在 include_router 加一次，路由里不要再重复写 /api。"
+            ]
+          },
+          {
+            "runtime": "pytest",
+            "optional": true,
+            "key": "dependency-settings",
+            "title": "6.2 依赖注入复用配置",
+            "description": "用 Depends 把配置读取抽成依赖，并用 dependency_overrides 在测试中替换。",
+            "entry": "app.py",
+            "code": "from fastapi import Depends, FastAPI\n\napp = FastAPI()\n\n\ndef get_settings() -> dict[str, str]:\n    return {\"env\": \"test\"}\n\n\n# TODO: GET /config 使用 Depends(get_settings) 并返回配置\n",
+            "grader": "from fastapi.testclient import TestClient\nfrom app import app, get_settings\n\nclient = TestClient(app)\n\n\ndef test_returns_default_settings():\n    assert client.get(\"/config\").json() == {\"env\": \"test\"}\n\n\ndef test_dependency_can_be_overridden():\n    app.dependency_overrides[get_settings] = lambda: {\"env\": \"production\"}\n    try:\n        assert client.get(\"/config\").json() == {\"env\": \"production\"}\n    finally:\n        app.dependency_overrides.clear()\n",
+            "tips": [
+              "`Depends(get_settings)` 让 FastAPI 在每次请求时调用依赖函数。",
+              "测试里用 `app.dependency_overrides[get_settings]` 替换依赖，避免改全局变量。",
+              "覆盖后要在 finally 里清空，否则会影响后续测试。"
+            ]
+          },
+          {
+            "runtime": "pytest",
+            "optional": true,
+            "key": "pagination-model",
+            "title": "6.3 分页响应模型",
+            "description": "用 Pydantic 响应模型描述分页结果，并实现 limit/offset 查询参数。",
+            "entry": "app.py",
+            "code": "from fastapi import FastAPI\nfrom pydantic import BaseModel\n\napp = FastAPI()\nITEMS = [{\"id\": index, \"title\": f\"Item {index}\"} for index in range(1, 6)]\n\n\nclass Page(BaseModel):\n    items: list[dict[str, object]]\n    total: int\n    limit: int\n    offset: int\n\n\n# TODO: GET /items，limit 默认 2，offset 默认 0，返回 Page\n",
+            "grader": "from fastapi.testclient import TestClient\nfrom app import app\n\nclient = TestClient(app)\nITEMS = [{\"id\": index, \"title\": f\"Item {index}\"} for index in range(1, 6)]\n\n\ndef test_default_page():\n    data = client.get(\"/items\").json()\n    assert data == {\"items\": ITEMS[:2], \"total\": 5, \"limit\": 2, \"offset\": 0}\n\n\ndef test_custom_offset_and_limit():\n    data = client.get(\"/items?limit=1&offset=2\").json()\n    assert data[\"items\"] == [{\"id\": 3, \"title\": \"Item 3\"}]\n    assert data[\"total\"] == 5\n",
+            "tips": [
+              "响应模型会校验并裁剪返回字段，避免把内部字段暴露出去。",
+              "切片 `ITEMS[offset:offset + limit]` 在 offset 超出时会自然返回空列表。",
+              "total 应该表示过滤后的总数，而不是当前页条数。"
+            ]
+          },
+          {
+            "runtime": "pytest",
+            "optional": true,
+            "key": "search-filter",
+            "title": "6.4 搜索、过滤与组合查询",
+            "description": "实现 q 与 done 两个可选查询参数，并处理组合过滤和无结果场景。",
+            "entry": "app.py",
+            "code": "from fastapi import FastAPI\n\napp = FastAPI()\nITEMS = [\n    {\"id\": 1, \"title\": \"Read docs\", \"done\": True},\n    {\"id\": 2, \"title\": \"Write tests\", \"done\": False},\n    {\"id\": 3, \"title\": \"Read code\", \"done\": False},\n]\n\n\n# TODO: GET /items，q 默认空字符串，done 为可选布尔值，组合过滤\n",
+            "grader": "from fastapi.testclient import TestClient\nfrom app import app\n\nclient = TestClient(app)\n\n\ndef test_filters_by_text():\n    assert [item[\"id\"] for item in client.get(\"/items?q=read\").json()] == [1, 3]\n\n\ndef test_filters_by_done():\n    assert [item[\"id\"] for item in client.get(\"/items?done=false\").json()] == [2, 3]\n\n\ndef test_combines_filters():\n    assert [item[\"id\"] for item in client.get(\"/items?q=read&done=false\").json()] == [3]\n",
+            "tips": [
+              "查询参数用函数默认值声明；`bool | None = None` 表示不传时不参与过滤。",
+              "文本搜索先统一小写，才能忽略大小写差异。",
+              "先做 q 过滤，再按 done 过滤，两个条件自然组合。"
+            ]
+          },
+          {
+            "runtime": "pytest",
+            "optional": true,
+            "key": "error-envelope",
+            "title": "6.5 统一错误响应",
+            "description": "注册 HTTPException 处理器，把错误统一成 {error: {code, message}} 结构。",
+            "entry": "app.py",
+            "code": "from fastapi import FastAPI, HTTPException, Request\nfrom fastapi.responses import JSONResponse\n\napp = FastAPI()\n\n\n@app.exception_handler(HTTPException)\nasync def http_error_handler(request: Request, exc: HTTPException):\n    # TODO: 返回 {\"error\": {\"code\": exc.status_code, \"message\": exc.detail}}\n    pass\n\n\n# TODO: GET /items/{item_id}，item_id 不为 1 时抛 404 \"Item not found\"\n",
+            "grader": "from fastapi.testclient import TestClient\nfrom app import app\n\nclient = TestClient(app)\n\n\ndef test_returns_item_one():\n    assert client.get(\"/items/1\").json() == {\"id\": 1}\n\n\ndef test_missing_item_uses_error_envelope():\n    response = client.get(\"/items/2\")\n    assert response.status_code == 404\n    assert response.json() == {\"error\": {\"code\": 404, \"message\": \"Item not found\"}}\n",
+            "tips": [
+              "异常处理器返回 Response 对象，不要返回普通 dict。",
+              "`JSONResponse` 要显式传 status_code，否则会变成 200。",
+              "错误结构一旦确定，客户端就能统一按 `error.message` 展示。"
+            ]
+          },
+          {
+            "runtime": "pytest",
+            "optional": true,
+            "key": "request-id",
+            "title": "6.6 中间件与请求 ID",
+            "description": "编写 HTTP 中间件，为每个响应补上 X-Request-ID，并复用客户端传入的 ID。",
+            "entry": "app.py",
+            "code": "from fastapi import FastAPI, Request\n\napp = FastAPI()\n\n\n# TODO: 注册 HTTP 中间件，给响应加 X-Request-ID\n# 如果请求头已有 x-request-id 就复用，否则用 \"generated\"\n# TODO: GET /ping 返回 {\"ok\": True}\n",
+            "grader": "from fastapi.testclient import TestClient\nfrom app import app\n\nclient = TestClient(app)\n\n\ndef test_ping_works():\n    assert client.get(\"/ping\").json() == {\"ok\": True}\n\n\ndef test_generates_request_id():\n    assert client.get(\"/ping\").headers[\"x-request-id\"] == \"generated\"\n\n\ndef test_reuses_incoming_request_id():\n    response = client.get(\"/ping\", headers={\"X-Request-ID\": \"trace-123\"})\n    assert response.headers[\"x-request-id\"] == \"trace-123\"\n",
+            "tips": [
+              "`@app.middleware(\"http\")` 的函数必须 `await call_next(request)`。",
+              "先拿到 response 再加响应头，顺序反了拿不到最终响应。",
+              "请求头名称在 Starlette 里大小写不敏感，读取时用小写即可。"
+            ]
+          },
+          {
+            "runtime": "pytest",
+            "optional": true,
+            "key": "background-task",
+            "title": "6.7 后台任务",
+            "description": "用 BackgroundTasks 在响应返回后记录任务，理解“先响应、后处理”的边界。",
+            "entry": "app.py",
+            "code": "from fastapi import BackgroundTasks, FastAPI\n\napp = FastAPI()\nJOBS: list[str] = []\n\n\ndef record(job: str) -> None:\n    JOBS.append(job)\n\n\n# TODO: POST /jobs?name=，把 record 加入后台任务，返回 {\"queued\": name}\n",
+            "grader": "from fastapi.testclient import TestClient\nfrom app import JOBS, app\n\nclient = TestClient(app)\n\n\ndef setup_function():\n    JOBS.clear()\n\n\ndef test_queues_background_job():\n    response = client.post(\"/jobs?name=backup\")\n    assert response.json() == {\"queued\": \"backup\"}\n    assert JOBS == [\"backup\"]\n\n\ndef test_queues_multiple_jobs():\n    client.post(\"/jobs?name=one\")\n    client.post(\"/jobs?name=two\")\n    assert JOBS == [\"one\", \"two\"]\n",
+            "tips": [
+              "BackgroundTasks 由 FastAPI 注入，不要自己 new。",
+              "`add_task(函数, 参数...)` 会记录参数，等响应发送后再调用。",
+              "后台任务适合日志、通知等非关键工作；失败不会改变已经返回的响应。"
+            ]
+          },
+          {
+            "runtime": "pytest",
+            "optional": true,
+            "key": "api-key",
+            "title": "6.8 API Key 鉴权依赖",
+            "description": "用 Header 读取 X-API-Key，写一个可复用的鉴权依赖并返回 401。",
+            "entry": "app.py",
+            "code": "from fastapi import Depends, FastAPI, Header, HTTPException\n\napp = FastAPI()\nAPI_KEY = \"secret\"\n\n\ndef require_key(x_api_key: str | None = Header(default=None)) -> None:\n    # TODO: key 不等于 API_KEY 时抛 401 \"invalid api key\"\n    pass\n\n\n# TODO: GET /private 依赖 require_key，返回 {\"ok\": True}\n",
+            "grader": "from fastapi.testclient import TestClient\nfrom app import app\n\nclient = TestClient(app)\n\n\ndef test_accepts_valid_key():\n    response = client.get(\"/private\", headers={\"X-API-Key\": \"secret\"})\n    assert response.status_code == 200\n    assert response.json() == {\"ok\": True}\n\n\ndef test_rejects_missing_key():\n    assert client.get(\"/private\").status_code == 401\n\n\ndef test_rejects_wrong_key():\n    assert client.get(\"/private\", headers={\"X-API-Key\": \"wrong\"}).status_code == 401\n",
+            "tips": [
+              "函数参数名 `x_api_key` 会自动映射到 `X-API-Key` 请求头。",
+              "`dependencies=[Depends(...)]` 只做校验，不把返回值注入路由函数。",
+              "401 表示身份未通过，403 才表示身份已知但无权限，不要混用。"
+            ]
+          },
+          {
+            "runtime": "pytest",
+            "optional": true,
+            "key": "lifespan-health",
+            "title": "6.9 lifespan 与健康检查",
+            "description": "用 lifespan 管理启动/关闭状态，并让健康检查读取 app.state。",
+            "entry": "app.py",
+            "code": "from contextlib import asynccontextmanager\n\nfrom fastapi import FastAPI\n\n\n@asynccontextmanager\nasync def lifespan(app: FastAPI):\n    # TODO: 启动时 app.state.ready = True，关闭时 False\n    yield\n\n\napp = FastAPI(lifespan=lifespan)\n\n\n# TODO: GET /health 返回 {\"ready\": app.state.ready}\n",
+            "grader": "from fastapi.testclient import TestClient\nfrom app import app\n\n\ndef test_health_is_ready_inside_lifespan():\n    with TestClient(app) as client:\n        assert client.get(\"/health\").json() == {\"ready\": True}\n\n\ndef test_health_is_not_ready_after_shutdown():\n    with TestClient(app):\n        pass\n    assert app.state.ready is False\n",
+            "tips": [
+              "lifespan 在应用启动时执行 yield 之前，关闭时执行 yield 之后。",
+              "`TestClient` 要用 `with` 才会真正触发 lifespan；直接构造不会启动。",
+              "`app.state` 适合放连接池、配置等进程级资源。"
+            ]
+          },
+          {
+            "runtime": "pytest",
+            "optional": true,
+            "key": "body-validation",
+            "title": "6.10 请求体校验与默认值",
+            "description": "用 Pydantic Field 限制标题长度和优先级范围，验证 422 错误路径。",
+            "entry": "app.py",
+            "code": "from fastapi import FastAPI\nfrom pydantic import BaseModel, Field\n\napp = FastAPI()\n\n\nclass TaskCreate(BaseModel):\n    title: str = Field(min_length=1, max_length=50)\n    priority: int = Field(default=3, ge=1, le=5)\n\n\n# TODO: POST /tasks 接收 TaskCreate，返回 model_dump()\n",
+            "grader": "from fastapi.testclient import TestClient\nfrom app import app\n\nclient = TestClient(app)\n\n\ndef test_accepts_valid_body():\n    response = client.post(\"/tasks\", json={\"title\": \"Read\", \"priority\": 5})\n    assert response.status_code == 200\n    assert response.json() == {\"title\": \"Read\", \"priority\": 5}\n\n\ndef test_applies_default_priority():\n    assert client.post(\"/tasks\", json={\"title\": \"Read\"}).json()[\"priority\"] == 3\n\n\ndef test_rejects_empty_title():\n    assert client.post(\"/tasks\", json={\"title\": \"\"}).status_code == 422\n\n\ndef test_rejects_priority_out_of_range():\n    assert client.post(\"/tasks\", json={\"title\": \"Read\", \"priority\": 6}).status_code == 422\n",
+            "tips": [
+              "`Field(min_length=1, max_length=50)` 同时约束字符串长度。",
+              "`ge`/`le` 是闭区间，1 和 5 都合法。",
+              "校验失败由 FastAPI 自动返回 422，不需要手写 if。"
             ]
           }
         ]
