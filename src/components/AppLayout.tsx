@@ -7,6 +7,7 @@ import { useNavigate, useLocation } from 'react-router-dom';
 import { Progress, Tag } from 'antd';
 import {
   AppstoreOutlined,
+  AuditOutlined,
   BarChartOutlined,
   CheckCircleFilled,
   CloudSyncOutlined,
@@ -55,6 +56,7 @@ const PAGE_LABELS: Array<[string, string]> = [
   ['/portfolio', '就业作品集'],
   ['/interview', '模拟面试'],
   ['/admin/metrics', '内测数据'],
+  ['/admin/reviews', '项目审查'],
   ['/progress', '学习进度'],
   ['/certificate', '证书与认证'],
   ['/exam', '结业考试'],
@@ -178,6 +180,12 @@ const AppLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
       : []),
     ...(user?.isAdmin
       ? [{
+          key: 'reviews',
+          label: '项目审查',
+          icon: <AuditOutlined />,
+          active: location.pathname === '/admin/reviews',
+          onClick: () => navigate('/admin/reviews'),
+        }, {
           key: 'metrics',
           label: '内测数据',
           icon: <BarChartOutlined />,

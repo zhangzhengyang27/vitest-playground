@@ -11,6 +11,7 @@
 
 - 生产 `.env` 配置管理员白名单后重启 preview：`COMMUNITY_ADMIN_EMAILS=admin@example.com,ops@example.com`。
 - 登录管理员账号访问 `/admin/metrics`；非白名单账号看到无权限提示，API 返回 403。页面带 `noindex,nofollow`，不进入 sitemap。
+- 项目人工审查在 `/admin/reviews`，使用同一管理员白名单；结果存 `.data/reviews/project-reviews.json`，备份/迁移时把 `.data/reviews/` 一并纳入。
 - 事件写在 `.data/analytics/events.jsonl`，保留 90 天；`lesson_open` 由客户端上报，运行、项目提交、考试与证书事件只由服务端在真实结果发生后写入。
 - 备份/迁移时把 `.data/analytics/` 一并纳入；多实例部署需把事件存储换成共享数据库或事件服务，当前进程内去重不跨实例。
 

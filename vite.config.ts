@@ -22,6 +22,7 @@ import { handlePythonProject } from './server/projects/pythonProjectStore';
 import { handleJavaProjectPreview } from './server/projects/javaPreview';
 import { handleJavaProjectCertificate } from './server/javaProjectCertificate';
 import { handlePythonProjectCertificate } from './server/pythonProjectCertificate';
+import { handleAdminProjectReviews, handleMyProjectReviews } from './server/projectReviews';
 
 /** 把“服务端跑真实 Vitest”的接口挂到 dev/preview 服务器 */
 function vitestRunnerMiddleware() {
@@ -63,6 +64,12 @@ function vitestRunnerMiddleware() {
       });
       server.middlewares.use('/api/admin/metrics', (req, res, next) => {
         handleAdminMetrics(req, res).catch(next);
+      });
+      server.middlewares.use('/api/admin/project-reviews', (req, res, next) => {
+        handleAdminProjectReviews(req, res).catch(next);
+      });
+      server.middlewares.use('/api/me/project-reviews', (req, res, next) => {
+        handleMyProjectReviews(req, res).catch(next);
       });
       server.middlewares.use('/api/me/progress', (req, res, next) => {
         handleUserProgress(req, res).catch(next);
@@ -143,6 +150,12 @@ function vitestRunnerMiddleware() {
       });
       server.middlewares.use('/api/admin/metrics', (req, res, next) => {
         handleAdminMetrics(req, res).catch(next);
+      });
+      server.middlewares.use('/api/admin/project-reviews', (req, res, next) => {
+        handleAdminProjectReviews(req, res).catch(next);
+      });
+      server.middlewares.use('/api/me/project-reviews', (req, res, next) => {
+        handleMyProjectReviews(req, res).catch(next);
       });
       server.middlewares.use('/api/me/progress', (req, res, next) => {
         handleUserProgress(req, res).catch(next);

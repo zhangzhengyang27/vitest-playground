@@ -39,6 +39,7 @@
 - 项目预览在 `server/projects/preview.ts`：`POST /api/project-preview/start|stop`，按登录用户 + 项目 key 启动 uvicorn 容器，Node 反向代理隐藏容器端口；预览仅当前登录账号可访问，空闲 15 分钟回收。
 - 考试题库在 `examBank.ts`（Vitest 与 Python），服务端 `exam.ts` 按 `?track=` 随机组卷、判分；证书在 `certificate.ts`，按 `track:chapter:lesson` 核验服务端进度与考试成绩。
 - 内测埋点在 `server/analytics.ts`：事件写 `.data/analytics/events.jsonl`，保留 90 天；客户端只允许 `POST /api/analytics` 上报 `lesson_open`，`lesson_run` / `project_submit` / `exam_pass` / `certificate_issued` 只在服务端真实结果发生后写入。`GET /api/admin/metrics` 仅 `COMMUNITY_ADMIN_EMAILS` 白名单账号可读，页面 `/admin/metrics` 不进入 sitemap。事件只记录账号 id 与课时/项目 key、通过状态、耗时，不记录代码、邮箱或 IP；`lesson_run` 的 `durationMs` 由服务端测量，用于 P95 与失败课时排行。
+- 项目人工审查在 `server/projectReviews.ts`：`GET/POST /api/admin/project-reviews` 仅管理员可用，队列从 Python/Java 项目记录和测试出口作品集生成；状态存 `.data/reviews/project-reviews.json`，只记录 `approved` / `changes_requested` / `pending`、500 字以内备注、审核人、时间和对应提交时间，不复制源码；重新提交后旧结论自动失效。`GET /api/me/project-reviews` 供 `/portfolio` 展示当前账号的人工状态；页面 `/admin/reviews` 不进入 sitemap，人工审查不改变自动验收、代码审查和证书判定。
 
 ### 运行契约
 
@@ -150,6 +151,7 @@ server/runner/             # 通用运行入口、Vitest/Python/Playwright/Next/
 server/testingPortfolio.ts # 测试出口作品集服务端记录与提交复验
 server/testingCertificate.ts # 测试工程师就业证书核验
 server/analytics.ts        # 内测事件存储、指标聚合与管理员 API
+server/projectReviews.ts   # 项目人工审查队列、管理员 API 与学习者状态 API
 server/javaProjectCertificate.ts # Java 后端项目证书核验
 server/projects/           # Capstone 运行、Python/Java 数据库、Java 预览与提交记录
 server/pythonProjectCertificate.ts # Python 项目证书核验
@@ -180,6 +182,7 @@ src/
     interviewReport.ts     # 面试自评聚合与 Markdown 报告（纯函数）
     TestingCertificatePage.tsx # 测试工程师就业证书
     AdminMetricsPage.tsx   # 管理员内测数据看板
+    AdminReviewsPage.tsx   # 管理员项目人工审查队列
     analytics.ts           # 客户端课时打开埋点
     progressPage.tsx       # 学习进度总览
     data.ts                # 兼容入口：重导出 vitest 课程（新代码用 content/tracks）

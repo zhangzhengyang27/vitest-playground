@@ -93,6 +93,15 @@ docker build -f docker/Dockerfile.python-runner -t vitest-playground-python-runn
 - 空状态：未提交任何项目时给出 Python Capstone / 测试出口项目入口；匿名访问显示登录提示。
 - 隐私：只展示当前账号自己的服务端记录；页面不返回邮箱、代码或 IP。
 
+### 项目人工审查（新增）
+
+- 入口：`/admin/reviews`，只对 `COMMUNITY_ADMIN_EMAILS` 管理员开放；页面 `noindex,nofollow`，不进入 sitemap。
+- 队列：从 Python/Java Capstone 记录和测试出口作品集生成，只列已通过自动验收的项目；显示学员、轨道、自动验收、自动审查分、提交时间与人工状态。
+- 操作：管理员可标记“待审核 / 已通过 / 需修改”，并写 500 字以内备注；备注会展示在学员的 `/portfolio` 作品集项目卡里。
+- 存储：`.data/reviews/project-reviews.json`，只保存用户 id、轨道/项目 key、状态、备注、审核人 id 与时间，不复制用户源码。人工结论绑定提交时间，重新提交后旧结论自动回到“待审核”。
+- API：`GET/POST /api/admin/project-reviews`（管理员）、`GET /api/me/project-reviews`（当前用户）；中间件已同时挂到 dev 与 preview。
+- 边界：人工审查是额外反馈，不改变自动验收、自动代码审查和证书判定；没有单独“审查员”角色，暂时复用管理员邮箱白名单。
+
 ### 模拟面试与自评（新增）
 
 - 入口：`/interview`，前端、测试、Python、Java 四条轨道共 24 道题；每道题含答题要点与可能追问。

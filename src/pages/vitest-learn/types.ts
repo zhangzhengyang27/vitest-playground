@@ -314,6 +314,47 @@ export interface JavaProjectCertificate {
   learnerName?: string;
 }
 
+/** 项目人工审查：管理员对已通过自动验收的项目做二次确认。 */
+export type ProjectReviewTrackKey = 'python' | 'java' | 'testing';
+export type ProjectReviewStatus = 'pending' | 'approved' | 'changes_requested';
+
+export interface ProjectReviewState {
+  trackKey: ProjectReviewTrackKey;
+  projectKey: string;
+  status: ProjectReviewStatus;
+  note: string;
+  reviewedAt: number | null;
+}
+
+export interface AdminProjectReviewItem {
+  userId: string;
+  learnerName: string;
+  trackKey: ProjectReviewTrackKey;
+  projectKey: string;
+  projectTitle: string;
+  submittedAt: number;
+  autoPassed: number;
+  autoTotal: number;
+  autoReviewScore: number | null;
+  review: ProjectReviewState;
+  reviewedBy: string | null;
+}
+
+export interface AdminProjectReviewsResponse {
+  items: AdminProjectReviewItem[];
+  summary: {
+    total: number;
+    pending: number;
+    approved: number;
+    changesRequested: number;
+  };
+  generatedAt: number;
+}
+
+export interface MyProjectReviewsResponse {
+  reviews: ProjectReviewState[];
+}
+
 /** 单个文件的覆盖率（百分比 0-100；Unknown 时为 null） */
 export interface CoverageFile {
   file?: string;

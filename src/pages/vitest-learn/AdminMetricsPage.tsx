@@ -16,6 +16,7 @@ import {
   message,
 } from 'antd';
 import {
+  AuditOutlined,
   BarChartOutlined,
   DownloadOutlined,
   LockOutlined,
@@ -209,6 +210,7 @@ export default function AdminMetricsPage() {
           </div>
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
             <Button icon={<ReloadOutlined />} onClick={load} loading={loading}>刷新</Button>
+            <Button icon={<AuditOutlined />} onClick={() => navigate('/admin/reviews')}>项目审查</Button>
             <Button icon={<DownloadOutlined />} onClick={download} disabled={!metrics}>下载 JSON</Button>
             <Button onClick={() => navigate('/progress')}>返回学习进度</Button>
           </div>

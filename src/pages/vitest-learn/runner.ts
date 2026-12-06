@@ -8,10 +8,14 @@
  */
 import { useState, useCallback } from 'react';
 import type {
+  AdminProjectReviewsResponse,
   BetaMetrics,
   JavaProjectCertificate,
   JavaProjectRecord,
   MutationResult,
+  MyProjectReviewsResponse,
+  ProjectReviewStatus,
+  ProjectReviewTrackKey,
   PythonProjectCertificate,
   PythonProjectRecord,
   ReviewResult,
@@ -108,6 +112,39 @@ export async function runProject(opts: ProjectRunOptions): Promise<RunResult> {
 export async function fetchBetaMetrics(): Promise<BetaMetrics> {
   const resp = await fetch('/api/admin/metrics');
   const data = (await resp.json().catch(() => ({}))) as BetaMetrics & { error?: string };
+  if (!resp.ok) throw new Error(data.error ?? `请求失败（${resp.status}）`);
+  return data;
+}
+
+/** 管理员项目人工审查队列。 */
+export async function fetchAdminProjectReviews(): Promise<AdminProjectReviewsResponse> {
+  const resp = await fetch('/api/admin/project-reviews');
+  const data = (await resp.json().catch(() => ({}))) as AdminProjectReviewsResponse & { error?: string };
+  if (!resp.ok) throw new Error(data.error ?? `请求失败（${resp.status}）`);
+  return data;
+}
+
+/** 管理员保存一条项目人工审查结果。 */
+export async function updateAdminProjectReview(input: {
+  userId: string;
+  trackKey: ProjectReviewTrackKey;
+  projectKey: string;
+  status: ProjectReviewStatus;
+  note: string;
+}): Promise<void> {
+  const resp = await fetch('/api/admin/project-reviews', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(input),
+  });
+  const data = (await resp.json().catch(() => ({}))) as { ok?: boolean; error?: string };
+  if (!resp.ok) throw new Error(data.error ?? `保存失败（${resp.status}）`);
+}
+
+/** 当前用户的项目人工审查状态（用于作品集展示）。 */
+export async function fetchMyProjectReviews(): Promise<MyProjectReviewsResponse> {
+  const resp = await fetch('/api/me/project-reviews');
+  const data = (await resp.json().catch(() => ({}))) as MyProjectReviewsResponse & { error?: string };
   if (!resp.ok) throw new Error(data.error ?? `请求失败（${resp.status}）`);
   return data;
 }

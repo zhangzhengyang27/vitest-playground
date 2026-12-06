@@ -35,6 +35,7 @@ import { useAuth } from './auth';
 import {
   fetchJavaProjectCertificate,
   fetchJavaProjectRecord,
+  fetchMyProjectReviews,
   fetchPythonProjectCertificate,
   fetchPythonProjectRecord,
   fetchTestingCertificate,
@@ -44,6 +45,7 @@ import { buildPortfolioResume, type ResumeCertificate, type ResumeProject } from
 import type {
   JavaProjectCertificate,
   JavaProjectRecord,
+  ProjectReviewState,
   PythonProjectCertificate,
   PythonProjectRecord,
   TestingCertificateProject,
@@ -60,6 +62,7 @@ interface UnifiedPortfolioData {
   pythonCert: PythonProjectCertificate | null;
   javaCert: JavaProjectCertificate | null;
   testingCert: TestingEmploymentCertificate | null;
+  projectReviews: ProjectReviewState[];
 }
 
 interface CertificateSummary {
@@ -82,6 +85,16 @@ const TESTING_STACKS: Record<string, string> = {
   'vitest-api-contract': 'Vitest 4、MSW 2、TypeScript',
 };
 
+const REVIEW_META = {
+  pending: { label: '待审核', color: 'default', background: '#f8fafc' },
+  approved: { label: '已通过', color: 'success', background: '#ecfdf5' },
+  changes_requested: { label: '需修改', color: 'warning', background: '#fffbeb' },
+} as const;
+
+function reviewKey(trackKey: string, projectKey: string): string {
+  return `${trackKey}:${projectKey}`;
+}
+
 async function optional<T>(promise: Promise<T>): Promise<T | null> {
   try {
     return await promise;
@@ -94,6 +107,27 @@ function formatDate(value: number | null | undefined): string {
   return value ? new Date(value).toLocaleString('zh-CN') : '暂无提交';
 }
 
+function ManualReviewBox({ review }: { review: ProjectReviewState | null }) {
+  const status = review?.status ?? 'pending';
+  const meta = REVIEW_META[status];
+  return (
+    <div style={{ marginTop: 10, padding: 10, borderRadius: 8, background: meta.background }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
+        <Text strong style={{ fontSize: 13 }}>人工审查</Text>
+        <Tag color={meta.color} style={{ marginInlineEnd: 0 }}>{meta.label}</Tag>
+        {review?.reviewedAt && (
+          <Text type="secondary" style={{ fontSize: 11 }}>{formatDate(review.reviewedAt)}</Text>
+        )}
+      </div>
+      {review?.note && (
+        <Paragraph style={{ margin: '6px 0 0', fontSize: 12, color: '#4b5563', whiteSpace: 'pre-wrap' }}>
+          {review.note}
+        </Paragraph>
+      )}
+    </div>
+  );
+}
+
 function ProjectCard({
   title,
   description,
@@ -103,6 +137,7 @@ function ProjectCard({
   reviewScore,
   submittedAt,
   cert,
+  manualReview,
   onOpenProject,
   onOpenCert,
 }: {
@@ -114,6 +149,7 @@ function ProjectCard({
   reviewScore: number | null;
   submittedAt: number | null;
   cert: CertificateSummary | null;
+  manualReview: ProjectReviewState | null;
   onOpenProject: () => void;
   onOpenCert: () => void;
 }) {
@@ -149,6 +185,7 @@ function ProjectCard({
           </Text>
         </div>
       </div>
+      {accepted && <ManualReviewBox review={manualReview} />}
       <div style={{ display: 'flex', gap: 8, marginTop: 14, flexWrap: 'wrap' }}>
         <Button size="small" onClick={onOpenProject}>打开项目 <ArrowRightOutlined /></Button>
         <Button size="small" type="link" onClick={onOpenCert}>查看证书</Button>
@@ -199,9 +236,18 @@ export default function PortfolioPage() {
       optional(fetchPythonProjectCertificate()),
       optional(fetchJavaProjectCertificate()),
       optional(fetchTestingCertificate()),
+      optional(fetchMyProjectReviews()),
     ])
-      .then(([pythonProject, javaProject, testingPortfolio, pythonCert, javaCert, testingCert]) => {
-        setData({ pythonProject, javaProject, testingPortfolio, pythonCert, javaCert, testingCert });
+      .then(([pythonProject, javaProject, testingPortfolio, pythonCert, javaCert, testingCert, myReviews]) => {
+        setData({
+          pythonProject,
+          javaProject,
+          testingPortfolio,
+          pythonCert,
+          javaCert,
+          testingCert,
+          projectReviews: myReviews?.reviews ?? [],
+        });
       })
       .catch((e: Error) => setError(e.message))
       .finally(() => setLoading(false));
@@ -216,6 +262,9 @@ export default function PortfolioPage() {
   const testingCert = data?.testingCert;
   const submissionByKey = new Map(
     (data?.testingPortfolio?.submissions ?? []).map((item) => [item.projectKey, item]),
+  );
+  const reviewByKey = new Map(
+    (data?.projectReviews ?? []).map((item) => [reviewKey(item.trackKey, item.projectKey), item]),
   );
   const testingProjects: TestingCertificateProject[] = testingCert?.projects.length
     ? testingCert.projects
@@ -455,6 +504,7 @@ export default function PortfolioPage() {
                 reviewScore={python?.report.review?.score ?? null}
                 submittedAt={python?.submittedAt ?? null}
                 cert={pythonCert}
+                manualReview={reviewByKey.get(reviewKey('python', python?.projectKey ?? 'python-task-api')) ?? null}
                 onOpenProject={() => navigate('/python/project')}
                 onOpenCert={() => navigate('/python/project/certificate')}
               />
@@ -467,6 +517,7 @@ export default function PortfolioPage() {
                 reviewScore={java?.report.review?.score ?? null}
                 submittedAt={java?.submittedAt ?? null}
                 cert={javaCert}
+                manualReview={reviewByKey.get(reviewKey('java', java?.projectKey ?? 'java-library-api')) ?? null}
                 onOpenProject={() => navigate('/java/project')}
                 onOpenCert={() => navigate('/java/project/certificate')}
               />
@@ -494,6 +545,9 @@ export default function PortfolioPage() {
                         <Text type="secondary" style={{ fontSize: 12 }}>审查 {item.reviewScore === null ? '—' : `${item.reviewScore}/100`}</Text>
                         <Button size="small" type="link" onClick={() => navigate(`/testing/project/${item.key}`)}>打开项目</Button>
                       </div>
+                      {item.accepted && (
+                        <ManualReviewBox review={reviewByKey.get(reviewKey('testing', item.key)) ?? null} />
+                      )}
                     </Card>
                   ))}
                 </div>
