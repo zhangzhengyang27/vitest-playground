@@ -357,9 +357,12 @@ const LessonPage: React.FC = () => {
                   onClick={() => navigate(`/vitest-learn/${chapter.key}/${lesson.key}`)}
                   role="button"
                   tabIndex={0}
-                  onKeyDown={(e) =>
-                    e.key === 'Enter' && navigate(`/vitest-learn/${chapter.key}/${lesson.key}`)
-                  }
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      navigate(`/vitest-learn/${chapter.key}/${lesson.key}`);
+                    }
+                  }}
                 >
                   <span
                     className={`${styles.lessonIndex} ${

@@ -353,7 +353,7 @@ export default function PythonProjectPage() {
         />
       )}
 
-      <div className="python-project-grid" style={{ display: 'grid', gridTemplateColumns: 'minmax(180px, 220px) minmax(0, 1fr)', gap: 16, marginTop: 18 }}>
+      <div className="python-project-grid">
         <Card size="small" title={<span><FolderOutlined /> 文件树</span>} styles={{ body: { padding: 10 } }}>
           <div style={{ display: 'grid', gap: 6 }}>
             {Object.keys(files).map((name) => (

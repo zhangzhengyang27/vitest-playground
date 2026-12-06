@@ -341,7 +341,6 @@ export default function JavaProjectPage() {
 
       <div
         className="java-project-grid"
-        style={{ display: 'grid', gridTemplateColumns: 'minmax(230px, 290px) minmax(0, 1fr)', gap: 16, marginTop: 18 }}
       >
         <Card size="small" title={<span><FolderOutlined /> 文件树</span>} styles={{ body: { padding: 10 } }}>
           <div style={{ display: 'grid', gap: 6 }}>

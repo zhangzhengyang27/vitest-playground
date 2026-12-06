@@ -1007,14 +1007,55 @@
 }
 
 .trackModuleCard {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  width: 100%;
   padding: 16px 17px;
   border: 1px solid #e2e8f0;
   border-radius: 13px;
   background: #ffffff;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color 0.15s ease,
+    background 0.15s ease,
+    transform 0.15s ease;
+}
+
+.trackModuleCard:hover:not(:disabled) {
+  border-color: #bae6d7;
+  background: #fbfefc;
+  transform: translateY(-1px);
+}
+
+.trackModuleCard:focus-visible {
+  outline: 2px solid #059669;
+  outline-offset: 2px;
+}
+
+.trackModuleCard:disabled {
+  cursor: default;
+}
+
+.trackModuleArrow {
+  position: absolute;
+  top: 17px;
+  right: 16px;
+  color: #cbd5e1;
+  transition: color 0.15s ease;
+}
+
+.trackModuleCard:hover .trackModuleArrow {
+  color: #059669;
 }
 
 .trackModuleIndex {
-  margin-bottom: 9px;
+  margin-bottom: 5px;
   color: #94a3b8;
   font-size: 10px;
   font-weight: 700;
@@ -1022,6 +1063,7 @@
 }
 
 .trackModuleName {
+  padding-right: 20px;
   color: #1e293b;
   font-size: 13.5px;
   font-weight: 600;
@@ -1174,7 +1216,66 @@
   font-size: 12px;
 }
 
+.trackNextHint {
+  display: block;
+  margin-top: 10px;
+  color: #64748b;
+  font-size: 12.5px;
+  line-height: 1.6;
+}
+
+.chapterCard:focus-visible,
+.trackCard:focus-visible,
+.trackChapterCard:focus-visible {
+  outline: 2px solid #059669;
+  outline-offset: 2px;
+}
+
+.trackLessonDisclosure {
+  padding: 0 16px;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  background: #ffffff;
+}
+
+.trackLessonSummary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 0;
+  color: #334155;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  list-style: none;
+}
+
+.trackLessonSummary::-webkit-details-marker {
+  display: none;
+}
+
+.trackLessonSummary:focus-visible {
+  outline: 2px solid #059669;
+  outline-offset: 3px;
+}
+
+.trackLessonSummaryHint {
+  color: #059669;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.trackLessonSummaryHint::before {
+  content: '展开';
+}
+
+.trackLessonDisclosure[open] .trackLessonSummaryHint::before {
+  content: '收起';
+}
+
 .trackLessonGrid {
+  padding-bottom: 16px;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
@@ -1269,5 +1370,276 @@
 @media (max-width: 760px) {
   .trackExtraGrid {
     grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ---- 平板与手机：单列内容，避免固定宽度把文案挤成竖排 ---- */
+@media (max-width: 1240px) {
+  .heroInner {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 32px;
+    padding: 38px 36px;
+  }
+
+  .heroConsole {
+    width: 100%;
+    max-width: 720px;
+  }
+
+  .heroTitle {
+    font-size: 42px;
+  }
+
+  .trackHero {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 22px;
+    padding: 28px;
+  }
+
+  .trackHeroAside {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    gap: 20px 30px;
+    padding: 18px 0 0;
+    border-top: 1px solid #e8edf3;
+    border-left: 0;
+  }
+
+  .trackStatDivider {
+    width: 1px;
+    height: 34px;
+  }
+
+  .trackHeroTitle {
+    font-size: 32px;
+  }
+
+  .trackHeroActions {
+    flex-wrap: wrap;
+  }
+
+  .trackGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .trackCard:last-child {
+    grid-column: 1 / -1;
+  }
+
+  .featureGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 900px) {
+  .heroInner {
+    padding: 30px 26px 28px;
+  }
+
+  .heroTitle {
+    font-size: 38px;
+  }
+
+  .chapterGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .filterBar {
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .searchInput {
+    width: 100%;
+  }
+
+  .tagRow {
+    flex: 1 1 100%;
+    width: 100%;
+  }
+
+  .sectionHeader,
+  .trackSectionHeader {
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 4px 12px;
+  }
+
+  .trackHero {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 22px;
+    padding: 28px;
+  }
+
+  .trackHeroAside {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    gap: 20px 30px;
+    padding: 18px 0 0;
+    border-top: 1px solid #e8edf3;
+    border-left: 0;
+  }
+
+  .trackStatDivider {
+    width: 1px;
+    height: 34px;
+  }
+
+  .trackHeroTitle {
+    font-size: 32px;
+  }
+
+  .trackHeroActions {
+    flex-wrap: wrap;
+  }
+
+  .trackBodyHeader {
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 4px 12px;
+  }
+
+  .trackModuleGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .trackChapterGrid,
+  .trackLessonGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .projectGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 560px) {
+  .heroInner {
+    gap: 24px;
+    padding: 26px 20px 22px;
+  }
+
+  .heroTitle {
+    margin-bottom: 14px;
+    font-size: 34px;
+    line-height: 1.16;
+    letter-spacing: -0.8px;
+  }
+
+  .heroSubtitle {
+    margin-bottom: 22px;
+    font-size: 14px;
+    line-height: 1.75;
+  }
+
+  .heroActions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .heroCta,
+  .heroSecondary {
+    width: 100%;
+  }
+
+  .heroStats {
+    flex-wrap: wrap;
+    gap: 14px 16px;
+    margin-top: 26px;
+    padding-top: 18px;
+  }
+
+  .heroStat {
+    flex: 1 1 70px;
+    min-width: 70px;
+  }
+
+  .heroStatDivider {
+    display: none;
+  }
+
+  .heroConsole {
+    border-radius: 14px;
+  }
+
+  .consoleBody {
+    padding: 16px 14px;
+    overflow-x: auto;
+  }
+
+  .consoleLine {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .consoleTime {
+    float: none;
+    margin-left: 8px;
+  }
+
+  .consoleTop {
+    padding: 0 12px;
+  }
+
+  .consoleTitle {
+    margin-left: 4px;
+    font-size: 9.5px;
+  }
+
+  .consoleFooter {
+    padding: 10px 14px;
+    font-size: 9.5px;
+  }
+
+  .trackGrid,
+  .featureGrid,
+  .trackModuleGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .trackCard:last-child {
+    grid-column: auto;
+  }
+
+  .trackHero {
+    padding: 20px;
+    border-radius: 16px;
+  }
+
+  .trackHeroTitle {
+    margin-top: 16px;
+    font-size: 28px;
+  }
+
+  .trackHeroDesc {
+    font-size: 14px;
+  }
+
+  .trackHeroActions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .trackHeroActions button {
+    width: 100%;
+  }
+
+  .trackSectionHint,
+  .sectionHint {
+    font-size: 12px;
+  }
+
+  .chapterCard {
+    padding: 16px;
+  }
+
+  .chapterTitle {
+    font-size: 14.5px;
+  }
+
+  .trackChapterIndex {
+    flex-basis: 58px;
   }
 }

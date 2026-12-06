@@ -78,6 +78,7 @@
 .sidebar {
   width: 250px;
   flex-shrink: 0;
+  box-sizing: border-box;
   position: sticky;
   top: 80px;
   background: #fff;
@@ -416,7 +417,9 @@
   .toolbar :global(.ant-btn) {
     width: 100%;
   }
-}.toolbarLeft {
+}
+
+.toolbarLeft {
   display: flex;
   align-items: center;
   gap: 6px;
@@ -622,5 +625,76 @@
   h2 {
     margin-bottom: 24px;
     color: #6b7280;
+  }
+}
+
+.lessonItem:focus-visible {
+  outline: 2px solid #059669;
+  outline-offset: 2px;
+}
+
+/* ---- 平板与手机：课时导航改为横向滑轨，编辑器占满整行 ---- */
+@media (max-width: 900px) {
+  .workbench {
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .sidebar {
+    position: static;
+    width: 100%;
+    max-height: none;
+    padding: 13px 12px;
+  }
+
+  .lessonList {
+    flex: 0 0 auto;
+    flex-direction: row;
+    width: 100%;
+    max-height: none;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding: 2px 2px 5px;
+    scroll-snap-type: x proximity;
+  }
+
+  .lessonItem {
+    flex: 0 0 auto;
+    min-width: 158px;
+    border-color: #eef2f6;
+    scroll-snap-align: start;
+  }
+
+  .lessonItemTitle {
+    white-space: nowrap;
+  }
+
+  .chapterOverview {
+    align-items: flex-start;
+    padding: 18px;
+  }
+}
+
+@media (max-width: 560px) {
+  .chapterOverview {
+    gap: 14px;
+    padding: 16px;
+  }
+
+  .chapterTitle {
+    font-size: 20px;
+  }
+
+  .lessonInfo,
+  .practiceCard {
+    padding: 16px;
+  }
+
+  .workbench {
+    gap: 10px;
+  }
+
+  .navigation {
+    flex-wrap: wrap;
   }
 }

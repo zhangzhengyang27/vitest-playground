@@ -251,7 +251,10 @@ export default function JavaLessonPage() {
                   role="button"
                   tabIndex={0}
                   onKeyDown={(event) => {
-                    if (event.key === 'Enter') navigate(`/java/${chapter.key}/${lesson.key}`);
+                    if (event.key === 'Enter' || event.key === ' ') {
+                      event.preventDefault();
+                      navigate(`/java/${chapter.key}/${lesson.key}`);
+                    }
                   }}
                 >
                   <span className={`${styles.lessonIndex} ${passed ? styles.lessonIndexPassed : ''} ${active ? styles.lessonIndexActive : ''}`}>

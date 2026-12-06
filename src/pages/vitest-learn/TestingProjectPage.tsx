@@ -308,7 +308,7 @@ export default function TestingProjectPage() {
         description={`${project.acceptanceSummary} 你自己的测试文件也会一起运行，验收测试不能被覆盖。`}
       />
 
-      <div className="testing-project-grid" style={{ display: 'grid', gridTemplateColumns: 'minmax(180px, 220px) minmax(0, 1fr)', gap: 16, marginTop: 18 }}>
+      <div className="testing-project-grid">
         <Card size="small" title={<span><FolderOutlined /> 文件树</span>} styles={{ body: { padding: 10 } }}>
           <div style={{ display: 'grid', gap: 6 }}>
             {Object.keys(files).map((name) => (

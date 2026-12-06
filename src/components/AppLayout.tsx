@@ -92,6 +92,13 @@ const AppLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
         : 'vitest';
   const activeChapters = tracks.find((track) => track.key === activeTrackKey)?.chapters ?? [];
   const activeTrackMeta = TRACK_CATALOG.find((track) => track.key === activeTrackKey) ?? TRACK_CATALOG[0];
+  // /testing 是前端总轨道；/testing/path、/testing/project 等出口页只统计 76 节测试专项。
+  const testingScope = location.pathname.startsWith('/testing/');
+  const contextChapters = useMemo(
+    () => (testingScope ? activeChapters.filter((chapter) => chapter.category === 'testing') : activeChapters),
+    [activeChapters, testingScope],
+  );
+  const contextLabel = testingScope ? '测试专项' : activeTrackMeta.shortTitle;
   const { user } = useAuth();
   useCloudProgressSync();
   const [version, setVersion] = useState(0);
@@ -99,6 +106,7 @@ const AppLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
 
   useEffect(() => {
     setMobileOpen(false);
+    window.scrollTo(0, 0);
   }, [location.pathname]);
 
   useEffect(() => {
@@ -121,19 +129,19 @@ const AppLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   }, []);
 
   const total = useMemo(
-    () => activeChapters.reduce((sum, chapter) => sum + chapter.lessons.length, 0),
-    [activeChapters],
+    () => contextChapters.reduce((sum, chapter) => sum + chapter.lessons.length, 0),
+    [contextChapters],
   );
   const passed = useMemo(
     () =>
-      activeChapters.reduce(
+      contextChapters.reduce(
         (sum, chapter) =>
           sum + chapter.lessons.filter((lesson) => isLessonPassed(chapter.key, lesson.key, activeTrackKey)).length,
         0,
       ),
     // version 用于在通关后刷新侧边栏与顶部统计
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [version, activeChapters, activeTrackKey],
+    [version, contextChapters, activeTrackKey],
   );
   const percent = total ? Math.round((passed / total) * 100) : 0;
   const gamification = useMemo(() => loadGamification(), [version]);
@@ -270,7 +278,12 @@ const AppLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
           onClick={() => navigate('/')}
           role="button"
           tabIndex={0}
-          onKeyDown={(event) => event.key === 'Enter' && navigate('/')}
+          onKeyDown={(event) => {
+            if (event.key === 'Enter' || event.key === ' ') {
+              event.preventDefault();
+              navigate('/');
+            }
+          }}
         >
           <span className={styles.brandMark}>
             <CheckCircleFilled />
@@ -371,7 +384,7 @@ const AppLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
             <small>{page}</small>
           </div>
           <span className={styles.mobileTrack}>
-            {activeTrackMeta.shortTitle} {passed}/{total}
+            {contextLabel} {passed}/{total}
           </span>
         </div>
         <header className={styles.contextbar}>
@@ -384,7 +397,7 @@ const AppLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
           <div className={styles.contextStats}>
             <div className={styles.trackProgress}>
               <span className={styles.trackProgressLabel}>
-                {activeTrackMeta.shortTitle} {passed}/{total}
+                {contextLabel} {passed}/{total}
               </span>
               <Progress
                 percent={percent}

@@ -60,7 +60,12 @@ export default function LearningTracks() {
               onClick={() => navigate(track.route)}
               role="button"
               tabIndex={0}
-              onKeyDown={(event) => event.key === 'Enter' && navigate(track.route)}
+              onKeyDown={(event) => {
+                if (event.key === 'Enter' || event.key === ' ') {
+                  event.preventDefault();
+                  navigate(track.route);
+                }
+              }}
             >
               <div className={styles.trackCardTop}>
                 <span

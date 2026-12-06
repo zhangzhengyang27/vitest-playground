@@ -260,7 +260,10 @@ export default function PythonLessonPage() {
                   role="button"
                   tabIndex={0}
                   onKeyDown={(event) => {
-                    if (event.key === 'Enter') navigate(`/python/${chapter.key}/${lesson.key}`);
+                    if (event.key === 'Enter' || event.key === ' ') {
+                      event.preventDefault();
+                      navigate(`/python/${chapter.key}/${lesson.key}`);
+                    }
                   }}
                 >
                   <span className={`${styles.lessonIndex} ${passed ? styles.lessonIndexPassed : ''} ${active ? styles.lessonIndexActive : ''}`}>

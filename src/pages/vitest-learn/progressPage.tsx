@@ -423,7 +423,12 @@ const ProgressPage: React.FC = () => {
               onClick={() => navigate(`${lessonBase}/${c.key}`)}
               role="button"
               tabIndex={0}
-              onKeyDown={(e) => e.key === 'Enter' && navigate(`${lessonBase}/${c.key}`)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  navigate(`${lessonBase}/${c.key}`);
+                }
+              }}
             >
               <div className={styles.chapterCardInfo}>
                 <h3 className={styles.chapterTitle}>{c.title}</h3>

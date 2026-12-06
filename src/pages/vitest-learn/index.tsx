@@ -290,9 +290,12 @@ const Welcome: React.FC = () => {
                   onClick={() => navigate(`/vitest-learn/${chapter.key}`)}
                   role="button"
                   tabIndex={0}
-                  onKeyDown={(event) =>
-                    event.key === 'Enter' && navigate(`/vitest-learn/${chapter.key}`)
-                  }
+                  onKeyDown={(event) => {
+                    if (event.key === 'Enter' || event.key === ' ') {
+                      event.preventDefault();
+                      navigate(`/vitest-learn/${chapter.key}`);
+                    }
+                  }}
                 >
                   <div className={styles.chapterCardTop}>
                     <span className={styles.chapterIcon} style={{ background: style.gradient }}>

@@ -1,3 +1,4 @@
+import { useEffect, useMemo, useState } from 'react';
 import { Alert, Button, Card, Tag } from 'antd';
 import {
   ArrowLeftOutlined,
@@ -16,6 +17,7 @@ import { usePageMeta } from '../../usePageMeta';
 import { BRAND_FULL_NAME } from '../../brand';
 import { tracks } from './publicData';
 import { getTrackMeta } from './trackCatalog';
+import { isLessonPassed } from './progress';
 import type { TrackKey } from './types';
 import styles from './welcome.module.css';
 
@@ -33,12 +35,14 @@ const LANGUAGE_LABELS: Record<string, string> = {
 
 export default function TrackLandingPage({ trackKey }: { trackKey: TrackKey }) {
   const navigate = useNavigate();
+  const [progressVersion, setProgressVersion] = useState(0);
   const track = getTrackMeta(trackKey);
   const trackData = tracks.find((item) => item.key === trackKey);
   const trackChapters = trackData?.chapters ?? [];
   const isLive = track.status === 'live';
   const totalLessons = trackChapters.reduce((sum, chapter) => sum + chapter.lessons.length, 0);
   const hasLessons = totalLessons > 0;
+  const projectCount = trackKey === 'vitest' ? 3 : trackKey === 'python' ? 4 : 1;
   const isMvpComplete = hasLessons && totalLessons >= track.plannedLessons;
   const firstLesson = trackChapters[0]?.lessons[0];
   const lessonBase = trackKey === 'vitest' ? '/vitest-learn' : track.route;
@@ -70,6 +74,34 @@ export default function TrackLandingPage({ trackKey }: { trackKey: TrackKey }) {
 
   usePageMeta(`${track.title} | ${BRAND_FULL_NAME}`, track.description);
 
+  useEffect(() => {
+    const bump = () => setProgressVersion((value) => value + 1);
+    window.addEventListener('vitest-gamification-updated', bump);
+    window.addEventListener('storage', bump);
+    return () => {
+      window.removeEventListener('vitest-gamification-updated', bump);
+      window.removeEventListener('storage', bump);
+    };
+  }, []);
+
+  const progress = useMemo(() => {
+    const passed = visibleLessons.filter((lesson) =>
+      isLessonPassed(lesson.chapterKey, lesson.key, trackKey),
+    ).length;
+    const next = visibleLessons.find(
+      (lesson) => !isLessonPassed(lesson.chapterKey, lesson.key, trackKey),
+    );
+    return { passed, next };
+    // progressVersion 用于课时通关后刷新按钮与下一节提示
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [progressVersion, trackKey, trackChapters]);
+
+  const allLessonsPassed = hasLessons && progress.passed === totalLessons;
+  const nextLessonPath = progress.next
+    ? `${lessonBase}/${progress.next.chapterKey}/${progress.next.key}`
+    : firstLessonPath;
+  const primaryTarget = hasLessons ? (allLessonsPassed ? firstLessonPath : nextLessonPath) : '/testing';
+
   const statusLabel = isLive
     ? '完整开放'
     : isMvpComplete
@@ -77,13 +109,17 @@ export default function TrackLandingPage({ trackKey }: { trackKey: TrackKey }) {
       : hasLessons
         ? `试点开放 · ${totalLessons}/${track.plannedLessons} 课`
         : '路线预览 · 内容开发中';
-  const primaryLabel = isLive
-    ? `进入 ${totalLessons} 课`
-    : isMvpComplete
-      ? `开始 ${totalLessons} 节课程`
-      : hasLessons
-        ? `开始 ${totalLessons} 节试点课`
-        : '先学前端开发打基础';
+  const primaryLabel = !hasLessons
+    ? '先学前端开发打基础'
+    : allLessonsPassed
+      ? '复习第一课'
+      : progress.passed > 0
+        ? '继续下一节'
+        : isLive
+          ? `进入 ${totalLessons} 课`
+          : isMvpComplete
+            ? `开始 ${totalLessons} 节课程`
+            : `开始 ${totalLessons} 节试点课`;
 
   return (
     <AppLayout>
@@ -136,7 +172,12 @@ export default function TrackLandingPage({ trackKey }: { trackKey: TrackKey }) {
                 type="primary"
                 size="large"
                 icon={<ArrowRightOutlined />}
-                onClick={() => navigate(hasLessons ? firstLessonPath : '/testing')}
+                aria-label={
+                  progress.next && !allLessonsPassed
+                    ? `${primaryLabel}：${progress.next.title}`
+                    : primaryLabel
+                }
+                onClick={() => navigate(primaryTarget)}
                 style={{ background: track.accent, borderColor: track.accent }}
               >
                 {primaryLabel}
@@ -145,6 +186,13 @@ export default function TrackLandingPage({ trackKey }: { trackKey: TrackKey }) {
                 查看全部轨道
               </Button>
             </div>
+            {hasLessons && (
+              <span className={styles.trackNextHint}>
+                {allLessonsPassed
+                  ? `已通关全部 ${totalLessons} 课，可以开始项目或复习。`
+                  : `${progress.passed > 0 ? '下一节' : '从第一节开始'}：${progress.next?.title ?? ''}`}
+              </span>
+            )}
           </div>
 
           <aside className={styles.trackHeroAside}>
@@ -159,7 +207,7 @@ export default function TrackLandingPage({ trackKey }: { trackKey: TrackKey }) {
             </div>
             <div className={styles.trackStatDivider} />
             <div className={styles.trackStat}>
-              <span className={styles.trackStatValue}>{track.key === 'vitest' ? 3 : 1}</span>
+              <span className={styles.trackStatValue}>{projectCount}</span>
               <span className={styles.trackStatLabel}>实战项目</span>
             </div>
           </aside>
@@ -230,14 +278,29 @@ export default function TrackLandingPage({ trackKey }: { trackKey: TrackKey }) {
             </div>
           ) : (
             <div className={styles.trackModuleGrid}>
-              {track.modules.map((module, index) => (
-                <div key={module} className={styles.trackModuleCard}>
-                  <div className={styles.trackModuleIndex}>
-                    MODULE {String(index + 1).padStart(2, '0')}
-                  </div>
-                  <div className={styles.trackModuleName}>{module}</div>
-                </div>
-              ))}
+              {trackChapters.map((chapter, index) => {
+                const first = chapter.lessons[0];
+                const displayName =
+                  track.modules[index]?.trim() ||
+                  chapter.title.replace(/^第[一二三四五六七八九十]+章：/, '');
+                return (
+                  <button
+                    key={chapter.key}
+                    type="button"
+                    className={styles.trackModuleCard}
+                    onClick={() => {
+                      if (first) navigate(`${lessonBase}/${chapter.key}/${first.key}`);
+                    }}
+                    disabled={!first}
+                  >
+                    <span className={styles.trackModuleIndex}>
+                      MODULE {String(index + 1).padStart(2, '0')} · {chapter.lessons.length} 节
+                    </span>
+                    <span className={styles.trackModuleName}>{displayName}</span>
+                    <ArrowRightOutlined className={styles.trackModuleArrow} />
+                  </button>
+                );
+              })}
             </div>
           )}
         </section>
@@ -246,36 +309,42 @@ export default function TrackLandingPage({ trackKey }: { trackKey: TrackKey }) {
           <section className={styles.trackBodySection}>
             <div className={styles.trackBodyHeader}>
               <h2 className={styles.trackBodyTitle}>课时列表</h2>
-              <span className={styles.trackBodyHint}>点击课时直接进入工作台</span>
+              <span className={styles.trackBodyHint}>按章进入，或展开完整课时索引</span>
             </div>
-            <div className={styles.trackLessonGrid}>
-              {visibleLessons.map((lesson, index) => (
-                <div key={`${lesson.chapterKey}-${lesson.key}`} className={styles.trackLessonCard}>
-                  <span className={styles.trackLessonIndex}>
-                    {String(index + 1).padStart(2, '0')}
-                  </span>
-                  <div>
-                    <div className={styles.trackLessonName}>
-                      {lesson.title}
-                      {lesson.optional && (
-                        <Tag color="purple" style={{ marginInlineStart: 8 }}>
-                          选修
-                        </Tag>
-                      )}
+            <details className={styles.trackLessonDisclosure}>
+              <summary className={styles.trackLessonSummary}>
+                <span>全部 {totalLessons} 节课时</span>
+                <span className={styles.trackLessonSummaryHint} aria-hidden="true" />
+              </summary>
+              <div className={styles.trackLessonGrid}>
+                {visibleLessons.map((lesson, index) => (
+                  <div key={`${lesson.chapterKey}-${lesson.key}`} className={styles.trackLessonCard}>
+                    <span className={styles.trackLessonIndex}>
+                      {String(index + 1).padStart(2, '0')}
+                    </span>
+                    <div>
+                      <div className={styles.trackLessonName}>
+                        {lesson.title}
+                        {lesson.optional && (
+                          <Tag color="purple" style={{ marginInlineStart: 8 }}>
+                            选修
+                          </Tag>
+                        )}
+                      </div>
+                      <div className={styles.trackLessonDesc}>{lesson.description}</div>
                     </div>
-                    <div className={styles.trackLessonDesc}>{lesson.description}</div>
+                    <Button
+                      type="link"
+                      className={styles.trackLessonAction}
+                      style={{ color: track.accent }}
+                      onClick={() => navigate(`${lessonBase}/${lesson.chapterKey}/${lesson.key}`)}
+                    >
+                      开始 <ArrowRightOutlined />
+                    </Button>
                   </div>
-                  <Button
-                    type="link"
-                    className={styles.trackLessonAction}
-                    style={{ color: track.accent }}
-                    onClick={() => navigate(`${track.route}/${lesson.chapterKey}/${lesson.key}`)}
-                  >
-                    开始 <ArrowRightOutlined />
-                  </Button>
-                </div>
-              ))}
-            </div>
+                ))}
+              </div>
+            </details>
           </section>
         )}
 
