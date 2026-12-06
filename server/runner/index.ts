@@ -14,6 +14,7 @@ import { failResult, type RunnerAdapter } from './core';
 import { pytestAdapter } from './pytestRunner';
 import { vitestAdapter } from './vitestAdapter';
 import { playwrightAdapter } from './playwrightRunner';
+import { nextAdapter } from './nextRunner';
 import { junitAdapter } from './javaRunner';
 
 export interface RunLessonBody {
@@ -39,6 +40,7 @@ const ADAPTERS: Partial<Record<string, RunnerAdapter>> = {
   vitest: vitestAdapter,
   pytest: pytestAdapter,
   playwright: playwrightAdapter,
+  next: nextAdapter,
   junit: junitAdapter,
 };
 

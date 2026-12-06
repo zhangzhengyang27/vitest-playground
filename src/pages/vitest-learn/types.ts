@@ -168,7 +168,7 @@ export interface Chapter {
 }
 
 export type TrackKey = 'vitest' | 'python' | 'java';
-export type TrackRuntime = 'vitest' | 'pytest' | 'junit' | 'playwright';
+export type TrackRuntime = 'vitest' | 'pytest' | 'junit' | 'playwright' | 'next';
 export type TrackStatus = 'live' | 'coming-soon';
 
 /** 产品入口的公开元信息；不包含课时答案，可安全进入客户端 bundle。 */

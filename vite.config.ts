@@ -210,6 +210,10 @@ export default defineConfig(({ mode }) => {
   },
   server: {
     port: 8000,
+    // 运行器在 .vitest-runs 下写 tsconfig/.next 等临时文件，不能让 Vite 误判为项目配置变更而整页刷新。
+    watch: {
+      ignored: ['**/.vitest-runs/**'],
+    },
     // WebContainer 需要页面处于跨域隔离状态（SharedArrayBuffer）
     headers: {
       'Cross-Origin-Embedder-Policy': 'require-corp',

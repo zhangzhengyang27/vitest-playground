@@ -87,8 +87,10 @@ const LessonPage: React.FC = () => {
   const isTDD = !!currentLesson?.grader;
   // jsdom 课时（React 组件测试）：用户编辑 .tsx 组件，测试文件为 .spec.tsx
   const isJsdom = currentLesson?.environment === 'jsdom';
+  // Next 课时编辑 App Router 的真实入口（如 app/page.tsx），其余课时沿用默认文件名。
+  const entryFileName = currentLesson?.runtime === 'next' ? currentLesson.entry?.trim() : undefined;
   const editorFileName = isTDD
-    ? isJsdom ? 'lesson.tsx' : 'lesson.ts'
+    ? entryFileName || (isJsdom ? 'lesson.tsx' : 'lesson.ts')
     : 'lesson.spec.ts';
   const graderFileName = isJsdom ? 'lesson.spec.tsx' : 'lesson.spec.ts';
 
@@ -146,7 +148,7 @@ const LessonPage: React.FC = () => {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = editorFileName;
+    a.download = editorFileName.split('/').pop() || editorFileName;
     a.click();
     URL.revokeObjectURL(url);
   }, [code, showSolution, solution, editorFileName]);
@@ -385,7 +387,12 @@ const LessonPage: React.FC = () => {
                         React + jsdom
                       </Tag>
                     )}
-                    {!isJsdom && (
+                    {currentLesson.runtime === 'next' && (
+                      <Tag color="green" className={styles.lessonBadge}>
+                        Next.js 真实运行时
+                      </Tag>
+                    )}
+                    {!isJsdom && currentLesson.runtime !== 'next' && (
                       <Tag className={styles.lessonBadge}>Node 环境</Tag>
                     )}
                   </div>

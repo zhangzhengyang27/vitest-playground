@@ -201,6 +201,34 @@ const FILTER = new Set(process.argv.slice(2));
 for (const chapter of chapters) {
   for (const lesson of chapter.lessons) {
     if (FILTER.size && !FILTER.has(lesson.key)) continue;
+    if (lesson.runtime === 'next') {
+      // Next 课时由真实 next dev + Chromium 运行链路验证（tests/next-runner.test.ts），
+      // 这里不把 App Router 组件误送进 Vitest；仍做语法门禁，防止课程代码转义损坏。
+      const codeLoader = lesson.entry?.endsWith('.tsx') ? 'tsx' : 'ts';
+      const sources: Array<[string, string, 'ts' | 'tsx']> = [
+        ['code', lesson.code, codeLoader],
+        ...(lesson.solution?.trim() ? [['solution', lesson.solution, codeLoader] as [string, string, 'ts' | 'tsx']] : []),
+        ...(lesson.grader ? [['grader', lesson.grader, 'ts'] as [string, string, 'ts']] : []),
+        ...(lesson.hiddenGrader ? [['hiddenGrader', lesson.hiddenGrader, 'ts'] as [string, string, 'ts']] : []),
+      ];
+      const bad = sources
+        .map(([label, src, ld]) => ({ label, err: checkSyntax(src, ld) }))
+        .filter((x) => x.err !== null);
+      if (bad.length) {
+        failedCount++;
+        const line = `[FAIL] ${chapter.key}/${lesson.key} Next 语法门禁\n        ${bad
+          .map((b) => `${b.label}: ${b.err}`)
+          .join('\n        ')}`;
+        results.push(line);
+        console.log(line);
+      } else {
+        syntaxOkCount++;
+        const line = `[SYN] ${chapter.key}/${lesson.key}（Next 课时：语法门禁通过 ${sources.length} 个源，真实 Next 由 tests/next-runner.test.ts 覆盖）`;
+        results.push(line);
+        console.log(line);
+      }
+      continue;
+    }
     if (lesson.runtime === 'playwright') {
       // Playwright 课时由专用 Chromium 运行链路验证（tests/playwright-runner.test.ts），
       // 这里不把 E2E 测试误送进 Vitest；仍做语法门禁，防止课程代码转义损坏。

@@ -35,6 +35,7 @@
 - 测试出口项目在 `/testing/project` 与 `/testing/project/:projectKey`：质量门禁 starter 在 `src/content/projects/vitest-quality-gate.ts`，组件库 starter 在 `src/content/projects/vitest-component-library.ts`，API 契约 starter 在 `src/content/projects/vitest-api-contract.ts`；服务端隐藏验收与参考实现只在 `server/projects/qualityGateProject.ts`；`POST /api/project-run` 按 projectKey 分派到 Vitest 沙箱，验收报告只统计各项目 `acceptancePath` 的结果，代码审查按项目分别检查门禁规则、Button 语义或 API 客户端契约。
 - MSW 2.x 放在 `dependencies` 供课程用户代码在服务端沙箱 `import 'msw/node'`；它不会进入前端 bundle。修改 MSW 主版本前先确认与 `@vitest/mocker` 的 peer 范围兼容。
 - Playwright E2E 课时在 `src/content/tracks/vitest.ts` 的第三十二章，`runtime: 'playwright'`、`e2eFixture` 指向 `server/fixtures/e2e/*.html`。`server/runner/playwrightRunner.ts` 为每次运行启动一次性夹具 HTTP 服务，在 `.vitest-runs/e2e-*` 里用 `@playwright/test` 驱动本机 Chromium，解析 JSON reporter；浏览器路径由 `chromium.executablePath()` 显式传入，部署机需先 `pnpm exec playwright install chromium`。课时页统一走 `/api/run`，不要再假设只有 Vitest。
+- 真实 Next.js 课时在 `src/content/tracks/frontend/nextjs.ts` 的 10.5–10.8，`runtime: 'next'`、`entry` 指向 `app/**/page.tsx` 或 `app/**/route.ts`。`server/runner/nextRunner.ts` 在 `.vitest-runs/next-*` 装配最小 Next 工程，启动真实 `next dev`，再用 Playwright Chromium 访问页面/Route Handler；`grader` 是可见 Playwright 测试，`hiddenGrader` 只在服务端注入。`chapter.tsx` 对 Next 课时使用 `entry` 作为编辑器文件名。部署机需安装 Next 16（`pnpm install` 已包含）与 Playwright Chromium。
 - 项目预览在 `server/projects/preview.ts`：`POST /api/project-preview/start|stop`，按登录用户 + 项目 key 启动 uvicorn 容器，Node 反向代理隐藏容器端口；预览仅当前登录账号可访问，空闲 15 分钟回收。
 - 考试题库在 `examBank.ts`（Vitest 与 Python），服务端 `exam.ts` 按 `?track=` 随机组卷、判分；证书在 `certificate.ts`，按 `track:chapter:lesson` 核验服务端进度与考试成绩。
 
@@ -53,13 +54,14 @@
 两种课时模式（装配规则见 `vitestServerRunner.ts` 的 `buildLessonFiles`）：
 - **普通模式**：`code` 即用户编写的测试文件（`lesson.spec.ts`）。
 - **TDD 模式**（数据里存在 `grader`）：`code` 为用户实现（`lesson.ts`），`grader` 为可见测试（`lesson.spec.ts`，主校验），`hiddenGrader` 为隐藏测试（`lesson.hidden.spec.ts`，不展示、防作弊）。
+- **Next 课时**（`runtime: 'next'`）：`code` 写入 `entry`（如 `app/page.tsx` / `app/api/health/route.ts`），`grader` / `hiddenGrader` 是 Playwright 测试，由 `nextRunner` 启动真实 Next 后执行；文件白名单在服务端校验。
 - jsdom 课时（`environment: 'jsdom'`）：装配时向 spec/hidden 注入 `// @vitest-environment happy-dom` 并使用 `.tsx`（React 组件测试）。
 
 ## 技术栈
 
 - 构建：Vite 6、TypeScript 6、@vitejs/plugin-react
 - 前端：React 19、react-router-dom 7、antd 6 + @ant-design/icons、@monaco-editor/react + monaco-editor
-- 测试：vitest 4 + happy-dom（组件/环境）、@playwright/test + Chromium（课程 E2E）、@vitest/coverage-v8、@vitest/ui
+- 测试：vitest 4 + happy-dom（组件/环境）、@playwright/test + Chromium（课程 E2E / Next 页面验证）、Next.js 16（真实 App Router 运行时）、@vitest/coverage-v8、@vitest/ui
 - 包管理器：**pnpm**（Node ≥ 22）。**不要提交 `package-lock.json`**，只用 `pnpm-lock.yaml`。
 
 ## 常用命令
@@ -75,6 +77,18 @@ pnpm test             # 跑本仓库自身测试（vitest run）
 pnpm test:watch       # vitest watch
 pnpm test:ui          # vitest UI
 pnpm test:coverage    # 覆盖率
+```
+
+真实 Next.js 运行验证（会启动 8 次 next dev，约 1–2 分钟）：
+
+```bash
+NEXT_RUNNER_CHECK=1 pnpm vitest run tests/next-runner.test.ts
+```
+
+Windows PowerShell：
+
+```powershell
+$env:NEXT_RUNNER_CHECK='1'; pnpm vitest run tests/next-runner.test.ts
 ```
 
 Python pytest 试点需要先构建镜像（只需一次，改 Dockerfile 后重建）：
@@ -130,7 +144,7 @@ index.html                 # 入口；含 SEO/OG/JSON-LD 元信息
 vite.config.ts             # 插件（含 /api/run-vitest 中间件）、manualChunks、COEP/COOP 头、allowedHosts
 progressStore.ts           # 登录用户进度与游戏化快照（.data/users/<id>/*.json）及 API
 vitestServerRunner.ts      # 服务端 Vitest 运行器（替代 WebContainer）
-server/runner/             # 通用运行入口、Vitest/Python/Playwright/Java 适配器
+server/runner/             # 通用运行入口、Vitest/Python/Playwright/Next/Java 适配器
 server/testingPortfolio.ts # 测试出口作品集服务端记录与提交复验
 server/testingCertificate.ts # 测试工程师就业证书核验
 server/javaProjectCertificate.ts # Java 后端项目证书核验
@@ -188,7 +202,7 @@ interface Lesson {
   environment?: 'jsdom';  // React 组件测试（注入 @vitest-environment jsdom + .tsx）
   extraFiles?: Record<string, string>; // 额外写入沙箱的文件（如 vi.mock 的真实模块）
   benchmark?: boolean;    // 以 vitest bench 运行
-  runtime?: TrackRuntime; // 单课时覆盖轨道运行时（pytest / junit）
+  runtime?: TrackRuntime; // 单课时覆盖轨道运行时（pytest / junit / playwright / next）
   entry?: string;         // 用户代码文件名（Python 默认 lesson.py）
   coverage?: boolean;     // 是否为本课收集覆盖率
 }

@@ -23,12 +23,19 @@ describe('学习轨道目录', () => {
     expect(getTrackMeta('java').runtime).toBe('junit');
   });
 
-  test('服务端轨道保留前端 124 课、Python 30 节、Java 30 节', () => {
+  test('服务端轨道保留前端 128 课、Python 30 节、Java 30 节', () => {
     expect(serverTracks.map((track) => track.key)).toEqual(['vitest', 'python', 'java']);
-    expect(getTrackChapters('vitest').reduce((sum, chapter) => sum + chapter.lessons.length, 0)).toBe(124);
+    expect(getTrackChapters('vitest').reduce((sum, chapter) => sum + chapter.lessons.length, 0)).toBe(128);
     expect(getTrackChapters('vitest')).toHaveLength(32);
     expect(getTrackChapters('vitest').at(-1)?.key).toBe('playwright-e2e');
     expect(getTrackChapters('vitest').filter((chapter) => chapter.category === 'foundation')).toHaveLength(12);
+    const foundationLessons = getTrackChapters('vitest')
+      .filter((chapter) => chapter.category === 'foundation')
+      .reduce((sum, chapter) => sum + chapter.lessons.length, 0);
+    expect(foundationLessons).toBe(52);
+    const nextjsChapter = getTrackChapters('vitest').find((chapter) => chapter.key === 'nextjs-architecture');
+    expect(nextjsChapter?.lessons).toHaveLength(8);
+    expect(nextjsChapter?.lessons.filter((lesson) => lesson.runtime === 'next')).toHaveLength(4);
     expect(getTrackChapters('python').reduce((sum, chapter) => sum + chapter.lessons.length, 0)).toBe(30);
     expect(getTrackChapters('python').map((chapter) => chapter.key)).toEqual([
       'python-basics',

@@ -2,7 +2,7 @@
  * 策略：导航请求 network-first（保证课程更新），静态资源 stale-while-revalidate。
  * 绝不缓存 /api/*（测试运行、AI 提示、审阅都是实时结果）。
  */
-const CACHE = 'testlab-v1';
+const CACHE = 'testlab-v2';
 const CORE = ['/', '/favicon.png', '/og-cover.png', '/manifest.webmanifest'];
 
 self.addEventListener('install', (event) => {

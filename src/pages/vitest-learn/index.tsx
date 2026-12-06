@@ -158,7 +158,7 @@ const Welcome: React.FC = () => {
               练成<span className={styles.heroAccent}>真实作品</span>
             </h1>
             <p className={styles.heroSubtitle}>
-              TestLab 把 HTML、CSS、JavaScript、TypeScript、React、Next.js 与真实测试运行器放进同一个浏览器工作台：
+              TestLab 把 HTML、CSS、JavaScript、TypeScript、React、真实 Next.js 与测试运行器放进同一个浏览器工作台：
               写代码、跑测试、做项目、拿证书，每一步都有即时反馈。
             </p>
             <div className={styles.heroActions}>
@@ -243,7 +243,7 @@ const Welcome: React.FC = () => {
         <div className={styles.sectionHeader}>
           <h2 className={styles.sectionTitle}>前端开发课程</h2>
           <span className={styles.sectionHint}>
-            {stats.chapters} 章 · {stats.totalLessons} 课 · 从 HTML/CSS 到 React 进阶、Next.js、状态管理、性能与 Playwright E2E
+            {stats.chapters} 章 · {stats.totalLessons} 课 · 从 HTML/CSS 到 React 进阶、真实 Next.js、状态管理、性能与 Playwright E2E
           </span>
         </div>
 

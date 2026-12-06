@@ -11,19 +11,19 @@ export const tracks: Track[] = [
     "key": "vitest",
     "title": "前端开发实验室",
     "shortTitle": "前端开发",
-    "description": "从 HTML、CSS、JavaScript、TypeScript、浏览器与 React，到 React 进阶、Next.js、状态管理、Web 性能和 Vitest / Playwright 测试，一条完整的前端开发路线。",
+    "description": "从 HTML、CSS、JavaScript、TypeScript、浏览器与 React，到 React 进阶、真实 Next.js、状态管理、Web 性能和 Vitest / Playwright 测试，一条完整的前端开发路线。",
     "route": "/testing",
     "language": "typescript",
     "runtime": "vitest",
     "status": "live",
-    "plannedLessons": 124,
+    "plannedLessons": 128,
     "accent": "#059669",
     "icon": "experiment",
     "highlights": [
-      "32 章 / 124 课",
-      "48 节前端基础",
+      "32 章 / 128 课",
+      "52 节前端基础",
       "76 节测试专项",
-      "Vitest + Playwright + React"
+      "Vitest + Playwright + 真实 Next.js"
     ],
     "modules": [
       "HTML 与可访问性",
@@ -35,7 +35,7 @@ export const tracks: Track[] = [
       "React 开发",
       "工程化与构建",
       "React 进阶",
-      "Next.js 应用架构",
+      "Next.js 应用与真实运行时",
       "状态管理与数据流",
       "Web 性能与可观测性",
       "测试工程"
@@ -997,8 +997,8 @@ export const tracks: Track[] = [
       },
       {
         "key": "nextjs-architecture",
-        "title": "第十章：Next.js 应用架构",
-        "description": "用可测试的纯函数理解 App Router：动态路由、searchParams、缓存标签与 metadata，把框架概念变成可验证的代码。",
+        "title": "第十章：Next.js 应用与真实运行时",
+        "description": "先用可测试的纯函数理解 App Router 的动态路由、searchParams、缓存标签与 metadata，再用真实 next dev + Chromium 完成页面、动态路由、Server Component 与 Route Handler。",
         "lessons": [
           {
             "key": "next-route-match",
@@ -1091,6 +1091,110 @@ export const tracks: Track[] = [
                   "服务端渲染/生成页面时",
                   "CSS 加载时",
                   "数据库迁移时"
+                ],
+                "answer": 1
+              }
+            ]
+          },
+          {
+            "key": "next-runtime-page",
+            "title": "10.5 真实 App Router 页面",
+            "description": "这一节不再用纯函数模拟，而是把 app/page.tsx 放进一次性沙箱，启动真实 next dev，再用 Playwright Chromium 访问页面。完成首页标题与说明文字。",
+            "runtime": "next",
+            "entry": "app/page.tsx",
+            "code": "export default function HomePage() {\n  return (\n    <main>\n      <h1>待实现</h1>\n    </main>\n  );\n}\n",
+            "grader": "import { expect, test } from '@playwright/test';\n\ntest('首页展示真实 Next 页面', async ({ page }) => {\n  await page.goto('/');\n  await expect(page.getByRole('heading', { name: '你好，Next.js' })).toBeVisible();\n  await expect(page.getByText('真实 App Router 页面')).toBeVisible();\n});\n",
+            "tips": [
+              "这个课时会真实启动 next dev，首次运行需要几秒钟，属于正常现象",
+              "app/page.tsx 就是根路由 / 的页面组件，修改后刷新即可看到变化",
+              "先保证页面能渲染，再处理交互和样式"
+            ],
+            "quiz": [
+              {
+                "question": "App Router 中 app/page.tsx 对应的 URL 是？",
+                "options": [
+                  "/page",
+                  "/app",
+                  "/",
+                  "/index.html"
+                ],
+                "answer": 2
+              }
+            ]
+          },
+          {
+            "key": "next-runtime-dynamic",
+            "title": "10.6 真实动态路由",
+            "description": "在真实 Next 运行时里实现 app/blog/[slug]/page.tsx，从 params 读取文章 slug 并渲染标题。Next 16 的 params 是 Promise，需要 await。",
+            "runtime": "next",
+            "entry": "app/blog/[slug]/page.tsx",
+            "code": "export default function BlogPage() {\n  return (\n    <main>\n      <h1>文章</h1>\n    </main>\n  );\n}\n",
+            "grader": "import { expect, test } from '@playwright/test';\n\ntest('动态路由读取 slug', async ({ page }) => {\n  await page.goto('/blog/hello-next');\n  await expect(page.getByRole('heading', { name: 'hello-next' })).toBeVisible();\n});\n",
+            "tips": [
+              "文件名里的 [slug] 是动态段，访问 /blog/hello-next 时 slug 就是 hello-next",
+              "Next 16 的 params 是 Promise，直接 params.slug 会拿到 undefined",
+              "动态路由要同时验证两个不同 slug，避免把值写死"
+            ],
+            "quiz": [
+              {
+                "question": "app/blog/[slug]/page.tsx 中 slug 的来源是？",
+                "options": [
+                  "CSS 变量",
+                  "URL 动态段",
+                  "package.json",
+                  "环境变量"
+                ],
+                "answer": 1
+              }
+            ]
+          },
+          {
+            "key": "next-runtime-server-data",
+            "title": "10.7 Server Component 异步数据",
+            "description": "在 Server Component 中异步加载商品列表并渲染。页面在服务端完成数据读取，浏览器只接收最终 HTML；用真实 Next 运行时验证列表内容与顺序。",
+            "runtime": "next",
+            "entry": "app/products/page.tsx",
+            "code": "async function loadProducts() {\n  await new Promise((resolve) => setTimeout(resolve, 10));\n  return [\n    { id: 1, name: '机械键盘' },\n    { id: 2, name: '人体工学鼠标' },\n    { id: 3, name: '4K 显示器' },\n  ];\n}\n\nexport default async function ProductsPage() {\n  await loadProducts();\n  return (\n    <main>\n      <h1>商品</h1>\n      <ul></ul>\n    </main>\n  );\n}\n",
+            "grader": "import { expect, test } from '@playwright/test';\n\ntest('Server Component 渲染商品列表', async ({ page }) => {\n  await page.goto('/products');\n  await expect(page.getByRole('heading', { name: '商品' })).toBeVisible();\n  await expect(page.getByRole('listitem')).toHaveCount(3);\n  await expect(page.getByText('机械键盘')).toBeVisible();\n  await expect(page.getByText('人体工学鼠标')).toBeVisible();\n});\n",
+            "tips": [
+              "Server Component 可以直接写 async/await，不需要 useEffect",
+              "数据读取在服务端完成，浏览器收到的是已经渲染好的 HTML",
+              "列表渲染必须给每一项稳定的 key，这里用商品 id"
+            ],
+            "quiz": [
+              {
+                "question": "Server Component 读取数据通常发生在？",
+                "options": [
+                  "浏览器 useEffect 中",
+                  "服务端渲染阶段",
+                  "CSS 加载阶段",
+                  "用户点击按钮后"
+                ],
+                "answer": 1
+              }
+            ]
+          },
+          {
+            "key": "next-runtime-route-handler",
+            "title": "10.8 Route Handler API",
+            "description": "实现 app/api/health/route.ts 的 GET 处理器，从查询参数读取 name 并返回 JSON。用 Playwright request 直接验证真实 HTTP 响应。",
+            "runtime": "next",
+            "entry": "app/api/health/route.ts",
+            "code": "export async function GET() {\n  return Response.json({ ok: false });\n}\n",
+            "grader": "import { expect, test } from '@playwright/test';\n\ntest('Route Handler 返回 JSON', async ({ request }) => {\n  const response = await request.get('/api/health?name=testlab');\n  expect(response.ok()).toBeTruthy();\n  expect(await response.json()).toEqual({ ok: true, message: 'hello testlab' });\n});\n",
+            "tips": [
+              "Route Handler 放在 app/api/**/route.ts，GET 函数导出的就是 HTTP GET",
+              "request.url 是完整 URL，用 new URL 解析查询参数最稳妥",
+              "返回 JSON 用 Response.json，浏览器和 Playwright 都能直接解析"
+            ],
+            "quiz": [
+              {
+                "question": "App Router 中 Route Handler 的固定文件名是？",
+                "options": [
+                  "handler.ts",
+                  "route.ts",
+                  "api.ts",
+                  "server.ts"
                 ],
                 "answer": 1
               }
