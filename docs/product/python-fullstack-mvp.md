@@ -1,6 +1,6 @@
 # Python 全栈实验室：30 节 MVP 产品规格
 
-> 状态：30 节 MVP 已落地（Python 3.13 + pytest 容器，4 章 30 课全部 starter 失败 / solution 通过）；Phase 5 第一批已追加 20 节进阶选修（Python 工程进阶 10 + FastAPI 进阶 10，`optional: true`，可运行但不改变 30 节就业证书口径）。Capstone 项目工作区已开放（多文件编辑、隐藏验收、本地提交、可下载验收报告），并接入独立 PostgreSQL 项目库（每项目独立 database/role，连接串只注入容器）与登录态 API 预览；Python 结业考试（10 题 / 80 分）与按轨道核验的证书已接入。
+> 状态：30 节 MVP 已落地（Python 3.13 + pytest 容器，4 章 30 课全部 starter 失败 / solution 通过）；Phase 5 第一批已追加 20 节进阶选修（Python 工程进阶 10 + FastAPI 进阶 10，`optional: true`），第二批再追加 pytest 进阶 10 + 数据库进阶 10，共 8 章 70 课（30 核心 + 40 进阶）；进阶课可运行但不改变 30 节就业证书口径。Capstone 项目工作区已开放（多文件编辑、隐藏验收、本地提交、可下载验收报告），并接入独立 PostgreSQL 项目库（每项目独立 database/role，连接串只注入容器）与登录态 API 预览；Python 结业考试（10 题 / 80 分）与按轨道核验的证书已接入。
 >
 > 目标不是交付完整就业课程，而是用最小闭环验证：零基础用户能否在平台内完成 Python 基础 → pytest → FastAPI → PostgreSQL → 一个可验收项目。
 
@@ -10,7 +10,7 @@
 - 首发用户：5～10 名零基础或只有零散前端经验的内测用户
 - 目标岗位：初级 Python 后端 / 全栈
 - 学习方式：每节 20～40 分钟，阅读 + 改代码 + 运行测试
-- 首发范围：30 节 + 1 个 Capstone
+- 当前开放范围：70 节（30 节就业核心 + 40 节进阶选修）+ 1 个 Capstone
 - 运行环境：服务端 Python 容器，固定 Python 3.13
 - 数据库：PostgreSQL（内测共享实例，每项目独立 database）
 - 项目预览：仅登录用户、仅项目所有者可访问

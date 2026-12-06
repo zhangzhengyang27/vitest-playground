@@ -1,6 +1,6 @@
 /**
  * Python 全栈轨道课时页：复用 Monaco 编辑器与结果面板，运行入口走通用 /api/run。
- * 覆盖 30 节就业核心 + 20 节进阶选修：基础、pytest、FastAPI/数据、工程化与进阶课程。
+ * 覆盖 30 节就业核心 + 40 节进阶选修：基础、pytest、FastAPI/数据、工程化与进阶课程。
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';

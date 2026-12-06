@@ -2914,9 +2914,9 @@ export const tracks: Track[] = [
     "accent": "#059669",
     "icon": "python",
     "highlights": [
-      "30 核心 + 20 进阶已开放",
+      "30 核心 + 40 进阶已开放",
       "pytest + FastAPI",
-      "PostgreSQL + Docker",
+      "SQLAlchemy + Docker",
       "完整轨道目标 100 课"
     ],
     "modules": [
@@ -2925,7 +2925,9 @@ export const tracks: Track[] = [
       "FastAPI 与 PostgreSQL",
       "工程化与 Capstone",
       "Python 工程进阶",
-      "FastAPI 进阶"
+      "FastAPI 进阶",
+      "pytest 进阶",
+      "数据库进阶"
     ],
     "certificateTitle": "Python 后端 / 全栈证书",
     "examKey": "python",
@@ -3685,6 +3687,330 @@ export const tracks: Track[] = [
               "`Field(min_length=1, max_length=50)` 同时约束字符串长度。",
               "`ge`/`le` 是闭区间，1 和 5 都合法。",
               "校验失败由 FastAPI 自动返回 422，不需要手写 if。"
+            ]
+          }
+        ]
+      },
+      {
+        "key": "python-pytest-advanced",
+        "title": "pytest 进阶",
+        "description": "从“会写断言”进阶到“会组织测试”：参数化、fixture 工厂与清理、monkeypatch、capsys、tmp_path、异常消息、approx 和测试类。你编写测试文件，服务端用隐藏测试校验被测模块。",
+        "lessons": [
+          {
+            "runtime": "pytest",
+            "optional": true,
+            "entry": "test_lesson.py",
+            "key": "parametrize-slug",
+            "title": "7.1 多参数 parametrize",
+            "description": "为 slugify 编写多组输入输出测试，练习 parametrize 的元组参数与用例命名。",
+            "code": "import pytest\nfrom slugify import slugify\n\n\ndef test_slugify():\n    # TODO: 用 parametrize 覆盖 \"Hello World\"、\"A  B\" 和 \" Python! \"\n    assert False\n",
+            "extraFiles": {
+              "slugify.py": "import re\n\n\ndef slugify(text: str) -> str:\n    return re.sub(r\"[^a-z0-9]+\", \"-\", text.lower()).strip(\"-\")\n"
+            },
+            "tips": [
+              "`@pytest.mark.parametrize(\"a, b\", [...])` 的每个元组会生成一个独立用例。",
+              "参数名顺序要和元组顺序一致，否则测试会拿到错位的值。",
+              "先写一个正常输入，再补空格、大小写和标点边界。"
+            ]
+          },
+          {
+            "runtime": "pytest",
+            "optional": true,
+            "entry": "test_lesson.py",
+            "key": "fixture-factory",
+            "title": "7.2 fixture 工厂",
+            "description": "写一个返回工厂函数的 fixture，让每个测试按需创建不同角色的用户。",
+            "code": "import pytest\nfrom build_user import build_user\n\n\n# TODO: 写一个 make_user fixture，返回可调用对象\n# 然后用它测试默认角色和 admin 角色\ndef test_build_user():\n    assert False\n",
+            "extraFiles": {
+              "build_user.py": "def build_user(name: str, role: str = \"student\") -> dict[str, object]:\n    return {\"name\": name, \"role\": role, \"active\": True}\n"
+            },
+            "tips": [
+              "fixture 不一定返回数据，也可以返回一个“创建数据”的函数。",
+              "工厂 fixture 让每个测试传入不同参数，避免为每个角色写一个 fixture。",
+              "fixture 里的内部函数可以叫 `_make`，表示只在这个 fixture 内使用。"
+            ]
+          },
+          {
+            "runtime": "pytest",
+            "optional": true,
+            "entry": "test_lesson.py",
+            "key": "fixture-yield-cleanup",
+            "title": "7.3 yield fixture 与清理",
+            "description": "用 yield fixture 为每个测试提供空列表，并在测试结束后清空，隔离测试状态。",
+            "code": "import pytest\nfrom store import add_item\n\n\n# TODO: 写 items fixture：yield 一个空列表，测试结束后 clear\ndef test_add_item():\n    assert False\n",
+            "extraFiles": {
+              "store.py": "def add_item(items: list[str], name: str) -> list[str]:\n    items.append(name)\n    return items\n"
+            },
+            "tips": [
+              "yield 之前的代码是 setup，yield 之后的代码是 teardown。",
+              "fixture 默认是 function 作用域，每个测试都会拿到新的列表。",
+              "清理逻辑放在 yield 之后，测试失败时 pytest 仍会执行它。"
+            ]
+          },
+          {
+            "runtime": "pytest",
+            "optional": true,
+            "entry": "test_lesson.py",
+            "key": "monkeypatch-env",
+            "title": "7.4 monkeypatch 环境变量",
+            "description": "用 monkeypatch.setenv 和 delenv 测试配置读取的默认值与覆盖值。",
+            "code": "from settings import current_mode\n\n\n# TODO: 用 monkeypatch 测试默认 dev 和显式 prod\ndef test_current_mode():\n    assert False\n",
+            "extraFiles": {
+              "settings.py": "import os\n\n\ndef current_mode() -> str:\n    return os.environ.get(\"APP_MODE\", \"dev\")\n"
+            },
+            "tips": [
+              "`monkeypatch.setenv` 会在测试结束后自动恢复原环境变量。",
+              "`delenv(..., raising=False)` 在变量不存在时也不会报错。",
+              "不要直接修改 `os.environ`，否则测试之间会互相污染。"
+            ]
+          },
+          {
+            "runtime": "pytest",
+            "optional": true,
+            "entry": "test_lesson.py",
+            "key": "capsys-output",
+            "title": "7.5 capsys 捕获输出",
+            "description": "用 capsys 读取 print 到 stdout 的内容，并精确断言换行与格式。",
+            "code": "from report import print_summary\n\n\n# TODO: 用 capsys 断言 \"Tests: 3\\n\"\ndef test_print_summary():\n    assert False\n",
+            "extraFiles": {
+              "report.py": "def print_summary(name: str, count: int) -> None:\n    print(f\"{name}: {count}\")\n"
+            },
+            "tips": [
+              "`capsys.readouterr()` 返回 `out` 和 `err`，读取后缓冲区会清空。",
+              "`print` 会自动加换行，所以精确断言时不要漏掉 `\\n`。",
+              "如果函数用 logging 而不是 print，应使用 `caplog`。"
+            ]
+          },
+          {
+            "runtime": "pytest",
+            "optional": true,
+            "entry": "test_lesson.py",
+            "key": "raises-match",
+            "title": "7.6 pytest.raises 消息匹配",
+            "description": "用 `pytest.raises(..., match=...)` 同时验证异常类型和错误消息。",
+            "code": "import pytest\nfrom validation import parse_positive\n\n\n# TODO: 测试正常值，以及 0 抛出的 \"positive\" 错误\ndef test_parse_positive():\n    assert False\n",
+            "extraFiles": {
+              "validation.py": "def parse_positive(raw: str) -> int:\n    value = int(raw)\n    if value <= 0:\n        raise ValueError(\"value must be positive\")\n    return value\n"
+            },
+            "tips": [
+              "`match` 是正则表达式，写普通单词即可匹配错误消息的一部分。",
+              "只断言异常类型不够，消息匹配能防止“抛对了类型但原因不对”。",
+              "正常路径和异常路径都要覆盖，避免只会抛错的实现蒙混过关。"
+            ]
+          },
+          {
+            "runtime": "pytest",
+            "optional": true,
+            "entry": "test_lesson.py",
+            "key": "approx-average",
+            "title": "7.7 pytest.approx 浮点比较",
+            "description": "用 pytest.approx 比较浮点平均值，避免二进制浮点误差导致误报。",
+            "code": "import pytest\nfrom stats import average\n\n\n# TODO: 用 pytest.approx 测试 [0.1, 0.2, 0.3] 的平均值\ndef test_average():\n    assert False\n",
+            "extraFiles": {
+              "stats.py": "def average(values: list[float]) -> float:\n    return sum(values) / len(values)\n"
+            },
+            "tips": [
+              "浮点数 `0.1 + 0.2` 不一定精确等于 `0.3`，直接 `==` 容易误报。",
+              "`pytest.approx(0.2)` 默认允许很小的相对误差。",
+              "对金额等需要精确小数的场景，应使用 `Decimal`，而不是只靠 approx。"
+            ]
+          },
+          {
+            "runtime": "pytest",
+            "optional": true,
+            "entry": "test_lesson.py",
+            "key": "tmp-path-note",
+            "title": "7.8 tmp_path 文件测试",
+            "description": "用 tmp_path 创建临时文件，测试保存与读取，避免污染项目目录。",
+            "code": "from notes import read_note, save_note\n\n\n# TODO: 用 tmp_path 测试 save_note / read_note 往返\ndef test_note_round_trip():\n    assert False\n",
+            "extraFiles": {
+              "notes.py": "from pathlib import Path\n\n\ndef save_note(path: Path, text: str) -> None:\n    path.write_text(text, encoding=\"utf-8\")\n\n\ndef read_note(path: Path) -> str:\n    return path.read_text(encoding=\"utf-8\")\n"
+            },
+            "tips": [
+              "`tmp_path` 是 pytest 为每个测试创建的独立临时目录。",
+              "用 `tmp_path / \"name.txt\"` 拼路径，跨平台且不需要手动清理。",
+              "文件读写显式指定 UTF-8，避免中文在 Windows 默认编码下出错。"
+            ]
+          },
+          {
+            "runtime": "pytest",
+            "optional": true,
+            "entry": "test_lesson.py",
+            "key": "parametrize-ids",
+            "title": "7.9 pytest.param 与用例 ID",
+            "description": "用 pytest.param 给边界用例命名，让报告直接显示 pass/fail 边界。",
+            "code": "import pytest\nfrom scores import classify\n\n\n# TODO: 用 pytest.param 覆盖 60 和 59，并设置 id\ndef test_classify():\n    assert False\n",
+            "extraFiles": {
+              "scores.py": "def classify(score: int) -> str:\n    return \"pass\" if score >= 60 else \"fail\"\n"
+            },
+            "tips": [
+              "`pytest.param(value, id=\"...\")` 可以给单个参数组合起可读的名字。",
+              "边界值测试至少覆盖 59 和 60，才能证明比较符号没有写反。",
+              "用例 ID 会出现在 `pytest -q` 和报告里，方便定位失败。"
+            ]
+          },
+          {
+            "runtime": "pytest",
+            "optional": true,
+            "entry": "test_lesson.py",
+            "key": "test-class-cart",
+            "title": "7.10 测试类与 setup_method",
+            "description": "用测试类和 setup_method 组织购物车测试，让每个测试拿到新的 Cart。",
+            "code": "from cart import Cart\n\n\n# TODO: 写 TestCart，用 setup_method 创建 self.cart\n# 覆盖空购物车和添加商品\ndef test_cart():\n    assert False\n",
+            "extraFiles": {
+              "cart.py": "class Cart:\n    def __init__(self) -> None:\n        self.items: list[str] = []\n\n    def add(self, name: str) -> \"Cart\":\n        self.items.append(name)\n        return self\n\n    def total(self) -> int:\n        return len(self.items)\n"
+            },
+            "tips": [
+              "测试类名以 `Test` 开头，pytest 才会收集。",
+              "`setup_method` 在每个测试方法前运行，适合创建独立对象。",
+              "测试之间不要共享同一个 Cart，否则前一个测试的商品会污染后一个。"
+            ]
+          }
+        ]
+      },
+      {
+        "key": "python-database-advanced",
+        "title": "数据库进阶",
+        "description": "从 SQL 到 SQLAlchemy：GROUP BY、JOIN、事务、窗口函数、UPSERT、ORM 查询、关系、分页与聚合。课堂用 SQLite 内存库保证可重复，语法可直接迁移到 PostgreSQL。属于进阶选修，不计入当前 30 节就业证书。",
+        "lessons": [
+          {
+            "runtime": "pytest",
+            "optional": true,
+            "key": "sql-group-by",
+            "title": "8.1 GROUP BY 聚合",
+            "description": "按部门汇总薪资，练习 GROUP BY、SUM 与 ORDER BY。",
+            "code": "import sqlite3\n\n\ndef department_totals(conn: sqlite3.Connection) -> list[tuple[str, int]]:\n    # TODO: 按 department 汇总 salary，按部门名排序\n    pass\n",
+            "grader": "import sqlite3\nfrom lesson import department_totals\n\n\ndef make_conn():\n    conn = sqlite3.connect(\":memory:\")\n    conn.executescript(\n        \"\"\"\n        CREATE TABLE employees (id INTEGER PRIMARY KEY, name TEXT, department TEXT, salary INTEGER);\n        INSERT INTO employees (name, department, salary) VALUES\n          ('Ada', 'eng', 100),\n          ('Lin', 'eng', 200),\n          ('Sam', 'sales', 150);\n        \"\"\"\n    )\n    return conn\n\n\ndef test_groups_and_sums():\n    conn = make_conn()\n    try:\n        assert department_totals(conn) == [(\"eng\", 300), (\"sales\", 150)]\n    finally:\n        conn.close()\n",
+            "tips": [
+              "SELECT 里的非聚合列必须出现在 GROUP BY 中。",
+              "`SUM(salary)` 会按组计算，不是整张表的总和。",
+              "ORDER BY department 让结果稳定，测试才能可靠比较列表。"
+            ]
+          },
+          {
+            "runtime": "pytest",
+            "optional": true,
+            "key": "sql-join",
+            "title": "8.2 JOIN 关联查询",
+            "description": "把 customers 与 orders 连接起来，返回客户名、订单标题和金额。",
+            "code": "import sqlite3\n\n\ndef order_summaries(conn: sqlite3.Connection) -> list[tuple[str, str, int]]:\n    # TODO: JOIN customers 与 orders，按 orders.id 排序\n    pass\n",
+            "grader": "import sqlite3\nfrom lesson import order_summaries\n\n\ndef make_conn():\n    conn = sqlite3.connect(\":memory:\")\n    conn.executescript(\n        \"\"\"\n        CREATE TABLE customers (id INTEGER PRIMARY KEY, name TEXT);\n        CREATE TABLE orders (id INTEGER PRIMARY KEY, customer_id INTEGER, title TEXT, amount INTEGER);\n        INSERT INTO customers VALUES (1, 'Ada'), (2, 'Lin');\n        INSERT INTO orders VALUES (1, 2, 'Pen', 5), (2, 1, 'Book', 20);\n        \"\"\"\n    )\n    return conn\n\n\ndef test_joins_customer_names():\n    conn = make_conn()\n    try:\n        assert order_summaries(conn) == [(\"Lin\", \"Pen\", 5), (\"Ada\", \"Book\", 20)]\n    finally:\n        conn.close()\n",
+            "tips": [
+              "JOIN 条件写在 ON 后面，不要漏掉两张表的关联键。",
+              "用 `orders JOIN customers` 让订单为主表，没有订单的客户不会出现。",
+              "ORDER BY orders.id 比依赖插入顺序更可靠。"
+            ]
+          },
+          {
+            "runtime": "pytest",
+            "optional": true,
+            "key": "sql-transaction",
+            "title": "8.3 事务与回滚",
+            "description": "实现账户转账：余额不足时回滚，成功时两条 UPDATE 同时生效。",
+            "code": "import sqlite3\n\n\ndef transfer(conn: sqlite3.Connection, from_id: int, to_id: int, amount: int) -> None:\n    # TODO: 校验金额与余额，在事务中完成两条 UPDATE\n    # 余额不足抛 ValueError(\"insufficient funds\")\n    pass\n",
+            "grader": "import sqlite3\nimport pytest\nfrom lesson import transfer\n\n\ndef make_conn():\n    conn = sqlite3.connect(\":memory:\")\n    conn.executescript(\n        \"\"\"\n        CREATE TABLE accounts (id INTEGER PRIMARY KEY, balance INTEGER);\n        INSERT INTO accounts VALUES (1, 100), (2, 20);\n        \"\"\"\n    )\n    return conn\n\n\ndef balance(conn, account_id):\n    return conn.execute(\"SELECT balance FROM accounts WHERE id = ?\", (account_id,)).fetchone()[0]\n\n\ndef test_transfers_both_balances():\n    conn = make_conn()\n    try:\n        transfer(conn, 1, 2, 30)\n        assert balance(conn, 1) == 70\n        assert balance(conn, 2) == 50\n    finally:\n        conn.close()\n\n\ndef test_insufficient_funds_rolls_back():\n    conn = make_conn()\n    try:\n        with pytest.raises(ValueError, match=\"insufficient\"):\n            transfer(conn, 2, 1, 999)\n        assert balance(conn, 1) == 100\n        assert balance(conn, 2) == 20\n    finally:\n        conn.close()\n",
+            "tips": [
+              "`with conn:` 会在成功时提交、异常时回滚，不要手动 commit 后再抛错。",
+              "先检查余额，再执行 UPDATE，避免扣款后才发现余额不足。",
+              "两条 UPDATE 要么都成功，要么都不生效，这是事务的核心。"
+            ]
+          },
+          {
+            "runtime": "pytest",
+            "optional": true,
+            "key": "sql-window-rank",
+            "title": "8.4 窗口函数取每组第一名",
+            "description": "用 ROW_NUMBER 窗口函数找出每个部门薪资最高的员工。",
+            "code": "import sqlite3\n\n\ndef top_earners(conn: sqlite3.Connection) -> list[tuple[str, int]]:\n    # TODO: 每个 department 取 salary 最高者，按 name 排序\n    pass\n",
+            "grader": "import sqlite3\nfrom lesson import top_earners\n\n\ndef make_conn():\n    conn = sqlite3.connect(\":memory:\")\n    conn.executescript(\n        \"\"\"\n        CREATE TABLE employees (id INTEGER PRIMARY KEY, name TEXT, department TEXT, salary INTEGER);\n        INSERT INTO employees (name, department, salary) VALUES\n          ('Ada', 'eng', 200), ('Lin', 'eng', 300), ('Sam', 'sales', 150), ('Kim', 'sales', 120);\n        \"\"\"\n    )\n    return conn\n\n\ndef test_returns_one_per_department():\n    conn = make_conn()\n    try:\n        assert top_earners(conn) == [(\"Lin\", 300), (\"Sam\", 150)]\n    finally:\n        conn.close()\n",
+            "tips": [
+              "窗口函数不会合并行，`ROW_NUMBER()` 给每组打序号，外层再筛 `rn = 1`。",
+              "`PARTITION BY department` 表示按部门分组排名。",
+              "并列薪资用 name 作为第二排序键，结果才稳定。"
+            ]
+          },
+          {
+            "runtime": "pytest",
+            "optional": true,
+            "key": "sql-upsert",
+            "title": "8.5 UPSERT 插入或更新",
+            "description": "用 ON CONFLICT 实现配置项写入：不存在则插入，存在则覆盖值。",
+            "code": "import sqlite3\n\n\ndef upsert_setting(conn: sqlite3.Connection, key: str, value: str) -> None:\n    # TODO: settings(key PRIMARY KEY, value)\n    # 不存在插入，存在则更新 value\n    pass\n",
+            "grader": "import sqlite3\nfrom lesson import upsert_setting\n\n\ndef make_conn():\n    conn = sqlite3.connect(\":memory:\")\n    conn.execute(\"CREATE TABLE settings (key TEXT PRIMARY KEY, value TEXT)\")\n    return conn\n\n\ndef test_inserts_new_key():\n    conn = make_conn()\n    try:\n        upsert_setting(conn, \"theme\", \"dark\")\n        assert conn.execute(\"SELECT value FROM settings WHERE key = 'theme'\").fetchone()[0] == \"dark\"\n    finally:\n        conn.close()\n\n\ndef test_updates_existing_key():\n    conn = make_conn()\n    try:\n        upsert_setting(conn, \"theme\", \"dark\")\n        upsert_setting(conn, \"theme\", \"light\")\n        assert conn.execute(\"SELECT COUNT(*) FROM settings\").fetchone()[0] == 1\n        assert conn.execute(\"SELECT value FROM settings WHERE key = 'theme'\").fetchone()[0] == \"light\"\n    finally:\n        conn.close()\n",
+            "tips": [
+              "`ON CONFLICT(key)` 依赖主键或唯一索引，否则 SQLite 不知道冲突在哪里。",
+              "`excluded.value` 表示本次 INSERT 想写入的新值。",
+              "UPSERT 比“先查再决定 insert/update”少一次往返，也避免竞态。"
+            ]
+          },
+          {
+            "runtime": "pytest",
+            "optional": true,
+            "key": "sqlalchemy-select",
+            "title": "8.6 SQLAlchemy 2.0 select",
+            "description": "定义 User 模型，用 select、where 和 order_by 查询成年人。",
+            "code": "from sqlalchemy import select\nfrom sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column\n\n\nclass Base(DeclarativeBase):\n    pass\n\n\nclass User(Base):\n    __tablename__ = \"users\"\n\n    id: Mapped[int] = mapped_column(primary_key=True)\n    name: Mapped[str]\n    age: Mapped[int]\n\n\ndef find_adults(session: Session) -> list[User]:\n    # TODO: age >= 18，按 name 排序，返回列表\n    pass\n",
+            "grader": "from sqlalchemy import create_engine\nfrom sqlalchemy.orm import Session\nfrom lesson import Base, User, find_adults\n\n\ndef make_session():\n    engine = create_engine(\"sqlite://\")\n    Base.metadata.create_all(engine)\n    session = Session(engine)\n    session.add_all([User(name=\"Lin\", age=17), User(name=\"Ada\", age=30), User(name=\"Sam\", age=18)])\n    session.commit()\n    return session\n\n\ndef test_filters_and_sorts_adults():\n    session = make_session()\n    try:\n        assert [user.name for user in find_adults(session)] == [\"Ada\", \"Sam\"]\n    finally:\n        session.close()\n",
+            "tips": [
+              "SQLAlchemy 2.0 用 `select(User)`，`session.scalars(...)` 直接拿模型对象。",
+              "`where(User.age >= 18)` 会生成参数化 SQL，不要把用户输入拼进字符串。",
+              "`order_by(User.name)` 保证结果顺序稳定。"
+            ]
+          },
+          {
+            "runtime": "pytest",
+            "optional": true,
+            "key": "sqlalchemy-relationship",
+            "title": "8.7 ORM 一对多关系",
+            "description": "定义 User.posts 与 Post.user 的双向关系，并通过关系读取某人的文章标题。",
+            "code": "from sqlalchemy import ForeignKey\nfrom sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column, relationship\n\n\nclass Base(DeclarativeBase):\n    pass\n\n\nclass User(Base):\n    __tablename__ = \"users\"\n\n    id: Mapped[int] = mapped_column(primary_key=True)\n    name: Mapped[str]\n    posts: Mapped[list[\"Post\"]] = relationship(back_populates=\"user\")\n\n\nclass Post(Base):\n    __tablename__ = \"posts\"\n\n    id: Mapped[int] = mapped_column(primary_key=True)\n    title: Mapped[str]\n    user_id: Mapped[int] = mapped_column(ForeignKey(\"users.id\"))\n    user: Mapped[User] = relationship(back_populates=\"posts\")\n\n\ndef post_titles(session: Session, user_id: int) -> list[str]:\n    # TODO: 读取用户，返回其文章标题列表\n    pass\n",
+            "grader": "from sqlalchemy import create_engine\nfrom sqlalchemy.orm import Session\nfrom lesson import Base, Post, User, post_titles\n\n\ndef make_session():\n    engine = create_engine(\"sqlite://\")\n    Base.metadata.create_all(engine)\n    session = Session(engine)\n    ada = User(name=\"Ada\", posts=[Post(title=\"A\"), Post(title=\"B\")])\n    lin = User(name=\"Lin\", posts=[Post(title=\"C\")])\n    session.add_all([ada, lin])\n    session.commit()\n    return session, ada.id, lin.id\n\n\ndef test_returns_titles_for_user():\n    session, ada_id, _ = make_session()\n    try:\n        assert post_titles(session, ada_id) == [\"A\", \"B\"]\n    finally:\n        session.close()\n\n\ndef test_missing_user_returns_empty():\n    session, _, _ = make_session()\n    try:\n        assert post_titles(session, 999) == []\n    finally:\n        session.close()\n",
+            "tips": [
+              "`relationship(back_populates=...)` 要在两边都写，双向关系才会同步。",
+              "`ForeignKey(\"users.id\")` 是数据库层约束，`relationship` 是 ORM 导航。",
+              "访问 `user.posts` 会触发查询；列表推导式只是把标题取出来。"
+            ]
+          },
+          {
+            "runtime": "pytest",
+            "optional": true,
+            "key": "sqlalchemy-transaction",
+            "title": "8.8 SQLAlchemy 事务",
+            "description": "用 Session 实现账户转账，成功 commit、失败 rollback，并验证余额不变。",
+            "code": "from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column\n\n\nclass Base(DeclarativeBase):\n    pass\n\n\nclass Account(Base):\n    __tablename__ = \"accounts\"\n\n    id: Mapped[int] = mapped_column(primary_key=True)\n    balance: Mapped[int]\n\n\ndef transfer(session: Session, from_id: int, to_id: int, amount: int) -> None:\n    # TODO: 校验金额与余额，更新两个 Account，成功 commit\n    # 余额不足 rollback 并抛 ValueError(\"insufficient funds\")\n    pass\n",
+            "grader": "from sqlalchemy import create_engine\nfrom sqlalchemy.orm import Session\nimport pytest\nfrom lesson import Account, Base, transfer\n\n\ndef make_session():\n    engine = create_engine(\"sqlite://\")\n    Base.metadata.create_all(engine)\n    session = Session(engine)\n    session.add_all([Account(id=1, balance=100), Account(id=2, balance=20)])\n    session.commit()\n    return session\n\n\ndef test_transfers_balances():\n    session = make_session()\n    try:\n        transfer(session, 1, 2, 30)\n        assert session.get(Account, 1).balance == 70\n        assert session.get(Account, 2).balance == 50\n    finally:\n        session.close()\n\n\ndef test_insufficient_rolls_back():\n    session = make_session()\n    try:\n        with pytest.raises(ValueError, match=\"insufficient\"):\n            transfer(session, 2, 1, 999)\n        assert session.get(Account, 1).balance == 100\n        assert session.get(Account, 2).balance == 20\n    finally:\n        session.close()\n",
+            "tips": [
+              "Session 的 commit 只应在完整业务成功后调用。",
+              "余额不足时先 `rollback()`，再抛错，避免脏状态留在会话里。",
+              "测试里用 `session.get(Account, id)` 读取，确保看到提交后的真实值。"
+            ]
+          },
+          {
+            "runtime": "pytest",
+            "optional": true,
+            "key": "sqlalchemy-pagination",
+            "title": "8.9 SQLAlchemy 分页",
+            "description": "用 order_by、limit、offset 实现稳定的用户分页，并处理超出范围的页。",
+            "code": "from sqlalchemy import select\nfrom sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column\n\n\nclass Base(DeclarativeBase):\n    pass\n\n\nclass User(Base):\n    __tablename__ = \"users\"\n\n    id: Mapped[int] = mapped_column(primary_key=True)\n    name: Mapped[str]\n\n\ndef page_users(session: Session, limit: int, offset: int) -> list[User]:\n    # TODO: 按 id 排序，limit/offset 分页\n    pass\n",
+            "grader": "from sqlalchemy import create_engine\nfrom sqlalchemy.orm import Session\nfrom lesson import Base, User, page_users\n\n\ndef make_session():\n    engine = create_engine(\"sqlite://\")\n    Base.metadata.create_all(engine)\n    session = Session(engine)\n    session.add_all([User(name=name) for name in [\"A\", \"B\", \"C\", \"D\", \"E\"]])\n    session.commit()\n    return session\n\n\ndef test_returns_requested_page():\n    session = make_session()\n    try:\n        assert [user.name for user in page_users(session, 2, 1)] == [\"B\", \"C\"]\n    finally:\n        session.close()\n\n\ndef test_offset_beyond_total_is_empty():\n    session = make_session()\n    try:\n        assert page_users(session, 2, 99) == []\n    finally:\n        session.close()\n",
+            "tips": [
+              "分页必须先有稳定排序，否则数据库可能返回任意顺序。",
+              "`limit` 控制每页条数，`offset` 是跳过的条数，不是页码。",
+              "offset 超出总数时 SQL 返回空列表，不需要额外判断。"
+            ]
+          },
+          {
+            "runtime": "pytest",
+            "optional": true,
+            "key": "sqlalchemy-aggregate",
+            "title": "8.10 ORM 聚合与 outer join",
+            "description": "用 outer join 和 group_by 统计每个用户的文章数，包括 0 篇文章的用户。",
+            "code": "from sqlalchemy import ForeignKey, func, select\nfrom sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column\n\n\nclass Base(DeclarativeBase):\n    pass\n\n\nclass User(Base):\n    __tablename__ = \"users\"\n\n    id: Mapped[int] = mapped_column(primary_key=True)\n    name: Mapped[str]\n\n\nclass Post(Base):\n    __tablename__ = \"posts\"\n\n    id: Mapped[int] = mapped_column(primary_key=True)\n    title: Mapped[str]\n    user_id: Mapped[int] = mapped_column(ForeignKey(\"users.id\"))\n\n\ndef post_counts(session: Session) -> list[tuple[str, int]]:\n    # TODO: 返回 (name, count)，按 name 排序，保留 0 篇文章的用户\n    pass\n",
+            "grader": "from sqlalchemy import create_engine\nfrom sqlalchemy.orm import Session\nfrom lesson import Base, Post, User, post_counts\n\n\ndef make_session():\n    engine = create_engine(\"sqlite://\")\n    Base.metadata.create_all(engine)\n    session = Session(engine)\n    ada = User(name=\"Ada\", id=1)\n    lin = User(name=\"Lin\", id=2)\n    session.add_all([ada, lin])\n    session.add_all([Post(title=\"A\", user_id=1), Post(title=\"B\", user_id=1)])\n    session.commit()\n    return session\n\n\ndef test_counts_posts_including_zero():\n    session = make_session()\n    try:\n        assert post_counts(session) == [(\"Ada\", 2), (\"Lin\", 0)]\n    finally:\n        session.close()\n",
+            "tips": [
+              "`outerjoin` 才能保留没有匹配文章的用户；普通 join 会把 0 篇的用户丢掉。",
+              "`func.count(Post.id)` 只统计非 NULL 的文章 id，正好得到 0。",
+              "`group_by(User.id)` 比按 name 分组更稳妥，重名用户不会合并。"
             ]
           }
         ]

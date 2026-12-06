@@ -51,7 +51,7 @@ export default function TrackLandingPage({ trackKey }: { trackKey: TrackKey }) {
   const boundaries =
     track.key === 'python'
       ? [
-          '50 节已开放：30 节就业核心 + 20 节进阶选修；Capstone、PostgreSQL 项目库、登录态预览与结业考试已接入',
+          '70 节已开放：30 节就业核心 + 40 节进阶选修；Capstone、PostgreSQL 项目库、登录态预览与结业考试已接入',
           '进阶选修可运行、可记录进度，但不改变当前 30 节就业证书口径',
           '课程运行在一次性 Python 容器中；SQL 课用 SQLite 兼容语法演练，生产连接 PostgreSQL',
           '只做站内通知，不接邮件；不承诺包就业',
@@ -305,7 +305,7 @@ export default function TrackLandingPage({ trackKey }: { trackKey: TrackKey }) {
             >
               <p style={{ margin: '0 0 14px', color: '#475569', lineHeight: 1.8 }}>
                 服务端随机抽取 10 道 Python 基础、pytest、FastAPI、PostgreSQL 与工程化题目，80 分通过；
-                30 节核心课时全部通过后可生成服务端核验的 Python 结业证书；20 节进阶选修不计入证书门槛。
+                30 节核心课时全部通过后可生成服务端核验的 Python 结业证书；40 节进阶选修不计入证书门槛。
               </p>
               <div className={styles.trackExtraActions}>
                 <Button type="primary" onClick={() => navigate('/exam?track=python')}>

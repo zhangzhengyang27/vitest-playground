@@ -95,7 +95,7 @@ export default function PythonProjectCertificatePage() {
           </h1>
           <Paragraph style={{ maxWidth: 760, margin: 0, color: '#4b5563', lineHeight: 1.9, fontSize: 15 }}>
             证书要求完成 Python 30 节核心课时、通过 Python 结业考试 80 分，并让 FastAPI + PostgreSQL
-            任务管理 API 通过服务端隐藏验收且代码审查达到 80 分。进阶选修 20 节可继续学习，但不计入本证书门槛。
+            任务管理 API 通过服务端隐藏验收且代码审查达到 80 分。进阶选修 40 节可继续学习，但不计入本证书门槛。
           </Paragraph>
           <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginTop: 20 }}>
             <Button type="primary" icon={<CloudUploadOutlined />} onClick={() => navigate('/python/project')}>

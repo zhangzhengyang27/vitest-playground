@@ -8,6 +8,8 @@
  */
 import type { Chapter, Lesson } from '../../pages/vitest-learn/types';
 import { pythonAdvanced, pythonFastapiAdvanced } from './python-advanced.ts';
+import { pythonPytestAdvanced } from './python-pytest-advanced.ts';
+import { pythonDatabaseAdvanced } from './python-database-advanced.ts';
 
 /** Python 课默认使用 pytest 运行时；个别课可以覆盖 entry 或额外文件。 */
 const lesson = (value: Lesson): Lesson => ({ runtime: 'pytest', ...value });
@@ -2132,4 +2134,6 @@ export const pythonChapters: Chapter[] = [
   pythonEngineering,
   pythonAdvanced,
   pythonFastapiAdvanced,
+  pythonPytestAdvanced,
+  pythonDatabaseAdvanced,
 ];

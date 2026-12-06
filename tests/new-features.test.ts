@@ -116,8 +116,8 @@ describe('服务端证书校验', () => {
 
   it('Python 30 节核心全部通过 + 80 分可发独立证书', () => {
     const pythonChapters = tracks.find((track) => track.key === 'python')?.chapters ?? [];
-    expect(pythonChapters.flatMap((c) => c.lessons)).toHaveLength(50);
-    expect(pythonChapters.flatMap((c) => c.lessons).filter((lesson) => lesson.optional)).toHaveLength(20);
+    expect(pythonChapters.flatMap((c) => c.lessons)).toHaveLength(70);
+    expect(pythonChapters.flatMap((c) => c.lessons).filter((lesson) => lesson.optional)).toHaveLength(40);
     const pythonPassed = Object.fromEntries(
       pythonChapters.flatMap((c) => c.lessons.map((l) => [`python:${c.key}:${l.key}`, { status: 'passed' }])),
     );
