@@ -50,6 +50,7 @@ const PAGE_LABELS: Array<[string, string]> = [
   ['/java/project', 'Java Capstone'],
   ['/java', 'Java 全栈实验室'],
   ['/vitest-learn', '前端开发工作台'],
+  ['/admin/metrics', '内测数据'],
   ['/progress', '学习进度'],
   ['/certificate', '证书与认证'],
   ['/exam', '结业考试'],
@@ -155,6 +156,15 @@ const AppLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
       active: location.pathname === '/progress',
       onClick: () => navigate(activeTrackKey === 'vitest' ? '/progress' : `/progress?track=${activeTrackKey}`),
     },
+    ...(user?.isAdmin
+      ? [{
+          key: 'metrics',
+          label: '内测数据',
+          icon: <BarChartOutlined />,
+          active: location.pathname === '/admin/metrics',
+          onClick: () => navigate('/admin/metrics'),
+        }]
+      : []),
     {
       key: 'certificate',
       label: '证书与认证',

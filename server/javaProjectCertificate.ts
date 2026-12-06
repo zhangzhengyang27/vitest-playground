@@ -9,6 +9,7 @@ import { readUserProgress } from '../progressStore';
 import { readExamResult } from '../exam';
 import { getTrackChapters } from '../src/pages/vitest-learn/tracks.server';
 import { readJavaProjectRecord, type JavaProjectRecord } from './projects/javaProjectStore';
+import { recordAnalyticsEvent } from './analytics';
 
 interface LessonRecord {
   status?: string;
@@ -125,8 +126,15 @@ export async function handleJavaProjectCertificate(
     readExamResult(user.id, 'java'),
     readJavaProjectRecord(user.id),
   ]);
+  const cert = evaluateJavaProjectCertificate(user.id, stored.progress, exam, record);
+  if (cert.eligible) {
+    void recordAnalyticsEvent(user.id, 'certificate_issued', {
+      trackKey: 'java',
+      projectKey: record?.projectKey,
+    });
+  }
   sendJson(res, 200, {
-    ...evaluateJavaProjectCertificate(user.id, stored.progress, exam, record),
+    ...cert,
     learnerName: user.name,
   });
 }

@@ -83,6 +83,10 @@ TestLab 测试实验室（vitest-playground）是一个面向工程师与前端�
 ## 适合谁
 零基础到进阶的前端开发者：想系统学习 HTML/CSS/JavaScript/TypeScript/React、补齐 React 进阶、Next.js、状态管理与性能能力，或进一步掌握 Vitest、Playwright、TDD、覆盖率与质量门禁的人。
 
+## 内测与运营
+- 内测埋点只记录账号 id、课时/项目 key、通过状态与时间戳，不记录代码、邮箱或 IP；运行、项目提交、考试与证书事件只由服务端在真实结果发生后写入。
+- 管理员看板 `/admin/metrics` 仅 `COMMUNITY_ADMIN_EMAILS` 白名单账号可见，展示第一课完成率、课时运行通过率、项目提交率、7 日留存与证书转化率；页面不进入 sitemap，也不对搜索引擎索引。
+
 ## 如何运行（自部署）
 1. pnpm install
 2. pnpm exec playwright install chromium（Playwright E2E 课时需要）

@@ -323,6 +323,38 @@ export interface CoverageFile {
   functions: number | null;
 }
 
+/** 内测运营指标（只聚合，不包含邮箱或代码）。 */
+export interface BetaMetrics {
+  generatedAt: number;
+  windowDays: number;
+  users: {
+    total: number;
+    active: number;
+    learners: number;
+  };
+  funnel: {
+    firstLesson: { opened: number; passed: number; rate: number };
+    lessonRun: { runs: number; passed: number; rate: number };
+    project: { learners: number; submitters: number; rate: number };
+    retention7d: { eligible: number; retained: number; rate: number };
+    certificate: { learners: number; earners: number; rate: number };
+  };
+  tracks: Array<{
+    trackKey: string;
+    label: string;
+    opened: number;
+    runs: number;
+    passed: number;
+    rate: number;
+  }>;
+  daily: Array<{
+    date: string;
+    activeUsers: number;
+    runs: number;
+    passes: number;
+  }>;
+}
+
 /** 覆盖率摘要 */
 export interface CoverageSummary {
   total: CoverageFile;

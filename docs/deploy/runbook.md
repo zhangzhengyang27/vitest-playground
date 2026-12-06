@@ -7,6 +7,13 @@
 - Java 运行器默认 `JAVA_RUNNER_MODE=auto`：服务器有 `vitest-playground-java-runner:latest` 时用一次性 Docker 容器，否则回退本机 Maven。生产建议显式设置 `JAVA_RUNNER_MODE=docker`，并在部署时构建镜像；容器使用 `--network none`、`--cap-drop ALL`、内存/CPU/PID 限制。
 - 更新发布：`git pull && pnpm install --frozen-lockfile && pnpm build`，然后重启 preview 进程（建议用 systemd 或 pm2 托管，避免裸 nohup）。
 
+## 内测数据看板
+
+- 生产 `.env` 配置管理员白名单后重启 preview：`COMMUNITY_ADMIN_EMAILS=admin@example.com,ops@example.com`。
+- 登录管理员账号访问 `/admin/metrics`；非白名单账号看到无权限提示，API 返回 403。页面带 `noindex,nofollow`，不进入 sitemap。
+- 事件写在 `.data/analytics/events.jsonl`，保留 90 天；`lesson_open` 由客户端上报，运行、项目提交、考试与证书事件只由服务端在真实结果发生后写入。
+- 备份/迁移时把 `.data/analytics/` 一并纳入；多实例部署需把事件存储换成共享数据库或事件服务，当前进程内去重不跨实例。
+
 ## Java Docker 运行器
 
 首次部署或修改 `docker/java-runner/pom.xml`、`server/runner/javaRunner.ts` 的 POM 后重建：

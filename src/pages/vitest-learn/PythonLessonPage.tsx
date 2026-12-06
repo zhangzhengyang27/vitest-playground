@@ -20,6 +20,7 @@ import { usePageMeta } from '../../usePageMeta';
 import { tracks } from './publicData';
 import CodeEditor from './CodeEditor';
 import { fetchSolution, runLesson } from './runner';
+import { trackLessonOpen } from './analytics';
 import {
   awardLessonXp,
   getLessonProgress,
@@ -45,6 +46,12 @@ export default function PythonLessonPage() {
     currentLesson?.title ? `${currentLesson.title} | Python 全栈实验室` : undefined,
     currentLesson?.description,
   );
+
+  useEffect(() => {
+    if (params.chapterKey && currentLesson) {
+      trackLessonOpen(TRACK_KEY, params.chapterKey, currentLesson.key);
+    }
+  }, [params.chapterKey, currentLesson]);
 
   const [code, setCode] = useState(currentLesson?.code ?? '');
   const [result, setResult] = useState<TestResult>({ status: 'idle', output: '' });

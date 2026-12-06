@@ -10,6 +10,7 @@ import { readExamResult } from '../exam';
 import { getTrackChapters } from '../src/pages/vitest-learn/tracks.server';
 import { pythonTaskApiProject } from '../src/content/projects/python-task-api';
 import type { PythonProjectCertificate, PythonProjectRecord } from '../src/pages/vitest-learn/types';
+import { recordAnalyticsEvent } from './analytics';
 import { readPythonProjectRecord } from './projects/pythonProjectStore';
 
 interface LessonRecord {
@@ -103,8 +104,15 @@ export async function handlePythonProjectCertificate(
     readExamResult(user.id, 'python'),
     readPythonProjectRecord(user.id),
   ]);
+  const cert = evaluatePythonProjectCertificate(user.id, stored.progress, exam, record);
+  if (cert.eligible) {
+    void recordAnalyticsEvent(user.id, 'certificate_issued', {
+      trackKey: 'python',
+      projectKey: pythonTaskApiProject.key,
+    });
+  }
   sendJson(res, 200, {
-    ...evaluatePythonProjectCertificate(user.id, stored.progress, exam, record),
+    ...cert,
     learnerName: user.name,
   });
 }

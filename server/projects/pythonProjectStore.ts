@@ -7,6 +7,7 @@ import path from 'node:path';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { getSessionUser } from '../../auth';
 import { appendAudit } from '../../audit';
+import { recordAnalyticsEvent } from '../analytics';
 import { runWithSlot } from '../../vitestServerRunner';
 import { pythonTaskApiProject } from '../../src/content/projects/python-task-api';
 import type { PythonProjectRecord } from '../../src/pages/vitest-learn/types';
@@ -176,6 +177,10 @@ export async function handlePythonProject(req: IncomingMessage, res: ServerRespo
     };
     await savePythonProjectRecord(user.id, record);
     appendAudit(user.id, 'python.project.submit', `${PROJECT_KEY} · ${report.passed}/${report.total}`);
+    void recordAnalyticsEvent(user.id, 'project_submit', {
+      trackKey: 'python',
+      projectKey: PROJECT_KEY,
+    });
     sendJson(res, 200, { ok: true, record, result });
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);

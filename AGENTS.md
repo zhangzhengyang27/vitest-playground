@@ -38,6 +38,7 @@
 - 真实 Next.js 课时在 `src/content/tracks/frontend/nextjs.ts` 的 10.5–10.10，`runtime: 'next'`、`entry` 指向 `app/**/page.tsx` 或 `app/**/route.ts`。`server/runner/nextRunner.ts` 在 `.vitest-runs/next-*` 装配最小 Next 工程，启动真实 `next dev`，再用 Playwright Chromium 验证页面、Route Handler、Server Actions 与缓存失效；`grader` 是可见 Playwright 测试，`hiddenGrader` 只在服务端注入。`chapter.tsx` 对 Next 课时使用 `entry` 作为编辑器文件名。部署机需安装 Next 16（`pnpm install` 已包含）与 Playwright Chromium。
 - 项目预览在 `server/projects/preview.ts`：`POST /api/project-preview/start|stop`，按登录用户 + 项目 key 启动 uvicorn 容器，Node 反向代理隐藏容器端口；预览仅当前登录账号可访问，空闲 15 分钟回收。
 - 考试题库在 `examBank.ts`（Vitest 与 Python），服务端 `exam.ts` 按 `?track=` 随机组卷、判分；证书在 `certificate.ts`，按 `track:chapter:lesson` 核验服务端进度与考试成绩。
+- 内测埋点在 `server/analytics.ts`：事件写 `.data/analytics/events.jsonl`，保留 90 天；客户端只允许 `POST /api/analytics` 上报 `lesson_open`，`lesson_run` / `project_submit` / `exam_pass` / `certificate_issued` 只在服务端真实结果发生后写入。`GET /api/admin/metrics` 仅 `COMMUNITY_ADMIN_EMAILS` 白名单账号可读，页面 `/admin/metrics` 不进入 sitemap。事件只记录账号 id 与课时/项目 key，不记录代码、邮箱或 IP。
 
 ### 运行契约
 
@@ -74,6 +75,7 @@ pnpm build            # 生产构建到 dist/
 pnpm preview          # 预览构建产物 :8000（同样挂载 /api/run-vitest）
 pnpm tsc              # 仅类型检查（无 emit）
 pnpm test             # 跑本仓库自身测试（vitest run）
+pnpm vitest run tests/analytics.test.ts # 只跑内测指标聚合
 pnpm test:watch       # vitest watch
 pnpm test:ui          # vitest UI
 pnpm test:coverage    # 覆盖率
@@ -147,6 +149,7 @@ vitestServerRunner.ts      # 服务端 Vitest 运行器（替代 WebContainer）
 server/runner/             # 通用运行入口、Vitest/Python/Playwright/Next/Java 适配器
 server/testingPortfolio.ts # 测试出口作品集服务端记录与提交复验
 server/testingCertificate.ts # 测试工程师就业证书核验
+server/analytics.ts        # 内测事件存储、指标聚合与管理员 API
 server/javaProjectCertificate.ts # Java 后端项目证书核验
 server/projects/           # Capstone 运行、Python/Java 数据库、Java 预览与提交记录
 server/pythonProjectCertificate.ts # Python 项目证书核验
@@ -171,6 +174,8 @@ src/
     JavaProjectCertificatePage.tsx # Java 后端项目证书
     TestingPortfolioPage.tsx # 测试出口作品集
     TestingCertificatePage.tsx # 测试工程师就业证书
+    AdminMetricsPage.tsx   # 管理员内测数据看板
+    analytics.ts           # 客户端课时打开埋点
     progressPage.tsx       # 学习进度总览
     data.ts                # 兼容入口：重导出 vitest 课程（新代码用 content/tracks）
     types.ts               # Lesson / Chapter / RunResult / Quiz 等类型
@@ -224,6 +229,7 @@ interface Chapter { key: string; title: string; description: string; lessons: Le
 6. **部署约束**：纯静态托管无法运行测试（无中间件）。要运行测试必须托管包含该中间件的 Node 服务；若只部署静态站点，需明确告知用户测试功能不可用。生产 `preview.allowedHosts` 含本站域名。
 7. **SEO 资源保持同步**：`public/og-cover.png` 保持 1200×630；改路由/域名时同步更新 `public/sitemap.xml`、`public/llms.txt`、`public/robots.txt` 与 `index.html` 中的 `zhangzhengyang.com` 相关链接与 `usePageMeta` 标题。
 8. **不要提交** `dist/`（构建产物，已 gitignore）与 `.vitest-runs/`（运行临时目录）。
+9. **埋点隐私边界**：`server/analytics.ts` 只允许记录账号 id、课时/项目 key、通过状态与时间戳，不要加入代码、邮箱、IP 或自由文本；`lesson_run` / `project_submit` / `exam_pass` / `certificate_issued` 必须保持服务端写入，不能开放给客户端伪造。
 
 ## 发布核对清单（简短）
 
@@ -233,4 +239,5 @@ interface Chapter { key: string; title: string; description: string; lessons: Le
 - [ ] 本地 `pnpm preview` 能正常跑测试（验证中间件）
 - [ ] 远程 `origin` 指向**自己的仓库**（默认仍是 ant-design-pro 的占位地址，需改）
 - [ ] 生产托管配置了 COEP/COOP 响应头（若需测试功能）
+- [ ] 生产 `.env` 已配置 `COMMUNITY_ADMIN_EMAILS`，`/admin/metrics` 可登录访问且不出现在 sitemap
 - [ ] 服务器 nginx 已配置 /api/run-vitest 按 IP 限流（见 docs/deploy/runbook.md）

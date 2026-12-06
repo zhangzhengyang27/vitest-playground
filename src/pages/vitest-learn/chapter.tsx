@@ -43,6 +43,7 @@ import {
 } from './progress';
 import type { TestResult } from './types';
 import AppLayout from '../../components/AppLayout';
+import { trackLessonOpen } from './analytics';
 import styles from './chapter.module.css';
 
 const { Text } = Typography;
@@ -83,6 +84,13 @@ const LessonPage: React.FC = () => {
     currentLesson?.description,
     lessonJsonLd,
   );
+
+  useEffect(() => {
+    if (chapterKey && currentLesson) {
+      trackLessonOpen('vitest', chapterKey, currentLesson.key);
+    }
+  }, [chapterKey, currentLesson]);
+
   // TDD 课时：存在 grader（可见测试）即进入 TDD 模式，用户编辑实现，测试由 grader 提供
   const isTDD = !!currentLesson?.grader;
   // jsdom 课时（React 组件测试）：用户编辑 .tsx 组件，测试文件为 .spec.tsx

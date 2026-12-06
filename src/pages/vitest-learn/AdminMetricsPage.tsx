@@ -1,0 +1,305 @@
+/**
+ * 内测数据看板：只对 COMMUNITY_ADMIN_EMAILS 中的账号开放。
+ * 指标来自服务端事件聚合，不展示邮箱、代码或单条用户行为。
+ */
+import { useCallback, useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import {
+  Alert,
+  Button,
+  Card,
+  Progress,
+  Spin,
+  Table,
+  Tag,
+  Typography,
+  message,
+} from 'antd';
+import {
+  BarChartOutlined,
+  DownloadOutlined,
+  LockOutlined,
+  ReloadOutlined,
+  TeamOutlined,
+} from '@ant-design/icons';
+import AppLayout from '../../components/AppLayout';
+import { usePageMeta } from '../../usePageMeta';
+import { useAuth } from './auth';
+import { fetchBetaMetrics } from './runner';
+import type { BetaMetrics } from './types';
+
+const { Paragraph, Text } = Typography;
+
+function ratePercent(value: number): number {
+  return Math.max(0, Math.min(100, value));
+}
+
+function MetricCard({
+  label,
+  value,
+  detail,
+  color = '#059669',
+  suffix,
+}: {
+  label: string;
+  value: string | number;
+  detail: string;
+  color?: string;
+  suffix?: string;
+}) {
+  return (
+    <Card size="small" styles={{ body: { padding: 16 } }}>
+      <Text type="secondary">{label}</Text>
+      <div style={{ display: 'flex', alignItems: 'baseline', gap: 6, margin: '4px 0 8px' }}>
+        <span style={{ fontSize: 30, fontWeight: 800, color }}>{value}</span>
+        {suffix && <span style={{ color: '#6b7280', fontSize: 13 }}>{suffix}</span>}
+      </div>
+      <Text type="secondary" style={{ fontSize: 12 }}>{detail}</Text>
+    </Card>
+  );
+}
+
+export default function AdminMetricsPage() {
+  const navigate = useNavigate();
+  const { user, loading: authLoading } = useAuth();
+  const [metrics, setMetrics] = useState<BetaMetrics | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
+
+  usePageMeta('内测数据看板 | TestLab', 'TestLab 内测关键漏斗与学习活跃指标。');
+
+  useEffect(() => {
+    const existing = document.head.querySelector<HTMLMetaElement>('meta[name="robots"]');
+    const previous = existing?.content;
+    if (existing) {
+      existing.content = 'noindex,nofollow';
+    } else {
+      const meta = document.createElement('meta');
+      meta.name = 'robots';
+      meta.content = 'noindex,nofollow';
+      document.head.appendChild(meta);
+    }
+    return () => {
+      if (existing) {
+        existing.content = previous ?? 'index, follow';
+      } else {
+        document.head.querySelector('meta[name="robots"]')?.remove();
+      }
+    };
+  }, []);
+
+  const load = useCallback(() => {
+    if (!user?.isAdmin) {
+      setLoading(false);
+      return;
+    }
+    setLoading(true);
+    setError('');
+    fetchBetaMetrics()
+      .then(setMetrics)
+      .catch((e: Error) => setError(e.message))
+      .finally(() => setLoading(false));
+  }, [user]);
+
+  useEffect(() => {
+    load();
+  }, [load]);
+
+  const download = () => {
+    if (!metrics) return;
+    const blob = new Blob([JSON.stringify(metrics, null, 2)], { type: 'application/json;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement('a');
+    anchor.href = url;
+    anchor.download = `testlab-beta-metrics-${new Date().toISOString().slice(0, 10)}.json`;
+    anchor.click();
+    URL.revokeObjectURL(url);
+    message.success('指标 JSON 已下载');
+  };
+
+  const dailyColumns = [
+    { title: '日期', dataIndex: 'date', key: 'date', width: 130 },
+    { title: '活跃用户', dataIndex: 'activeUsers', key: 'activeUsers', width: 110 },
+    { title: '运行次数', dataIndex: 'runs', key: 'runs', width: 110 },
+    {
+      title: '通过率',
+      key: 'rate',
+      render: (_: unknown, row: BetaMetrics['daily'][number]) => (
+        <span style={{ display: 'inline-flex', gap: 8, alignItems: 'center' }}>
+          <Progress
+            percent={row.runs ? Math.round((row.passes / row.runs) * 100) : 0}
+            size="small"
+            showInfo={false}
+            style={{ width: 90 }}
+          />
+          <Text type="secondary">{row.runs ? `${Math.round((row.passes / row.runs) * 100)}%` : '—'}</Text>
+        </span>
+      ),
+    },
+  ];
+
+  const trackColumns = [
+    { title: '轨道', dataIndex: 'label', key: 'label' },
+    { title: '打开人数', dataIndex: 'opened', key: 'opened', width: 110 },
+    { title: '运行次数', dataIndex: 'runs', key: 'runs', width: 110 },
+    {
+      title: '通过率',
+      key: 'rate',
+      width: 180,
+      render: (_: unknown, row: BetaMetrics['tracks'][number]) => (
+        <span style={{ display: 'inline-flex', gap: 8, alignItems: 'center' }}>
+          <Progress percent={ratePercent(row.rate)} size="small" showInfo={false} style={{ width: 90 }} />
+          <Text type="secondary">{row.runs ? `${row.rate}%` : '—'}</Text>
+        </span>
+      ),
+    },
+  ];
+
+  const sampleTooSmall = Boolean(metrics && metrics.users.active < 5);
+
+  return (
+    <AppLayout>
+      <div style={{ maxWidth: 1180, margin: '0 auto' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', gap: 16, alignItems: 'flex-start', flexWrap: 'wrap' }}>
+          <div>
+            <Tag color="gold" icon={<LockOutlined />}>管理员可见</Tag>
+            <h1 style={{ margin: '10px 0 8px', fontSize: 34, color: '#111827' }}>内测数据看板</h1>
+            <Paragraph style={{ maxWidth: 780, margin: 0, color: '#4b5563', lineHeight: 1.8 }}>
+              看第一课完成、课时运行、项目提交、7 日留存与证书转化。事件只记录账号 id 和课时/项目 key，
+              不记录代码、邮箱或 IP。
+            </Paragraph>
+          </div>
+          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+            <Button icon={<ReloadOutlined />} onClick={load} loading={loading}>刷新</Button>
+            <Button icon={<DownloadOutlined />} onClick={download} disabled={!metrics}>下载 JSON</Button>
+            <Button onClick={() => navigate('/progress')}>返回学习进度</Button>
+          </div>
+        </div>
+
+        {authLoading && <div style={{ textAlign: 'center', padding: 48 }}><Spin /></div>}
+
+        {!authLoading && !user && (
+          <Alert
+            style={{ marginTop: 20 }}
+            type="warning"
+            showIcon
+            title="请先登录管理员账号"
+            description="内测数据只对 COMMUNITY_ADMIN_EMAILS 中的账号开放。"
+            action={<Button onClick={() => navigate('/account')}>去登录</Button>}
+          />
+        )}
+
+        {!authLoading && user && !user.isAdmin && (
+          <Alert
+            style={{ marginTop: 20 }}
+            type="warning"
+            showIcon
+            icon={<LockOutlined />}
+            title="当前账号没有运营看板权限"
+            description="在 .env 中把账号邮箱加入 COMMUNITY_ADMIN_EMAILS，重启服务后即可查看。"
+          />
+        )}
+
+        {error && <Alert style={{ marginTop: 18 }} type="error" showIcon title="指标加载失败" description={error} />}
+
+        {user?.isAdmin && (
+          <Spin spinning={loading}>
+            {sampleTooSmall && (
+              <Alert
+                style={{ marginTop: 18 }}
+                type="info"
+                showIcon
+                title="样本还很小，先把内测跑起来"
+                description={`当前只有 ${metrics?.users.active ?? 0} 个活跃账号。建议先邀请 5–10 人完成第一课，再看留存和项目提交率。`}
+              />
+            )}
+
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 12, marginTop: 20 }}>
+              <MetricCard
+                label="注册账号"
+                value={metrics?.users.total ?? 0}
+                detail={`${metrics?.users.active ?? 0} 个账号有学习事件`}
+                color="#111827"
+                suffix="人"
+              />
+              <MetricCard
+                label="第一课完成率"
+                value={`${metrics?.funnel.firstLesson.rate ?? 0}%`}
+                detail={`打开 ${metrics?.funnel.firstLesson.opened ?? 0} 人 · 通过 ${metrics?.funnel.firstLesson.passed ?? 0} 人`}
+                color="#2563eb"
+              />
+              <MetricCard
+                label="课时运行通过率"
+                value={`${metrics?.funnel.lessonRun.rate ?? 0}%`}
+                detail={`${metrics?.funnel.lessonRun.runs ?? 0} 次运行 · ${metrics?.funnel.lessonRun.passed ?? 0} 次通过`}
+              />
+              <MetricCard
+                label="项目提交率"
+                value={`${metrics?.funnel.project.rate ?? 0}%`}
+                detail={`${metrics?.funnel.project.submitters ?? 0}/${metrics?.funnel.project.learners ?? 0} 名学习者提交`}
+                color="#7c3aed"
+              />
+              <MetricCard
+                label="7 日留存"
+                value={metrics?.funnel.retention7d.eligible ? `${metrics.funnel.retention7d.rate}%` : '待积累'}
+                detail={
+                  metrics?.funnel.retention7d.eligible
+                    ? `${metrics.funnel.retention7d.retained}/${metrics.funnel.retention7d.eligible} 名满 7 天用户回访`
+                    : '还没有用户满 7 天观察窗'
+                }
+                color="#d97706"
+              />
+              <MetricCard
+                label="证书转化率"
+                value={`${metrics?.funnel.certificate.rate ?? 0}%`}
+                detail={`${metrics?.funnel.certificate.earners ?? 0}/${metrics?.funnel.certificate.learners ?? 0} 名学习者获得证书`}
+                color="#059669"
+              />
+            </div>
+
+            <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1.3fr) minmax(0, 1fr)', gap: 16, marginTop: 20 }}>
+              <Card
+                title={<span><BarChartOutlined /> 近 14 天活跃与运行</span>}
+                extra={<Text type="secondary">活跃按账号去重</Text>}
+              >
+                <Table
+                  rowKey="date"
+                  size="small"
+                  pagination={false}
+                  columns={dailyColumns}
+                  dataSource={metrics?.daily ?? []}
+                  scroll={{ y: 360 }}
+                />
+              </Card>
+              <Card title={<span><TeamOutlined /> 轨道表现</span>}>
+                <Table
+                  rowKey="trackKey"
+                  size="small"
+                  pagination={false}
+                  columns={trackColumns}
+                  dataSource={metrics?.tracks ?? []}
+                />
+                <div style={{ marginTop: 18, padding: 14, borderRadius: 10, background: '#f8fafc', border: '1px solid #e2e8f0' }}>
+                  <Text strong>指标口径</Text>
+                  <ul style={{ margin: '8px 0 0', paddingLeft: 18, color: '#4b5563', lineHeight: 1.9, fontSize: 13 }}>
+                    <li>第一课：前端 `html-foundations/html-page-shell`，打开过该课时的用户为分母。</li>
+                    <li>课时通过率：服务端每次真实运行结果，通过次数 / 总运行次数。</li>
+                    <li>项目提交率：至少完成 1 次课时运行的用户中，服务端成功写入项目记录的比例。</li>
+                    <li>7 日留存：首次事件满 7 天的用户中，7 天内再次活跃的比例。</li>
+                    <li>证书转化率：有课时运行记录的用户中，获得过任一证书的比例。</li>
+                  </ul>
+                </div>
+              </Card>
+            </div>
+
+            {metrics && (
+              <Text type="secondary" style={{ display: 'block', marginTop: 14, textAlign: 'right' }}>
+                统计时间：{new Date(metrics.generatedAt).toLocaleString('zh-CN')} · 窗口 {metrics.windowDays} 天
+              </Text>
+            )}
+          </Spin>
+        )}
+      </div>
+    </AppLayout>
+  );
+}

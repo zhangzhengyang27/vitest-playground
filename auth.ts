@@ -167,6 +167,11 @@ export function getUserRecord(id: string): UserRecord | undefined {
   return readUsers().find((u) => u.id === id);
 }
 
+/** 只暴露运营指标需要的账号字段，不把密码哈希带出账号模块。 */
+export function listUserSummaries(): Array<Pick<UserRecord, 'id' | 'name' | 'email' | 'createdAt'>> {
+  return readUsers().map(({ id, name, email, createdAt }) => ({ id, name, email, createdAt }));
+}
+
 export function saveUserRecord(user: UserRecord): void {
   const users = readUsers();
   const index = users.findIndex((u) => u.id === user.id);

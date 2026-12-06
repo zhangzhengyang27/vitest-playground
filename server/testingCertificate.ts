@@ -12,6 +12,7 @@ import { readUserProgress } from '../progressStore';
 import { readExamResult } from '../exam';
 import { getTrackChapters } from '../src/pages/vitest-learn/tracks.server';
 import { readTestingPortfolio, REQUIRED_TESTING_PROJECTS } from './testingPortfolio';
+import { recordAnalyticsEvent } from './analytics';
 
 interface LessonRecord {
   status?: string;
@@ -142,8 +143,12 @@ export async function handleTestingCertificate(req: IncomingMessage, res: Server
     readExamResult(user.id, 'vitest'),
     readTestingPortfolio(user.id),
   ]);
+  const cert = evaluateTestingCertificate(user.id, stored.progress, exam, portfolio.submissions);
+  if (cert.eligible) {
+    void recordAnalyticsEvent(user.id, 'certificate_issued', { trackKey: 'vitest' });
+  }
   sendJson(res, 200, {
-    ...evaluateTestingCertificate(user.id, stored.progress, exam, portfolio.submissions),
+    ...cert,
     learnerName: user.name,
   });
 }

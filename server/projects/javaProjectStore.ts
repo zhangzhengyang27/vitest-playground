@@ -7,6 +7,7 @@ import path from 'node:path';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { getSessionUser } from '../../auth';
 import { appendAudit } from '../../audit';
+import { recordAnalyticsEvent } from '../analytics';
 import { runWithSlot } from '../../vitestServerRunner';
 import type { ProjectAcceptanceReport } from '../../src/pages/vitest-learn/types';
 import { javaLibraryProject } from '../../src/content/projects/java-library-api';
@@ -185,6 +186,10 @@ export async function handleJavaProject(req: IncomingMessage, res: ServerRespons
     };
     await saveJavaProjectRecord(user.id, record);
     appendAudit(user.id, 'java.project.submit', `${PROJECT_KEY} · ${report.passed}/${report.total}`);
+    void recordAnalyticsEvent(user.id, 'project_submit', {
+      trackKey: 'java',
+      projectKey: PROJECT_KEY,
+    });
     sendJson(res, 200, { ok: true, record, result });
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);

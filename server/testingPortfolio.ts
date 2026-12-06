@@ -11,6 +11,7 @@ import path from 'node:path';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { getSessionUser } from '../auth';
 import { appendAudit } from '../audit';
+import { recordAnalyticsEvent } from './analytics';
 import { runWithSlot } from '../vitestServerRunner';
 import { isVitestProject, runVitestProject } from './projects/qualityGateProject';
 import type { ProjectAcceptanceReport } from '../src/pages/vitest-learn/types';
@@ -244,6 +245,10 @@ export async function handleTestingPortfolio(req: IncomingMessage, res: ServerRe
     };
     const portfolio = await saveTestingSubmission(user.id, submission);
     appendAudit(user.id, 'testing.portfolio.submit', `${projectKey} · ${report.passed}/${report.total}`);
+    void recordAnalyticsEvent(user.id, 'project_submit', {
+      trackKey: 'vitest',
+      projectKey,
+    });
     sendJson(res, 200, { ok: true, submission, portfolio, result });
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);

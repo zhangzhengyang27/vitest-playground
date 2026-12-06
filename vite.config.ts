@@ -10,6 +10,7 @@ import { handleRunMutation } from './mutationEngine';
 import { handleReview } from './reviewEngine';
 import { handleProgressSync, handleUserGamification, handleUserProgress } from './progressStore';
 import { handleAuth } from './auth';
+import { handleAnalytics, handleAdminMetrics } from './server/analytics';
 import { handleExam, handleMyExamResult } from './exam';
 import { handleCommunity } from './communityStore';
 import { handleMyAudit } from './audit';
@@ -56,6 +57,12 @@ function vitestRunnerMiddleware() {
       });
       server.middlewares.use('/api/auth', (req, res, next) => {
         handleAuth(req, res).catch(next);
+      });
+      server.middlewares.use('/api/analytics', (req, res, next) => {
+        handleAnalytics(req, res).catch(next);
+      });
+      server.middlewares.use('/api/admin/metrics', (req, res, next) => {
+        handleAdminMetrics(req, res).catch(next);
       });
       server.middlewares.use('/api/me/progress', (req, res, next) => {
         handleUserProgress(req, res).catch(next);
@@ -130,6 +137,12 @@ function vitestRunnerMiddleware() {
       });
       server.middlewares.use('/api/auth', (req, res, next) => {
         handleAuth(req, res).catch(next);
+      });
+      server.middlewares.use('/api/analytics', (req, res, next) => {
+        handleAnalytics(req, res).catch(next);
+      });
+      server.middlewares.use('/api/admin/metrics', (req, res, next) => {
+        handleAdminMetrics(req, res).catch(next);
       });
       server.middlewares.use('/api/me/progress', (req, res, next) => {
         handleUserProgress(req, res).catch(next);

@@ -10,6 +10,7 @@ import crypto from 'node:crypto';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { getSessionUser } from './auth';
 import { appendAudit } from './audit';
+import { recordAnalyticsEvent } from './server/analytics';
 import { EXAM_BANKS, pickExamQuestions } from './examBank';
 import { isTrackKey } from './src/pages/vitest-learn/trackCatalog';
 import type { TrackKey } from './src/pages/vitest-learn/types';
@@ -219,6 +220,9 @@ export async function handleExam(req: IncomingMessage, res: ServerResponse): Pro
   if (session.userId) {
     await saveResult(session.userId, result, session.trackKey).catch(() => undefined);
     appendAudit(session.userId, 'exam.submit', `${session.trackKey} · ${score} 分 / 答对 ${correct}/${total}`);
+    if (result.passed) {
+      void recordAnalyticsEvent(session.userId, 'exam_pass', { trackKey: session.trackKey });
+    }
   }
   sendJson(res, 200, {
     ...result,

@@ -9,6 +9,7 @@ import { readUserProgress } from './progressStore';
 import { readExamResult } from './exam';
 import { getTrackChapters } from './src/pages/vitest-learn/tracks.server';
 import { isTrackKey } from './src/pages/vitest-learn/trackCatalog';
+import { recordAnalyticsEvent } from './server/analytics';
 import type { TrackKey } from './src/pages/vitest-learn/types';
 
 interface LessonRecord {
@@ -61,7 +62,11 @@ export async function handleMyCertificate(req: IncomingMessage, res: ServerRespo
   }
 
   const [stored, exam] = await Promise.all([readUserProgress(user.id), readExamResult(user.id, requested)]);
-  sendJson(res, 200, evaluateCertificate(user.id, stored.progress, stored.updatedAt, exam, requested));
+  const cert = evaluateCertificate(user.id, stored.progress, stored.updatedAt, exam, requested);
+  if (cert.eligible) {
+    void recordAnalyticsEvent(user.id, 'certificate_issued', { trackKey: requested });
+  }
+  sendJson(res, 200, cert);
 }
 
 /** 纯函数：便于单测；所有输入都来自服务端存储。 */

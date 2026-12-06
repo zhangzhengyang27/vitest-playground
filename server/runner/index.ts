@@ -10,6 +10,8 @@ import { getServerTrack } from '../../src/pages/vitest-learn/tracks.server';
 import { isTrackKey } from '../../src/pages/vitest-learn/trackCatalog';
 import type { Chapter, Lesson, TrackKey } from '../../src/pages/vitest-learn/types';
 import { runWithSlot } from '../../vitestServerRunner';
+import { getSessionUser } from '../../auth';
+import { recordAnalyticsEvent } from '../analytics';
 import { failResult, type RunnerAdapter } from './core';
 import { pytestAdapter } from './pytestRunner';
 import { vitestAdapter } from './vitestAdapter';
@@ -138,6 +140,7 @@ export async function handleRunLesson(req: IncomingMessage, res: ServerResponse)
   res.on('close', () => {
     if (!res.writableEnded) controller.abort();
   });
+  const user = await getSessionUser(req).catch(() => null);
 
   try {
     const result = await runWithSlot(() =>
@@ -148,6 +151,14 @@ export async function handleRunLesson(req: IncomingMessage, res: ServerResponse)
         signal: controller.signal,
       }),
     );
+    if (user) {
+      void recordAnalyticsEvent(user.id, 'lesson_run', {
+        trackKey: body.trackKey as string,
+        chapterKey: body.chapterKey as string,
+        lessonKey: body.lessonKey as string,
+        passed: result.success,
+      });
+    }
     sendJson(res, 200, result);
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);

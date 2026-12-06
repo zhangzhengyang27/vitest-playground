@@ -8,6 +8,7 @@
  */
 import { useState, useCallback } from 'react';
 import type {
+  BetaMetrics,
   JavaProjectCertificate,
   JavaProjectRecord,
   MutationResult,
@@ -103,7 +104,15 @@ export async function runProject(opts: ProjectRunOptions): Promise<RunResult> {
   }
 }
 
-/** 读取当前登录用户的测试出口作品集。 */
+/** 管理员内测指标。 */
+export async function fetchBetaMetrics(): Promise<BetaMetrics> {
+  const resp = await fetch('/api/admin/metrics');
+  const data = (await resp.json().catch(() => ({}))) as BetaMetrics & { error?: string };
+  if (!resp.ok) throw new Error(data.error ?? `请求失败（${resp.status}）`);
+  return data;
+}
+
+/** 测试出口作品集。 */
 export async function fetchTestingPortfolio(): Promise<TestingPortfolioResponse> {
   const resp = await fetch('/api/testing/portfolio');
   const data = (await resp.json().catch(() => ({}))) as TestingPortfolioResponse & { error?: string };
