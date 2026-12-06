@@ -19,6 +19,11 @@ import { TESTING_PATH_STAGES } from './testingPath';
 
 const { Title, Paragraph, Text } = Typography;
 
+/** 阶段卡片里去掉“第十三章：”前缀，保留课程名本身。 */
+function shortChapterTitle(title: string): string {
+  return title.replace(/^第[^：]+：/, '');
+}
+
 export default function TestingPathPage() {
   const navigate = useNavigate();
   const [version, setVersion] = useState(0);
@@ -60,6 +65,18 @@ export default function TestingPathPage() {
   const passed = modules.reduce((sum, stage) => sum + stage.passed, 0);
   const percent = total ? Math.round((passed / total) * 100) : 0;
   const allPassed = total > 0 && passed === total;
+  const nextLesson = modules
+    .flatMap((stage) =>
+      stage.items.flatMap((chapter) =>
+        chapter.lessons.map((lesson) => ({ stage, chapter, lesson })),
+      ),
+    )
+    .find((item) => !isLessonPassed(item.chapter.key, item.lesson.key, 'vitest'));
+  const currentStageKey = modules.find((stage) => stage.passed < stage.total)?.key;
+  const nextTarget = nextLesson
+    ? `/vitest-learn/${nextLesson.chapter.key}/${nextLesson.lesson.key}`
+    : '/testing/project';
+  const nextLabel = allPassed ? '去完成出口项目' : passed === 0 ? '从测试基础开始' : '继续下一节';
 
   return (
     <AppLayout>
@@ -98,10 +115,21 @@ export default function TestingPathPage() {
                 <Text type="secondary">{percent}%</Text>
               </div>
               <Progress percent={percent} showInfo={false} strokeColor={{ '0%': '#2563eb', '100%': '#059669' }} />
+              <Text type="secondary" style={{ display: 'block', marginTop: 6, fontSize: 12 }}>
+                {nextLesson && !allPassed
+                  ? `下一节：${nextLesson.lesson.title} · ${shortChapterTitle(nextLesson.chapter.title)}`
+                  : allPassed
+                    ? '全部课时已通关，可以开始出口项目了'
+                    : '还没有开始，先完成第一个测试'}
+              </Text>
             </div>
             <Space wrap>
-              <Button type="primary" onClick={() => navigate('/vitest-learn/basics')}>
-                从测试基础开始
+              <Button
+                type="primary"
+                aria-label={nextLesson && !allPassed ? `${nextLabel}：${nextLesson.lesson.title}` : nextLabel}
+                onClick={() => navigate(nextTarget)}
+              >
+                {nextLabel}
               </Button>
               <Button icon={<CloudUploadOutlined />} onClick={() => navigate('/testing/portfolio')}>
                 测试出口作品集
@@ -123,21 +151,52 @@ export default function TestingPathPage() {
         <Row gutter={[18, 18]} style={{ marginTop: 20 }}>
           {modules.map((stage, index) => {
             const stagePercent = stage.total ? Math.round((stage.passed / stage.total) * 100) : 0;
+            const isCurrent = stage.key === currentStageKey;
+            const isDone = stage.total > 0 && stage.passed === stage.total;
+            const stageStatus = isDone ? '已完成' : stage.passed === 0 ? '未开始' : '进行中';
+            const stageAction = stage.action;
             return (
               <Col xs={24} lg={12} key={stage.key}>
                 <Card
-                  style={{ height: '100%', borderRadius: 16, borderColor: '#e2e8f0' }}
+                  style={{
+                    borderRadius: 16,
+                    borderColor: isCurrent ? stage.accent : '#e2e8f0',
+                    boxShadow: isCurrent ? `0 0 0 3px ${stage.accent}18` : undefined,
+                  }}
                   title={
                     <Space>
                       <Tag color={stage.accent}>{String(index + 1).padStart(2, '0')}</Tag>
                       <span>{stage.title}</span>
                     </Space>
                   }
-                  extra={<Text type="secondary">{stage.passed}/{stage.total}</Text>}
+                  extra={
+                    <Space size={6}>
+                      <Tag color={isDone ? 'green' : isCurrent ? stage.accent : 'default'}>
+                        {stageStatus}
+                      </Tag>
+                      <Text type="secondary">{stage.passed}/{stage.total}</Text>
+                    </Space>
+                  }
                 >
-                  <Paragraph style={{ margin: '0 0 14px', color: '#475569', lineHeight: 1.8 }}>
+                  <Paragraph style={{ margin: '0 0 10px', color: '#475569', lineHeight: 1.8 }}>
                     {stage.description}
                   </Paragraph>
+                  <div
+                    style={{
+                      marginBottom: 12,
+                      padding: '9px 12px',
+                      borderRadius: 10,
+                      background: '#f8fafc',
+                      border: '1px solid #eef2f7',
+                    }}
+                  >
+                    <Text strong style={{ fontSize: 12, color: '#64748b' }}>完成后你能</Text>
+                    <ul style={{ margin: '5px 0 0', paddingLeft: 17, color: '#475569', lineHeight: 1.75, fontSize: 12 }}>
+                      {stage.outcomes.map((outcome) => (
+                        <li key={outcome}>{outcome}</li>
+                      ))}
+                    </ul>
+                  </div>
                   <Progress
                     percent={stagePercent}
                     showInfo={false}
@@ -163,7 +222,7 @@ export default function TestingPathPage() {
                             borderBottom: '1px solid #f1f5f9',
                           }}
                         >
-                          <span>{chapter.title}</span>
+                          <span>{shortChapterTitle(chapter.title)}</span>
                           <span style={{ color: chapterPassed === chapter.lessons.length ? '#059669' : '#94a3b8', whiteSpace: 'nowrap' }}>
                             {chapterPassed}/{chapter.lessons.length}
                             <ArrowRightOutlined style={{ marginLeft: 6, fontSize: 10 }} />
@@ -172,6 +231,15 @@ export default function TestingPathPage() {
                       );
                     })}
                   </Space>
+                  {stageAction && (
+                    <Button
+                      type="link"
+                      style={{ padding: 0, marginTop: 10, height: 'auto' }}
+                      onClick={() => navigate(stageAction.to)}
+                    >
+                      {stageAction.label} <ArrowRightOutlined />
+                    </Button>
+                  )}
                 </Card>
               </Col>
             );

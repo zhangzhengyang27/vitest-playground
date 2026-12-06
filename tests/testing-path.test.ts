@@ -32,4 +32,20 @@ describe('测试工程师路径', () => {
       for (const key of stage.chapters) expect(testingKeys.has(key), `${stage.key} -> ${key}`).toBe(true);
     }
   });
+
+  it('每个阶段都有可展示的完成产出', () => {
+    for (const stage of TESTING_PATH_STAGES) {
+      expect(stage.outcomes.length).toBeGreaterThanOrEqual(2);
+      expect(stage.outcomes.every((item) => item.trim().length > 0)).toBe(true);
+    }
+  });
+
+  it('阶段行动直达测试出口页面', () => {
+    const actions = TESTING_PATH_STAGES.flatMap((stage) => (stage.action ? [stage.action] : []));
+    expect(actions.map((action) => action.to)).toEqual([
+      '/testing/project/vitest-api-contract',
+      '/testing/portfolio',
+    ]);
+    expect(actions.every((action) => action.label.trim().length > 0)).toBe(true);
+  });
 });
