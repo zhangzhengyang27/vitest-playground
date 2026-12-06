@@ -29,12 +29,14 @@ export interface AnalyticsEvent {
   lessonKey?: string;
   projectKey?: string;
   passed?: boolean;
+  durationMs?: number;
 }
 
 const DATA_DIR = path.join(process.cwd(), '.data', 'analytics');
 const EVENTS_FILE = path.join(DATA_DIR, 'events.jsonl');
 const MAX_BODY_BYTES = 8 * 1024;
 const RETENTION_MS = 90 * 24 * 3600 * 1000;
+const MAX_DURATION_MS = 30 * 60 * 1000;
 const FIRST_LESSON = {
   trackKey: 'vitest',
   chapterKey: 'html-foundations',
@@ -114,6 +116,17 @@ function rate(numerator: number, denominator: number): number {
   return denominator > 0 ? Math.round((numerator / denominator) * 1000) / 10 : 0;
 }
 
+function percentile(values: number[], ratio: number): number {
+  if (values.length === 0) return 0;
+  const sorted = [...values].sort((a, b) => a - b);
+  const index = Math.min(sorted.length - 1, Math.max(0, Math.ceil(sorted.length * ratio) - 1));
+  return Math.round(sorted[index]);
+}
+
+function average(values: number[]): number {
+  return values.length ? Math.round(values.reduce((sum, value) => sum + value, 0) / values.length) : 0;
+}
+
 function unique(values: Iterable<string>): Set<string> {
   return new Set(values);
 }
@@ -145,6 +158,12 @@ export async function recordAnalyticsEvent(
     lessonKey: cleanKey(payload.lessonKey),
     projectKey: cleanKey(payload.projectKey),
     ...(typeof payload.passed === 'boolean' ? { passed: payload.passed } : {}),
+    ...(typeof payload.durationMs === 'number' &&
+    Number.isFinite(payload.durationMs) &&
+    payload.durationMs >= 0 &&
+    payload.durationMs <= MAX_DURATION_MS
+      ? { durationMs: Math.round(payload.durationMs) }
+      : {}),
   };
 
   if (name === 'lesson_open' || name === 'certificate_issued') {
@@ -218,6 +237,49 @@ export function buildBetaMetrics(
       .map((event) => event.uid),
   );
   const lessonRuns = events.filter((event) => event.name === 'lesson_run');
+  const lessonPassed = lessonRuns.filter((event) => event.passed).length;
+  const durations = lessonRuns
+    .map((event) => event.durationMs)
+    .filter((value): value is number => typeof value === 'number' && Number.isFinite(value) && value >= 0);
+  const lessonStats = new Map<
+    string,
+    {
+      trackKey: string;
+      chapterKey: string;
+      lessonKey: string;
+      runs: number;
+      passed: number;
+      durations: number[];
+    }
+  >();
+  for (const event of lessonRuns) {
+    const trackKey = event.trackKey ?? '';
+    const chapterKey = event.chapterKey ?? '';
+    const lessonKey = event.lessonKey ?? '';
+    if (!trackKey || !chapterKey || !lessonKey) continue;
+    const key = `${trackKey}:${chapterKey}:${lessonKey}`;
+    const item = lessonStats.get(key) ?? { trackKey, chapterKey, lessonKey, runs: 0, passed: 0, durations: [] };
+    item.runs += 1;
+    if (event.passed) item.passed += 1;
+    if (typeof event.durationMs === 'number' && Number.isFinite(event.durationMs) && event.durationMs >= 0) {
+      item.durations.push(event.durationMs);
+    }
+    lessonStats.set(key, item);
+  }
+  const lessons = Array.from(lessonStats.values())
+    .map((item) => ({
+      trackKey: item.trackKey,
+      trackLabel: TRACK_LABELS[item.trackKey] ?? item.trackKey,
+      chapterKey: item.chapterKey,
+      lessonKey: item.lessonKey,
+      runs: item.runs,
+      passed: item.passed,
+      failed: item.runs - item.passed,
+      rate: rate(item.passed, item.runs),
+      p95Ms: percentile(item.durations, 0.95),
+    }))
+    .sort((a, b) => b.failed - a.failed || b.runs - a.runs)
+    .slice(0, 10);
   const projectSubmitters = unique(
     events
       .filter((event) => event.name === 'project_submit' && learners.has(event.uid))
@@ -300,8 +362,11 @@ export function buildBetaMetrics(
       },
       lessonRun: {
         runs: lessonRuns.length,
-        passed: lessonRuns.filter((event) => event.passed).length,
-        rate: rate(lessonRuns.filter((event) => event.passed).length, lessonRuns.length),
+        passed: lessonPassed,
+        failed: lessonRuns.length - lessonPassed,
+        rate: rate(lessonPassed, lessonRuns.length),
+        p95Ms: percentile(durations, 0.95),
+        avgMs: average(durations),
       },
       project: {
         learners: learners.size,
@@ -330,6 +395,7 @@ export function buildBetaMetrics(
         rate: rate(item.passed, item.runs),
       };
     }),
+    lessons,
     daily,
   };
 }

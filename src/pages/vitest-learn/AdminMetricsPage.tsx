@@ -21,6 +21,7 @@ import {
   LockOutlined,
   ReloadOutlined,
   TeamOutlined,
+  WarningOutlined,
 } from '@ant-design/icons';
 import AppLayout from '../../components/AppLayout';
 import { usePageMeta } from '../../usePageMeta';
@@ -32,6 +33,11 @@ const { Paragraph, Text } = Typography;
 
 function ratePercent(value: number): number {
   return Math.max(0, Math.min(100, value));
+}
+
+function formatMs(value: number): string {
+  if (!value) return '—';
+  return value >= 1000 ? `${(value / 1000).toFixed(1)}s` : `${value}ms`;
 }
 
 function MetricCard({
@@ -155,6 +161,38 @@ export default function AdminMetricsPage() {
     },
   ];
 
+  const lessonColumns = [
+    { title: '轨道', dataIndex: 'trackLabel', key: 'trackLabel', width: 110 },
+    { title: '章节', dataIndex: 'chapterKey', key: 'chapterKey', width: 180 },
+    { title: '课时', dataIndex: 'lessonKey', key: 'lessonKey', width: 220 },
+    { title: '运行', dataIndex: 'runs', key: 'runs', width: 80 },
+    {
+      title: '失败',
+      dataIndex: 'failed',
+      key: 'failed',
+      width: 80,
+      render: (value: number) => <Text type={value > 0 ? 'danger' : 'secondary'}>{value}</Text>,
+    },
+    {
+      title: '通过率',
+      key: 'rate',
+      width: 170,
+      render: (_: unknown, row: BetaMetrics['lessons'][number]) => (
+        <span style={{ display: 'inline-flex', gap: 8, alignItems: 'center' }}>
+          <Progress percent={ratePercent(row.rate)} size="small" showInfo={false} style={{ width: 80 }} />
+          <Text type="secondary">{row.rate}%</Text>
+        </span>
+      ),
+    },
+    {
+      title: 'P95 耗时',
+      dataIndex: 'p95Ms',
+      key: 'p95Ms',
+      width: 100,
+      render: (value: number) => <Text type="secondary">{formatMs(value)}</Text>,
+    },
+  ];
+
   const sampleTooSmall = Boolean(metrics && metrics.users.active < 5);
 
   return (
@@ -231,7 +269,7 @@ export default function AdminMetricsPage() {
               <MetricCard
                 label="课时运行通过率"
                 value={`${metrics?.funnel.lessonRun.rate ?? 0}%`}
-                detail={`${metrics?.funnel.lessonRun.runs ?? 0} 次运行 · ${metrics?.funnel.lessonRun.passed ?? 0} 次通过`}
+                detail={`${metrics?.funnel.lessonRun.runs ?? 0} 次运行 · ${metrics?.funnel.lessonRun.passed ?? 0} 次通过 · P95 ${formatMs(metrics?.funnel.lessonRun.p95Ms ?? 0)}`}
               />
               <MetricCard
                 label="项目提交率"
@@ -284,6 +322,7 @@ export default function AdminMetricsPage() {
                   <ul style={{ margin: '8px 0 0', paddingLeft: 18, color: '#4b5563', lineHeight: 1.9, fontSize: 13 }}>
                     <li>第一课：前端 `html-foundations/html-page-shell`，打开过该课时的用户为分母。</li>
                     <li>课时通过率：服务端每次真实运行结果，通过次数 / 总运行次数。</li>
+                    <li>P95 耗时：服务端真实运行的 95 分位耗时，用于发现慢课时或运行器异常。</li>
                     <li>项目提交率：至少完成 1 次课时运行的用户中，服务端成功写入项目记录的比例。</li>
                     <li>7 日留存：首次事件满 7 天的用户中，7 天内再次活跃的比例。</li>
                     <li>证书转化率：有课时运行记录的用户中，获得过任一证书的比例。</li>
@@ -291,6 +330,22 @@ export default function AdminMetricsPage() {
                 </div>
               </Card>
             </div>
+
+            <Card
+              title={<span><WarningOutlined /> 课时运行质量</span>}
+              extra={<Text type="secondary">按失败次数排序，最多 10 条</Text>}
+              style={{ marginTop: 16 }}
+            >
+              <Table
+                rowKey={(row: BetaMetrics['lessons'][number]) => `${row.trackKey}:${row.chapterKey}:${row.lessonKey}`}
+                size="small"
+                pagination={false}
+                columns={lessonColumns}
+                dataSource={metrics?.lessons ?? []}
+                scroll={{ x: 900 }}
+                locale={{ emptyText: '还没有课时运行数据' }}
+              />
+            </Card>
 
             {metrics && (
               <Text type="secondary" style={{ display: 'block', marginTop: 14, textAlign: 'right' }}>

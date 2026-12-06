@@ -334,7 +334,14 @@ export interface BetaMetrics {
   };
   funnel: {
     firstLesson: { opened: number; passed: number; rate: number };
-    lessonRun: { runs: number; passed: number; rate: number };
+    lessonRun: {
+      runs: number;
+      passed: number;
+      failed: number;
+      rate: number;
+      p95Ms: number;
+      avgMs: number;
+    };
     project: { learners: number; submitters: number; rate: number };
     retention7d: { eligible: number; retained: number; rate: number };
     certificate: { learners: number; earners: number; rate: number };
@@ -346,6 +353,17 @@ export interface BetaMetrics {
     runs: number;
     passed: number;
     rate: number;
+  }>;
+  lessons: Array<{
+    trackKey: string;
+    trackLabel: string;
+    chapterKey: string;
+    lessonKey: string;
+    runs: number;
+    passed: number;
+    failed: number;
+    rate: number;
+    p95Ms: number;
   }>;
   daily: Array<{
     date: string;

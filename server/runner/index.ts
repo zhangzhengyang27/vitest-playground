@@ -143,6 +143,7 @@ export async function handleRunLesson(req: IncomingMessage, res: ServerResponse)
   const user = await getSessionUser(req).catch(() => null);
 
   try {
+    const startedAt = Date.now();
     const result = await runWithSlot(() =>
       adapter.run({
         lesson: found.lesson,
@@ -157,6 +158,7 @@ export async function handleRunLesson(req: IncomingMessage, res: ServerResponse)
         chapterKey: body.chapterKey as string,
         lessonKey: body.lessonKey as string,
         passed: result.success,
+        durationMs: Date.now() - startedAt,
       });
     }
     sendJson(res, 200, result);

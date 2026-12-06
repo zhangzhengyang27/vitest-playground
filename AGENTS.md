@@ -38,7 +38,7 @@
 - 真实 Next.js 课时在 `src/content/tracks/frontend/nextjs.ts` 的 10.5–10.10，`runtime: 'next'`、`entry` 指向 `app/**/page.tsx` 或 `app/**/route.ts`。`server/runner/nextRunner.ts` 在 `.vitest-runs/next-*` 装配最小 Next 工程，启动真实 `next dev`，再用 Playwright Chromium 验证页面、Route Handler、Server Actions 与缓存失效；`grader` 是可见 Playwright 测试，`hiddenGrader` 只在服务端注入。`chapter.tsx` 对 Next 课时使用 `entry` 作为编辑器文件名。部署机需安装 Next 16（`pnpm install` 已包含）与 Playwright Chromium。
 - 项目预览在 `server/projects/preview.ts`：`POST /api/project-preview/start|stop`，按登录用户 + 项目 key 启动 uvicorn 容器，Node 反向代理隐藏容器端口；预览仅当前登录账号可访问，空闲 15 分钟回收。
 - 考试题库在 `examBank.ts`（Vitest 与 Python），服务端 `exam.ts` 按 `?track=` 随机组卷、判分；证书在 `certificate.ts`，按 `track:chapter:lesson` 核验服务端进度与考试成绩。
-- 内测埋点在 `server/analytics.ts`：事件写 `.data/analytics/events.jsonl`，保留 90 天；客户端只允许 `POST /api/analytics` 上报 `lesson_open`，`lesson_run` / `project_submit` / `exam_pass` / `certificate_issued` 只在服务端真实结果发生后写入。`GET /api/admin/metrics` 仅 `COMMUNITY_ADMIN_EMAILS` 白名单账号可读，页面 `/admin/metrics` 不进入 sitemap。事件只记录账号 id 与课时/项目 key，不记录代码、邮箱或 IP。
+- 内测埋点在 `server/analytics.ts`：事件写 `.data/analytics/events.jsonl`，保留 90 天；客户端只允许 `POST /api/analytics` 上报 `lesson_open`，`lesson_run` / `project_submit` / `exam_pass` / `certificate_issued` 只在服务端真实结果发生后写入。`GET /api/admin/metrics` 仅 `COMMUNITY_ADMIN_EMAILS` 白名单账号可读，页面 `/admin/metrics` 不进入 sitemap。事件只记录账号 id 与课时/项目 key、通过状态、耗时，不记录代码、邮箱或 IP；`lesson_run` 的 `durationMs` 由服务端测量，用于 P95 与失败课时排行。
 
 ### 运行契约
 
