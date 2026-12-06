@@ -11,6 +11,8 @@ import type {
   JavaProjectCertificate,
   JavaProjectRecord,
   MutationResult,
+  PythonProjectCertificate,
+  PythonProjectRecord,
   ReviewResult,
   RunResult,
   TestingEmploymentCertificate,
@@ -182,6 +184,44 @@ export async function stopProjectPreview(projectKey: string): Promise<void> {
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ projectKey }),
   }).catch(() => undefined);
+}
+
+/** 读取 Python Capstone 的服务端提交记录。 */
+export async function fetchPythonProjectRecord(): Promise<PythonProjectRecord | null> {
+  const resp = await fetch('/api/python-capstone');
+  const data = (await resp.json().catch(() => ({}))) as { record?: PythonProjectRecord | null; error?: string };
+  if (!resp.ok) throw new Error(data.error ?? `请求失败（${resp.status}）`);
+  return data.record ?? null;
+}
+
+/** 提交 Python 项目：服务端重新跑隐藏验收，通过后才保存记录。 */
+export async function submitPythonProject(files: Record<string, string>): Promise<{
+  ok: boolean;
+  record?: PythonProjectRecord;
+  result?: RunResult;
+  error?: string;
+}> {
+  const resp = await fetch('/api/python-capstone', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ projectKey: 'python-task-api', files }),
+  });
+  const data = (await resp.json().catch(() => ({}))) as {
+    ok?: boolean;
+    record?: PythonProjectRecord;
+    result?: RunResult;
+    error?: string;
+  };
+  if (!resp.ok) throw new Error(data.error ?? `提交失败（${resp.status}）`);
+  return { ...data, ok: Boolean(data.ok) };
+}
+
+/** 读取 Python 后端项目证书核验结果。 */
+export async function fetchPythonProjectCertificate(): Promise<PythonProjectCertificate> {
+  const resp = await fetch('/api/me/python-capstone-certificate');
+  const data = (await resp.json().catch(() => ({}))) as PythonProjectCertificate & { error?: string };
+  if (!resp.ok) throw new Error(data.error ?? `请求失败（${resp.status}）`);
+  return data;
 }
 
 /** 读取 Java Capstone 的服务端提交记录。 */

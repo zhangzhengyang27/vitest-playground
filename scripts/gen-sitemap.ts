@@ -21,6 +21,7 @@ const urls: Array<{ loc: string; priority: string; changefreq: string }> = [
   { loc: '/testing/certificate', priority: '0.7', changefreq: 'monthly' },
   { loc: '/python', priority: '0.9', changefreq: 'weekly' },
   { loc: '/python/project', priority: '0.8', changefreq: 'weekly' },
+  { loc: '/python/project/certificate', priority: '0.7', changefreq: 'monthly' },
   { loc: '/java', priority: '0.8', changefreq: 'weekly' },
   { loc: '/java/project', priority: '0.8', changefreq: 'weekly' },
   { loc: '/java/project/certificate', priority: '0.7', changefreq: 'monthly' },

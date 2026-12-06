@@ -254,6 +254,41 @@ export interface JavaProjectRecord {
   report: ProjectAcceptanceReport;
 }
 
+/** Python Capstone 提交记录（服务端重新验收通过才写入）。 */
+export interface PythonProjectRecord {
+  projectKey: string;
+  title: string;
+  submittedAt: number;
+  filesHash: string;
+  fileNames: string[];
+  report: ProjectAcceptanceReport;
+}
+
+/** Python 后端项目证书核验结果。 */
+export interface PythonProjectCertificate {
+  trackKey: 'python';
+  eligible: boolean;
+  total: number;
+  passed: number;
+  percent: number;
+  examScore: number;
+  examPassed: boolean;
+  project: {
+    key: string;
+    title: string;
+    accepted: boolean;
+    reviewScore: number | null;
+    submittedAt: number | null;
+    passedCriteria: number;
+    totalCriteria: number;
+    status: 'accepted' | 'missing' | 'review-low';
+  };
+  reviewMinimum: number;
+  certificateId: string | null;
+  issuedAt: number | null;
+  learnerName?: string;
+}
+
 /** Java 后端项目证书核验结果。 */
 export interface JavaProjectCertificate {
   trackKey: 'java';

@@ -13,6 +13,7 @@ import JavaLessonPage from './pages/vitest-learn/JavaLessonPage';
 import JavaProjectPage from './pages/vitest-learn/JavaProjectPage';
 import JavaProjectCertificatePage from './pages/vitest-learn/JavaProjectCertificatePage';
 import PythonProjectPage from './pages/vitest-learn/PythonProjectPage';
+import PythonProjectCertificatePage from './pages/vitest-learn/PythonProjectCertificatePage';
 import TestingProjectPage from './pages/vitest-learn/TestingProjectPage';
 import TestingPortfolioPage from './pages/vitest-learn/TestingPortfolioPage';
 import TestingCertificatePage from './pages/vitest-learn/TestingCertificatePage';
@@ -51,6 +52,10 @@ const router = createBrowserRouter([
   {
     path: '/python/project',
     element: <PythonProjectPage />,
+  },
+  {
+    path: '/python/project/certificate',
+    element: <PythonProjectCertificatePage />,
   },
   {
     path: '/python/:chapterKey',

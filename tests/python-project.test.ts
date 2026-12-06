@@ -4,9 +4,12 @@ import {
   buildProjectFiles,
   buildProjectReport,
   buildProjectReview,
+  pythonProjectFilesHash,
   pythonTaskApiProjectServer,
   runProject,
 } from '../server/projects/taskApiProject';
+import { evaluatePythonProjectCertificate } from '../server/pythonProjectCertificate';
+import { getTrackChapters } from '../src/pages/vitest-learn/tracks.server';
 
 describe('Capstone 项目文件装配', () => {
   it('只接受 allowlist 文件，并强制注入服务端验收测试', () => {
@@ -72,6 +75,51 @@ describe('Capstone 项目文件装配', () => {
 });
 
 const enabled = process.env.PYTHON_PROJECT_CHECK === '1';
+
+describe('Python 后端项目证书', () => {
+  const ids = getTrackChapters('python').flatMap((chapter) =>
+    chapter.lessons.map((lesson) => `python:${chapter.key}:${lesson.key}`),
+  );
+  const progress = Object.fromEntries(ids.map((id) => [id, { status: 'passed' }]));
+  const record = {
+    projectKey: pythonTaskApiProjectServer.key,
+    title: pythonTaskApiProjectServer.title,
+    submittedAt: Date.now(),
+    filesHash: pythonProjectFilesHash(pythonTaskApiProjectServer.referenceFiles),
+    fileNames: Object.keys(pythonTaskApiProjectServer.referenceFiles).sort(),
+    report: {
+      projectKey: pythonTaskApiProjectServer.key,
+      title: pythonTaskApiProjectServer.title,
+      status: 'passed' as const,
+      passed: 8,
+      failed: 0,
+      total: 8,
+      generatedAt: Date.now(),
+      database: true,
+      environment: ['Python 3.13', 'pytest 8.4', 'PostgreSQL 16 隔离库'],
+      criteria: [],
+      review: { score: 85, issues: [] },
+    },
+  };
+
+  it('30 节 + 考试 80 + 项目审查 80 才可签发', () => {
+    const cert = evaluatePythonProjectCertificate('u_test', progress, { score: 90, at: Date.now() }, record);
+    expect(cert.eligible).toBe(true);
+    expect(cert.certificateId).toMatch(/^VP-PY-\d{4}-[A-F0-9]{10}$/);
+    expect(cert.project.status).toBe('accepted');
+  });
+
+  it('代码审查低于 80 时标记 review-low 且不签发', () => {
+    const low = {
+      ...record,
+      report: { ...record.report, review: { score: 70, issues: [] } },
+    };
+    const cert = evaluatePythonProjectCertificate('u_test', progress, { score: 90, at: Date.now() }, low);
+    expect(cert.eligible).toBe(false);
+    expect(cert.project.status).toBe('review-low');
+    expect(cert.certificateId).toBeNull();
+  });
+});
 
 describe.skipIf(!enabled).sequential('Capstone 项目真实验收', () => {
   it('starter 不通过，参考实现通过隐藏验收', async () => {

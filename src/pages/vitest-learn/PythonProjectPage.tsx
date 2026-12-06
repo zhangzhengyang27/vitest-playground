@@ -17,15 +17,22 @@ import {
   GlobalOutlined,
   PlayCircleOutlined,
   ReloadOutlined,
+  SafetyCertificateOutlined,
   SaveOutlined,
 } from '@ant-design/icons';
 import AppLayout from '../../components/AppLayout';
 import { usePageMeta } from '../../usePageMeta';
 import { pythonTaskApiProject } from '../../content/projects/python-task-api';
 import CodeEditor from './CodeEditor';
-import { runProject, startProjectPreview, stopProjectPreview } from './runner';
+import {
+  fetchPythonProjectRecord,
+  runProject,
+  startProjectPreview,
+  stopProjectPreview,
+  submitPythonProject,
+} from './runner';
 import { useAuth } from './auth';
-import type { ProjectAcceptanceReport, TestResult } from './types';
+import type { ProjectAcceptanceReport, PythonProjectRecord, TestResult } from './types';
 
 const { Text } = Typography;
 const STORAGE_KEY = 'python-task-api-project-v1';
@@ -81,7 +88,9 @@ export default function PythonProjectPage() {
   const [selectedFile, setSelectedFile] = useState(pythonTaskApiProject.entry);
   const [result, setResult] = useState<TestResult>({ status: 'idle', output: '' });
   const [passed, setPassed] = useState(() => localStorage.getItem(PASSED_KEY) === '1');
-  const [submitted, setSubmitted] = useState(() => localStorage.getItem(SUBMITTED_KEY) === '1');
+  const [submitted, setSubmitted] = useState(false);
+  const [serverRecord, setServerRecord] = useState<PythonProjectRecord | null>(null);
+  const [submitting, setSubmitting] = useState(false);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [previewLoading, setPreviewLoading] = useState(false);
   const [previewError, setPreviewError] = useState<string | null>(null);
@@ -96,6 +105,29 @@ export default function PythonProjectPage() {
     abortRef.current?.abort();
     void stopProjectPreview(pythonTaskApiProject.key);
   }, []);
+
+  useEffect(() => {
+    if (!user) return;
+    let cancelled = false;
+    fetchPythonProjectRecord()
+      .then((record) => {
+        if (cancelled || !record) return;
+        setServerRecord(record);
+        setSubmitted(true);
+        setPassed(true);
+        setResult({
+          status: 'success',
+          output: '已从服务端恢复项目提交记录，项目验收通过。',
+          report: record.report,
+        });
+      })
+      .catch(() => {
+        // 未提交或网络失败时保持本地工作区，不阻塞编辑。
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [user]);
 
   const handleFileChange = useCallback((value: string) => {
     setFiles((previous) => ({ ...previous, [selectedFile]: value }));
@@ -119,8 +151,8 @@ export default function PythonProjectPage() {
     localStorage.removeItem(STORAGE_KEY);
     localStorage.removeItem(PASSED_KEY);
     localStorage.removeItem(SUBMITTED_KEY);
-    message.info('已恢复 Capstone starter');
-  }, []);
+    message.info(serverRecord ? '已恢复 starter；服务端提交记录仍保留' : '已恢复 Capstone starter');
+  }, [serverRecord]);
 
   const handleRun = useCallback(() => {
     abortRef.current?.abort();
@@ -187,15 +219,47 @@ export default function PythonProjectPage() {
     setPreviewError(null);
   }, []);
 
-  const handleSubmit = useCallback(() => {
+  const handleSubmit = useCallback(async () => {
     if (!passed) {
       message.warning('先运行验收并全部通过，再提交项目');
       return;
     }
-    localStorage.setItem(SUBMITTED_KEY, '1');
-    setSubmitted(true);
-    message.success('项目已提交（本地 MVP 记录）');
-  }, [passed]);
+    if (!user) {
+      message.info('登录后才能把项目提交到服务端并申请项目证书');
+      navigate('/account');
+      return;
+    }
+    setSubmitting(true);
+    try {
+      const response = await submitPythonProject(files);
+      const runResult = response.result;
+      if (runResult) {
+        setResult({
+          status: runResult.success ? 'success' : 'error',
+          output: runResult.output,
+          passed: runResult.passed,
+          failed: runResult.failed,
+          tests: runResult.tests,
+          markers: runResult.markers,
+          coverage: runResult.coverage,
+          report: runResult.report,
+        });
+      }
+      if (!response.ok || !response.record) {
+        message.error(response.error ?? '项目验收未通过，尚未写入提交记录');
+        return;
+      }
+      setServerRecord(response.record);
+      setSubmitted(true);
+      setPassed(true);
+      localStorage.removeItem(SUBMITTED_KEY);
+      message.success('项目已通过服务端复验并写入提交记录');
+    } catch (error) {
+      message.error(error instanceof Error ? error.message : '提交失败');
+    } finally {
+      setSubmitting(false);
+    }
+  }, [files, navigate, passed, user]);
 
   const handleDownloadReport = useCallback(() => {
     if (!result.report) return;
@@ -234,7 +298,7 @@ export default function PythonProjectPage() {
         <div style={{ display: 'flex', justifyContent: 'space-between', gap: 16, flexWrap: 'wrap' }}>
           <div style={{ maxWidth: 760 }}>
             <Tag color={submitted ? 'success' : passed ? 'processing' : 'default'} icon={passed ? <CheckCircleOutlined /> : undefined}>
-              {submitted ? '已提交' : passed ? '验收已通过' : 'Capstone 项目工作区 · 本地 MVP'}
+              {submitted ? '服务端已提交' : passed ? '验收已通过' : 'Capstone 项目工作区'}
             </Tag>
             <h1 style={{ margin: '12px 0 8px', fontSize: '32px', color: '#111827' }}>
               {pythonTaskApiProject.title}
@@ -249,11 +313,15 @@ export default function PythonProjectPage() {
             <Button icon={<GlobalOutlined />} loading={previewLoading} onClick={() => void handlePreview()}>
               预览 API
             </Button>
+            <Button icon={<SafetyCertificateOutlined />} onClick={() => navigate('/python/project/certificate')}>
+              项目证书
+            </Button>
             <Button
               type={submitted ? 'default' : 'primary'}
               icon={<CloudUploadOutlined />}
               disabled={submitted}
-              onClick={handleSubmit}
+              loading={submitting}
+              onClick={() => void handleSubmit()}
               style={{ background: submitted ? undefined : '#059669', borderColor: submitted ? undefined : '#059669' }}
             >
               {submitted ? '已提交' : '提交项目'}
@@ -269,6 +337,21 @@ export default function PythonProjectPage() {
         title="验收标准"
         description="服务端会隐藏注入 8 个 pytest 用例：健康检查、创建、列表过滤、分页、详情、更新、404、删除。每个项目使用独立 PostgreSQL database 与账号，连接串只在服务端注入，不进入浏览器。"
       />
+
+      {serverRecord && (
+        <Alert
+          style={{ marginTop: 12 }}
+          type="success"
+          showIcon
+          title="已写入服务端提交记录"
+          description={`提交于 ${new Date(serverRecord.submittedAt).toLocaleString('zh-CN')}，隐藏验收 ${serverRecord.report.passed}/${serverRecord.report.total} 项通过，代码审查 ${serverRecord.report.review?.score ?? '—'} 分。`}
+          action={
+            <Button size="small" icon={<SafetyCertificateOutlined />} onClick={() => navigate('/python/project/certificate')}>
+              查看项目证书
+            </Button>
+          }
+        />
+      )}
 
       <div className="python-project-grid" style={{ display: 'grid', gridTemplateColumns: 'minmax(180px, 220px) minmax(0, 1fr)', gap: 16, marginTop: 18 }}>
         <Card size="small" title={<span><FolderOutlined /> 文件树</span>} styles={{ body: { padding: 10 } }}>
@@ -332,9 +415,15 @@ export default function PythonProjectPage() {
           )}
           <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, marginTop: 12, flexWrap: 'wrap' }}>
             <Text type="secondary">
-              {result.status === 'success' ? '验收通过；可以提交项目。' : result.status === 'error' ? '查看失败用例与行内标记。' : '修改 app.py 后点击运行验收。'}
+              {result.status === 'success'
+                ? submitted
+                  ? '项目已通过服务端复验并写入提交记录；可以查看项目证书。'
+                  : '验收通过；可以提交项目。'
+                : result.status === 'error'
+                  ? '查看失败用例与行内标记。'
+                  : '修改 app.py 后点击运行验收。'}
             </Text>
-            <Text type="secondary">项目文件仅保存在本机 localStorage；数据库由服务端隔离</Text>
+            <Text type="secondary">项目文件在本机编辑；提交记录由服务端保存</Text>
           </div>
         </div>
       </div>

@@ -4,6 +4,7 @@
  * 公开 starter 在 src/content/projects；本文件额外保存验收测试与参考实现，
  * 客户端请求只能提交 allowlist 里的文件，验收测试服务端强制覆盖。
  */
+import crypto from 'node:crypto';
 import { pythonTaskApiProject, type PythonProjectTemplate } from '../../src/content/projects/python-task-api';
 import { runPythonFiles, sanitizePythonPath } from '../runner/pytestRunner';
 import type { ProjectAcceptanceReport, ProjectCodeReview, RunResult } from '../../src/pages/vitest-learn/types';
@@ -288,12 +289,22 @@ export function buildProjectReview(files: Record<string, string>): ProjectCodeRe
   return { score, issues };
 }
 
+export function pythonProjectFilesHash(files: Record<string, string>): string {
+  const hash = crypto.createHash('sha256');
+  for (const name of Object.keys(files).sort()) {
+    hash.update(name);
+    hash.update('\0');
+    hash.update(files[name]);
+    hash.update('\0');
+  }
+  return hash.digest('hex');
+}
+
 export function buildProjectReport(
   project: PythonProjectDefinition,
   result: RunResult,
   files?: Record<string, string>,
-): ProjectAcceptanceReport {
-  // 只读取服务端注入的验收文件，避免用户 test_app.py 里的同名测试覆盖验收结果。
+): ProjectAcceptanceReport {  // 只读取服务端注入的验收文件，避免用户 test_app.py 里的同名测试覆盖验收结果。
   const tests = new Map(
     (result.tests ?? [])
       .filter((test) => test.file === project.acceptancePath)

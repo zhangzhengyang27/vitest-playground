@@ -43,6 +43,7 @@ const PAGE_LABELS: Array<[string, string]> = [
   ['/testing/portfolio', '测试作品集'],
   ['/testing/certificate', '测试工程师证书'],
   ['/testing', '前端开发实验室'],
+  ['/python/project/certificate', 'Python 项目证书'],
   ['/python/project', 'Python Capstone'],
   ['/python', 'Python 全栈实验室'],
   ['/java/project/certificate', 'Java 项目证书'],
@@ -129,13 +130,14 @@ const AppLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const courseActive =
     location.pathname === '/' ||
     (location.pathname.startsWith('/testing') && location.pathname !== '/testing/certificate') ||
-    location.pathname.startsWith('/python') ||
+    (location.pathname.startsWith('/python') && location.pathname !== '/python/project/certificate') ||
     (location.pathname.startsWith('/java') && location.pathname !== '/java/project/certificate') ||
     location.pathname.startsWith('/vitest-learn');
   const certificateActive =
     location.pathname === '/exam' ||
     location.pathname === '/certificate' ||
     location.pathname === '/testing/certificate' ||
+    location.pathname === '/python/project/certificate' ||
     location.pathname === '/java/project/certificate';
 
   const navItems = [

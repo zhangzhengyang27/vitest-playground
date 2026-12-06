@@ -17,8 +17,10 @@ import { handleMyCertificate } from './certificate';
 import { handleTestingPortfolio } from './server/testingPortfolio';
 import { handleTestingCertificate } from './server/testingCertificate';
 import { handleJavaProject } from './server/projects/javaProjectStore';
+import { handlePythonProject } from './server/projects/pythonProjectStore';
 import { handleJavaProjectPreview } from './server/projects/javaPreview';
 import { handleJavaProjectCertificate } from './server/javaProjectCertificate';
+import { handlePythonProjectCertificate } from './server/pythonProjectCertificate';
 
 /** 把“服务端跑真实 Vitest”的接口挂到 dev/preview 服务器 */
 function vitestRunnerMiddleware() {
@@ -84,6 +86,12 @@ function vitestRunnerMiddleware() {
       });
       server.middlewares.use('/api/me/java-capstone-certificate', (req, res, next) => {
         handleJavaProjectCertificate(req, res).catch(next);
+      });
+      server.middlewares.use('/api/python-capstone', (req, res, next) => {
+        handlePythonProject(req, res).catch(next);
+      });
+      server.middlewares.use('/api/me/python-capstone-certificate', (req, res, next) => {
+        handlePythonProjectCertificate(req, res).catch(next);
       });
       server.middlewares.use('/api/exam', (req, res, next) => {
         handleExam(req, res).catch(next);
@@ -152,6 +160,12 @@ function vitestRunnerMiddleware() {
       });
       server.middlewares.use('/api/me/java-capstone-certificate', (req, res, next) => {
         handleJavaProjectCertificate(req, res).catch(next);
+      });
+      server.middlewares.use('/api/python-capstone', (req, res, next) => {
+        handlePythonProject(req, res).catch(next);
+      });
+      server.middlewares.use('/api/me/python-capstone-certificate', (req, res, next) => {
+        handlePythonProjectCertificate(req, res).catch(next);
       });
       server.middlewares.use('/api/exam', (req, res, next) => {
         handleExam(req, res).catch(next);
