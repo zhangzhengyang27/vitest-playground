@@ -73,6 +73,7 @@ const PAGE_LABELS: Array<[string, string]> = [
   ['/account', '账号与云同步'],
   ['/privacy', '隐私政策'],
   ['/terms', '用户协议'],
+  ['/about', '关于 StackGym'],
 ];
 
 function pageLabel(pathname: string) {
@@ -432,6 +433,9 @@ const AppLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
             © {new Date().getFullYear()} {BRAND_FULL_NAME}
           </span>
           <nav className={styles.footerLinks} aria-label="站点信息">
+            <button type="button" onClick={() => navigate('/about')}>
+              关于 StackGym
+            </button>
             <button type="button" onClick={() => navigate('/privacy')}>
               隐私政策
             </button>

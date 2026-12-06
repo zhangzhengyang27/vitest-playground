@@ -42,6 +42,7 @@ const urls: Array<{ loc: string; priority: string; changefreq: string }> = [
   { loc: '/visual-lab', priority: '0.6', changefreq: 'monthly' },
   { loc: '/privacy', priority: '0.3', changefreq: 'yearly' },
   { loc: '/terms', priority: '0.3', changefreq: 'yearly' },
+  { loc: '/about', priority: '0.5', changefreq: 'monthly' },
 ];
 
 for (const chapter of vitestChapters) {

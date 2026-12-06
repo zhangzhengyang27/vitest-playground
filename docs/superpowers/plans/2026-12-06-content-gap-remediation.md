@@ -172,7 +172,7 @@
 ### Task 12：社区与面试内容
 
 - [x] `communityStore.ts` 首次读取空社区时写入 4 条官方种子帖（欢迎、周挑战、路线选择、作品集表达），并用 `.seeded` 标记避免覆盖用户内容。
-- [x] 面试题库从 24 题扩到 32 题，每轨 8 题，新增项目追问、行为面试与系统设计基础；`tests/interview-report.test.ts` 同步。
+- [x] 面试题库从 24 题扩到 40 题，每轨 10 题，新增项目追问、行为面试、系统设计基础、可访问性、发布回滚、变异测试与 Spring Security；`tests/interview-report.test.ts` 同步。
 
 ---
 
@@ -203,5 +203,11 @@
 - 评估层：前端基础 15 题 / 测试专项 14 题拆库；测试工程师证书固定 `vitest` 口径；AI 助教支持三轨。
 - Java：新增 Spring Boot 10 节（真实 Spring Boot 3.4.1 + Web/Validation/JPA/H2），Java 40 节 / 7 章；Docker 镜像重建后 H2 可用。
 - 前端：新增 5 个应用章节 20 节，前端 150 课 / 37 章；新增 React 应用 Capstone，隐藏验收 6 项。
-- 社区/面试：4 条官方种子帖；面试题 32 题（每轨 8 题）。
-- 验证：`pnpm tsc`、`pnpm build`（375 个 sitemap URL）、`pnpm test`（191 passed / 128 skipped）；Spring 10 节本机 10/10，Docker 模式 10/10；前端应用 20 节参考答案 20/20、起始代码 20/20 未通过；Capstone 参考实现 6/6、starter 失败；1440px / 390px 浏览 10 个页面（首页、Java、响应式课时、前端 Capstone、社区、面试、两类考试、隐私、协议）均 h1=1、无横向溢出、无控制台错误。
+- 社区/面试：4 条官方种子帖；面试题 40 题（每轨 10 题）。
+- 验证：`pnpm tsc`、`pnpm build`（当时 375 个 sitemap URL；新增 About 后为 376）、`pnpm test`（191 passed / 128 skipped）；Spring 10 节本机 10/10，Docker 模式 10/10；前端应用 20 节参考答案 20/20、起始代码 20/20 未通过；Capstone 参考实现 6/6、starter 失败；1440px / 390px 浏览 10 个页面（首页、Java、响应式课时、前端 Capstone、社区、面试、两类考试、隐私、协议）均 h1=1、无横向溢出、无控制台错误。
+
+### 2026-12-07：收尾补齐
+
+- 新增 `/about` 关于页并接入页脚、`PAGE_LABELS` 与 sitemap，补齐 Task 5 中“关于 StackGym”入口。
+- 面试题库从 32 题扩到 40 题、每轨 10 题，新增可访问性、发布回滚、变异测试、E2E 路径、Python 并发、FastAPI 鉴权、Spring Security 与配置；报告计数同步为 `/40`。
+- 清理过期文案：README 前端基础 54→74、章节列表补 5 个应用章节；`index.html` 结构化数据 54→74；AGENTS 面试 24→40；历史功能说明增加“以当前 README 为准”的提示。

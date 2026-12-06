@@ -193,7 +193,7 @@ docker/java-runner/             # Java 镜像预热 POM 与 SeedTest
 src/content/tracks/        # 按轨道拆分的课程数据（vitest/python/java；java-spring.ts 为 Spring 10 节，frontend/application.ts 为前端应用 5 章）
 src/content/projects/      # 项目 starter（Python Capstone/3 个 mini、Java、3 个测试出口与前端应用 Capstone）
 server/projects/frontendAppProject.ts # 前端应用 Capstone 隐藏验收与参考实现
-src/content/interview.ts   # 模拟面试题库（24 题，四轨道）
+src/content/interview.ts   # 模拟面试题库（40 题，四轨道）
 .vitest-runs/              # 运行临时目录根（每次运行独立 run-<rand> 子目录，跑完即删，已 gitignore）
 src/
   main.tsx, app.tsx        # 入口与路由（/、/vitest-learn/:chapterKey、/vitest-learn/:chapterKey/:lessonKey、/portfolio、/progress）

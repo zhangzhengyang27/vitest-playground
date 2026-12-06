@@ -1,5 +1,7 @@
 # 功能落地说明（2026-12-05）
 
+> 本文是 2026-12-05 的功能快照。后续已继续扩充：前端 37 章 / 150 课、Java 7 章 / 40 课（含 Spring Boot 10 节）、面试 40 题；当前课时统计请以项目根目录 `README.md` 与 `AGENTS.md` 为准。
+
 对应《Vitest 实验室：产品体检与竞品分析（2026-12-05）》的 14 项借鉴清单。本文只写“怎么用、边界在哪、怎么验证”，不重复竞品分析。
 
 ## 1. 快速启动
@@ -296,11 +298,11 @@ VITEST_RUNNER_MODE=docker + /api/run-vitest
 pnpm tsc
 pnpm test                 # 单元与集成测试
 pnpm test:browser         # 2 tests（真实 Chromium）
-pnpm check:lessons        # 前端开发 130 课，0 failed
+pnpm check:lessons        # 前端开发 150 课，0 failed
 pnpm build                # 含 gen:data 与 gen:sitemap
 ```
 
-Java 30 节全量真实运行：
+Java 40 节全量真实运行：
 
 ```powershell
 $env:JAVA_CURRICULUM_CHECK='1'; pnpm vitest run tests/java-runner.test.ts

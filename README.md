@@ -17,7 +17,7 @@
 - **Java 21 + JUnit 5**：`/java` 开放 7 章 40 课（Java 基础、JUnit 5、集合与泛型、面向对象、函数式与常用类、JUnit 5 进阶、Spring Boot 与 JPA 实战）。课时全部为 TDD，隐藏测试只在服务端注入，JUnit 进阶含 Mockito，Spring 10 节使用真实 Spring Boot 3.4 + Web/JPA/Validation/H2。默认 `JAVA_RUNNER_MODE=auto`：存在镜像时用一次性 Docker 容器（无网络、限内存/CPU/PID、离线 Maven 缓存），否则回退本机 JDK/Maven；构建：`docker build -f docker/Dockerfile.java-runner -t vitest-playground-java-runner:latest docker/java-runner`。
 - **测试出口作品集**：`/testing/portfolio` 把三个测试出口项目提交到服务端复验后收录，记录验收明细、代码审查分、提交时间与文件哈希。
 - **测试工程师路径**：`/testing/path` 把 Vitest 全部 20 个测试章节、76 节课重组为 6 个阶段——测试基础与 TDD、Mock/异步与测试数据、组件测试、Playwright E2E、API 契约与质量门禁、覆盖率/项目/CI；按阶段聚合本机进度，顶部根据进度显示“继续下一节”，阶段卡片标记当前/未开始/进行中/已完成，并直达三个测试出口项目与就业证书。
-- **测试工程师就业证书**：`/testing/certificate` 在 Vitest 测试专项 76 课 + 考试 80 分基础上，要求三个项目通过服务端隐藏验收且代码审查 ≥80，生成 `VP-TE-` 前缀证书；前端基础 54 节不计入该证书。
+- **测试工程师就业证书**：`/testing/certificate` 在 Vitest 测试专项 76 课 + 考试 80 分基础上，要求三个项目通过服务端隐藏验收且代码审查 ≥80，生成 `VP-TE-` 前缀证书；前端基础 74 节不计入该证书。
 - **内测埋点与运营看板**：`/admin/metrics` 只对 `COMMUNITY_ADMIN_EMAILS` 中的账号开放，汇总第一课完成率、课时运行通过率、项目提交率、7 日留存与证书转化率，并展示近 14 天活跃、P95 运行耗时、分轨道表现、各运行时累计时长与容器占用、异常快速通过、失败课时排行，以及按用户去重的已通过课时、项目提交、考试通过、证书签发学习成果。事件只写账号 id、课时/项目 key、通过状态、耗时与时间戳，不记录代码、邮箱或 IP；`lesson_open` 允许客户端上报，运行、项目提交、考试与证书事件只由服务端在真实结果发生后写入。数据落在 `.data/analytics/events.jsonl`，保留 90 天，单机内测足够，多实例需换数据库或事件服务。
 - **Python 全栈 100 节（30 核心 + 70 进阶）**：`/python` 已开放 11 章 100 课（Python 基础、pytest、FastAPI/数据、工程化与 Capstone，以及 Python 工程进阶、FastAPI 进阶、pytest 进阶、数据库进阶、标准库、Docker 与 CI）。服务端在一次性 Docker 容器中运行 Python 3.13 + pytest，支持可见测试、隐藏测试、覆盖率与失败定位；构建镜像：`docker build -f docker/Dockerfile.python-runner -t vitest-playground-python-runner:latest .` 完成后可参加 Python 结业考试并生成按轨道核验的证书。进阶 70 节标记为选修，不改变 30 节就业证书口径；完课证书则统计全部 100 节。
 - **Capstone 项目工作区**：`/python/project` 提供 `app.py`、`test_app.py`、`README.md` 文件树、本地保存/重置、服务端 8 项隐藏验收和登录后服务端提交记录；项目使用独立 PostgreSQL database 与账号，连接串只在服务端注入，启动：`docker compose -f docker/docker-compose.project-db.yml up -d`。登录用户可启动独立 API 预览，空闲 15 分钟自动停止；验收后生成可下载的 Markdown 报告与项目代码审查结果。
@@ -43,7 +43,7 @@
 
 前端轨道共 **37 章 / 150 课**：17 章 74 节前端基础 + 20 章 76 节测试专项。完整目录与可运行课时以 `/testing` 页面为准。
 
-### 前端开发基础（12 章 / 54 节）
+### 前端开发基础（17 章 / 74 节）
 
 1. HTML 语义与可访问性
 2. CSS 布局与设计系统
@@ -57,29 +57,34 @@
 10. Next.js 应用与真实运行时
 11. 状态管理与数据流
 12. Web 性能与可观测性
+13. 响应式界面
+14. DOM 与浏览器渲染
+15. 表单与鉴权
+16. Web 安全
+17. 部署与持续交付
 
 ### 测试专项（20 章 / 76 节）
 
-13. Vitest 基础入门
-14. 测试结构
-15. Mock 与 Stub
-16. 异步测试
-17. 数组和对象测试
-18. Timer 和 Fake Timers
-19. Snapshot 测试
-20. 高级测试技巧
-21. 覆盖率与高级技巧
-22. 测试替身
-23. 测试数据构建
-24. Vitest 与 Jest 对比
-25. 测试策略
-26. TDD 实战演练
-27. React 组件测试（jsdom）
-28. TDD 进阶实战
-29. 测试质量实验室
-30. 项目实战：多文件与作品集
-31. 测试出口与质量门禁
-32. Playwright E2E 测试
+18. Vitest 基础入门
+19. 测试结构
+20. Mock 与 Stub
+21. 异步测试
+22. 数组和对象测试
+23. Timer 和 Fake Timers
+24. Snapshot 测试
+25. 高级测试技巧
+26. 覆盖率与高级技巧
+27. 测试替身
+28. 测试数据构建
+29. Vitest 与 Jest 对比
+30. 测试策略
+31. TDD 实战演练
+32. React 组件测试（jsdom）
+33. TDD 进阶实战
+34. 测试质量实验室
+35. 项目实战：多文件与作品集
+36. 测试出口与质量门禁
+37. Playwright E2E 测试
 
 ## 运行项目
 

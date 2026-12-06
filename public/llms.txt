@@ -32,7 +32,8 @@ StackGym 全栈训练场（vitest-playground）是一个面向工程师与前端
 - [Java 全栈实验室](https://vitest-playground.zhangzhengyang.com/java)：7 章 40 节已开放，Java 21 基础、集合、OOP、函数式、JUnit 5、Mockito 与 10 节 Spring Boot + JPA 实战；默认优先使用一次性 Docker 容器离线运行 Maven，未构建镜像时回退本机 JDK/Maven。
 - [Java Spring Boot Capstone](https://vitest-playground.zhangzhengyang.com/java/project)：图书管理 API，Spring Boot 3.4 + Spring Data JPA + MySQL 8.4，10 文件 starter、8 项服务端隐藏验收、独立数据库与预览。
 - [Java 后端项目证书](https://vitest-playground.zhangzhengyang.com/java/project/certificate)：Java 40 节 + 考试 80 分 + 项目验收 8/8 + 代码审查 ≥80，服务端核验后生成 `VP-JAVA-` 证书。
-- [模拟面试与自评](https://vitest-playground.zhangzhengyang.com/interview)：前端、测试、Python 与 Java 共 32 道面试题，含答题要点、追问、0–3 分自评与 Markdown 报告导出；自评只保存在本机浏览器。
+- [模拟面试与自评](https://vitest-playground.zhangzhengyang.com/interview)：前端、测试、Python 与 Java 共 40 道面试题，含答题要点、追问、0–3 分自评与 Markdown 报告导出；自评只保存在本机浏览器。
+- [关于 StackGym](https://vitest-playground.zhangzhengyang.com/about)：三条轨道、真实测试运行、项目验收与证书边界的产品说明。
 
 ## Python 100 节课程（30 核心 + 70 进阶）
 - [Python 基础](https://vitest-playground.zhangzhengyang.com/python/python-basics)：8 节，函数、容器、控制流、模块、异常与 dataclass。
