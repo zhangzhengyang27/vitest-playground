@@ -55,7 +55,7 @@ const CodeEditor: React.FC<CodeEditorProps> = ({
   const editorRef = useRef<any>(null);
   const monacoRef = useRef<any>(null);
   const { theme } = useTheme();
-  const monacoTheme = theme === 'dark' ? 'vs-dark' : 'vs';
+  const monacoTheme = theme === 'dark' ? 'testlab-dark' : 'testlab-light';
   const isDark = theme === 'dark';
 
   const handleCopy = async () => {

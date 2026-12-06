@@ -38,6 +38,44 @@ if (typeof window !== 'undefined') {
 
 loader.config({ monaco });
 
+// 自定义主题：在 Monaco 默认语法色之外，把标识符与括号也区分开，
+// 避免 Java / Python 代码里大片变量名与类型名都显示成同一种白色。
+monaco.editor.defineTheme('testlab-dark', {
+  base: 'vs-dark',
+  inherit: true,
+  rules: [
+    { token: 'keyword', foreground: '569CD6', fontStyle: 'bold' },
+    { token: 'identifier', foreground: '9CDCFE' },
+    { token: 'type', foreground: '4EC9B0' },
+    { token: 'type.identifier', foreground: '4EC9B0' },
+    { token: 'annotation', foreground: 'DCDCAA' },
+    { token: 'string', foreground: 'CE9178' },
+    { token: 'number', foreground: 'B5CEA8' },
+    { token: 'comment', foreground: '6A9955', fontStyle: 'italic' },
+    { token: 'delimiter', foreground: 'D4D4D4' },
+    { token: 'delimiter.bracket', foreground: 'FFD700' },
+  ],
+  colors: {},
+});
+
+monaco.editor.defineTheme('testlab-light', {
+  base: 'vs',
+  inherit: true,
+  rules: [
+    { token: 'keyword', foreground: '6D28D9', fontStyle: 'bold' },
+    { token: 'identifier', foreground: '0F766E' },
+    { token: 'type', foreground: 'B45309' },
+    { token: 'type.identifier', foreground: 'B45309' },
+    { token: 'annotation', foreground: 'C2410C' },
+    { token: 'string', foreground: 'B91C1C' },
+    { token: 'number', foreground: '9A3412' },
+    { token: 'comment', foreground: '6B7280', fontStyle: 'italic' },
+    { token: 'delimiter', foreground: '334155' },
+    { token: 'delimiter.bracket', foreground: '92400E' },
+  ],
+  colors: {},
+});
+
 // === 让 Monaco 认识 vitest 全局与课程里常用的模块，避免编辑器爆红 ===
 monaco.languages.typescript.typescriptDefaults.setCompilerOptions({
   target: monaco.languages.typescript.ScriptTarget.ESNext,

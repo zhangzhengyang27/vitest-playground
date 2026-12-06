@@ -3,6 +3,7 @@ import { Alert, Button, Card, Checkbox, Space, Tag, Typography } from 'antd';
 import { SafetyCertificateOutlined } from '@ant-design/icons';
 import type { ReviewConfig, ReviewResult } from './types';
 import { submitReview } from './runner';
+import CodeEditor from './CodeEditor';
 
 const { Paragraph, Text } = Typography;
 
@@ -57,20 +58,17 @@ export default function ReviewPanel({ chapterKey, lessonKey, review }: ReviewPan
       <Paragraph type="secondary" style={{ marginBottom: 10 }}>
         下面这段测试是 AI 写的，能跑绿，但不代表它验证了正确的东西。选出所有真实存在的问题（多选，选错扣分）。
       </Paragraph>
-      <pre
-        style={{
-          margin: '0 0 12px',
-          padding: 12,
-          borderRadius: 6,
-          background: '#1e1e1e',
-          color: '#d4d4d4',
-          fontSize: 12,
-          lineHeight: 1.6,
-          overflowX: 'auto',
-        }}
-      >
-        <code>{review.aiCode}</code>
-      </pre>
+      <div style={{ marginBottom: 12 }}>
+        <CodeEditor
+          value={review.aiCode}
+          fileName="ai-test.spec.ts"
+          language="typescript"
+          readOnly
+          onChange={() => {}}
+          onRun={() => {}}
+          result={{ status: 'idle', output: '' }}
+        />
+      </div>
       <Checkbox.Group
         style={{ display: 'flex', flexDirection: 'column', gap: 8 }}
         value={selected}
