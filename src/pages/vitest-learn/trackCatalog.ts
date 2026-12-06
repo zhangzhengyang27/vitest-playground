@@ -15,10 +15,10 @@ export const TRACK_CATALOG: TrackMeta[] = [
     language: 'typescript',
     runtime: 'vitest',
     status: 'live',
-    plannedLessons: 128,
+    plannedLessons: 130,
     accent: '#059669',
     icon: 'experiment',
-    highlights: ['32 章 / 128 课', '52 节前端基础', '76 节测试专项', 'Vitest + Playwright + 真实 Next.js'],
+    highlights: ['32 章 / 130 课', '54 节前端基础', '76 节测试专项', 'Vitest + Playwright + 真实 Next.js'],
     modules: [
       'HTML 与可访问性',
       'CSS 与设计系统',

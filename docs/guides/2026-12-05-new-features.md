@@ -45,11 +45,12 @@ docker build -f docker/Dockerfile.python-runner -t vitest-playground-python-runn
 
 ### 真实 Next.js 运行时（新增）
 
-- 课程：`src/content/tracks/frontend/nextjs.ts` 的 10.5–10.8，4 节（真实 App Router 页面、动态路由、Server Component 异步数据、Route Handler API），课时 `runtime: 'next'`。
+- 课程：`src/content/tracks/frontend/nextjs.ts` 的 10.5–10.10，6 节（真实 App Router 页面、动态路由、Server Component 异步数据、Route Handler API、Server Actions 表单、缓存失效），课时 `runtime: 'next'`。
 - 运行时：`server/runner/nextRunner.ts`。每次运行创建 `.vitest-runs/next-*` 独立目录，装配 `package.json`、`next.config.mjs`、`tsconfig.json`、`app/layout.tsx`、用户 `entry`（`app/**/page.tsx` 或 `app/**/route.ts`）与测试文件，启动真实 `next dev`；就绪后用 `@playwright/test` + 本机 Chromium 访问页面或 HTTP 接口。
+- 数据变更：10.9 用 Server Action + `revalidatePath` 完成表单写入；10.10 用 `unstable_cache` + `revalidateTag` 验证普通刷新命中缓存、Server Action 后精确失效。
 - 防篡改：`entry` 只允许 `app/` 下的 `.tsx/.ts`，测试固定 `lesson.spec.ts`、隐藏测试固定 `lesson.hidden.spec.ts`，全部由服务端装配；用户代码不接触 `next` 配置。
 - 结果：解析 Playwright JSON reporter，返回逐用例状态、耗时、失败文件与行号；Next/Playwright 超时或退出会杀掉进程树并清理目录。
-- 验证：`$env:NEXT_RUNNER_CHECK='1'; pnpm vitest run tests/next-runner.test.ts` 会真实跑 4 节参考答案与 4 节 starter（starter 必须失败）；`pnpm check:lessons` 对 Next 课时只做语法门禁。
+- 验证：`$env:NEXT_RUNNER_CHECK='1'; pnpm vitest run tests/next-runner.test.ts` 会真实跑 6 节参考答案与 6 节 starter（starter 必须失败）；`pnpm check:lessons` 对 Next 课时只做语法门禁。
 - 环境：`pnpm install` 已包含 Next 16；仍需 Playwright Chromium。`next` 只被服务端运行器引用，不进入前端 bundle。
 
 ### Java JUnit 5 课程（新增）
@@ -246,7 +247,7 @@ VITEST_RUNNER_MODE=docker + /api/run-vitest
 pnpm tsc
 pnpm test                 # 单元与集成测试
 pnpm test:browser         # 2 tests（真实 Chromium）
-pnpm check:lessons        # 前端开发 128 课，0 failed
+pnpm check:lessons        # 前端开发 130 课，0 failed
 pnpm build                # 含 gen:data 与 gen:sitemap
 ```
 
@@ -256,7 +257,7 @@ Java 30 节全量真实运行：
 $env:JAVA_CURRICULUM_CHECK='1'; pnpm vitest run tests/java-runner.test.ts
 ```
 
-真实 Next.js 运行验证（4 节参考答案 + 4 节 starter）：
+真实 Next.js 运行验证（6 节参考答案 + 6 节 starter）：
 
 ```powershell
 $env:NEXT_RUNNER_CHECK='1'; pnpm vitest run tests/next-runner.test.ts

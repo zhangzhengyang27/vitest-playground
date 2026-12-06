@@ -35,7 +35,7 @@
 - 测试出口项目在 `/testing/project` 与 `/testing/project/:projectKey`：质量门禁 starter 在 `src/content/projects/vitest-quality-gate.ts`，组件库 starter 在 `src/content/projects/vitest-component-library.ts`，API 契约 starter 在 `src/content/projects/vitest-api-contract.ts`；服务端隐藏验收与参考实现只在 `server/projects/qualityGateProject.ts`；`POST /api/project-run` 按 projectKey 分派到 Vitest 沙箱，验收报告只统计各项目 `acceptancePath` 的结果，代码审查按项目分别检查门禁规则、Button 语义或 API 客户端契约。
 - MSW 2.x 放在 `dependencies` 供课程用户代码在服务端沙箱 `import 'msw/node'`；它不会进入前端 bundle。修改 MSW 主版本前先确认与 `@vitest/mocker` 的 peer 范围兼容。
 - Playwright E2E 课时在 `src/content/tracks/vitest.ts` 的第三十二章，`runtime: 'playwright'`、`e2eFixture` 指向 `server/fixtures/e2e/*.html`。`server/runner/playwrightRunner.ts` 为每次运行启动一次性夹具 HTTP 服务，在 `.vitest-runs/e2e-*` 里用 `@playwright/test` 驱动本机 Chromium，解析 JSON reporter；浏览器路径由 `chromium.executablePath()` 显式传入，部署机需先 `pnpm exec playwright install chromium`。课时页统一走 `/api/run`，不要再假设只有 Vitest。
-- 真实 Next.js 课时在 `src/content/tracks/frontend/nextjs.ts` 的 10.5–10.8，`runtime: 'next'`、`entry` 指向 `app/**/page.tsx` 或 `app/**/route.ts`。`server/runner/nextRunner.ts` 在 `.vitest-runs/next-*` 装配最小 Next 工程，启动真实 `next dev`，再用 Playwright Chromium 访问页面/Route Handler；`grader` 是可见 Playwright 测试，`hiddenGrader` 只在服务端注入。`chapter.tsx` 对 Next 课时使用 `entry` 作为编辑器文件名。部署机需安装 Next 16（`pnpm install` 已包含）与 Playwright Chromium。
+- 真实 Next.js 课时在 `src/content/tracks/frontend/nextjs.ts` 的 10.5–10.10，`runtime: 'next'`、`entry` 指向 `app/**/page.tsx` 或 `app/**/route.ts`。`server/runner/nextRunner.ts` 在 `.vitest-runs/next-*` 装配最小 Next 工程，启动真实 `next dev`，再用 Playwright Chromium 验证页面、Route Handler、Server Actions 与缓存失效；`grader` 是可见 Playwright 测试，`hiddenGrader` 只在服务端注入。`chapter.tsx` 对 Next 课时使用 `entry` 作为编辑器文件名。部署机需安装 Next 16（`pnpm install` 已包含）与 Playwright Chromium。
 - 项目预览在 `server/projects/preview.ts`：`POST /api/project-preview/start|stop`，按登录用户 + 项目 key 启动 uvicorn 容器，Node 反向代理隐藏容器端口；预览仅当前登录账号可访问，空闲 15 分钟回收。
 - 考试题库在 `examBank.ts`（Vitest 与 Python），服务端 `exam.ts` 按 `?track=` 随机组卷、判分；证书在 `certificate.ts`，按 `track:chapter:lesson` 核验服务端进度与考试成绩。
 
@@ -79,7 +79,7 @@ pnpm test:ui          # vitest UI
 pnpm test:coverage    # 覆盖率
 ```
 
-真实 Next.js 运行验证（会启动 8 次 next dev，约 1–2 分钟）：
+真实 Next.js 运行验证（会启动 12 次 next dev，约 2–3 分钟）：
 
 ```bash
 NEXT_RUNNER_CHECK=1 pnpm vitest run tests/next-runner.test.ts

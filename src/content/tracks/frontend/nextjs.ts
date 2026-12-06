@@ -4,7 +4,7 @@ export const nextjsChapter: Chapter = {
   key: 'nextjs-architecture',
   title: '第十章：Next.js 应用与真实运行时',
   description:
-    '先用可测试的纯函数理解 App Router 的动态路由、searchParams、缓存标签与 metadata，再用真实 next dev + Chromium 完成页面、动态路由、Server Component 与 Route Handler。',
+    '先用可测试的纯函数理解 App Router 的动态路由、searchParams、缓存标签与 metadata，再用真实 next dev + Chromium 完成页面、动态路由、Server Component、Route Handler、Server Actions 与缓存失效。',
   lessons: [
     {
       key: 'next-route-match',
@@ -628,6 +628,209 @@ test('缺少 name 时回退到 world', async ({ request }) => {
           question: 'App Router 中 Route Handler 的固定文件名是？',
           options: ['handler.ts', 'route.ts', 'api.ts', 'server.ts'],
           answer: 1,
+        },
+      ],
+    },
+    {
+      key: 'next-runtime-server-action',
+      title: '10.9 真实 Server Actions 表单',
+      description:
+        '用 Server Action 处理表单提交：在服务端把任务写入内存列表，再用 revalidatePath 让 /todos 重新渲染。真实 Next 运行时验证点击后的页面结果。',
+      runtime: 'next',
+      entry: 'app/todos/page.tsx',
+      code: `import { revalidatePath } from 'next/cache';
+
+const todos: string[] = [];
+
+async function addTodo(formData: FormData) {
+  'use server';
+  const title = String(formData.get('title') ?? '').trim();
+  if (title) {
+    // TODO: 写入 todos，并让 /todos 重新渲染
+  }
+}
+
+export default function Page() {
+  return (
+    <main>
+      <h1>待办</h1>
+      <form action={addTodo}>
+        <input name="title" aria-label="任务" />
+        <button type="submit">添加</button>
+      </form>
+      <ul>
+        {todos.map((item) => (
+          <li key={item}>{item}</li>
+        ))}
+      </ul>
+    </main>
+  );
+}
+`,
+      solution: `import { revalidatePath } from 'next/cache';
+
+const todos: string[] = [];
+
+async function addTodo(formData: FormData) {
+  'use server';
+  const title = String(formData.get('title') ?? '').trim();
+  if (title) {
+    todos.push(title);
+    revalidatePath('/todos');
+  }
+}
+
+export default function Page() {
+  return (
+    <main>
+      <h1>待办</h1>
+      <form action={addTodo}>
+        <input name="title" aria-label="任务" />
+        <button type="submit">添加</button>
+      </form>
+      <ul>
+        {todos.map((item) => (
+          <li key={item}>{item}</li>
+        ))}
+      </ul>
+    </main>
+  );
+}
+`,
+      grader: `import { expect, test } from '@playwright/test';
+
+test('Server Action 添加任务后刷新列表', async ({ page }) => {
+  await page.goto('/todos');
+  await page.getByLabel('任务').fill('写一个 Server Action');
+  await page.getByRole('button', { name: '添加' }).click();
+  await expect(page.getByRole('listitem')).toHaveText(['写一个 Server Action']);
+});
+`,
+      hiddenGrader: `import { expect, test } from '@playwright/test';
+
+test('空任务不会写入列表', async ({ page }) => {
+  await page.goto('/todos');
+  const before = await page.getByRole('listitem').count();
+  await page.getByRole('button', { name: '添加' }).click();
+  await expect(page.getByRole('listitem')).toHaveCount(before);
+});
+`,
+      tips: [
+        "函数体第一行写 'use server'，这个函数就会变成服务端可调用的 Server Action",
+        'Server Action 里可以直接写数据库或文件操作，不需要手写 API 路由',
+        '修改数据后调用 revalidatePath，让使用同一路径的页面重新渲染',
+      ],
+      quiz: [
+        {
+          question: 'Server Action 中让 /todos 页面重新渲染，应调用？',
+          options: ['router.refresh()', 'revalidatePath("/todos")', 'useEffect()', 'fetch("/todos")'],
+          answer: 1,
+        },
+      ],
+    },
+    {
+      key: 'next-runtime-cache-invalidation',
+      title: '10.10 真实缓存失效',
+      description:
+        '用 unstable_cache 缓存一次昂贵计算结果，在 Server Action 中调用 revalidateTag 精确失效；验证普通刷新命中缓存，点击刷新按钮后版本递增。',
+      runtime: 'next',
+      entry: 'app/cache/page.tsx',
+      code: `import { revalidateTag, unstable_cache } from 'next/cache';
+
+let version = 0;
+
+const getVersion = unstable_cache(
+  async () => {
+    version += 1;
+    return version;
+  },
+  ['version'],
+  { tags: ['version'] },
+);
+
+async function refreshVersion() {
+  'use server';
+  // TODO: 让 version 标签失效
+}
+
+export default async function Page() {
+  const current = await getVersion();
+  return (
+    <main>
+      <h1>缓存版本</h1>
+      <p data-testid="version">{current}</p>
+      <form action={refreshVersion}>
+        <button type="submit">刷新缓存</button>
+      </form>
+    </main>
+  );
+}
+`,
+      solution: `import { revalidateTag, unstable_cache } from 'next/cache';
+
+let version = 0;
+
+const getVersion = unstable_cache(
+  async () => {
+    version += 1;
+    return version;
+  },
+  ['version'],
+  { tags: ['version'] },
+);
+
+async function refreshVersion() {
+  'use server';
+  revalidateTag('version', { expire: 0 });
+}
+
+export default async function Page() {
+  const current = await getVersion();
+  return (
+    <main>
+      <h1>缓存版本</h1>
+      <p data-testid="version">{current}</p>
+      <form action={refreshVersion}>
+        <button type="submit">刷新缓存</button>
+      </form>
+    </main>
+  );
+}
+`,
+      grader: `import { expect, test } from '@playwright/test';
+
+test('普通刷新命中缓存，Server Action 后失效', async ({ page }) => {
+  await page.goto('/cache');
+  const first = await page.getByTestId('version').innerText();
+  await page.reload();
+  await expect(page.getByTestId('version')).toHaveText(first);
+  await page.getByRole('button', { name: '刷新缓存' }).click();
+  await expect(page.getByTestId('version')).not.toHaveText(first);
+});
+`,
+      hiddenGrader: `import { expect, test } from '@playwright/test';
+
+test('失效后版本递增且再次命中缓存', async ({ page }) => {
+  await page.goto('/cache');
+  const before = Number(await page.getByTestId('version').innerText());
+  await page.getByRole('button', { name: '刷新缓存' }).click();
+  await page.reload();
+  const after = Number(await page.getByTestId('version').innerText());
+  expect(after).toBe(before + 1);
+  await page.reload();
+  await expect(page.getByTestId('version')).toHaveText(String(after));
+});
+`,
+      tips: [
+        "unstable_cache 的第三个参数 tags 用来标记缓存，Server Action 里用 revalidateTag 精确失效",
+        "Next 16 的 revalidateTag 需要第二个参数，expire: 0 表示立即失效并刷新当前路由",
+        '普通刷新仍然命中缓存，只有标签失效后才重新执行数据函数',
+      ],
+      quiz: [
+        {
+          question: '要精确让带 version 标签的缓存失效，应调用？',
+          options: ['revalidateTag("version", { expire: 0 })', 'revalidatePath("/version")', 'router.push("/version")', 'cache.delete("version")'],
+          answer: 0,
         },
       ],
     },

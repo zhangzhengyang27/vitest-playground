@@ -14,7 +14,7 @@ TestLab 测试实验室（vitest-playground）是一个面向工程师与前端�
 - 课程搜索与标签筛选、全局进度总览、代码导出。
 
 ## 多轨道入口
-- [前端开发实验室](https://vitest-playground.zhangzhengyang.com/testing)：32 章 / 128 课，52 节 HTML/CSS/JavaScript/TypeScript/React/React 进阶/真实 Next.js/状态管理/性能基础 + 76 节 Vitest/Playwright 测试专项，含 MSW、E2E、测试出口与质量门禁。
+- [前端开发实验室](https://vitest-playground.zhangzhengyang.com/testing)：32 章 / 130 课，54 节 HTML/CSS/JavaScript/TypeScript/React/React 进阶/真实 Next.js/状态管理/性能基础 + 76 节 Vitest/Playwright 测试专项，含 MSW、E2E、测试出口与质量门禁。
 - [Python 全栈实验室](https://vitest-playground.zhangzhengyang.com/python)：4 章 30 节 MVP 已开放，覆盖 Python 基础、pytest、FastAPI、SQLAlchemy 与工程化。
 - [Python Capstone 项目工作区](https://vitest-playground.zhangzhengyang.com/python/project)：多文件编辑、本地保存、服务端隐藏验收；项目使用独立 PostgreSQL database 与账号，连接串只在服务端注入；登录用户可启动独立 API 预览，空闲自动停止。
 - [Python 结业考试与证书](https://vitest-playground.zhangzhengyang.com/exam?track=python)：从 Python 基础、pytest、FastAPI、PostgreSQL 与工程化题库随机抽 10 题，80 分通过；证书按轨道核验 30 节进度与考试成绩。
@@ -22,7 +22,7 @@ TestLab 测试实验室（vitest-playground）是一个面向工程师与前端�
 - [组件库测试项目](https://vitest-playground.zhangzhengyang.com/testing/project/vitest-component-library)：Button 组件项目，隐藏注入 4 个 happy-dom 验收用例，验证变体、禁用和点击语义。
 - [API 契约项目](https://vitest-playground.zhangzhengyang.com/testing/project/vitest-api-contract)：Todo API 客户端，隐藏注入 4 个 MSW 验收用例，验证查询参数、POST JSON、错误映射和网络失败。
 - [测试出口作品集](https://vitest-playground.zhangzhengyang.com/testing/portfolio)：三个项目通过服务端隐藏验收后收录，记录验收明细、代码审查与文件哈希。
-- [测试工程师就业证书](https://vitest-playground.zhangzhengyang.com/testing/certificate)：在 Vitest 测试专项 76 课 + 考试 80 分基础上，要求三个项目代码审查 ≥80，服务端核验；前端基础 52 节不计入该证书。
+- [测试工程师就业证书](https://vitest-playground.zhangzhengyang.com/testing/certificate)：在 Vitest 测试专项 76 课 + 考试 80 分基础上，要求三个项目代码审查 ≥80，服务端核验；前端基础 54 节不计入该证书。
 - [Java 全栈实验室](https://vitest-playground.zhangzhengyang.com/java)：6 章 30 节 MVP 已开放，Java 21 基础、集合、OOP、函数式、JUnit 5 与 Mockito；默认优先使用一次性 Docker 容器离线运行 Maven，未构建镜像时回退本机 JDK/Maven。
 - [Java Spring Boot Capstone](https://vitest-playground.zhangzhengyang.com/java/project)：图书管理 API，Spring Boot 3.4 + Spring Data JPA + MySQL 8.4，10 文件 starter、8 项服务端隐藏验收、独立数据库与预览。
 - [Java 后端项目证书](https://vitest-playground.zhangzhengyang.com/java/project/certificate)：Java 30 节 + 考试 80 分 + 项目验收 8/8 + 代码审查 ≥80，服务端核验后生成 `VP-JAVA-` 证书。
@@ -41,9 +41,9 @@ TestLab 测试实验室（vitest-playground）是一个面向工程师与前端�
 - [函数式与常用类](https://vitest-playground.zhangzhengyang.com/java/java-functional)：5 节，lambda、Stream、Optional 与 java.time。
 - [JUnit 5 进阶](https://vitest-playground.zhangzhengyang.com/java/java-junit-advanced)：4 节，生命周期、嵌套测试、Mockito 与 assertAll。
 
-## 课程大纲（32 章 / 128 课）
+## 课程大纲（32 章 / 130 课）
 
-### 前端开发基础（52 节）
+### 前端开发基础（54 节）
 - [HTML 语义与可访问性](https://vitest-playground.zhangzhengyang.com/vitest-learn/html-foundations)：页面骨架、文章结构、登录表单、数据表格。
 - [CSS 布局与设计系统](https://vitest-playground.zhangzhengyang.com/vitest-learn/css-layout)：盒模型、Flex、Grid、主题变量。
 - [JavaScript 核心](https://vitest-playground.zhangzhengyang.com/vitest-learn/javascript-core)：分组、字符串清洗、闭包、不可变更新。
@@ -53,7 +53,7 @@ TestLab 测试实验室（vitest-playground）是一个面向工程师与前端�
 - [React 开发基础](https://vitest-playground.zhangzhengyang.com/vitest-learn/react-foundations)：props、状态、受控表单、列表与空状态。
 - [前端工程化与性能](https://vitest-playground.zhangzhengyang.com/vitest-learn/frontend-engineering)：环境变量、防抖、节流、请求缓存。
 - [React 进阶模式](https://vitest-playground.zhangzhengyang.com/vitest-learn/react-advanced)：自定义 Hook、请求取消与状态机、Context + useReducer、错误边界。
-- [Next.js 应用与真实运行时](https://vitest-playground.zhangzhengyang.com/vitest-learn/nextjs-architecture)：8 节，App Router 动态路由、searchParams、缓存标签、Metadata，以及真实 next dev 页面、动态路由、Server Component 与 Route Handler。
+- [Next.js 应用与真实运行时](https://vitest-playground.zhangzhengyang.com/vitest-learn/nextjs-architecture)：10 节，App Router 动态路由、searchParams、缓存标签、Metadata，以及真实 next dev 页面、动态路由、Server Component、Route Handler、Server Actions 与缓存失效。
 - [状态管理与数据流](https://vitest-playground.zhangzhengyang.com/vitest-learn/state-management)：可订阅 Store、选择器、乐观更新、撤销/重做。
 - [Web 性能与可观测性](https://vitest-playground.zhangzhengyang.com/vitest-learn/web-performance)：性能预算、虚拟列表、并发队列、错误归一化与上报。
 

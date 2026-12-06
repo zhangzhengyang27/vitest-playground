@@ -24,6 +24,19 @@ describe('Next.js 真实运行时装配', () => {
     expect(() => buildNextFiles({ ...lesson!, entry: '../escape.tsx' }, '')).toThrow();
     expect(() => buildNextFiles({ ...lesson!, entry: 'app/page.js' }, '')).toThrow();
   });
+
+  test('装配 Server Actions 与缓存入口', () => {
+    const action = runtimeLessons.find((item) => item.key === 'next-runtime-server-action');
+    const cache = runtimeLessons.find((item) => item.key === 'next-runtime-cache-invalidation');
+    expect(action).toBeTruthy();
+    expect(cache).toBeTruthy();
+    const actionFiles = buildNextFiles(action!, action!.solution!);
+    expect(actionFiles['app/todos/page.tsx']).toContain("'use server'");
+    expect(actionFiles['app/todos/page.tsx']).toContain("revalidatePath('/todos')");
+    const cacheFiles = buildNextFiles(cache!, cache!.solution!);
+    expect(cacheFiles['app/cache/page.tsx']).toContain('unstable_cache');
+    expect(cacheFiles['app/cache/page.tsx']).toContain("revalidateTag('version'");
+  });
 });
 
 const realNext = process.env.NEXT_RUNNER_CHECK === '1' ? describe : describe.skip;

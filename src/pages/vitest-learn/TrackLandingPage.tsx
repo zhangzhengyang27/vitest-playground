@@ -57,7 +57,7 @@ export default function TrackLandingPage({ trackKey }: { trackKey: TrackKey }) {
         ]
       : track.key === 'vitest'
         ? [
-            '前端开发基础 52 节 + 测试专项 76 节，共 128 课',
+            '前端开发基础 54 节 + 测试专项 76 节，共 130 课',
             'HTML/CSS/JavaScript/TypeScript/浏览器/React，再到 React 进阶、真实 Next.js、状态管理、性能与工程化',
             '测试工程师就业证书继续只按 76 节测试专项核验',
           ]
@@ -419,7 +419,7 @@ export default function TrackLandingPage({ trackKey }: { trackKey: TrackKey }) {
           <div className={styles.trackExtraGrid}>
             <Card className={styles.trackExtraCard} title="这个轨道现在能做什么">
               <div className={styles.trackBulletList}>
-                <div>· 52 节前端基础：HTML、CSS、JavaScript、TypeScript、浏览器、React、React 进阶、真实 Next.js、状态管理与性能</div>
+                <div>· 54 节前端基础：HTML、CSS、JavaScript、TypeScript、浏览器、React、React 进阶、真实 Next.js、状态管理与性能</div>
                 <div>· 76 节测试专项：Vitest、Playwright、Mock、TDD、覆盖率与质量门禁</div>
                 <div>· 在浏览器里写代码，服务端运行真实测试；学习进度、考试、证书与社区记录</div>
               </div>
