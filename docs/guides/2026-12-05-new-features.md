@@ -89,6 +89,7 @@ docker build -f docker/Dockerfile.python-runner -t vitest-playground-python-runn
 - 入口：`/portfolio`，登录后可见；页面 `noindex,nofollow`，不进入 sitemap。
 - 汇总来源：`GET /api/python-capstone`、`GET /api/java-capstone`、`GET /api/testing/portfolio`，以及三条轨道的证书核验接口；不新增项目存储，不重新验收。
 - 展示：已收录项目数（Python 1 + Java 1 + 测试出口 3）、平均代码审查分、已达证书条件数、最近提交时间；每条轨道显示验收通过数、审查分、提交时间和证书入口。
+- 求职材料：登录后可生成 Markdown 并预览、复制或下载；只输出服务端已收录项目与已签发证书，未完成项目不会写入，避免在简历里夸大。
 - 空状态：未提交任何项目时给出 Python Capstone / 测试出口项目入口；匿名访问显示登录提示。
 - 隐私：只展示当前账号自己的服务端记录；页面不返回邮箱、代码或 IP。
 

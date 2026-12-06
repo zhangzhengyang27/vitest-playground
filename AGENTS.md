@@ -174,6 +174,7 @@ src/
     JavaProjectCertificatePage.tsx # Java 后端项目证书
     TestingPortfolioPage.tsx # 测试出口作品集
     PortfolioPage.tsx      # 三轨道统一就业作品集
+    portfolioResume.ts     # 作品集转 Markdown 求职材料（纯函数）
     TestingCertificatePage.tsx # 测试工程师就业证书
     AdminMetricsPage.tsx   # 管理员内测数据看板
     analytics.ts           # 客户端课时打开埋点

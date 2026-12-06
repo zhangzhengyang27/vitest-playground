@@ -9,15 +9,21 @@ import {
   Button,
   Card,
   Empty,
+  Input,
+  Modal,
   Progress,
   Spin,
   Tag,
   Typography,
+  message,
 } from 'antd';
 import {
   ArrowRightOutlined,
   CheckCircleOutlined,
   CodeOutlined,
+  CopyOutlined,
+  DownloadOutlined,
+  FileTextOutlined,
   FolderOpenOutlined,
   LockOutlined,
   ReloadOutlined,
@@ -34,11 +40,13 @@ import {
   fetchTestingCertificate,
   fetchTestingPortfolio,
 } from './runner';
+import { buildPortfolioResume, type ResumeCertificate, type ResumeProject } from './portfolioResume';
 import type {
   JavaProjectCertificate,
   JavaProjectRecord,
   PythonProjectCertificate,
   PythonProjectRecord,
+  TestingCertificateProject,
   TestingEmploymentCertificate,
   TestingPortfolioResponse,
 } from './types';
@@ -67,6 +75,12 @@ const TESTING_FALLBACK = [
   { key: 'vitest-component-library', title: '组件库测试', description: '用用户语义验证 Button 的变体、禁用、点击与默认 type。' },
   { key: 'vitest-api-contract', title: 'API 契约', description: '用 MSW 固定查询参数、POST JSON、404/500 与网络错误。' },
 ];
+
+const TESTING_STACKS: Record<string, string> = {
+  'vitest-quality-gate': 'Vitest 4、TypeScript、CI 质量门禁',
+  'vitest-component-library': 'Vitest 4、happy-dom、React 组件测试',
+  'vitest-api-contract': 'Vitest 4、MSW 2、TypeScript',
+};
 
 async function optional<T>(promise: Promise<T>): Promise<T | null> {
   try {
@@ -149,6 +163,8 @@ export default function PortfolioPage() {
   const [data, setData] = useState<UnifiedPortfolioData | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const [resumeOpen, setResumeOpen] = useState(false);
+  const [resumeText, setResumeText] = useState('');
 
   usePageMeta('就业作品集 | TestLab', '把 Python、Java 与测试出口的项目和证书放在一起，作为求职时的可核验材料。');
 
@@ -198,16 +214,24 @@ export default function PortfolioPage() {
   const python = data?.pythonProject;
   const java = data?.javaProject;
   const testingCert = data?.testingCert;
-  const testingProjects = testingCert?.projects.length
+  const submissionByKey = new Map(
+    (data?.testingPortfolio?.submissions ?? []).map((item) => [item.projectKey, item]),
+  );
+  const testingProjects: TestingCertificateProject[] = testingCert?.projects.length
     ? testingCert.projects
-    : TESTING_FALLBACK.map((item) => ({
-        ...item,
-        minReviewScore: 80,
-        accepted: false,
-        reviewScore: null,
-        submittedAt: null,
-        status: 'missing' as const,
-      }));
+    : TESTING_FALLBACK.map((item) => {
+        const submission = submissionByKey.get(item.key);
+        const reviewScore = submission?.report.review?.score ?? null;
+        const accepted = typeof reviewScore === 'number' && reviewScore >= 80;
+        return {
+          ...item,
+          minReviewScore: 80,
+          accepted,
+          reviewScore,
+          submittedAt: submission?.submittedAt ?? null,
+          status: accepted ? 'accepted' : reviewScore === null ? 'missing' : 'review-low',
+        };
+      });
   const testingAccepted = testingCert?.projectsAccepted ?? testingProjects.filter((item) => item.accepted).length;
   const acceptedProjects = (python ? 1 : 0) + (java ? 1 : 0) + testingAccepted;
   const totalProjects = 5;
@@ -255,6 +279,109 @@ export default function PortfolioPage() {
       }
     : null;
 
+  const resumeProjects: ResumeProject[] = [];
+  if (python) {
+    resumeProjects.push({
+      track: 'Python 后端',
+      title: python.title,
+      summary: 'FastAPI + PostgreSQL 任务管理 API，覆盖任务 CRUD、分页过滤、参数校验与统一错误处理。',
+      stack: 'Python 3.13、FastAPI、Pydantic、SQLAlchemy、PostgreSQL、pytest',
+      accepted: true,
+      passed: python.report.passed,
+      total: python.report.total,
+      reviewScore: python.report.review?.score ?? null,
+      submittedAt: python.submittedAt,
+      certificateId: data?.pythonCert?.certificateId ?? null,
+    });
+  }
+  if (java) {
+    resumeProjects.push({
+      track: 'Java 后端',
+      title: java.title,
+      summary: 'Spring Boot + JPA + MySQL 图书管理 API，覆盖 CRUD、分页搜索、参数校验与统一错误映射。',
+      stack: 'Java 21、Spring Boot 3.4、Spring Data JPA、MySQL 8.4、JUnit 5、Docker',
+      accepted: true,
+      passed: java.report.passed,
+      total: java.report.total,
+      reviewScore: java.report.review?.score ?? null,
+      submittedAt: java.submittedAt,
+      certificateId: data?.javaCert?.certificateId ?? null,
+    });
+  }
+  for (const item of testingProjects) {
+    if (!item.accepted) continue;
+    const submission = submissionByKey.get(item.key);
+    resumeProjects.push({
+      track: '测试 / 质量工程',
+      title: item.title,
+      summary: item.description,
+      stack: TESTING_STACKS[item.key] ?? 'Vitest 4、TypeScript',
+      accepted: true,
+      passed: submission?.report.passed ?? 0,
+      total: submission?.report.total ?? 0,
+      reviewScore: item.reviewScore,
+      submittedAt: item.submittedAt,
+      certificateId: null,
+    });
+  }
+
+  const resumeCertificates: ResumeCertificate[] = [];
+  if (data?.pythonCert?.eligible) {
+    resumeCertificates.push({
+      title: 'Python 后端项目证书',
+      certificateId: data.pythonCert.certificateId,
+      issuedAt: data.pythonCert.issuedAt,
+    });
+  }
+  if (data?.javaCert?.eligible) {
+    resumeCertificates.push({
+      title: 'Java 后端项目证书',
+      certificateId: data.javaCert.certificateId,
+      issuedAt: data.javaCert.issuedAt,
+    });
+  }
+  if (testingCert?.eligible) {
+    resumeCertificates.push({
+      title: '测试工程师就业证书',
+      certificateId: testingCert.certificateId,
+      issuedAt: testingCert.issuedAt,
+    });
+  }
+
+  const openResume = () => {
+    if (!data) {
+      message.info('作品集还在加载，请稍后再试');
+      return;
+    }
+    setResumeText(buildPortfolioResume({
+      learnerName: user?.name,
+      generatedAt: Date.now(),
+      projects: resumeProjects,
+      certificates: resumeCertificates,
+    }));
+    setResumeOpen(true);
+  };
+
+  const copyResume = async () => {
+    try {
+      await navigator.clipboard.writeText(resumeText);
+      message.success('已复制求职材料');
+    } catch {
+      message.warning('浏览器不允许自动复制，请在预览框中手动全选复制');
+    }
+  };
+
+  const downloadResume = () => {
+    if (!resumeText) return;
+    const blob = new Blob([resumeText], { type: 'text/markdown;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement('a');
+    anchor.href = url;
+    anchor.download = `testlab-portfolio-${new Date().toISOString().slice(0, 10)}.md`;
+    anchor.click();
+    URL.revokeObjectURL(url);
+  };
+
   return (
     <AppLayout>
       <div style={{ maxWidth: 1180, margin: '0 auto' }}>
@@ -267,6 +394,11 @@ export default function PortfolioPage() {
             </Paragraph>
           </div>
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+            {user && (
+              <Button type="primary" icon={<FileTextOutlined />} onClick={openResume} disabled={!data || loading}>
+                生成求职材料
+              </Button>
+            )}
             <Button icon={<ReloadOutlined />} onClick={load} loading={loading}>刷新</Button>
             <Button onClick={() => navigate('/progress')}>返回学习进度</Button>
           </div>
@@ -398,6 +530,28 @@ export default function PortfolioPage() {
           </Spin>
         )}
       </div>
+
+      <Modal
+        title="求职材料预览"
+        open={resumeOpen}
+        onCancel={() => setResumeOpen(false)}
+        width={860}
+        footer={[
+          <Button key="close" onClick={() => setResumeOpen(false)}>关闭</Button>,
+          <Button key="copy" icon={<CopyOutlined />} onClick={copyResume}>复制 Markdown</Button>,
+          <Button key="download" type="primary" icon={<DownloadOutlined />} onClick={downloadResume}>下载 .md</Button>,
+        ]}
+      >
+        <Paragraph type="secondary" style={{ marginBottom: 12 }}>
+          只包含服务端已收录的项目与已签发证书，可直接粘贴到简历或项目介绍中；未完成的项目不会写入。
+        </Paragraph>
+        <Input.TextArea
+          value={resumeText}
+          readOnly
+          rows={22}
+          style={{ fontFamily: 'Consolas, monospace', fontSize: 12 }}
+        />
+      </Modal>
     </AppLayout>
   );
 }
