@@ -8,10 +8,12 @@
  * - 无 key / 调用失败时走本地回退提示，保证功能可用。
  */
 import type { IncomingMessage, ServerResponse } from 'node:http';
-import type { Lesson } from './src/pages/vitest-learn/types';
-import { findLesson } from './vitestServerRunner';
+import type { Lesson, TrackKey } from './src/pages/vitest-learn/types';
+import { isTrackKey } from './src/pages/vitest-learn/trackCatalog';
+import { getServerTrack } from './src/pages/vitest-learn/tracks.server';
 
 interface HintBody {
+  trackKey?: unknown;
   chapterKey?: unknown;
   lessonKey?: unknown;
   code?: unknown;
@@ -24,6 +26,7 @@ export interface HintContext {
   code: string;
   output: string;
   level: 1 | 2 | 3;
+  trackKey?: TrackKey;
 }
 
 const MAX_CODE = 20_000;
@@ -56,9 +59,11 @@ function hashCode(text: string): string {
 
 /** 只含公开信息；测试会断言不包含 hiddenGrader / solution */
 export function buildHintMessages(ctx: HintContext): Array<{ role: 'system' | 'user'; content: string }> {
-  const { lesson, code, output, level } = ctx;
+  const { lesson, code, output, level, trackKey = 'vitest' } = ctx;
   const tips = (lesson.tips ?? []).map((t) => `- ${t}`).join('\n');
-  const system = `你是一位中文前端测试导师，采用苏格拉底式教学。你只根据给定的课时信息、用户代码和失败输出给提示。
+  const trackLabel =
+    trackKey === 'python' ? 'Python 全栈' : trackKey === 'java' ? 'Java 全栈' : '前端开发与测试';
+  const system = `你是一位中文全栈开发与测试导师，采用苏格拉底式教学。当前轨道：${trackLabel}。你只根据给定的课时信息、用户代码和失败输出给提示。
 规则：
 1. 不直接给出完整代码或最终答案；不输出参考答案。
 2. 第 1 层：用一个问题或一句概念解释，帮助用户定位误解；
@@ -189,7 +194,15 @@ export async function handleAiHint(req: IncomingMessage, res: ServerResponse): P
     sendJson(res, 400, { hint: '参数无效：需要 chapterKey/lessonKey/code/output/level(1-3)', level: 1, fallback: true });
     return;
   }
-  const lesson = findLesson(body.chapterKey, body.lessonKey);
+  const trackKey = body.trackKey === undefined ? 'vitest' : body.trackKey;
+  if (!isTrackKey(trackKey)) {
+    sendJson(res, 400, { hint: 'trackKey 不合法', level: body.level, fallback: true });
+    return;
+  }
+  const track = getServerTrack(trackKey);
+  const lesson = track?.chapters
+    .find((chapter) => chapter.key === body.chapterKey)
+    ?.lessons.find((item) => item.key === body.lessonKey);
   if (!lesson) {
     sendJson(res, 404, { hint: '未知课时', level: body.level, fallback: true });
     return;
@@ -200,8 +213,9 @@ export async function handleAiHint(req: IncomingMessage, res: ServerResponse): P
     code: body.code,
     output: body.output,
     level,
+    trackKey,
   };
-  const cacheKey = `${body.chapterKey}:${body.lessonKey}:${level}:${hashCode(body.code + body.output)}`;
+  const cacheKey = `${trackKey}:${body.chapterKey}:${body.lessonKey}:${level}:${hashCode(body.code + body.output)}`;
   const cached = cache.get(cacheKey);
   if (cached) {
     sendJson(res, 200, { hint: cached, level, fallback: false, cached: true });

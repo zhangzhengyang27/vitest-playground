@@ -19,6 +19,9 @@ import AppLayout from '../../components/AppLayout';
 import { usePageMeta } from '../../usePageMeta';
 import { tracks } from './publicData';
 import CodeEditor from './CodeEditor';
+import QuizCard from './Quiz';
+import AiHint from './AiHint';
+import { getChapterQuiz } from './chapterQuiz';
 import { fetchSolution, runLesson } from './runner';
 import { trackLessonOpen } from './analytics';
 import {
@@ -86,6 +89,10 @@ export default function PythonLessonPage() {
   const chapterPercent = chapter?.lessons.length
     ? Math.round((chapterPassedCount / chapter.lessons.length) * 100)
     : 0;
+  const chapterQuiz = useMemo(
+    () => (chapter && effectiveLessonKey === chapter.lessons[0]?.key ? getChapterQuiz(chapter.key) : []),
+    [chapter, effectiveLessonKey],
+  );
 
   const handleCodeChange = useCallback(
     (value: string) => {
@@ -329,6 +336,18 @@ export default function PythonLessonPage() {
             errorMarkers={result.markers?.filter((marker) => !marker.file || marker.file === editorFileName)}
             onCancel={handleCancel}
           />
+
+          <AiHint
+            trackKey={TRACK_KEY}
+            chapterKey={chapter.key}
+            lessonKey={currentLesson.key}
+            code={code}
+            output={result.output}
+            running={result.status === 'running'}
+            onUseSolution={handleSolution}
+          />
+
+          {chapterQuiz.length > 0 && <QuizCard quizzes={chapterQuiz} />}
 
           <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, marginTop: 22, flexWrap: 'wrap' }}>
             <Button

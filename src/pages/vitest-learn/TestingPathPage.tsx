@@ -99,7 +99,7 @@ export default function TestingPathPage() {
           }}
         >
           <Tag color="blue">6 个阶段 · 76 节</Tag>
-          <Title level={2} style={{ margin: '12px 0 8px' }}>
+          <Title level={1} style={{ margin: '12px 0 8px' }}>
             测试工程师路径
           </Title>
           <Paragraph style={{ maxWidth: 760, margin: 0, color: '#4b5563', lineHeight: 1.9, fontSize: 15 }}>

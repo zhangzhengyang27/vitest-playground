@@ -521,9 +521,9 @@ export default function CommunityPage() {
     <AppLayout>
       <section className={styles.section}>
         <div className={styles.sectionHeader}>
-          <h2 className={styles.sectionTitle}>
+          <h1 className={styles.sectionTitle}>
             <TeamOutlined /> 学习社区
-          </h2>
+          </h1>
           <span className={styles.sectionHint}>{lessonCount} 个课时 · 每周挑战</span>
         </div>
 

@@ -161,9 +161,9 @@ export default function CompletionCertificatePage() {
     <AppLayout>
       <section className={styles.section}>
         <div className={styles.sectionHeader}>
-          <h2 className={styles.sectionTitle}>
+          <h1 className={styles.sectionTitle}>
             <SafetyCertificateOutlined /> {trackMeta.shortTitle} 完课证书
-          </h2>
+          </h1>
           <span className={styles.sectionHint}>
             已完成 {display.passed}/{display.total} 课时 · {display.percent}%
           </span>

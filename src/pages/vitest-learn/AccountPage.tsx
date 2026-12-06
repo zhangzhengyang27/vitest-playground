@@ -2,7 +2,7 @@
 import { useEffect, useState } from 'react';
 import { Alert, Button, Card, Form, Input, List, Modal, Space, Tabs, Tag, Typography, message } from 'antd';
 import { CloudSyncOutlined, LoginOutlined, LogoutOutlined, SafetyOutlined, UserOutlined } from '@ant-design/icons';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import AppLayout from '../../components/AppLayout';
 import { usePageMeta } from '../../usePageMeta';
 import { useAuth } from './auth';
@@ -162,9 +162,9 @@ export default function AccountPage() {
     <AppLayout>
       <section className={styles.section}>
         <div className={styles.sectionHeader}>
-          <h2 className={styles.sectionTitle}>
+          <h1 className={styles.sectionTitle}>
             <UserOutlined /> 账号与云同步
-          </h2>
+          </h1>
           <span className={styles.sectionHint}>{user ? '已登录' : '登录后跨设备同步'}</span>
         </div>
 
@@ -216,6 +216,9 @@ export default function AccountPage() {
             <Paragraph type="secondary" style={{ marginTop: 16, marginBottom: 0 }}>
               这是单实例账号系统：密码 scrypt 加盐哈希，会话使用 HttpOnly 签名 Cookie。
               没有邮箱验证/找回密码；公开生产建议接入成熟身份服务。
+            </Paragraph>
+            <Paragraph type="secondary" style={{ marginTop: 8, marginBottom: 0 }}>
+              注册即表示你已阅读并同意 <Link to="/terms">用户协议</Link> 与 <Link to="/privacy">隐私政策</Link>。
             </Paragraph>
           </Card>
         )}

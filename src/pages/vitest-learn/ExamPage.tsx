@@ -141,9 +141,9 @@ export default function ExamPage() {
     <AppLayout>
       <section className={styles.section}>
         <div className={styles.sectionHeader}>
-          <h2 className={styles.sectionTitle}>
+          <h1 className={styles.sectionTitle}>
             <SafetyCertificateOutlined /> {trackMeta.shortTitle} 结业考试
-          </h2>
+          </h1>
           <span className={styles.sectionHint}>服务端组卷 · 10 题 · 80 分通过</span>
         </div>
 
@@ -154,6 +154,11 @@ export default function ExamPage() {
           onChange={(value) => changeTrack(value as TrackKey)}
           style={{ marginBottom: 16 }}
         />
+
+        <Paragraph type="secondary" style={{ marginTop: 0 }}>
+          前端轨道覆盖 HTML、CSS、JavaScript、TypeScript、React、Next.js 与 Vitest/Playwright；
+          Python/Java 轨道覆盖各自核心课与项目知识。每次随机抽 10 题，80 分通过。
+        </Paragraph>
 
         <Alert
           type="info"

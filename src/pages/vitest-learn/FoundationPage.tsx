@@ -69,7 +69,7 @@ export default function FoundationPage() {
         <Breadcrumb items={[{ title: '课程中心' }, { title: '前端共同基础' }]} />
         <div style={{ margin: '22px 0 26px', display: 'flex', justifyContent: 'space-between', gap: 20, flexWrap: 'wrap' }}>
           <div>
-            <Title level={2} style={{ margin: 0 }}>
+            <Title level={1} style={{ margin: 0 }}>
               前端共同基础 24 节
             </Title>
             <Paragraph style={{ color: '#4b5563', fontSize: 15, maxWidth: 760, marginTop: 8 }}>

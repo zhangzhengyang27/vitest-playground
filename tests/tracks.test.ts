@@ -14,7 +14,8 @@ describe('学习轨道目录', () => {
     expect(new Set(keys).size).toBe(keys.length);
     expect(new Set(routes).size).toBe(routes.length);
     expect(keys).toEqual(['vitest', 'python', 'java']);
-    expect(TRACK_CATALOG.find((track) => track.key === 'python')?.status).toBe('coming-soon');
+    expect(TRACK_CATALOG.find((track) => track.key === 'python')?.status).toBe('live');
+    expect(TRACK_CATALOG.find((track) => track.key === 'java')?.status).toBe('live');
   });
 
   test('轨道校验与查找只接受已知 key', () => {

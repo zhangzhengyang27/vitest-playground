@@ -1,7 +1,7 @@
 import type { Chapter } from '../../pages/vitest-learn/types';
 
 /**
- * Java 全栈轨道 30 节 MVP：Java 21 基础、集合、OOP、函数式与 JUnit 5 进阶。
+ * Java 全栈轨道 30 节核心课：Java 21 基础、集合、OOP、函数式与 JUnit 5 进阶。
  *
  * 所有课时都是 TDD 模式：用户编辑入口类，grader 是可见 JUnit 测试，
  * hiddenGrader 只在服务端注入。运行器使用 Maven + Surefire。

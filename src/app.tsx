@@ -26,6 +26,7 @@ import TestingProjectPage from './pages/vitest-learn/TestingProjectPage';
 import TestingPortfolioPage from './pages/vitest-learn/TestingPortfolioPage';
 import TestingCertificatePage from './pages/vitest-learn/TestingCertificatePage';
 import TestingPathPage from './pages/vitest-learn/TestingPathPage';
+import { PrivacyPage, TermsPage } from './pages/vitest-learn/LegalPage';
 import { ThemeProvider } from './theme';
 import { AuthProvider } from './pages/vitest-learn/auth';
 
@@ -161,6 +162,14 @@ const router = createBrowserRouter([
   {
     path: '/account',
     element: <AccountPage />,
+  },
+  {
+    path: '/privacy',
+    element: <PrivacyPage />,
+  },
+  {
+    path: '/terms',
+    element: <TermsPage />,
   },
   {
     path: '*',

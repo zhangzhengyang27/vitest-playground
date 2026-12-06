@@ -6,6 +6,7 @@ import { fetchAiHint } from './runner';
 const { Paragraph, Text } = Typography;
 
 interface AiHintProps {
+  trackKey?: 'vitest' | 'python' | 'java';
   chapterKey: string;
   lessonKey: string;
   code: string;
@@ -18,7 +19,15 @@ interface AiHintProps {
  * AI 苏格拉底助教面板。
  * 只把当前代码与失败输出发给服务端；服务端不会读取 hiddenGrader / solution。
  */
-export default function AiHint({ chapterKey, lessonKey, code, output, running, onUseSolution }: AiHintProps) {
+export default function AiHint({
+  trackKey = 'vitest',
+  chapterKey,
+  lessonKey,
+  code,
+  output,
+  running,
+  onUseSolution,
+}: AiHintProps) {
   const [level, setLevel] = useState<1 | 2 | 3>(1);
   const [hint, setHint] = useState('');
   const [fallback, setFallback] = useState(false);
@@ -30,14 +39,14 @@ export default function AiHint({ chapterKey, lessonKey, code, output, running, o
     setHint('');
     setFallback(false);
     setError('');
-  }, [chapterKey, lessonKey]);
+  }, [trackKey, chapterKey, lessonKey]);
 
   const ask = async () => {
     setLoading(true);
     setError('');
     const nextLevel = hint ? (Math.min(3, level + 1) as 1 | 2 | 3) : 1;
     try {
-      const res = await fetchAiHint({ chapterKey, lessonKey, code, output, level: nextLevel });
+      const res = await fetchAiHint({ trackKey, chapterKey, lessonKey, code, output, level: nextLevel });
       setLevel(nextLevel);
       setHint(res.hint);
       setFallback(res.fallback);

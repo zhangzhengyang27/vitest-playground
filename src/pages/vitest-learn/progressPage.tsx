@@ -140,7 +140,7 @@ const ProgressPage: React.FC = () => {
     <AppLayout>
       <section className={styles.section}>
         <div className={styles.sectionHeader}>
-          <h2 className={styles.sectionTitle}>学习进度总览</h2>
+          <h1 className={styles.sectionTitle}>学习进度总览</h1>
           <span className={styles.sectionHint}>
             已完成 {passed}/{total} 课时 · {overallPercent}%
           </span>

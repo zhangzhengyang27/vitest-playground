@@ -57,7 +57,7 @@ export default function PythonProjectsPage() {
           ]}
         />
         <div style={{ margin: '22px 0 26px' }}>
-          <Title level={2} style={{ marginBottom: 8 }}>
+          <Title level={1} style={{ marginBottom: 8 }}>
             Python 项目实战
           </Title>
           <Paragraph style={{ color: '#4b5563', fontSize: 15, maxWidth: 820 }}>

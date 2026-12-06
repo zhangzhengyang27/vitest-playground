@@ -394,6 +394,7 @@ export async function fetchSolution(
 }
 
 export interface AiHintRequest {
+  trackKey?: 'vitest' | 'python' | 'java';
   chapterKey: string;
   lessonKey: string;
   code: string;

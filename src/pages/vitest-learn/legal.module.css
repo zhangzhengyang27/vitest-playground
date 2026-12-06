@@ -1,0 +1,53 @@
+.page {
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 28px 28px 64px;
+}
+
+.title {
+  margin: 22px 0 8px !important;
+  font-size: clamp(28px, 4vw, 40px) !important;
+  line-height: 1.2 !important;
+}
+
+.lead {
+  max-width: 760px;
+  margin-bottom: 6px !important;
+  color: #4b5563;
+  font-size: 15px;
+  line-height: 1.9;
+}
+
+.updated {
+  display: block;
+  margin-bottom: 22px;
+  font-size: 13px;
+}
+
+.sections {
+  width: 100%;
+}
+
+.card {
+  border-radius: 14px;
+}
+
+.paragraph {
+  margin-bottom: 10px !important;
+  color: #374151;
+  line-height: 1.95;
+}
+
+.paragraph:last-child {
+  margin-bottom: 0 !important;
+}
+
+@media (max-width: 560px) {
+  .page {
+    padding: 18px 16px 44px;
+  }
+
+  .title {
+    margin-top: 16px !important;
+  }
+}

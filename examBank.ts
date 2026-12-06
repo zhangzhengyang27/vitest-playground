@@ -1,6 +1,7 @@
 /**
  * 服务端考试题库。只在 Node 端使用，不进入浏览器 bundle。
- * 题目覆盖 Vitest 基础、异步、mock、覆盖率、TDD、隔离与测试质量。
+ * Vitest 题库覆盖前端基础（HTML/CSS/JS/TS/React/Next）与测试专项；
+ * Python/Java 题库覆盖各自核心课与项目知识。
  */
 import type { TrackKey } from './src/pages/vitest-learn/types';
 
@@ -156,9 +157,84 @@ export const EXAM_BANK: ExamQuestion[] = [
     answer: 1,
     explanation: 'stub 提供预设响应，让测试稳定、快速、可重复；它不验证调用行为，那是 spy/mock 的职责。',
   },
+  {
+    id: 'q-html-nav',
+    prompt: '页面主导航应优先使用哪个语义元素？',
+    options: ['<nav>', '<main>', '<section>', '<div>'],
+    answer: 0,
+    explanation: '<nav> 表示页面内的主要导航链接区域，屏幕阅读器可以据此快速定位导航。',
+  },
+  {
+    id: 'q-css-border-box',
+    prompt: '设置 `box-sizing: border-box` 后，元素的 width 包含什么？',
+    options: [
+      '只包含内容区',
+      '包含内容、padding 和 border',
+      '只包含 margin',
+      '包含 margin、border、padding 和内容',
+    ],
+    answer: 1,
+    explanation: 'border-box 让 width 包含 content、padding 与 border，布局时不用再把内边距和边框额外加回去。',
+  },
+  {
+    id: 'q-css-grid-repeat',
+    prompt: '`grid-template-columns: repeat(3, 1fr)` 会创建几列？',
+    options: ['1 列', '2 列', '3 列', '自动列数'],
+    answer: 2,
+    explanation: 'repeat(3, 1fr) 表示重复 3 次 1fr，创建 3 个等宽弹性列。',
+  },
+  {
+    id: 'q-js-closure',
+    prompt: '`const make = () => { let n = 0; return () => ++n; }; const next = make(); next(); next();` 的结果是？',
+    options: ['0', '1', '2', '3'],
+    answer: 2,
+    explanation: '闭包保留了 make 作用域里的 n；两次调用分别把它加到 1 和 2。',
+  },
+  {
+    id: 'q-js-microtask',
+    prompt: '`Promise.resolve().then(fn); console.log("sync");` 的输出顺序是？',
+    options: ['sync 先输出，fn 后执行', 'fn 先输出，sync 后执行', '两者同时输出', 'fn 永远不会执行'],
+    answer: 0,
+    explanation: '同步代码先执行；Promise.then 的回调进入微任务队列，当前调用栈清空后才执行。',
+  },
+  {
+    id: 'q-ts-typeof-narrow',
+    prompt: '在 `if (typeof value === "string")` 分支内，TypeScript 会把 value 收窄为？',
+    options: ['string', 'number', 'any', 'unknown'],
+    answer: 0,
+    explanation: 'typeof 类型守卫会在分支内把联合类型收窄为 string，其他分支则排除 string。',
+  },
+  {
+    id: 'q-react-controlled-input',
+    prompt: 'React 受控输入框通常必须同时提供哪两个属性？',
+    options: ['defaultValue 和 ref', 'value 和 onChange', 'name 和 id', 'key 和 placeholder'],
+    answer: 1,
+    explanation: '受控组件的 value 来自 state，用户输入通过 onChange 更新 state，形成单向数据流。',
+  },
+  {
+    id: 'q-react-effect-empty-deps',
+    prompt: '`useEffect(fn, [])` 在组件生命周期中的执行时机是？',
+    options: ['每次渲染后都执行', '首次挂载后执行一次', '只在卸载时执行', '从不执行'],
+    answer: 1,
+    explanation: '空依赖数组表示 effect 不依赖任何响应式值，通常在首次挂载后执行一次；严格模式下开发环境可能额外执行一次用于检查。',
+  },
+  {
+    id: 'q-next-app-page',
+    prompt: 'Next.js App Router 中，`app/page.tsx` 对应哪个路由？',
+    options: ['/', '/page', '/app', '/index'],
+    answer: 0,
+    explanation: 'app 目录本身对应根路由，page.tsx 是该路由的页面文件，所以 app/page.tsx 对应 /。',
+  },
+  {
+    id: 'q-next-server-component',
+    prompt: 'Next.js App Router 中，Server Component 默认不能直接使用哪个能力？',
+    options: ['async/await 读取数据', 'useState 和事件处理', 'fetch 请求', '返回 JSX'],
+    answer: 1,
+    explanation: 'Server Component 在服务端渲染，不能使用 useState、useEffect 或浏览器事件；需要交互时使用 Client Component。',
+  },
 ];
 
-/** 按轨道组织题库；Python 30 节核心 + 70 节进阶、Java 30 节 MVP 都已接入。 */
+/** 按轨道组织题库；Python 30 节核心 + 70 节进阶、Java 30 节核心都已接入。 */
 export const EXAM_BANKS: Record<TrackKey, ExamQuestion[]> = {
   vitest: EXAM_BANK,
   python: [

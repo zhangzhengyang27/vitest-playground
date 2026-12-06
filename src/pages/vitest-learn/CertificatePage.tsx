@@ -195,9 +195,9 @@ export default function CertificatePage() {
     <AppLayout>
       <section className={styles.section}>
         <div className={styles.sectionHeader}>
-          <h2 className={styles.sectionTitle}>
+          <h1 className={styles.sectionTitle}>
             <SafetyCertificateOutlined /> {trackMeta.shortTitle} 结业证书
-          </h2>
+          </h1>
           <span className={styles.sectionHint}>
             已完成 {display.passed}/{display.total} 课时 · {display.percent}%
           </span>
@@ -317,7 +317,7 @@ export default function CertificatePage() {
               <Title level={2} style={{ margin: '18px 0 6px', color: '#111827' }}>
                 {certificateTitle}
               </Title>
-              <Paragraph style={{ color: '#4b5563' }}>{trackMeta.title} · Vitest Playground</Paragraph>
+              <Paragraph style={{ color: '#4b5563' }}>{trackMeta.title} · StackGym 全栈训练场</Paragraph>
               <div style={{ margin: '36px 0 12px', fontSize: 15 }}>兹证明</div>
               <div style={{ fontSize: 34, fontWeight: 700, borderBottom: '1px solid #d1d5db', display: 'inline-block', padding: '0 28px 8px' }}>
                 {name.trim() || '（请输入姓名）'}

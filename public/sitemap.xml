@@ -163,6 +163,18 @@
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://vitest-playground.zhangzhengyang.com/privacy</loc>
+    <lastmod>2026-12-06</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.3</priority>
+  </url>
+  <url>
+    <loc>https://vitest-playground.zhangzhengyang.com/terms</loc>
+    <lastmod>2026-12-06</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.3</priority>
+  </url>
+  <url>
     <loc>https://vitest-playground.zhangzhengyang.com/vitest-learn/html-foundations</loc>
     <lastmod>2026-12-06</lastmod>
     <changefreq>weekly</changefreq>

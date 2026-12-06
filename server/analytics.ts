@@ -532,7 +532,9 @@ export async function handleAnalytics(req: IncomingMessage, res: ServerResponse)
   }
   const user = await getSessionUser(req);
   if (!user) {
-    sendJson(res, 401, { error: '请先登录' });
+    // 访客课时打开不进入内测统计，也不要在浏览器里制造 401 噪音。
+    res.statusCode = 204;
+    res.end();
     return;
   }
   let body: Record<string, unknown>;

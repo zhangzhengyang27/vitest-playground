@@ -67,7 +67,7 @@ export default function TrackLandingPage({ trackKey }: { trackKey: TrackKey }) {
             '测试工程师就业证书继续只按 76 节测试专项核验',
           ]
         : [
-            'Java 30 节 MVP 已开放：基础、集合、OOP、函数式与 JUnit 5 进阶',
+            'Java 30 节核心课已开放：基础、集合、OOP、函数式与 JUnit 5 进阶',
             'Spring Boot + JPA + MySQL 图书管理项目已接入，使用独立 MySQL 项目库与登录态预览',
             'JUnit 运行器优先使用 Docker 隔离镜像（离线 Maven）；无镜像时回退本机 JDK 21+ 与 Maven',
           ];
@@ -105,7 +105,7 @@ export default function TrackLandingPage({ trackKey }: { trackKey: TrackKey }) {
   const statusLabel = isLive
     ? '完整开放'
     : isMvpComplete
-      ? `${totalLessons} 节 MVP 已开放`
+      ? `${totalLessons} 节核心课已开放`
       : hasLessons
         ? `试点开放 · ${totalLessons}/${track.plannedLessons} 课`
         : '路线预览 · 内容开发中';
@@ -220,7 +220,7 @@ export default function TrackLandingPage({ trackKey }: { trackKey: TrackKey }) {
             showIcon
             title={
               isMvpComplete
-                ? `${track.shortTitle} ${totalLessons} 节 MVP 已开放`
+                ? `${track.shortTitle} ${totalLessons} 节核心课已开放`
                 : hasLessons
                   ? '试点课时已开放'
                   : '这是产品路线预览'

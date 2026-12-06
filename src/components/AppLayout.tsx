@@ -34,7 +34,7 @@ import {
 } from '../pages/vitest-learn/progress';
 import { useAuth } from '../pages/vitest-learn/auth';
 import { useCloudProgressSync } from '../pages/vitest-learn/useCloudProgress';
-import { BRAND_NAME, BRAND_NAME_CN } from '../brand';
+import { BRAND_FULL_NAME, BRAND_NAME, BRAND_NAME_CN } from '../brand';
 import styles from './appLayout.module.css';
 
 const TRACK_ICONS = {
@@ -70,6 +70,8 @@ const PAGE_LABELS: Array<[string, string]> = [
   ['/community', '学习社区'],
   ['/visual-lab', '视觉回归实验室'],
   ['/account', '账号与云同步'],
+  ['/privacy', '隐私政策'],
+  ['/terms', '用户协议'],
 ];
 
 function pageLabel(pathname: string) {
@@ -419,6 +421,23 @@ const AppLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
         <main id="main-content" tabIndex={-1} className={styles.content}>
           {children}
         </main>
+
+        <footer className={styles.footer}>
+          <span>
+            © {new Date().getFullYear()} {BRAND_FULL_NAME}
+          </span>
+          <nav className={styles.footerLinks} aria-label="站点信息">
+            <button type="button" onClick={() => navigate('/privacy')}>
+              隐私政策
+            </button>
+            <button type="button" onClick={() => navigate('/terms')}>
+              用户协议
+            </button>
+            <a href="https://github.com/zhangzhengyang27/vitest-playground/issues" target="_blank" rel="noreferrer">
+              反馈问题
+            </a>
+          </nav>
+        </footer>
       </div>
     </div>
   );

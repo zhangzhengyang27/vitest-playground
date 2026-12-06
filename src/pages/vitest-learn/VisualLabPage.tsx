@@ -111,9 +111,9 @@ export default function VisualLabPage() {
     <AppLayout>
       <section className={styles.section}>
         <div className={styles.sectionHeader}>
-          <h2 className={styles.sectionTitle}>
+          <h1 className={styles.sectionTitle}>
             <ExperimentOutlined /> 视觉回归实验室
-          </h2>
+          </h1>
           <span className={styles.sectionHint}>Canvas 像素 diff · 阈值可调</span>
         </div>
 
