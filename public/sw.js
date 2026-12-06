@@ -1,8 +1,8 @@
-/* TestLab 测试实验室 Service Worker：仅生产环境注册。
+/* StackGym 全栈训练场 Service Worker：仅生产环境注册。
  * 策略：导航请求 network-first（保证课程更新），静态资源 stale-while-revalidate。
  * 绝不缓存 /api/*（测试运行、AI 提示、审阅都是实时结果）。
  */
-const CACHE = 'testlab-v5';
+const CACHE = 'stackgym-v6';
 const CORE = ['/', '/favicon.png', '/og-cover.png', '/manifest.webmanifest'];
 
 self.addEventListener('install', (event) => {

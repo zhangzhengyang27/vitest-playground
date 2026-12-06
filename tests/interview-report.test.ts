@@ -47,7 +47,7 @@ describe('面试自评报告', () => {
         'qa-flaky': 0,
       },
       notes: {
-        'fe-event-loop': '在 TestLab 里做过事件循环的可视化实验。',
+        'fe-event-loop': '在 StackGym 里做过事件循环的可视化实验。',
       },
     });
 
@@ -56,7 +56,7 @@ describe('面试自评报告', () => {
     expect(markdown).toContain('平均自评：1.0/3');
     expect(markdown).toContain('待补（≤1 分）：1');
     expect(markdown).toContain('### 前端开发 · 事件循环与宏微任务 [2/3 能结合项目]');
-    expect(markdown).toContain('我的补充：在 TestLab 里做过事件循环的可视化实验。');
+    expect(markdown).toContain('我的补充：在 StackGym 里做过事件循环的可视化实验。');
     expect(markdown).toContain('## 待补清单');
     expect(markdown).toContain('测试工程 · Flaky 测试治理（未准备）');
     expect(markdown).not.toContain('React 状态更新与闭包 [');
@@ -69,7 +69,7 @@ describe('面试自评报告', () => {
       ratings: {},
     });
 
-    expect(markdown).toContain('# TestLab 学员 · 模拟面试自评');
+    expect(markdown).toContain('# StackGym 学员 · 模拟面试自评');
     expect(markdown).toContain('已自评：0/24');
     expect(markdown).toContain('暂无自评');
     expect(markdown).not.toContain('## 待补清单');

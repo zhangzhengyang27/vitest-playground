@@ -34,7 +34,7 @@ export default function TestingCertificatePage() {
   const [error, setError] = useState('');
 
   usePageMeta(
-    '测试工程师就业证书 | Vitest 测试出口',
+    '测试工程师就业证书 | StackGym 全栈训练场',
     '完成 Vitest 76 课、通过结业考试并提交三个测试出口项目，申请服务端核验的测试工程师就业证书。',
   );
 

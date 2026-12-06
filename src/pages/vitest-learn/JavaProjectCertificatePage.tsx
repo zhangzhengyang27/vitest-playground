@@ -34,7 +34,7 @@ export default function JavaProjectCertificatePage() {
   const [error, setError] = useState('');
 
   usePageMeta(
-    'Java 后端项目证书 | Spring Boot + JPA + MySQL',
+    'Java 后端项目证书 | Spring Boot + JPA + MySQL | StackGym 全栈训练场',
     '完成 Java 30 节、结业考试并通过 Spring Boot 图书管理项目验收与代码审查后，申请服务端核验的 Java 后端项目证书。',
   );
 

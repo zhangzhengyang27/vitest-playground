@@ -75,7 +75,7 @@ export default function PythonMiniProjectPage() {
   const [result, setResult] = useState<TestResult>({ status: 'idle', output: '' });
   const abortRef = useRef<AbortController | null>(null);
 
-  usePageMeta(`${current.title} | Python 全栈实验室`, current.description);
+  usePageMeta(`${current.title} | StackGym 全栈训练场`, current.description);
 
   useEffect(() => {
     if (!project) return;

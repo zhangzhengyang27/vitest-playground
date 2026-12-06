@@ -74,7 +74,7 @@ export default function AdminMetricsPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
-  usePageMeta('内测数据看板 | TestLab', 'TestLab 内测关键漏斗与学习活跃指标。');
+  usePageMeta('内测数据看板 | StackGym', 'StackGym 内测关键漏斗与学习活跃指标。');
 
   useEffect(() => {
     const existing = document.head.querySelector<HTMLMetaElement>('meta[name="robots"]');
@@ -119,7 +119,7 @@ export default function AdminMetricsPage() {
     const url = URL.createObjectURL(blob);
     const anchor = document.createElement('a');
     anchor.href = url;
-    anchor.download = `testlab-beta-metrics-${new Date().toISOString().slice(0, 10)}.json`;
+    anchor.download = `stackgym-beta-metrics-${new Date().toISOString().slice(0, 10)}.json`;
     anchor.click();
     URL.revokeObjectURL(url);
     message.success('指标 JSON 已下载');

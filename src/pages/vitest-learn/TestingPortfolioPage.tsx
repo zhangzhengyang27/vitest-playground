@@ -76,7 +76,7 @@ export default function TestingPortfolioPage() {
   const [error, setError] = useState('');
 
   usePageMeta(
-    '测试出口作品集 | Vitest 测试出口',
+    '测试出口作品集 | StackGym 全栈训练场',
     '把三个测试出口项目做成可核验的作品集，并申请测试工程师就业证书。',
   );
 

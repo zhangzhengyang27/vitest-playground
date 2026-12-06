@@ -35,7 +35,7 @@ export default function PythonProjectCertificatePage() {
   const [error, setError] = useState('');
 
   usePageMeta(
-    'Python 后端项目证书 | FastAPI + PostgreSQL',
+    'Python 后端项目证书 | FastAPI + PostgreSQL | StackGym 全栈训练场',
     '完成 Python 30 节核心课时、结业考试并通过 FastAPI + PostgreSQL 任务管理项目验收与代码审查后，申请服务端核验的 Python 后端项目证书。',
   );
 

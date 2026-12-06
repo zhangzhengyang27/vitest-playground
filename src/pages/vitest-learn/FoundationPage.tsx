@@ -28,7 +28,7 @@ export default function FoundationPage() {
   const navigate = useNavigate();
   const [version, setVersion] = useState(0);
   usePageMeta(
-    '前端共同基础 24 节 | TestLab 测试实验室',
+    '前端共同基础 24 节 | StackGym 全栈训练场',
     'Python 与 Java 学习者共用的前端基础路径：HTML、CSS、JavaScript、TypeScript 与浏览器网络各 4 节。',
   );
 

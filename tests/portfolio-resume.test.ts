@@ -57,7 +57,7 @@ describe('buildPortfolioResume', () => {
       certificates: [],
     });
 
-    expect(markdown).toContain('# TestLab 学员 · 全栈开发与测试工程作品集');
+    expect(markdown).toContain('# StackGym 学员 · 全栈开发与测试工程作品集');
     expect(markdown).toContain('已收录项目：0 个');
     expect(markdown).toContain('暂无已收录项目');
     expect(markdown).not.toContain('## 已获证书');

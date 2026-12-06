@@ -40,7 +40,7 @@ const projectMeta: Record<string, { tag: string; color: string; note: string }> 
 export default function PythonProjectsPage() {
   const navigate = useNavigate();
   usePageMeta(
-    'Python 项目实战 | Python 全栈实验室',
+    'Python 项目实战 | StackGym 全栈训练场',
     '四个可验收的 Python 项目：任务 API、CLI 记账、图书借阅 REST API 与全栈任务板。',
   );
 

@@ -60,7 +60,7 @@ const LessonPage: React.FC = () => {
   const currentLessonIndex = chapter?.lessons.findIndex((l) => l.key === effectiveLessonKey) ?? 0;
   const currentLesson = chapter?.lessons[currentLessonIndex];
 
-  // 逐路由 SEO：动态设置页面标题（如「第三章：Mock 与 Stub | TestLab 测试实验室」）
+  // 逐路由 SEO：动态设置页面标题（如「第三章：Mock 与 Stub | StackGym 全栈训练场」）
   const lessonJsonLd = useMemo(() => {
     if (!currentLesson || !chapter) return null;
     return {
@@ -80,7 +80,7 @@ const LessonPage: React.FC = () => {
   }, [chapter, currentLesson]);
 
   usePageMeta(
-    currentLesson?.title ? `${currentLesson.title} | TestLab 测试实验室` : undefined,
+    currentLesson?.title ? `${currentLesson.title} | StackGym 全栈训练场` : undefined,
     currentLesson?.description,
     lessonJsonLd,
   );

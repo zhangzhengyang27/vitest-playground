@@ -42,7 +42,7 @@ export default function JavaLessonPage() {
   const currentLesson = chapter?.lessons[currentLessonIndex];
 
   usePageMeta(
-    currentLesson?.title ? `${currentLesson.title} | Java 全栈实验室` : undefined,
+    currentLesson?.title ? `${currentLesson.title} | StackGym 全栈训练场` : undefined,
     currentLesson?.description,
   );
 

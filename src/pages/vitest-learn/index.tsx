@@ -1,5 +1,5 @@
 /**
- * TestLab 测试实验室 - 课程中心（主页）
+ * StackGym 全栈训练场 - 课程中心（主页）
  * 展示三条学习轨道、前端开发课程大纲、搜索筛选与学习特色。
  */
 import { useMemo, useState } from 'react';
@@ -150,7 +150,7 @@ const Welcome: React.FC = () => {
           <div className={styles.heroCopy}>
             <div className={styles.heroBadge}>
               <span className={styles.heroBadgeDot} />
-              全栈开发与测试学习平台 · 桌面工作台
+              真实运行的全栈开发训练场 · 桌面工作台
             </div>
             <h1 className={styles.heroTitle}>
               把工程能力，
@@ -158,7 +158,7 @@ const Welcome: React.FC = () => {
               练成<span className={styles.heroAccent}>真实作品</span>
             </h1>
             <p className={styles.heroSubtitle}>
-              TestLab 把 HTML、CSS、JavaScript、TypeScript、React、真实 Next.js 与测试运行器放进同一个浏览器工作台：
+              StackGym 把 HTML、CSS、JavaScript、TypeScript、React、真实 Next.js 与测试运行器放进同一个浏览器工作台：
               写代码、跑测试、做项目、拿证书，每一步都有即时反馈。
             </p>
             <div className={styles.heroActions}>
@@ -200,19 +200,19 @@ const Welcome: React.FC = () => {
             </div>
           </div>
 
-          <div className={styles.heroConsole} aria-label="TestLab 示例运行输出">
+          <div className={styles.heroConsole} aria-label="StackGym 示例运行输出">
             <div className={styles.consoleTop}>
               <span className={`${styles.consoleDot} ${styles.consoleDotRed}`} />
               <span className={`${styles.consoleDot} ${styles.consoleDotAmber}`} />
               <span className={`${styles.consoleDot} ${styles.consoleDotGreen}`} />
-              <span className={styles.consoleTitle}>示例运行 · testlab</span>
+              <span className={styles.consoleTitle}>示例运行 · stackgym</span>
               <span className={styles.consoleLive}>
                 <span className={styles.consoleLiveDot} /> READY
               </span>
             </div>
             <div className={styles.consoleBody}>
               <div className={styles.consoleLine}>
-                <span className={styles.consolePrompt}>$</span>testlab run --all-tracks
+                <span className={styles.consolePrompt}>$</span>stackgym run --all-tracks
               </div>
               <div className={`${styles.consoleLine} ${styles.consoleMuted}`}>
                 检测到 {tracks.length} 条学习轨道，准备真实运行器…
@@ -353,7 +353,7 @@ const Welcome: React.FC = () => {
       {/* ===== 学习特色 ===== */}
       <section className={styles.section}>
         <div className={styles.sectionHeader}>
-          <h2 className={styles.sectionTitle}>为什么是 TestLab</h2>
+          <h2 className={styles.sectionTitle}>为什么是 StackGym</h2>
           <span className={styles.sectionHint}>真实运行、统一工作台、可验证成果</span>
         </div>
         <div className={styles.featureGrid}>

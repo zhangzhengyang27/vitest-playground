@@ -97,7 +97,7 @@ export default function JavaProjectPage() {
   const abortRef = useRef<AbortController | null>(null);
 
   usePageMeta(
-    `${javaLibraryProject.title} | Java 全栈实验室`,
+    `${javaLibraryProject.title} | StackGym 全栈训练场`,
     javaLibraryProject.description,
   );
 

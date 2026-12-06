@@ -4,7 +4,7 @@
 
 ## 项目简介
 
-**TestLab 测试实验室**（仓库仍名 `vitest-playground`）：基于 Vite + React + 真实 Vitest / pytest / JUnit 5 的交互式全栈开发与测试学习网站。前端轨道先学 HTML/CSS/JavaScript/TypeScript/React/工程化，再进入 Vitest/Playwright 测试专项。用户在浏览器内编写/运行代码，页面用**本机真实安装的测试运行器**实时跑测试并返回结构化结果。前端为桌面工作台布局，900px 以下切换为抽屉导航；Python 100 节 + 4 个项目，Java 30 节 + 1 个项目。
+**StackGym 全栈训练场**（仓库仍名 `vitest-playground`）：基于 Vite + React + 真实 Vitest / pytest / JUnit 5 的交互式全栈开发与测试学习网站。前端轨道先学 HTML/CSS/JavaScript/TypeScript/React/工程化，再进入 Vitest/Playwright 测试专项。用户在浏览器内编写/运行代码，页面用**本机真实安装的测试运行器**实时跑测试并返回结构化结果。前端为桌面工作台布局，900px 以下切换为抽屉导航；Python 100 节 + 4 个项目，Java 30 节 + 1 个项目。
 
 站点域名：`https://vitest-playground.zhangzhengyang.com`
 

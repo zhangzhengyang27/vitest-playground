@@ -29,7 +29,7 @@ export default function TestingPathPage() {
   const [version, setVersion] = useState(0);
 
   usePageMeta(
-    '测试工程师路径 76 节 | Vitest 测试出口',
+    '测试工程师路径 76 节 | StackGym 全栈训练场',
     '按测试基础、Mock/异步、组件测试、Playwright E2E、API 契约与 CI 质量门禁六个阶段完成 Vitest 76 节测试专项。',
   );
 

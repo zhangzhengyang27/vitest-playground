@@ -43,7 +43,7 @@ export default function PythonLessonPage() {
   const currentLesson = chapter?.lessons[currentLessonIndex];
 
   usePageMeta(
-    currentLesson?.title ? `${currentLesson.title} | Python 全栈实验室` : undefined,
+    currentLesson?.title ? `${currentLesson.title} | StackGym 全栈训练场` : undefined,
     currentLesson?.description,
   );
 

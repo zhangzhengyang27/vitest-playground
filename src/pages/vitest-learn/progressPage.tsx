@@ -82,7 +82,7 @@ const ProgressPage: React.FC = () => {
   }, []);
 
   usePageMeta(
-    '学习进度 | TestLab 测试实验室',
+    '学习进度 | StackGym 全栈训练场',
     '查看你在各学习轨道的整体与分章进度、成就徽章，支持进度导出与重置。',
   );
 

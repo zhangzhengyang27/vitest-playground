@@ -39,7 +39,7 @@ export default function AccountPage() {
   const [pwdBusy, setPwdBusy] = useState(false);
   const [audit, setAudit] = useState<AuditEvent[]>([]);
 
-  usePageMeta('账号与云同步 | TestLab 测试实验室', '注册账号，把学习进度、XP、连学与每周目标同步到服务端，跨设备继续学习。');
+  usePageMeta('账号与云同步 | StackGym 全栈训练场', '注册账号，把学习进度、XP、连学与每周目标同步到服务端，跨设备继续学习。');
 
   const loadAudit = async () => {
     if (!user) {

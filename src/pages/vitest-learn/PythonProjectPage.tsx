@@ -97,7 +97,7 @@ export default function PythonProjectPage() {
   const abortRef = useRef<AbortController | null>(null);
 
   usePageMeta(
-    `${pythonTaskApiProject.title} | Python 全栈实验室`,
+    `${pythonTaskApiProject.title} | StackGym 全栈训练场`,
     pythonTaskApiProject.description,
   );
 

@@ -85,7 +85,7 @@ export default function InterviewPage() {
   const [reportText, setReportText] = useState('');
 
   usePageMeta(
-    '模拟面试与自评 | TestLab',
+    '模拟面试与自评 | StackGym',
     '按前端、测试、Python 与 Java 轨道练习面试题，记录自评和项目例子，生成可复盘的 Markdown 报告。',
   );
 
@@ -150,7 +150,7 @@ export default function InterviewPage() {
     const url = URL.createObjectURL(blob);
     const anchor = document.createElement('a');
     anchor.href = url;
-    anchor.download = `testlab-interview-assessment-${new Date().toISOString().slice(0, 10)}.md`;
+    anchor.download = `stackgym-interview-assessment-${new Date().toISOString().slice(0, 10)}.md`;
     anchor.click();
     URL.revokeObjectURL(url);
   };

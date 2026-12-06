@@ -118,7 +118,7 @@ export function buildInterviewReport(input: InterviewReportInput): string {
     }));
 
   const lines: string[] = [
-    `# ${oneLine(input.learnerName || 'TestLab 学员')} · 模拟面试自评`,
+    `# ${oneLine(input.learnerName || 'StackGym 学员')} · 模拟面试自评`,
     '',
     `> 生成时间：${formatDate(input.generatedAt)} · 自评只代表当前准备度，不等同于面试结果`,
     '',

@@ -56,7 +56,7 @@ export default function CertificatePage() {
   const activeChapters = activeTrack?.chapters ?? [];
 
   usePageMeta(
-    `${trackMeta.shortTitle} 结业证书 | TestLab 测试实验室`,
+    `${trackMeta.shortTitle} 结业证书 | StackGym 全栈训练场`,
     `完成全部核心课时并通过结业考试后，生成可打印的结业证书。`,
   );
 

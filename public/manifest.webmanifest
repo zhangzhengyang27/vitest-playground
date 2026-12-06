@@ -1,7 +1,7 @@
 {
-  "name": "TestLab 测试实验室 · 全栈开发与测试学习平台",
-  "short_name": "TestLab",
-  "description": "在浏览器里真实运行测试的全栈开发学习平台：前端开发、Python 与 Java 三条轨道。",
+  "name": "StackGym 全栈训练场",
+  "short_name": "StackGym",
+  "description": "在浏览器里真实运行代码与测试的全栈开发训练场：前端开发、Python 与 Java 三条轨道。",
   "lang": "zh-CN",
   "start_url": "/",
   "scope": "/",

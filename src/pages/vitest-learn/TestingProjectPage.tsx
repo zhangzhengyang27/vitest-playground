@@ -112,7 +112,7 @@ export default function TestingProjectPage() {
   const abortRef = useRef<AbortController | null>(null);
 
   usePageMeta(
-    `${project.title} | Vitest 测试出口`,
+    `${project.title} | StackGym 全栈训练场`,
     project.description,
   );
 

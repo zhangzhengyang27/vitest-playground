@@ -70,7 +70,7 @@ export default function ExamPage() {
   const trackMeta = getTrackMeta(trackKey);
 
   usePageMeta(
-    `${trackMeta.shortTitle} 结业考试 | TestLab 测试实验室`,
+    `${trackMeta.shortTitle} 结业考试 | StackGym 全栈训练场`,
     `服务端随机组卷、服务端判分，10 题 80 分通过，检验你对${trackMeta.shortTitle}核心知识的掌握。`,
   );
 

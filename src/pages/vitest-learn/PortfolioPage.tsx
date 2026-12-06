@@ -203,7 +203,7 @@ export default function PortfolioPage() {
   const [resumeOpen, setResumeOpen] = useState(false);
   const [resumeText, setResumeText] = useState('');
 
-  usePageMeta('就业作品集 | TestLab', '把 Python、Java 与测试出口的项目和证书放在一起，作为求职时的可核验材料。');
+  usePageMeta('就业作品集 | StackGym', '把 Python、Java 与测试出口的项目和证书放在一起，作为求职时的可核验材料。');
 
   useEffect(() => {
     const existing = document.head.querySelector<HTMLMetaElement>('meta[name="robots"]');
@@ -426,7 +426,7 @@ export default function PortfolioPage() {
     const url = URL.createObjectURL(blob);
     const anchor = document.createElement('a');
     anchor.href = url;
-    anchor.download = `testlab-portfolio-${new Date().toISOString().slice(0, 10)}.md`;
+    anchor.download = `stackgym-portfolio-${new Date().toISOString().slice(0, 10)}.md`;
     anchor.click();
     URL.revokeObjectURL(url);
   };

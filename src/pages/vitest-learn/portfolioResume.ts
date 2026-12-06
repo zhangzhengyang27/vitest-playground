@@ -46,7 +46,7 @@ function formatScore(score: number | null): string {
 }
 
 export function buildPortfolioResume(input: PortfolioResumeInput): string {
-  const name = oneLine(input.learnerName || 'TestLab 学员');
+  const name = oneLine(input.learnerName || 'StackGym 学员');
   const projects = input.projects.filter((item) => item.accepted);
   const scores = projects
     .map((item) => item.reviewScore)
@@ -58,7 +58,7 @@ export function buildPortfolioResume(input: PortfolioResumeInput): string {
   const lines: string[] = [
     `# ${name} · 全栈开发与测试工程作品集`,
     '',
-    `> 生成时间：${formatDate(input.generatedAt)} · 数据来自 TestLab 服务端提交记录`,
+    `> 生成时间：${formatDate(input.generatedAt)} · 数据来自 StackGym 服务端提交记录`,
     '',
     '## 概览',
     '',
@@ -108,8 +108,8 @@ export function buildPortfolioResume(input: PortfolioResumeInput): string {
   lines.push(
     '## 核验说明',
     '',
-    '- 验收结果与代码审查分由 TestLab 服务端在项目提交时重新运行生成。',
-    '- 登录 TestLab 的就业作品集页面，可以查看原始记录与证书状态。',
+    '- 验收结果与代码审查分由 StackGym 服务端在项目提交时重新运行生成。',
+    '- 登录 StackGym 的就业作品集页面，可以查看原始记录与证书状态。',
   );
 
   return `${lines.join('\n').trim()}\n`;

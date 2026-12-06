@@ -80,7 +80,7 @@ export default function AdminReviewsPage() {
   const [note, setNote] = useState('');
   const [saving, setSaving] = useState(false);
 
-  usePageMeta('项目审查 | TestLab', '管理员对已通过自动验收的项目提交做人工审查。');
+  usePageMeta('项目审查 | StackGym', '管理员对已通过自动验收的项目提交做人工审查。');
 
   useEffect(() => {
     const existing = document.head.querySelector<HTMLMetaElement>('meta[name="robots"]');
