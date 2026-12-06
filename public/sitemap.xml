@@ -85,6 +85,12 @@
     <priority>0.5</priority>
   </url>
   <url>
+    <loc>https://vitest-playground.zhangzhengyang.com/interview</loc>
+    <lastmod>2026-12-06</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
     <loc>https://vitest-playground.zhangzhengyang.com/community</loc>
     <lastmod>2026-12-06</lastmod>
     <changefreq>monthly</changefreq>

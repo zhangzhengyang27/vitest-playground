@@ -159,6 +159,7 @@ docker/Dockerfile.java-runner   # JDK 21 + Maven + JUnit/Mockito + Spring Boot �
 docker/docker-compose.java-project-db.yml # Java 项目 MySQL 8.4 隔离库
 docker/java-runner/             # Java 镜像预热 POM 与 SeedTest
 src/content/tracks/        # 按轨道拆分的课程数据（vitest/python/java）
+src/content/interview.ts   # 模拟面试题库（24 题，四轨道）
 .vitest-runs/              # 运行临时目录根（每次运行独立 run-<rand> 子目录，跑完即删，已 gitignore）
 src/
   main.tsx, app.tsx        # 入口与路由（/、/vitest-learn/:chapterKey、/vitest-learn/:chapterKey/:lessonKey、/portfolio、/progress）
@@ -175,6 +176,8 @@ src/
     TestingPortfolioPage.tsx # 测试出口作品集
     PortfolioPage.tsx      # 三轨道统一就业作品集
     portfolioResume.ts     # 作品集转 Markdown 求职材料（纯函数）
+    InterviewPage.tsx      # 模拟面试题库与 0–3 分自评
+    interviewReport.ts     # 面试自评聚合与 Markdown 报告（纯函数）
     TestingCertificatePage.tsx # 测试工程师就业证书
     AdminMetricsPage.tsx   # 管理员内测数据看板
     analytics.ts           # 客户端课时打开埋点

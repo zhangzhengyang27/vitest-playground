@@ -15,6 +15,7 @@ import {
   ExperimentOutlined,
   FireOutlined,
   FolderOpenOutlined,
+  ReadOutlined,
   RightOutlined,
   SafetyCertificateOutlined,
   TeamOutlined,
@@ -52,6 +53,7 @@ const PAGE_LABELS: Array<[string, string]> = [
   ['/java', 'Java 全栈实验室'],
   ['/vitest-learn', '前端开发工作台'],
   ['/portfolio', '就业作品集'],
+  ['/interview', '模拟面试'],
   ['/admin/metrics', '内测数据'],
   ['/progress', '学习进度'],
   ['/certificate', '证书与认证'],
@@ -157,6 +159,13 @@ const AppLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
       icon: <BarChartOutlined />,
       active: location.pathname === '/progress',
       onClick: () => navigate(activeTrackKey === 'vitest' ? '/progress' : `/progress?track=${activeTrackKey}`),
+    },
+    {
+      key: 'interview',
+      label: '模拟面试',
+      icon: <ReadOutlined />,
+      active: location.pathname === '/interview',
+      onClick: () => navigate('/interview'),
     },
     ...(user
       ? [{

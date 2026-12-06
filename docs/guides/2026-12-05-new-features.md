@@ -93,6 +93,14 @@ docker build -f docker/Dockerfile.python-runner -t vitest-playground-python-runn
 - 空状态：未提交任何项目时给出 Python Capstone / 测试出口项目入口；匿名访问显示登录提示。
 - 隐私：只展示当前账号自己的服务端记录；页面不返回邮箱、代码或 IP。
 
+### 模拟面试与自评（新增）
+
+- 入口：`/interview`，前端、测试、Python、Java 四条轨道共 24 道题；每道题含答题要点与可能追问。
+- 自评：0–3 分记录准备度（0 未准备、1 能说概念、2 能结合项目、3 能应对追问），可写项目例子/补充笔记。
+- 存储：自评与笔记只写入浏览器 `localStorage`（`testlab-interview-assessment-v1`），不上传服务端，也不跨设备同步。
+- 报告：按已自评题目生成 Markdown，包含分轨准备度、自评明细、待补清单；支持复制和下载。
+- 隐私：页面公开可访问，不收集邮箱、代码或自由文本到服务端；导出文件由用户主动下载。
+
 ### 内测埋点与管理员看板（新增）
 
 - 看板：`/admin/metrics`，只对 `COMMUNITY_ADMIN_EMAILS` 中的邮箱开放；非管理员只能看到无权限提示，页面带 `noindex,nofollow`，不进入 sitemap。
