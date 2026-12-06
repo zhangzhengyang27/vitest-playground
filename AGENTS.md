@@ -161,7 +161,7 @@ docker/java-runner/             # Java 镜像预热 POM 与 SeedTest
 src/content/tracks/        # 按轨道拆分的课程数据（vitest/python/java）
 .vitest-runs/              # 运行临时目录根（每次运行独立 run-<rand> 子目录，跑完即删，已 gitignore）
 src/
-  main.tsx, app.tsx        # 入口与路由（/、/vitest-learn/:chapterKey、/vitest-learn/:chapterKey/:lessonKey、/progress）
+  main.tsx, app.tsx        # 入口与路由（/、/vitest-learn/:chapterKey、/vitest-learn/:chapterKey/:lessonKey、/portfolio、/progress）
   usePageMeta.ts           # 逐路由动态 title/description（零依赖）
   theme/                    # 主题 Provider
   components/AppLayout.tsx  # 桌面工作台壳层（固定侧边栏 + 顶部状态条）
@@ -173,6 +173,7 @@ src/
     JavaProjectPage.tsx    # Java Spring Boot Capstone 工作区 / 预览
     JavaProjectCertificatePage.tsx # Java 后端项目证书
     TestingPortfolioPage.tsx # 测试出口作品集
+    PortfolioPage.tsx      # 三轨道统一就业作品集
     TestingCertificatePage.tsx # 测试工程师就业证书
     AdminMetricsPage.tsx   # 管理员内测数据看板
     analytics.ts           # 客户端课时打开埋点

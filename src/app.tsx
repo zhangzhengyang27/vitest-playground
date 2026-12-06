@@ -14,6 +14,7 @@ import JavaProjectPage from './pages/vitest-learn/JavaProjectPage';
 import JavaProjectCertificatePage from './pages/vitest-learn/JavaProjectCertificatePage';
 import PythonProjectPage from './pages/vitest-learn/PythonProjectPage';
 import PythonProjectCertificatePage from './pages/vitest-learn/PythonProjectCertificatePage';
+import PortfolioPage from './pages/vitest-learn/PortfolioPage';
 import AdminMetricsPage from './pages/vitest-learn/AdminMetricsPage';
 import TestingProjectPage from './pages/vitest-learn/TestingProjectPage';
 import TestingPortfolioPage from './pages/vitest-learn/TestingPortfolioPage';
@@ -97,6 +98,10 @@ const router = createBrowserRouter([
   {
     path: '/progress',
     element: <ProgressPage />,
+  },
+  {
+    path: '/portfolio',
+    element: <PortfolioPage />,
   },
   {
     path: '/admin/metrics',

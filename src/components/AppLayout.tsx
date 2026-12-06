@@ -14,6 +14,7 @@ import {
   CoffeeOutlined,
   ExperimentOutlined,
   FireOutlined,
+  FolderOpenOutlined,
   RightOutlined,
   SafetyCertificateOutlined,
   TeamOutlined,
@@ -50,6 +51,7 @@ const PAGE_LABELS: Array<[string, string]> = [
   ['/java/project', 'Java Capstone'],
   ['/java', 'Java 全栈实验室'],
   ['/vitest-learn', '前端开发工作台'],
+  ['/portfolio', '就业作品集'],
   ['/admin/metrics', '内测数据'],
   ['/progress', '学习进度'],
   ['/certificate', '证书与认证'],
@@ -156,6 +158,15 @@ const AppLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
       active: location.pathname === '/progress',
       onClick: () => navigate(activeTrackKey === 'vitest' ? '/progress' : `/progress?track=${activeTrackKey}`),
     },
+    ...(user
+      ? [{
+          key: 'portfolio',
+          label: '就业作品集',
+          icon: <FolderOpenOutlined />,
+          active: location.pathname === '/portfolio',
+          onClick: () => navigate('/portfolio'),
+        }]
+      : []),
     ...(user?.isAdmin
       ? [{
           key: 'metrics',

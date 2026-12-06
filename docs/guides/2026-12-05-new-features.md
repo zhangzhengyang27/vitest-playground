@@ -84,6 +84,14 @@ docker build -f docker/Dockerfile.python-runner -t vitest-playground-python-runn
 - 证书编号 `VP-TE-<year>-<10 位大写 hex>` 由用户、考试时间、课时数、分数与项目提交记录哈希生成。
 - 边界：作品集只保存报告摘要、审查分、文件哈希与文件名，不保存完整源码；重新提交失败不会覆盖已有成功记录。
 
+### 统一就业作品集（新增）
+
+- 入口：`/portfolio`，登录后可见；页面 `noindex,nofollow`，不进入 sitemap。
+- 汇总来源：`GET /api/python-capstone`、`GET /api/java-capstone`、`GET /api/testing/portfolio`，以及三条轨道的证书核验接口；不新增项目存储，不重新验收。
+- 展示：已收录项目数（Python 1 + Java 1 + 测试出口 3）、平均代码审查分、已达证书条件数、最近提交时间；每条轨道显示验收通过数、审查分、提交时间和证书入口。
+- 空状态：未提交任何项目时给出 Python Capstone / 测试出口项目入口；匿名访问显示登录提示。
+- 隐私：只展示当前账号自己的服务端记录；页面不返回邮箱、代码或 IP。
+
 ### 内测埋点与管理员看板（新增）
 
 - 看板：`/admin/metrics`，只对 `COMMUNITY_ADMIN_EMAILS` 中的邮箱开放；非管理员只能看到无权限提示，页面带 `noindex,nofollow`，不进入 sitemap。
