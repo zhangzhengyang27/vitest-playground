@@ -154,8 +154,10 @@ export interface Lesson {
   entry?: string;
   /** 是否为本课收集覆盖率；默认由运行时决定 */
   coverage?: boolean;
-  /** 独立运行示例：Java 为带 main 的 Preview 类源码；前端为追加到用户代码后的 Node 示例片段 */
+  /** 独立运行示例：Java 为带 main 的 Preview 类源码；前端为 Node/jsdom 追加片段 */
   preview?: string;
+  /** 前端 preview 的执行方式：node 为纯 TS/JS；jsdom 为 React/DOM 组件预览 */
+  previewKind?: 'node' | 'jsdom';
   /** Next 课时的运行地址：启动真实 next dev 后访问该路径并返回页面/接口响应 */
   previewUrl?: string;
   /** 进阶选修课：可运行、可记录进度，但不计入当前就业证书的核心课时 */

@@ -652,7 +652,9 @@ export const tracks: Track[] = [
                 ],
                 "answer": 1
               }
-            ]
+            ],
+            "preview": "const storage = lesson.createStorage('demo');\nstorage.set('profile', { name: 'Ada' });\nconsole.log(JSON.stringify({\n  value: storage.get('profile'),\n  raw: localStorage.getItem('demo:profile'),\n}));",
+            "previewKind": "jsdom"
           },
           {
             "key": "browser-event-delegate",
@@ -677,7 +679,9 @@ export const tracks: Track[] = [
                 ],
                 "answer": 0
               }
-            ]
+            ],
+            "preview": "const root = document.createElement('div');\nroot.innerHTML = '<button data-id=\"42\">删除</button>';\nconst hits: string[] = [];\nconst off = lesson.delegate(root, 'button', 'click', (element) => hits.push(element.getAttribute('data-id') || ''));\nroot.querySelector('button').dispatchEvent(new window.MouseEvent('click', { bubbles: true }));\noff();\nconsole.log(JSON.stringify({ hits }));",
+            "previewKind": "jsdom"
           }
         ],
         "category": "foundation"
@@ -710,7 +714,9 @@ export const tracks: Track[] = [
                 ],
                 "answer": 1
               }
-            ]
+            ],
+            "preview": "const { Badge } = lesson;\nconsole.log(renderToStaticMarkup(<Badge tone=\"success\">已通过</Badge>));",
+            "previewKind": "jsdom"
           },
           {
             "key": "react-toggle-state",
@@ -735,7 +741,9 @@ export const tracks: Track[] = [
                 ],
                 "answer": 1
               }
-            ]
+            ],
+            "preview": "const { Toggle } = lesson;\nconsole.log(renderToStaticMarkup(<Toggle label=\"通知\" />));",
+            "previewKind": "jsdom"
           },
           {
             "key": "react-search-form",
@@ -760,7 +768,9 @@ export const tracks: Track[] = [
                 ],
                 "answer": 1
               }
-            ]
+            ],
+            "preview": "const { SearchBox } = lesson;\nconsole.log(renderToStaticMarkup(<SearchBox onSearch={() => undefined} />));",
+            "previewKind": "jsdom"
           },
           {
             "key": "react-todo-list",
@@ -785,7 +795,9 @@ export const tracks: Track[] = [
                 ],
                 "answer": 1
               }
-            ]
+            ],
+            "preview": "const { TodoList } = lesson;\nconsole.log(renderToStaticMarkup(<TodoList todos={[\n  { id: '1', text: '写作业', done: false },\n  { id: '2', text: '跑步', done: true },\n]} />));",
+            "previewKind": "jsdom"
           }
         ],
         "category": "foundation"
@@ -922,7 +934,9 @@ export const tracks: Track[] = [
                 ],
                 "answer": 1
               }
-            ]
+            ],
+            "preview": "const { useDebouncedValue } = lesson;\nfunction Demo() {\n  const value = useDebouncedValue('初始值', 10);\n  return <p>{value}</p>;\n}\nconsole.log(renderToStaticMarkup(<Demo />));",
+            "previewKind": "jsdom"
           },
           {
             "key": "react-effect-fetch",
@@ -947,7 +961,9 @@ export const tracks: Track[] = [
                 ],
                 "answer": 1
               }
-            ]
+            ],
+            "preview": "const { UserCard } = lesson;\nconsole.log(renderToStaticMarkup(\n  <UserCard userId=\"1\" load={async () => 'Ada'} />,\n));",
+            "previewKind": "jsdom"
           },
           {
             "key": "react-context-reducer",
@@ -972,7 +988,9 @@ export const tracks: Track[] = [
                 ],
                 "answer": 1
               }
-            ]
+            ],
+            "preview": "const { cartReducer } = lesson;\nlet state = cartReducer([], { type: 'add', item: { id: 'book', name: '书', price: 39 } });\nstate = cartReducer(state, { type: 'add', item: { id: 'book', name: '书', price: 39 } });\nstate = cartReducer(state, { type: 'add', item: { id: 'pen', name: '笔', price: 5 } });\nconsole.log(JSON.stringify(state));",
+            "previewKind": "jsdom"
           },
           {
             "key": "react-error-boundary",
@@ -997,7 +1015,9 @@ export const tracks: Track[] = [
                 ],
                 "answer": 2
               }
-            ]
+            ],
+            "preview": "const { ErrorBoundary } = lesson;\nconst boundary = new ErrorBoundary({ fallback: <p>已捕获</p>, children: null });\nboundary.state = ErrorBoundary.getDerivedStateFromError();\nconsole.log(renderToStaticMarkup(boundary.render()));",
+            "previewKind": "jsdom"
           }
         ],
         "category": "foundation"
@@ -1548,7 +1568,9 @@ export const tracks: Track[] = [
               "textContent 可能包含空白，展示前要 trim。",
               "查询结果可能为 null，类型上要显式处理。"
             ],
-            "grader": "import { describe, expect, test } from 'vitest';\n\nimport { readTitle } from './lesson';\n\ndescribe('readTitle', () => {\n  test('读取并去掉首尾空格', () => {\n    const root = document.createElement('section');\n    root.innerHTML = '<h1 data-testid=\"title\">  StackGym  </h1>';\n    expect(readTitle(root)).toBe('StackGym');\n  });\n});\n"
+            "grader": "import { describe, expect, test } from 'vitest';\n\nimport { readTitle } from './lesson';\n\ndescribe('readTitle', () => {\n  test('读取并去掉首尾空格', () => {\n    const root = document.createElement('section');\n    root.innerHTML = '<h1 data-testid=\"title\">  StackGym  </h1>';\n    expect(readTitle(root)).toBe('StackGym');\n  });\n});\n",
+            "preview": "const root = document.createElement('div');\nroot.innerHTML = '<h1 data-testid=\"title\">你好，DOM</h1>';\nconsole.log(lesson.readTitle(root));",
+            "previewKind": "jsdom"
           },
           {
             "environment": "jsdom",
@@ -1561,7 +1583,9 @@ export const tracks: Track[] = [
               "列表项文本用 textContent，天然避免 HTML 注入。",
               "真实 React/Vue 会做 diff，但理解手动 DOM 更新有助于排查渲染问题。"
             ],
-            "grader": "import { describe, expect, test } from 'vitest';\n\nimport { renderList } from './lesson';\n\ndescribe('renderList', () => {\n  test('渲染数量、顺序和文本', () => {\n    const root = document.createElement('ul');\n    renderList(root, ['HTML', 'CSS', 'JavaScript']);\n    const items = [...root.querySelectorAll('li')];\n    expect(items).toHaveLength(3);\n    expect(items.map((item) => item.textContent)).toEqual(['HTML', 'CSS', 'JavaScript']);\n  });\n});\n"
+            "grader": "import { describe, expect, test } from 'vitest';\n\nimport { renderList } from './lesson';\n\ndescribe('renderList', () => {\n  test('渲染数量、顺序和文本', () => {\n    const root = document.createElement('ul');\n    renderList(root, ['HTML', 'CSS', 'JavaScript']);\n    const items = [...root.querySelectorAll('li')];\n    expect(items).toHaveLength(3);\n    expect(items.map((item) => item.textContent)).toEqual(['HTML', 'CSS', 'JavaScript']);\n  });\n});\n",
+            "preview": "const root = document.createElement('div');\nlesson.renderList(root, ['HTML', 'CSS', 'JavaScript']);\nconsole.log(root.innerHTML);",
+            "previewKind": "jsdom"
           },
           {
             "environment": "jsdom",
@@ -1574,7 +1598,9 @@ export const tracks: Track[] = [
               "closest 要确认命中的元素仍在 root 内，避免外部节点冒泡误伤。",
               "组件卸载时一定要移除监听器，否则会泄漏。"
             ],
-            "grader": "import { describe, expect, test } from 'vitest';\n\nimport { bindDelete } from './lesson';\n\ndescribe('bindDelete', () => {\n  test('点击子按钮时把对应 id 传给回调', () => {\n    const root = document.createElement('ul');\n    root.innerHTML = '<li data-id=\"a\"><button>删除</button></li><li data-id=\"b\"><button>删除</button></li>';\n    const seen: string[] = [];\n    bindDelete(root, (id) => seen.push(id));\n    (root.querySelector('li[data-id=\"b\"] button') as HTMLButtonElement).click();\n    expect(seen).toEqual(['b']);\n  });\n});\n"
+            "grader": "import { describe, expect, test } from 'vitest';\n\nimport { bindDelete } from './lesson';\n\ndescribe('bindDelete', () => {\n  test('点击子按钮时把对应 id 传给回调', () => {\n    const root = document.createElement('ul');\n    root.innerHTML = '<li data-id=\"a\"><button>删除</button></li><li data-id=\"b\"><button>删除</button></li>';\n    const seen: string[] = [];\n    bindDelete(root, (id) => seen.push(id));\n    (root.querySelector('li[data-id=\"b\"] button') as HTMLButtonElement).click();\n    expect(seen).toEqual(['b']);\n  });\n});\n",
+            "preview": "const root = document.createElement('div');\nroot.innerHTML = '<button data-id=\"7\" class=\"delete\">删除</button>';\nconst hits: string[] = [];\nconst off = lesson.bindDelete(root, (id) => hits.push(id));\nroot.querySelector('.delete').dispatchEvent(new window.MouseEvent('click', { bubbles: true }));\noff();\nconsole.log(JSON.stringify({ hits }));",
+            "previewKind": "jsdom"
           },
           {
             "environment": "jsdom",
@@ -1587,7 +1613,9 @@ export const tracks: Track[] = [
               "innerHTML 只在内容可信或已经过严格 sanitize 时使用。",
               "安全测试要断言“没有生成元素”，而不只是检查文本包含。"
             ],
-            "grader": "import { describe, expect, test } from 'vitest';\n\nimport { renderMessage } from './lesson';\n\ndescribe('renderMessage', () => {\n  test('HTML 被当作纯文本而不是元素', () => {\n    const root = document.createElement('div');\n    renderMessage(root, '<img src=x onerror=alert(1)>你好');\n    expect(root.querySelector('img')).toBeNull();\n    expect(root.textContent).toBe('<img src=x onerror=alert(1)>你好');\n  });\n});\n"
+            "grader": "import { describe, expect, test } from 'vitest';\n\nimport { renderMessage } from './lesson';\n\ndescribe('renderMessage', () => {\n  test('HTML 被当作纯文本而不是元素', () => {\n    const root = document.createElement('div');\n    renderMessage(root, '<img src=x onerror=alert(1)>你好');\n    expect(root.querySelector('img')).toBeNull();\n    expect(root.textContent).toBe('<img src=x onerror=alert(1)>你好');\n  });\n});\n",
+            "preview": "const root = document.createElement('div');\nlesson.renderMessage(root, '<img src=x onerror=\"alert(1)\">安全内容');\nconsole.log(root.innerHTML);",
+            "previewKind": "jsdom"
           }
         ],
         "category": "foundation"
@@ -1620,7 +1648,9 @@ export const tracks: Track[] = [
               "多选框和文件字段的值类型不同，真实项目要按字段单独处理。",
               "把读取和校验拆开，提交逻辑更容易测试。"
             ],
-            "grader": "import { describe, expect, test } from 'vitest';\n\nimport { readForm } from './lesson';\n\ndescribe('readForm', () => {\n  test('读取 input 的 name 和 value', () => {\n    const form = document.createElement('form');\n    form.innerHTML = '<input name=\"email\" value=\"a@b.com\"><input name=\"plan\" value=\"pro\">';\n    expect(readForm(form)).toEqual({ email: 'a@b.com', plan: 'pro' });\n  });\n});\n"
+            "grader": "import { describe, expect, test } from 'vitest';\n\nimport { readForm } from './lesson';\n\ndescribe('readForm', () => {\n  test('读取 input 的 name 和 value', () => {\n    const form = document.createElement('form');\n    form.innerHTML = '<input name=\"email\" value=\"a@b.com\"><input name=\"plan\" value=\"pro\">';\n    expect(readForm(form)).toEqual({ email: 'a@b.com', plan: 'pro' });\n  });\n});\n",
+            "preview": "const form = document.createElement('form');\nform.innerHTML = '<input name=\"email\" value=\"ada@example.com\"><input name=\"role\" value=\"admin\">';\nconsole.log(JSON.stringify(lesson.readForm(form)));",
+            "previewKind": "jsdom"
           },
           {
             "key": "auth-token-expiry",
@@ -2607,7 +2637,9 @@ export const tracks: Track[] = [
                 ],
                 "answer": 1
               }
-            ]
+            ],
+            "preview": "const { Greeting } = lesson;\nconsole.log(renderToStaticMarkup(<Greeting name=\"Ada\" />));",
+            "previewKind": "jsdom"
           },
           {
             "key": "rt-counter",
@@ -2632,7 +2664,9 @@ export const tracks: Track[] = [
                 ],
                 "answer": 1
               }
-            ]
+            ],
+            "preview": "const { Counter } = lesson;\nconsole.log(renderToStaticMarkup(<Counter />));",
+            "previewKind": "jsdom"
           },
           {
             "key": "rt-mirror",
@@ -2657,7 +2691,9 @@ export const tracks: Track[] = [
                 ],
                 "answer": 1
               }
-            ]
+            ],
+            "preview": "const { Mirror } = lesson;\nconsole.log(renderToStaticMarkup(<Mirror />));",
+            "previewKind": "jsdom"
           }
         ],
         "category": "testing"
@@ -2910,7 +2946,9 @@ export const tracks: Track[] = [
               "组件测试查询“用户能看到什么”，不要查 class 名",
               "用 aria-label 给复选框可访问名称，getByRole 更稳",
               "切换状态用函数式 setState，避免闭包旧值"
-            ]
+            ],
+            "preview": "const { TodoList } = lesson;\nconsole.log(renderToStaticMarkup(<TodoList initial={[\n  { id: '1', text: '写作业', done: false },\n  { id: '2', text: '跑步', done: true },\n]} />));",
+            "previewKind": "jsdom"
           }
         ],
         "category": "testing"

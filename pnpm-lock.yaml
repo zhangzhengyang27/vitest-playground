@@ -23,6 +23,9 @@ importers:
       antd:
         specifier: ^6.4.3
         version: 6.6.2(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
+      esbuild:
+        specifier: ^0.25.12
+        version: 0.25.12
       monaco-editor:
         specifier: ^0.52.2
         version: 0.52.2

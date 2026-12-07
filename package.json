@@ -29,6 +29,7 @@
     "@monaco-editor/react": "^4.7.0",
     "@playwright/test": "1.65.2",
     "antd": "^6.4.3",
+    "esbuild": "^0.25.12",
     "monaco-editor": "^0.52.2",
     "msw": "^2.15.0",
     "next": "16.5.0",

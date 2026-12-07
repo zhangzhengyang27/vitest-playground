@@ -7,6 +7,7 @@
  */
 import type { Chapter, Lesson } from '../../pages/vitest-learn/types';
 import { frontendFoundationChapters } from './frontend/index.ts';
+import { jsdomPreviews } from './frontend/jsdom-previews.ts';
 
 export type { Chapter, Lesson } from '../../pages/vitest-learn/types';
 
@@ -6169,11 +6170,21 @@ test('后端 500 时展示错误提示', async ({ page }) => {
   },
 ];
 
+const withJsdomPreviews = (chapter: Chapter): Chapter => ({
+  ...chapter,
+  lessons: chapter.lessons.map((lesson) => {
+    const preview = jsdomPreviews[lesson.key];
+    return preview ? { ...lesson, preview, previewKind: 'jsdom' as const } : lesson;
+  }),
+});
+
 /**
  * 前端轨道 = 74 节前端开发基础 + 76 节测试专项。
  * category 供测试工程师证书只统计测试章节，不影响现有 76 课口径。
  */
 export const vitestChapters: Chapter[] = [
-  ...frontendFoundationChapters.map((chapter) => ({ ...chapter, category: 'foundation' as const })),
-  ...testingChapters.map((chapter) => ({ ...chapter, category: 'testing' as const })),
+  ...frontendFoundationChapters.map((chapter) =>
+    withJsdomPreviews({ ...chapter, category: 'foundation' as const }),
+  ),
+  ...testingChapters.map((chapter) => withJsdomPreviews({ ...chapter, category: 'testing' as const })),
 ];

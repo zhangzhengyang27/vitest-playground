@@ -18,6 +18,7 @@ const MAX_OUTPUT = 80_000;
 /** 只有 TDD 前端课时、且不是浏览器组件/Next/Playwright 时，才适合直接跑模块。 */
 export function canPreviewLesson(lesson: Lesson): boolean {
   if (!lesson.grader) return false;
+  if (lesson.previewKind === 'jsdom') return false;
   if (lesson.runtime && lesson.runtime !== 'vitest') return false;
   if (lesson.environment === 'jsdom' && !lesson.preview?.trim()) return false;
   const entry = lesson.entry?.trim() || 'lesson.ts';

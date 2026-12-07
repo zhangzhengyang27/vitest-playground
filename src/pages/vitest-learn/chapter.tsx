@@ -102,8 +102,10 @@ const LessonPage: React.FC = () => {
   // jsdom 课时（React 组件测试）：用户编辑 .tsx 组件，测试文件为 .spec.tsx；
   // 纯函数型 jsdom 课时（如 HTML 字符串渲染）可通过 preview 示例直接运行 .ts。
   const isJsdom = currentLesson?.environment === 'jsdom';
-  const hasPreview = Boolean(currentLesson?.preview?.trim());
-  const isJsdomComponent = isJsdom && !hasPreview;
+  const hasNodePreview = Boolean(currentLesson?.preview?.trim()) && currentLesson?.previewKind !== 'jsdom';
+  const hasJsdomPreview =
+    isJsdom && currentLesson?.previewKind === 'jsdom' && Boolean(currentLesson?.preview?.trim());
+  const isJsdomComponent = isJsdom && !hasNodePreview;
   // Next 课时编辑 App Router 的真实入口（如 app/page.tsx），其余课时沿用默认文件名。
   const entryFileName = currentLesson?.runtime === 'next' ? currentLesson.entry?.trim() : undefined;
   const editorFileName = isTDD
@@ -114,9 +116,16 @@ const LessonPage: React.FC = () => {
   // Next 课时只有在声明 previewUrl 时才开放真实页面/接口运行。
   const canRunNextCode =
     isTDD && currentLesson?.runtime === 'next' && Boolean(currentLesson?.previewUrl?.trim());
+  const canRunJsdomCode =
+    isTDD &&
+    currentLesson?.environment === 'jsdom' &&
+    currentLesson?.previewKind === 'jsdom' &&
+    Boolean(currentLesson?.preview?.trim()) &&
+    (!currentLesson?.runtime || currentLesson?.runtime === 'vitest');
   const canRunCode =
     isTDD &&
     (canRunNextCode ||
+      canRunJsdomCode ||
       (currentLesson?.runtime !== 'next' &&
         currentLesson?.runtime !== 'playwright' &&
         !editorFileName?.endsWith('.tsx')));
@@ -434,7 +443,7 @@ const LessonPage: React.FC = () => {
                     )}
                     {isJsdom && (
                       <Tag color="geekblue" className={styles.lessonBadge}>
-                        {hasPreview ? 'DOM 测试环境' : 'React + jsdom'}
+                        {hasNodePreview ? 'DOM 测试环境' : 'React + jsdom'}
                       </Tag>
                     )}
                     {currentLesson.runtime === 'next' && (
@@ -509,7 +518,9 @@ const LessonPage: React.FC = () => {
                   runHint={
                     currentLesson.runtime === 'next'
                       ? '运行后会启动真实 next dev，并显示当前页面或接口的真实响应'
-                      : undefined
+                      : hasJsdomPreview
+                        ? '运行后用 happy-dom 执行当前组件，显示一次静态渲染结果'
+                        : undefined
                   }
                   result={result}
                   isReady={isReady}

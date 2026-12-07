@@ -19,6 +19,7 @@ import { playwrightAdapter } from './playwrightRunner';
 import { nextAdapter, canPreviewNextLesson, runNextCodePreview } from './nextRunner';
 import { junitAdapter, canPreviewJavaLesson, runJavaCodePreview } from './javaRunner';
 import { canPreviewLesson, runCodePreview } from './codePreview';
+import { canPreviewJsdomLesson, runJsdomCodePreview } from './jsdomPreview';
 import { canPreviewPythonLesson, runPythonCodePreview } from './pytestRunner';
 
 export interface RunLessonBody {
@@ -147,7 +148,7 @@ export async function handleRunLesson(req: IncomingMessage, res: ServerResponse)
   const mode = body.mode === 'run' ? 'run' : 'test';
   const canRunCode =
     runtime === 'vitest'
-      ? canPreviewLesson(found.lesson)
+      ? canPreviewLesson(found.lesson) || canPreviewJsdomLesson(found.lesson)
       : runtime === 'pytest'
         ? canPreviewPythonLesson(found.lesson)
         : runtime === 'junit'
@@ -188,7 +189,9 @@ export async function handleRunLesson(req: IncomingMessage, res: ServerResponse)
                   ? runJavaCodePreview(found.lesson, body.code as string, controller.signal)
                   : runtime === 'next'
                     ? runNextCodePreview(found.lesson, body.code as string, controller.signal)
-                    : runCodePreview(found.lesson, body.code as string, controller.signal),
+                    : canPreviewJsdomLesson(found.lesson)
+                      ? runJsdomCodePreview(found.lesson, body.code as string, controller.signal)
+                      : runCodePreview(found.lesson, body.code as string, controller.signal),
             )
           : await runWithSlot(() =>
               adapter!.run({

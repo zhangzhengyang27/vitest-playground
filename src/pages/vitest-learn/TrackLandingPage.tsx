@@ -64,7 +64,7 @@ export default function TrackLandingPage({ trackKey }: { trackKey: TrackKey }) {
       : track.key === 'vitest'
         ? [
             '前端开发 74 节，另配 76 节 Vitest/Playwright 测试专项，可先写代码再按需深入测试',
-            '前端 TDD、4 节 HTML 与 6 节 Next 实战课时支持「运行代码」：先运行看输出，再用测试验证边界',
+            '前端 TDD、4 节 HTML、19 节 React/DOM 与 6 节 Next 实战课时支持「运行代码」：先运行看输出，再用测试验证边界',
             'HTML/CSS/JavaScript/TypeScript/浏览器/React，再到 React 进阶、真实 Next.js、状态管理、性能与工程化',
             '新增响应式、DOM 渲染、表单鉴权、Web 安全与部署交付 5 个应用章节',
             '测试工程师就业证书继续只按 76 节测试专项核验',
