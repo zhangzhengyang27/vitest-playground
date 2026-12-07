@@ -1,5 +1,6 @@
 import type { Chapter } from '../../pages/vitest-learn/types';
 import { javaSpringChapter } from './java-spring.ts';
+import { JAVA_PREVIEWS } from './java-previews.ts';
 
 /**
  * Java 全栈轨道 40 节核心课：Java 21 基础、集合、OOP、函数式、JUnit 5 进阶与 Spring Boot。
@@ -11,7 +12,7 @@ export const javaChapters: Chapter[] = [
   {
     key: 'java-basics',
     title: 'Java 基础',
-    description: '从类、方法、条件、循环到数组与异常，用 JUnit 5 验证每一步。',
+    description: '从类、方法、条件、循环到数组与异常，先运行示例看输出，再用 JUnit 5 验证每一步。',
     lessons: [
       {
         key: 'hello',
@@ -447,7 +448,7 @@ public class LessonHiddenTest {
   {
     key: 'java-junit',
     title: 'JUnit 5 测试',
-    description: '用真实 JUnit 5 写断言、参数化测试和异常测试，建立测试先行的习惯。',
+    description: '先运行示例理解断言 API，再用真实 JUnit 5 写断言、参数化测试和异常测试。',
     lessons: [
       {
         key: 'first-test',
@@ -654,7 +655,7 @@ public class LessonHiddenTest {
   {
     key: 'java-collections',
     title: '集合与泛型',
-    description: '用 List、Map、Set 与泛型处理一组数据，写出可读、可测试的集合代码。',
+    description: '用 List、Map、Set 与泛型处理一组数据，先运行示例看结果，再用测试验证边界。',
     lessons: [
       {
         key: 'list',
@@ -974,7 +975,7 @@ public class LessonHiddenTest {
   {
     key: 'java-oop',
     title: '面向对象进阶',
-    description: '用继承、接口、多态、record 与 enum 组织可扩展的对象模型。',
+    description: '用继承、接口、多态、record 与 enum 组织可扩展的对象模型，先运行示例观察行为，再用测试验证扩展点。',
     lessons: [
       {
         key: 'inheritance',
@@ -1388,7 +1389,7 @@ public class LessonHiddenTest {
   {
     key: 'java-functional',
     title: '函数式与常用类',
-    description: '用 lambda、Stream、Optional 与 java.time 写出更简洁的 Java 21 代码。',
+    description: '用 lambda、Stream、Optional 与 java.time 写出更简洁的 Java 21 代码，先运行示例看输出，再用测试覆盖边界。',
     lessons: [
       {
         key: 'lambda',
@@ -1773,7 +1774,7 @@ public class LessonHiddenTest {
   {
     key: 'java-junit-advanced',
     title: 'JUnit 5 进阶',
-    description: '用生命周期、嵌套测试、Mockito 与 assertAll 组织更接近真实项目的测试。',
+    description: '用生命周期、嵌套测试、Mockito 与 assertAll 组织更接近真实项目的测试，先运行示例观察行为，再写测试。',
     lessons: [
       {
         key: 'lifecycle',
@@ -2184,4 +2185,10 @@ public class LessonHiddenTest {
     ],
   },
   javaSpringChapter,
-];
+].map((chapter) => ({
+  ...chapter,
+  lessons: chapter.lessons.map((lesson) => ({
+    ...lesson,
+    preview: JAVA_PREVIEWS[lesson.key],
+  })),
+}));

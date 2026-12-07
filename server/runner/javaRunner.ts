@@ -667,6 +667,311 @@ async function runMaven(runDir: string, signal?: AbortSignal): Promise<MavenRun>
   return runMavenLocal(runDir, signal);
 }
 
+/** 独立运行普通 Java 课时：编译入口类 + 课时自带的 Preview 示例，再执行 main。 */
+export function canPreviewJavaLesson(lesson: Lesson): boolean {
+  if (!lesson.grader?.trim() || !lesson.preview?.trim()) return false;
+  if (lesson.runtime && lesson.runtime !== 'junit') return false;
+  try {
+    return sanitizeJavaFileName(lesson.entry?.trim() || 'Lesson.java') !== 'Preview.java';
+  } catch {
+    return false;
+  }
+}
+
+export function buildJavaPreviewFiles(lesson: Lesson, userCode: string): Record<string, string> {
+  const entry = sanitizeJavaFileName(lesson.entry?.trim() || 'Lesson.java');
+  if (!lesson.preview?.trim()) throw new Error('Java 课时缺少可运行示例');
+  return {
+    [`src/main/java/${entry}`]: userCode,
+    'src/main/java/Preview.java': lesson.preview,
+  };
+}
+
+const JAVA_PREVIEW_TIMEOUT = Number(process.env.JAVA_PREVIEW_TIMEOUT || 20_000);
+const MAX_PREVIEW_OUTPUT = 80_000;
+const JAVAC_BIN = process.env.JAVAC_BIN || (process.platform === 'win32' ? 'javac.exe' : 'javac');
+const JAVA_BIN = process.env.JAVA_BIN || (process.platform === 'win32' ? 'java.exe' : 'java');
+
+function previewFailure(output: string): RunResult {
+  return {
+    success: false,
+    output,
+    passed: 0,
+    failed: 1,
+    kind: 'run',
+  };
+}
+
+function runLocalCommand(
+  command: string,
+  args: string[],
+  cwd: string,
+  signal?: AbortSignal,
+  timeoutMs = JAVA_PREVIEW_TIMEOUT,
+): Promise<MavenRun> {
+  return new Promise((resolve) => {
+    let child: ReturnType<typeof spawn>;
+    try {
+      child = spawn(command, args, {
+        cwd,
+        env: buildMavenEnv(cwd),
+        shell: false,
+        detached: process.platform !== 'win32',
+        stdio: ['ignore', 'pipe', 'pipe'],
+        windowsHide: true,
+      });
+    } catch (error) {
+      resolve({
+        stdout: '',
+        stderr: '',
+        code: null,
+        timedOut: false,
+        aborted: false,
+        mode: 'local',
+        error: error instanceof Error ? error.message : String(error),
+      });
+      return;
+    }
+
+    let stdout = '';
+    let stderr = '';
+    let timedOut = false;
+    let aborted = false;
+    let settled = false;
+    const finish = (result: MavenRun) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      signal?.removeEventListener('abort', onAbort);
+      resolve(result);
+    };
+    const onAbort = () => {
+      if (settled) return;
+      aborted = true;
+      if (child.pid) killProcessTree(child.pid);
+    };
+    const timer = setTimeout(() => {
+      timedOut = true;
+      if (child.pid) killProcessTree(child.pid);
+    }, timeoutMs);
+    signal?.addEventListener('abort', onAbort, { once: true });
+
+    child.stdout?.on('data', (chunk) => {
+      stdout += String(chunk);
+      if (stdout.length > 160_000) stdout = stdout.slice(-160_000);
+    });
+    child.stderr?.on('data', (chunk) => {
+      stderr += String(chunk);
+      if (stderr.length > 160_000) stderr = stderr.slice(-160_000);
+    });
+    child.on('error', (error) => {
+      finish({
+        stdout,
+        stderr,
+        code: null,
+        timedOut,
+        aborted,
+        mode: 'local',
+        error: error.message,
+      });
+    });
+    child.on('close', (code) => {
+      finish({ stdout, stderr, code, timedOut, aborted, mode: 'local' });
+    });
+  });
+}
+
+async function runJavaPreviewLocal(
+  runDir: string,
+  entry: string,
+  signal?: AbortSignal,
+): Promise<MavenRun> {
+  await fs.promises.mkdir(path.join(runDir, 'classes'), { recursive: true });
+  const compile = await runLocalCommand(
+    JAVAC_BIN,
+    ['-encoding', 'UTF-8', '-d', 'classes', `src/main/java/${entry}`, 'src/main/java/Preview.java'],
+    runDir,
+    signal,
+  );
+  if (compile.aborted) return compile;
+  if (compile.error || compile.timedOut || compile.code !== 0) {
+    return compile;
+  }
+  return runLocalCommand(JAVA_BIN, ['-cp', 'classes', 'Preview'], runDir, signal);
+}
+
+function runJavaPreviewDocker(
+  runDir: string,
+  entry: string,
+  signal?: AbortSignal,
+): Promise<MavenRun> {
+  return new Promise((resolve) => {
+    const containerName = `vp-java-preview-${process.pid}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
+    const script = `javac -encoding UTF-8 -d classes src/main/java/${entry} src/main/java/Preview.java && java -cp classes Preview`;
+    const args = [
+      'run',
+      '--rm',
+      '--name',
+      containerName,
+      '--network',
+      'none',
+      '--memory',
+      JAVA_DOCKER_MEMORY,
+      '--memory-swap',
+      JAVA_DOCKER_MEMORY,
+      '--cpus',
+      JAVA_DOCKER_CPUS,
+      '--pids-limit',
+      JAVA_DOCKER_PIDS,
+      '--security-opt',
+      'no-new-privileges',
+      '--cap-drop',
+      'ALL',
+      '--tmpfs',
+      '/tmp:rw,exec,size=64m',
+      ...dockerUserArgs(),
+      '-e',
+      'HOME=/tmp',
+      '-v',
+      `${runDir}:/workspace`,
+      '-w',
+      '/workspace',
+      JAVA_DOCKER_IMAGE,
+      'sh',
+      '-lc',
+      script,
+    ];
+    let child: ReturnType<typeof spawn>;
+    try {
+      child = spawn(DOCKER_BIN, args, {
+        stdio: ['ignore', 'pipe', 'pipe'],
+        windowsHide: true,
+      });
+    } catch (error) {
+      resolve({
+        stdout: '',
+        stderr: '',
+        code: null,
+        timedOut: false,
+        aborted: false,
+        mode: 'docker',
+        error: error instanceof Error ? error.message : String(error),
+      });
+      return;
+    }
+
+    let stdout = '';
+    let stderr = '';
+    let timedOut = false;
+    let aborted = false;
+    let settled = false;
+    const finish = (result: MavenRun) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      signal?.removeEventListener('abort', onAbort);
+      resolve(result);
+    };
+    const onAbort = () => {
+      if (settled) return;
+      aborted = true;
+      killDockerContainer(containerName);
+    };
+    const timer = setTimeout(() => {
+      timedOut = true;
+      killDockerContainer(containerName);
+    }, JAVA_PREVIEW_TIMEOUT);
+    signal?.addEventListener('abort', onAbort, { once: true });
+
+    child.stdout?.on('data', (chunk) => {
+      stdout += String(chunk);
+      if (stdout.length > 160_000) stdout = stdout.slice(-160_000);
+    });
+    child.stderr?.on('data', (chunk) => {
+      stderr += String(chunk);
+      if (stderr.length > 160_000) stderr = stderr.slice(-160_000);
+    });
+    child.on('error', (error) => {
+      finish({
+        stdout,
+        stderr,
+        code: null,
+        timedOut,
+        aborted,
+        mode: 'docker',
+        error: error.message,
+      });
+    });
+    child.on('close', (code) => {
+      finish({ stdout, stderr, code, timedOut, aborted, mode: 'docker' });
+    });
+  });
+}
+
+/** 在一次性 Java 环境里编译并执行 Preview.main；成功但没有输出时给出明确提示。 */
+export async function runJavaCodePreview(
+  lesson: Lesson,
+  userCode: string,
+  signal?: AbortSignal,
+): Promise<RunResult> {
+  if (!canPreviewJavaLesson(lesson)) {
+    return previewFailure('本课暂不支持独立运行代码；可以先使用「运行测试」验证。');
+  }
+  const entry = sanitizeJavaFileName(lesson.entry?.trim() || 'Lesson.java');
+  if (Buffer.byteLength(userCode, 'utf-8') > MAX_FILE_BYTES) {
+    return previewFailure(`文件过大: ${entry}`);
+  }
+  const files = buildJavaPreviewFiles(lesson, userCode);
+  await fs.promises.mkdir(RUNS_ROOT, { recursive: true });
+  const runDir = await fs.promises.mkdtemp(path.join(RUNS_ROOT, 'java-preview-'));
+  try {
+    for (const [name, content] of Object.entries(files)) {
+      const target = path.join(runDir, name);
+      await fs.promises.mkdir(path.dirname(target), { recursive: true });
+      await fs.promises.writeFile(target, content, 'utf-8');
+    }
+
+    const mode = await resolveRunnerMode();
+    if (mode === 'docker-missing') {
+      return previewFailure(
+        `Java 沙箱镜像 ${JAVA_DOCKER_IMAGE} 不存在。请构建：docker build -f docker/Dockerfile.java-runner -t ${JAVA_DOCKER_IMAGE} docker/java-runner`,
+      );
+    }
+    const raw = mode === 'docker'
+      ? await runJavaPreviewDocker(runDir, entry, signal)
+      : await runJavaPreviewLocal(runDir, entry, signal);
+
+    if (raw.aborted) return previewFailure('已取消本次运行');
+    if (raw.timedOut) {
+      return previewFailure(`代码运行超过 ${JAVA_PREVIEW_TIMEOUT / 1000} 秒，已终止。\n${raw.stdout.slice(-3000)}`);
+    }
+    if (raw.error) {
+      return previewFailure(
+        `无法启动 Java 运行环境（${raw.mode === 'docker' ? 'Docker' : JAVAC_BIN}）：${raw.error}\n` +
+          '请确认 Docker 镜像可用；也可安装 JDK 21+ 并设置 JAVA_RUNNER_MODE=local。',
+      );
+    }
+
+    let body = `${raw.stdout}\n${raw.stderr}`.trim();
+    if (body.length > MAX_PREVIEW_OUTPUT) {
+      body = `${body.slice(0, MAX_PREVIEW_OUTPUT)}\n…（输出过长，已截断）`;
+    }
+    const success = raw.code === 0;
+    return {
+      success,
+      output: body || (
+        success
+          ? '代码已运行，但没有输出。可以在 Preview 里加 System.out.println(...) 查看结果。'
+          : '代码运行失败，没有输出。请检查编译错误或 main 是否抛出异常。'
+      ),
+      passed: 0,
+      failed: success ? 0 : 1,
+      kind: 'run',
+    };
+  } finally {
+    await fs.promises.rm(runDir, { recursive: true, force: true }).catch(() => undefined);
+  }
+}
 /**
  * Spring 课时与 Java Capstone 统一使用 MySQL：每次运行创建独立临时库，
  * 容器加入项目数据库内部网络，跑完立即删除库和账号。

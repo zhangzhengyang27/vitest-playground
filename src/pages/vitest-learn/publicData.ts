@@ -4782,7 +4782,7 @@ export const tracks: Track[] = [
       {
         "key": "java-basics",
         "title": "Java 基础",
-        "description": "从类、方法、条件、循环到数组与异常，用 JUnit 5 验证每一步。",
+        "description": "从类、方法、条件、循环到数组与异常，先运行示例看输出，再用 JUnit 5 验证每一步。",
         "lessons": [
           {
             "key": "hello",
@@ -4793,7 +4793,8 @@ export const tracks: Track[] = [
               "Java 的字符串比较用 equals，不要用 ==。",
               "先处理 null 和空白，再拼接正常姓名。"
             ],
-            "grader": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.assertEquals;\n\npublic class LessonTest {\n    @Test\n    void greetsByName() {\n        assertEquals(\"Hello, Ada!\", Lesson.greet(\"Ada\"));\n    }\n\n    @Test\n    void trimsInput() {\n        assertEquals(\"Hello, Lin!\", Lesson.greet(\"  Lin  \"));\n    }\n}\n"
+            "grader": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.assertEquals;\n\npublic class LessonTest {\n    @Test\n    void greetsByName() {\n        assertEquals(\"Hello, Ada!\", Lesson.greet(\"Ada\"));\n    }\n\n    @Test\n    void trimsInput() {\n        assertEquals(\"Hello, Lin!\", Lesson.greet(\"  Lin  \"));\n    }\n}\n",
+            "preview": "public class Preview {\n    public static void main(String[] args) {\n        System.out.println(\"greet(\\\"Ada\\\") = \" + Lesson.greet(\"Ada\"));\n        System.out.println(\"greet(\\\"  Lin  \\\") = \" + Lesson.greet(\"  Lin  \"));\n        System.out.println(\"greet(null) = \" + Lesson.greet(null));\n    }\n}\n"
           },
           {
             "key": "variables",
@@ -4804,7 +4805,8 @@ export const tracks: Track[] = [
               "边界值优先写测试：90、89、60、59。",
               "if 从上到下短路，顺序决定结果。"
             ],
-            "grader": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.assertEquals;\n\npublic class LessonTest {\n    @Test\n    void excellentAtNinety() {\n        assertEquals(\"优秀\", Lesson.describeScore(90));\n    }\n\n    @Test\n    void passAtSixty() {\n        assertEquals(\"及格\", Lesson.describeScore(60));\n    }\n}\n"
+            "grader": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.assertEquals;\n\npublic class LessonTest {\n    @Test\n    void excellentAtNinety() {\n        assertEquals(\"优秀\", Lesson.describeScore(90));\n    }\n\n    @Test\n    void passAtSixty() {\n        assertEquals(\"及格\", Lesson.describeScore(60));\n    }\n}\n",
+            "preview": "public class Preview {\n    public static void main(String[] args) {\n        System.out.println(\"describeScore(90) = \" + Lesson.describeScore(90));\n        System.out.println(\"describeScore(75) = \" + Lesson.describeScore(75));\n        System.out.println(\"describeScore(59) = \" + Lesson.describeScore(59));\n    }\n}\n"
           },
           {
             "key": "conditionals",
@@ -4815,7 +4817,8 @@ export const tracks: Track[] = [
               "可以先用两个数比较，再和第三个数比较。",
               "考虑三个数相等、负数等情况。"
             ],
-            "grader": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.assertEquals;\n\npublic class LessonTest {\n    @Test\n    void findsLargest() {\n        assertEquals(9, Lesson.maxOfThree(3, 9, 5));\n    }\n\n    @Test\n    void keepsNegativeLargest() {\n        assertEquals(-1, Lesson.maxOfThree(-8, -1, -3));\n    }\n}\n"
+            "grader": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.assertEquals;\n\npublic class LessonTest {\n    @Test\n    void findsLargest() {\n        assertEquals(9, Lesson.maxOfThree(3, 9, 5));\n    }\n\n    @Test\n    void keepsNegativeLargest() {\n        assertEquals(-1, Lesson.maxOfThree(-8, -1, -3));\n    }\n}\n",
+            "preview": "public class Preview {\n    public static void main(String[] args) {\n        System.out.println(\"maxOfThree(3, 9, 5) = \" + Lesson.maxOfThree(3, 9, 5));\n        System.out.println(\"maxOfThree(-8, -1, -3) = \" + Lesson.maxOfThree(-8, -1, -3));\n    }\n}\n"
           },
           {
             "key": "loops",
@@ -4826,7 +4829,8 @@ export const tracks: Track[] = [
               "先写 n=0 和 n=1 的测试，再写一般情况。",
               "循环条件用 i <= n，避免少加最后一项。"
             ],
-            "grader": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.assertEquals;\n\npublic class LessonTest {\n    @Test\n    void sumsPositiveRange() {\n        assertEquals(15, Lesson.sumTo(5));\n    }\n\n    @Test\n    void returnsZeroForNonPositive() {\n        assertEquals(0, Lesson.sumTo(0));\n    }\n}\n"
+            "grader": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.assertEquals;\n\npublic class LessonTest {\n    @Test\n    void sumsPositiveRange() {\n        assertEquals(15, Lesson.sumTo(5));\n    }\n\n    @Test\n    void returnsZeroForNonPositive() {\n        assertEquals(0, Lesson.sumTo(0));\n    }\n}\n",
+            "preview": "public class Preview {\n    public static void main(String[] args) {\n        System.out.println(\"sumTo(5) = \" + Lesson.sumTo(5));\n        System.out.println(\"sumTo(0) = \" + Lesson.sumTo(0));\n    }\n}\n"
           },
           {
             "key": "arrays",
@@ -4837,7 +4841,8 @@ export const tracks: Track[] = [
               "先判空再访问 length，避免 NullPointerException。",
               "整数相除会截断，转成 double 再除。"
             ],
-            "grader": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.assertEquals;\n\npublic class LessonTest {\n    @Test\n    void averagesValues() {\n        assertEquals(3.0, Lesson.average(new int[] { 1, 2, 3, 6 }));\n    }\n\n    @Test\n    void emptyArrayIsZero() {\n        assertEquals(0.0, Lesson.average(new int[] {}));\n    }\n}\n"
+            "grader": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.assertEquals;\n\npublic class LessonTest {\n    @Test\n    void averagesValues() {\n        assertEquals(3.0, Lesson.average(new int[] { 1, 2, 3, 6 }));\n    }\n\n    @Test\n    void emptyArrayIsZero() {\n        assertEquals(0.0, Lesson.average(new int[] {}));\n    }\n}\n",
+            "preview": "public class Preview {\n    public static void main(String[] args) {\n        System.out.println(\"average([1, 2, 3, 6]) = \" + Lesson.average(new int[] { 1, 2, 3, 6 }));\n        System.out.println(\"average([]) = \" + Lesson.average(new int[] {}));\n        System.out.println(\"average(null) = \" + Lesson.average(null));\n    }\n}\n"
           },
           {
             "key": "methods",
@@ -4848,7 +4853,8 @@ export const tracks: Track[] = [
               "1 不是素数，2 是最小的素数。",
               "循环到 i * i <= n 就够了。"
             ],
-            "grader": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.assertFalse;\nimport static org.junit.jupiter.api.Assertions.assertTrue;\n\npublic class LessonTest {\n    @Test\n    void recognizesPrimes() {\n        assertTrue(Lesson.isPrime(2));\n        assertTrue(Lesson.isPrime(13));\n    }\n\n    @Test\n    void rejectsCompositesAndOne() {\n        assertFalse(Lesson.isPrime(1));\n        assertFalse(Lesson.isPrime(9));\n    }\n}\n"
+            "grader": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.assertFalse;\nimport static org.junit.jupiter.api.Assertions.assertTrue;\n\npublic class LessonTest {\n    @Test\n    void recognizesPrimes() {\n        assertTrue(Lesson.isPrime(2));\n        assertTrue(Lesson.isPrime(13));\n    }\n\n    @Test\n    void rejectsCompositesAndOne() {\n        assertFalse(Lesson.isPrime(1));\n        assertFalse(Lesson.isPrime(9));\n    }\n}\n",
+            "preview": "public class Preview {\n    public static void main(String[] args) {\n        System.out.println(\"isPrime(2) = \" + Lesson.isPrime(2));\n        System.out.println(\"isPrime(13) = \" + Lesson.isPrime(13));\n        System.out.println(\"isPrime(9) = \" + Lesson.isPrime(9));\n    }\n}\n"
           },
           {
             "key": "classes",
@@ -4859,7 +4865,8 @@ export const tracks: Track[] = [
               "final 字段必须在构造器中赋值。",
               "嵌套类用 Lesson.User 访问。"
             ],
-            "grader": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.assertEquals;\n\npublic class LessonTest {\n    @Test\n    void storesFields() {\n        Lesson.User user = new Lesson.User(\"Ada\", 36);\n        assertEquals(\"Ada\", user.getName());\n        assertEquals(36, user.getAge());\n    }\n\n    @Test\n    void describesUser() {\n        assertEquals(\"Lin (28)\", Lesson.describeUser(new Lesson.User(\"Lin\", 28)));\n    }\n}\n"
+            "grader": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.assertEquals;\n\npublic class LessonTest {\n    @Test\n    void storesFields() {\n        Lesson.User user = new Lesson.User(\"Ada\", 36);\n        assertEquals(\"Ada\", user.getName());\n        assertEquals(36, user.getAge());\n    }\n\n    @Test\n    void describesUser() {\n        assertEquals(\"Lin (28)\", Lesson.describeUser(new Lesson.User(\"Lin\", 28)));\n    }\n}\n",
+            "preview": "public class Preview {\n    public static void main(String[] args) {\n        Lesson.User user = new Lesson.User(\"Ada\", 36);\n        System.out.println(\"user.getName() = \" + user.getName());\n        System.out.println(\"user.getAge() = \" + user.getAge());\n        System.out.println(\"describeUser(user) = \" + Lesson.describeUser(user));\n    }\n}\n"
           },
           {
             "key": "exceptions",
@@ -4870,14 +4877,15 @@ export const tracks: Track[] = [
               "NumberFormatException 是 RuntimeException。",
               "catch 后返回兜底值，不让异常穿透。"
             ],
-            "grader": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.assertEquals;\n\npublic class LessonTest {\n    @Test\n    void parsesNumber() {\n        assertEquals(42, Lesson.parseIntOrZero(\"42\"));\n    }\n\n    @Test\n    void returnsZeroForBadInput() {\n        assertEquals(0, Lesson.parseIntOrZero(\"abc\"));\n    }\n}\n"
+            "grader": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.assertEquals;\n\npublic class LessonTest {\n    @Test\n    void parsesNumber() {\n        assertEquals(42, Lesson.parseIntOrZero(\"42\"));\n    }\n\n    @Test\n    void returnsZeroForBadInput() {\n        assertEquals(0, Lesson.parseIntOrZero(\"abc\"));\n    }\n}\n",
+            "preview": "public class Preview {\n    public static void main(String[] args) {\n        System.out.println(\"parseIntOrZero(\\\"42\\\") = \" + Lesson.parseIntOrZero(\"42\"));\n        System.out.println(\"parseIntOrZero(\\\"abc\\\") = \" + Lesson.parseIntOrZero(\"abc\"));\n        System.out.println(\"parseIntOrZero(null) = \" + Lesson.parseIntOrZero(null));\n    }\n}\n"
           }
         ]
       },
       {
         "key": "java-junit",
         "title": "JUnit 5 测试",
-        "description": "用真实 JUnit 5 写断言、参数化测试和异常测试，建立测试先行的习惯。",
+        "description": "先运行示例理解断言 API，再用真实 JUnit 5 写断言、参数化测试和异常测试。",
         "lessons": [
           {
             "key": "first-test",
@@ -4889,7 +4897,8 @@ export const tracks: Track[] = [
               "JUnit 5 测试类通常以 Test 结尾。",
               "@Test 标记测试方法，断言用 Assertions。"
             ],
-            "grader": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.assertEquals;\n\npublic class LessonTest {\n    @Test\n    void addsTwoNumbers() {\n        assertEquals(5, Calculator.add(2, 3));\n    }\n\n    @Test\n    void addsNegativeNumbers() {\n        assertEquals(-4, Calculator.add(-1, -3));\n    }\n}\n"
+            "grader": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.assertEquals;\n\npublic class LessonTest {\n    @Test\n    void addsTwoNumbers() {\n        assertEquals(5, Calculator.add(2, 3));\n    }\n\n    @Test\n    void addsNegativeNumbers() {\n        assertEquals(-4, Calculator.add(-1, -3));\n    }\n}\n",
+            "preview": "public class Preview {\n    public static void main(String[] args) {\n        System.out.println(\"Calculator.add(2, 3) = \" + Calculator.add(2, 3));\n        System.out.println(\"Calculator.add(-1, -3) = \" + Calculator.add(-1, -3));\n    }\n}\n"
           },
           {
             "key": "assertions",
@@ -4900,7 +4909,8 @@ export const tracks: Track[] = [
               "Integer 是对象，可能为 null。",
               "== 0 会自动拆箱，但前面已经排除了 null。"
             ],
-            "grader": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.assertEquals;\n\npublic class LessonTest {\n    @Test\n    void classifiesNullAndZero() {\n        assertEquals(\"null\", Lesson.classify(null));\n        assertEquals(\"zero\", Lesson.classify(0));\n    }\n\n    @Test\n    void classifiesSigns() {\n        assertEquals(\"positive\", Lesson.classify(8));\n        assertEquals(\"negative\", Lesson.classify(-8));\n    }\n}\n"
+            "grader": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.assertEquals;\n\npublic class LessonTest {\n    @Test\n    void classifiesNullAndZero() {\n        assertEquals(\"null\", Lesson.classify(null));\n        assertEquals(\"zero\", Lesson.classify(0));\n    }\n\n    @Test\n    void classifiesSigns() {\n        assertEquals(\"positive\", Lesson.classify(8));\n        assertEquals(\"negative\", Lesson.classify(-8));\n    }\n}\n",
+            "preview": "public class Preview {\n    public static void main(String[] args) {\n        System.out.println(\"classify(null) = \" + Lesson.classify(null));\n        System.out.println(\"classify(0) = \" + Lesson.classify(0));\n        System.out.println(\"classify(8) = \" + Lesson.classify(8));\n    }\n}\n"
           },
           {
             "key": "parameterized",
@@ -4911,7 +4921,8 @@ export const tracks: Track[] = [
               "参数化测试适合同一逻辑的多组输入。",
               "负数的 % 结果可能为负，但 == 0 仍然可靠。"
             ],
-            "grader": "import org.junit.jupiter.api.Test;\nimport org.junit.jupiter.params.ParameterizedTest;\nimport org.junit.jupiter.params.provider.ValueSource;\nimport static org.junit.jupiter.api.Assertions.assertFalse;\nimport static org.junit.jupiter.api.Assertions.assertTrue;\n\npublic class LessonTest {\n    @ParameterizedTest\n    @ValueSource(ints = { 2, 4, 10, -6 })\n    void evenNumbers(int value) {\n        assertTrue(Lesson.isEven(value));\n    }\n\n    @Test\n    void oddNumber() {\n        assertFalse(Lesson.isEven(7));\n    }\n}\n"
+            "grader": "import org.junit.jupiter.api.Test;\nimport org.junit.jupiter.params.ParameterizedTest;\nimport org.junit.jupiter.params.provider.ValueSource;\nimport static org.junit.jupiter.api.Assertions.assertFalse;\nimport static org.junit.jupiter.api.Assertions.assertTrue;\n\npublic class LessonTest {\n    @ParameterizedTest\n    @ValueSource(ints = { 2, 4, 10, -6 })\n    void evenNumbers(int value) {\n        assertTrue(Lesson.isEven(value));\n    }\n\n    @Test\n    void oddNumber() {\n        assertFalse(Lesson.isEven(7));\n    }\n}\n",
+            "preview": "public class Preview {\n    public static void main(String[] args) {\n        for (int value : new int[] { 2, 3, 4, 7 }) {\n            System.out.println(\"isEven(\" + value + \") = \" + Lesson.isEven(value));\n        }\n    }\n}\n"
           },
           {
             "key": "exception-test",
@@ -4922,14 +4933,15 @@ export const tracks: Track[] = [
               "assertThrows 返回异常对象，可以继续断言 message。",
               "异常消息是接口的一部分，测试要固定它。"
             ],
-            "grader": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.assertEquals;\nimport static org.junit.jupiter.api.Assertions.assertThrows;\n\npublic class LessonTest {\n    @Test\n    void returnsPositiveValue() {\n        assertEquals(3, Lesson.requirePositive(3));\n    }\n\n    @Test\n    void rejectsZero() {\n        IllegalArgumentException error =\n            assertThrows(IllegalArgumentException.class, () -> Lesson.requirePositive(0));\n        assertEquals(\"value must be positive\", error.getMessage());\n    }\n}\n"
+            "grader": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.assertEquals;\nimport static org.junit.jupiter.api.Assertions.assertThrows;\n\npublic class LessonTest {\n    @Test\n    void returnsPositiveValue() {\n        assertEquals(3, Lesson.requirePositive(3));\n    }\n\n    @Test\n    void rejectsZero() {\n        IllegalArgumentException error =\n            assertThrows(IllegalArgumentException.class, () -> Lesson.requirePositive(0));\n        assertEquals(\"value must be positive\", error.getMessage());\n    }\n}\n",
+            "preview": "public class Preview {\n    public static void main(String[] args) {\n        System.out.println(\"requirePositive(3) = \" + Lesson.requirePositive(3));\n        try {\n            Lesson.requirePositive(0);\n        } catch (IllegalArgumentException error) {\n            System.out.println(\"requirePositive(0) threw: \" + error.getMessage());\n        }\n    }\n}\n"
           }
         ]
       },
       {
         "key": "java-collections",
         "title": "集合与泛型",
-        "description": "用 List、Map、Set 与泛型处理一组数据，写出可读、可测试的集合代码。",
+        "description": "用 List、Map、Set 与泛型处理一组数据，先运行示例看结果，再用测试验证边界。",
         "lessons": [
           {
             "key": "list",
@@ -4940,7 +4952,8 @@ export const tracks: Track[] = [
               "先处理 null 列表，再遍历。",
               "不要修改入参，返回一个新列表。"
             ],
-            "grader": "import org.junit.jupiter.api.Test;\nimport java.util.Arrays;\nimport java.util.List;\nimport static org.junit.jupiter.api.Assertions.assertEquals;\n\npublic class LessonTest {\n    @Test\n    void keepsEvenNumbers() {\n        assertEquals(List.of(2, 4), Lesson.evens(Arrays.asList(1, 2, 3, 4)));\n    }\n\n    @Test\n    void nullListIsEmpty() {\n        assertEquals(List.of(), Lesson.evens(null));\n    }\n}\n"
+            "grader": "import org.junit.jupiter.api.Test;\nimport java.util.Arrays;\nimport java.util.List;\nimport static org.junit.jupiter.api.Assertions.assertEquals;\n\npublic class LessonTest {\n    @Test\n    void keepsEvenNumbers() {\n        assertEquals(List.of(2, 4), Lesson.evens(Arrays.asList(1, 2, 3, 4)));\n    }\n\n    @Test\n    void nullListIsEmpty() {\n        assertEquals(List.of(), Lesson.evens(null));\n    }\n}\n",
+            "preview": "public class Preview {\n    public static void main(String[] args) {\n        System.out.println(\"evens([1, 2, 3, 4]) = \" + Lesson.evens(java.util.Arrays.asList(1, 2, 3, 4)));\n        System.out.println(\"evens(null) = \" + Lesson.evens(null));\n    }\n}\n"
           },
           {
             "key": "map",
@@ -4951,7 +4964,8 @@ export const tracks: Track[] = [
               "getOrDefault 可以避免先判断 key 是否存在。",
               "归一化放在计数之前，避免 Java/java 被当成两个词。"
             ],
-            "grader": "import org.junit.jupiter.api.Test;\nimport java.util.Arrays;\nimport java.util.Map;\nimport static org.junit.jupiter.api.Assertions.assertEquals;\n\npublic class LessonTest {\n    @Test\n    void countsIgnoringCase() {\n        Map<String, Integer> result = Lesson.wordCount(Arrays.asList(\"Java\", \"java\", \"JUnit\"));\n        assertEquals(2, result.get(\"java\"));\n        assertEquals(1, result.get(\"junit\"));\n        assertEquals(2, result.size());\n    }\n\n    @Test\n    void nullListIsEmpty() {\n        assertEquals(Map.of(), Lesson.wordCount(null));\n    }\n}\n"
+            "grader": "import org.junit.jupiter.api.Test;\nimport java.util.Arrays;\nimport java.util.Map;\nimport static org.junit.jupiter.api.Assertions.assertEquals;\n\npublic class LessonTest {\n    @Test\n    void countsIgnoringCase() {\n        Map<String, Integer> result = Lesson.wordCount(Arrays.asList(\"Java\", \"java\", \"JUnit\"));\n        assertEquals(2, result.get(\"java\"));\n        assertEquals(1, result.get(\"junit\"));\n        assertEquals(2, result.size());\n    }\n\n    @Test\n    void nullListIsEmpty() {\n        assertEquals(Map.of(), Lesson.wordCount(null));\n    }\n}\n",
+            "preview": "public class Preview {\n    public static void main(String[] args) {\n        System.out.println(\"wordCount([Java, java, JUnit]) = \" + Lesson.wordCount(java.util.Arrays.asList(\"Java\", \"java\", \"JUnit\")));\n    }\n}\n"
           },
           {
             "key": "set",
@@ -4962,7 +4976,8 @@ export const tracks: Track[] = [
               "TreeSet 自动去重并按自然顺序排序。",
               "返回 List 便于前端或测试按顺序断言。"
             ],
-            "grader": "import org.junit.jupiter.api.Test;\nimport java.util.List;\nimport static org.junit.jupiter.api.Assertions.assertEquals;\n\npublic class LessonTest {\n    @Test\n    void removesDuplicatesAndSorts() {\n        assertEquals(List.of(1, 2, 5), Lesson.uniqueSorted(new int[] { 5, 2, 2, 1 }));\n    }\n\n    @Test\n    void nullArrayIsEmpty() {\n        assertEquals(List.of(), Lesson.uniqueSorted(null));\n    }\n}\n"
+            "grader": "import org.junit.jupiter.api.Test;\nimport java.util.List;\nimport static org.junit.jupiter.api.Assertions.assertEquals;\n\npublic class LessonTest {\n    @Test\n    void removesDuplicatesAndSorts() {\n        assertEquals(List.of(1, 2, 5), Lesson.uniqueSorted(new int[] { 5, 2, 2, 1 }));\n    }\n\n    @Test\n    void nullArrayIsEmpty() {\n        assertEquals(List.of(), Lesson.uniqueSorted(null));\n    }\n}\n",
+            "preview": "public class Preview {\n    public static void main(String[] args) {\n        System.out.println(\"uniqueSorted([5, 2, 2, 1]) = \" + Lesson.uniqueSorted(new int[] { 5, 2, 2, 1 }));\n        System.out.println(\"uniqueSorted(null) = \" + Lesson.uniqueSorted(null));\n    }\n}\n"
           },
           {
             "key": "generics",
@@ -4973,7 +4988,8 @@ export const tracks: Track[] = [
               "<T> 声明类型参数，调用时由编译器推断。",
               "泛型方法不需要强制类型转换。"
             ],
-            "grader": "import org.junit.jupiter.api.Test;\nimport java.util.List;\nimport static org.junit.jupiter.api.Assertions.assertEquals;\nimport static org.junit.jupiter.api.Assertions.assertNull;\n\npublic class LessonTest {\n    @Test\n    void returnsFirstString() {\n        assertEquals(\"Ada\", Lesson.firstOrNull(List.of(\"Ada\", \"Lin\")));\n    }\n\n    @Test\n    void emptyListReturnsNull() {\n        assertNull(Lesson.firstOrNull(List.of()));\n    }\n}\n"
+            "grader": "import org.junit.jupiter.api.Test;\nimport java.util.List;\nimport static org.junit.jupiter.api.Assertions.assertEquals;\nimport static org.junit.jupiter.api.Assertions.assertNull;\n\npublic class LessonTest {\n    @Test\n    void returnsFirstString() {\n        assertEquals(\"Ada\", Lesson.firstOrNull(List.of(\"Ada\", \"Lin\")));\n    }\n\n    @Test\n    void emptyListReturnsNull() {\n        assertNull(Lesson.firstOrNull(List.of()));\n    }\n}\n",
+            "preview": "public class Preview {\n    public static void main(String[] args) {\n        System.out.println(\"firstOrNull([Ada, Lin]) = \" + Lesson.firstOrNull(java.util.List.of(\"Ada\", \"Lin\")));\n        System.out.println(\"firstOrNull([]) = \" + Lesson.firstOrNull(java.util.List.of()));\n    }\n}\n"
           },
           {
             "key": "group-by-length",
@@ -4984,14 +5000,15 @@ export const tracks: Track[] = [
               "computeIfAbsent 可以在 key 不存在时创建列表。",
               "TreeMap 让输出按长度升序，测试更稳定。"
             ],
-            "grader": "import org.junit.jupiter.api.Test;\nimport java.util.Arrays;\nimport java.util.List;\nimport java.util.Map;\nimport static org.junit.jupiter.api.Assertions.assertEquals;\n\npublic class LessonTest {\n    @Test\n    void groupsWordsByLength() {\n        Map<Integer, List<String>> result = Lesson.groupByLength(Arrays.asList(\"a\", \"bb\", \"cc\", \"\"));\n        assertEquals(List.of(\"a\"), result.get(1));\n        assertEquals(List.of(\"bb\", \"cc\"), result.get(2));\n        assertEquals(2, result.size());\n    }\n\n    @Test\n    void nullListIsEmpty() {\n        assertEquals(Map.of(), Lesson.groupByLength(null));\n    }\n}\n"
+            "grader": "import org.junit.jupiter.api.Test;\nimport java.util.Arrays;\nimport java.util.List;\nimport java.util.Map;\nimport static org.junit.jupiter.api.Assertions.assertEquals;\n\npublic class LessonTest {\n    @Test\n    void groupsWordsByLength() {\n        Map<Integer, List<String>> result = Lesson.groupByLength(Arrays.asList(\"a\", \"bb\", \"cc\", \"\"));\n        assertEquals(List.of(\"a\"), result.get(1));\n        assertEquals(List.of(\"bb\", \"cc\"), result.get(2));\n        assertEquals(2, result.size());\n    }\n\n    @Test\n    void nullListIsEmpty() {\n        assertEquals(Map.of(), Lesson.groupByLength(null));\n    }\n}\n",
+            "preview": "public class Preview {\n    public static void main(String[] args) {\n        System.out.println(\"groupByLength([a, bb, cc, \\\"\\\"]) = \" + Lesson.groupByLength(java.util.Arrays.asList(\"a\", \"bb\", \"cc\", \"\")));\n    }\n}\n"
           }
         ]
       },
       {
         "key": "java-oop",
         "title": "面向对象进阶",
-        "description": "用继承、接口、多态、record 与 enum 组织可扩展的对象模型。",
+        "description": "用继承、接口、多态、record 与 enum 组织可扩展的对象模型，先运行示例观察行为，再用测试验证扩展点。",
         "lessons": [
           {
             "key": "inheritance",
@@ -5002,7 +5019,8 @@ export const tracks: Track[] = [
               "抽象方法没有方法体，子类必须实现。",
               "totalArea 只依赖 Shape.area()，不需要判断具体子类。"
             ],
-            "grader": "import org.junit.jupiter.api.Test;\nimport java.util.Arrays;\nimport static org.junit.jupiter.api.Assertions.assertEquals;\n\npublic class LessonTest {\n    @Test\n    void calculatesCircleArea() {\n        assertEquals(Math.PI * 4, new Lesson.Circle(2).area(), 0.001);\n    }\n\n    @Test\n    void calculatesRectangleAndTotal() {\n        assertEquals(6.0, new Lesson.Rectangle(2, 3).area(), 0.001);\n        assertEquals(Math.PI + 6.0,\n            Lesson.totalArea(Arrays.asList(new Lesson.Circle(1), new Lesson.Rectangle(2, 3))),\n            0.001);\n    }\n}\n"
+            "grader": "import org.junit.jupiter.api.Test;\nimport java.util.Arrays;\nimport static org.junit.jupiter.api.Assertions.assertEquals;\n\npublic class LessonTest {\n    @Test\n    void calculatesCircleArea() {\n        assertEquals(Math.PI * 4, new Lesson.Circle(2).area(), 0.001);\n    }\n\n    @Test\n    void calculatesRectangleAndTotal() {\n        assertEquals(6.0, new Lesson.Rectangle(2, 3).area(), 0.001);\n        assertEquals(Math.PI + 6.0,\n            Lesson.totalArea(Arrays.asList(new Lesson.Circle(1), new Lesson.Rectangle(2, 3))),\n            0.001);\n    }\n}\n",
+            "preview": "public class Preview {\n    public static void main(String[] args) {\n        Lesson.Circle circle = new Lesson.Circle(2);\n        Lesson.Rectangle rectangle = new Lesson.Rectangle(2, 3);\n        System.out.println(\"circle.area() = \" + circle.area());\n        System.out.println(\"rectangle.area() = \" + rectangle.area());\n        System.out.println(\"totalArea(...) = \" + Lesson.totalArea(java.util.Arrays.asList(circle, rectangle)));\n    }\n}\n"
           },
           {
             "key": "interface",
@@ -5013,7 +5031,8 @@ export const tracks: Track[] = [
               "接口只描述能力，不关心具体实现。",
               "金额结果用四舍五入保留两位，避免浮点尾差。"
             ],
-            "grader": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.assertEquals;\n\npublic class LessonTest {\n    @Test\n    void appliesPercentageDiscount() {\n        assertEquals(80.0, Lesson.finalPrice(100, new Lesson.PercentageDiscount(20)), 0.001);\n    }\n\n    @Test\n    void acceptsLambda() {\n        assertEquals(90.0, Lesson.finalPrice(100, price -> price - 10), 0.001);\n    }\n}\n"
+            "grader": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.assertEquals;\n\npublic class LessonTest {\n    @Test\n    void appliesPercentageDiscount() {\n        assertEquals(80.0, Lesson.finalPrice(100, new Lesson.PercentageDiscount(20)), 0.001);\n    }\n\n    @Test\n    void acceptsLambda() {\n        assertEquals(90.0, Lesson.finalPrice(100, price -> price - 10), 0.001);\n    }\n}\n",
+            "preview": "public class Preview {\n    public static void main(String[] args) {\n        System.out.println(\"finalPrice(100, 20%) = \" + Lesson.finalPrice(100, new Lesson.PercentageDiscount(20)));\n        System.out.println(\"finalPrice(100, lambda) = \" + Lesson.finalPrice(100, price -> price - 10));\n    }\n}\n"
           },
           {
             "key": "polymorphism",
@@ -5024,7 +5043,8 @@ export const tracks: Track[] = [
               "父接口引用可以指向任意实现类。",
               "StringBuilder 适合在循环中拼接字符串。"
             ],
-            "grader": "import org.junit.jupiter.api.Test;\nimport java.util.Arrays;\nimport static org.junit.jupiter.api.Assertions.assertEquals;\n\npublic class LessonTest {\n    @Test\n    void joinsDifferentAnimals() {\n        assertEquals(\"Woof Meow\", Lesson.chorus(Arrays.asList(new Lesson.Dog(), new Lesson.Cat())));\n    }\n\n    @Test\n    void nullListIsEmpty() {\n        assertEquals(\"\", Lesson.chorus(null));\n    }\n}\n"
+            "grader": "import org.junit.jupiter.api.Test;\nimport java.util.Arrays;\nimport static org.junit.jupiter.api.Assertions.assertEquals;\n\npublic class LessonTest {\n    @Test\n    void joinsDifferentAnimals() {\n        assertEquals(\"Woof Meow\", Lesson.chorus(Arrays.asList(new Lesson.Dog(), new Lesson.Cat())));\n    }\n\n    @Test\n    void nullListIsEmpty() {\n        assertEquals(\"\", Lesson.chorus(null));\n    }\n}\n",
+            "preview": "public class Preview {\n    public static void main(String[] args) {\n        System.out.println(\"chorus([Dog, Cat]) = \" + Lesson.chorus(java.util.Arrays.asList(new Lesson.Dog(), new Lesson.Cat())));\n    }\n}\n"
           },
           {
             "key": "records-enums",
@@ -5035,14 +5055,15 @@ export const tracks: Track[] = [
               "record 自动生成构造器、getter、equals 与 hashCode。",
               "enum 的 switch 覆盖所有常量时不需要 default。"
             ],
-            "grader": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.assertEquals;\nimport static org.junit.jupiter.api.Assertions.assertFalse;\nimport static org.junit.jupiter.api.Assertions.assertThrows;\nimport static org.junit.jupiter.api.Assertions.assertTrue;\n\npublic class LessonTest {\n    @Test\n    void rangeLengthAndContains() {\n        Lesson.Range range = new Lesson.Range(2, 5);\n        assertEquals(3, range.length());\n        assertTrue(range.contains(2));\n        assertTrue(range.contains(5));\n        assertFalse(range.contains(6));\n    }\n\n    @Test\n    void invalidRangeThrows() {\n        assertThrows(IllegalArgumentException.class, () -> new Lesson.Range(5, 2));\n    }\n\n    @Test\n    void turnsRight() {\n        assertEquals(Lesson.Direction.EAST, Lesson.Direction.NORTH.turnRight());\n        assertEquals(Lesson.Direction.NORTH, Lesson.Direction.WEST.turnRight());\n    }\n}\n"
+            "grader": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.assertEquals;\nimport static org.junit.jupiter.api.Assertions.assertFalse;\nimport static org.junit.jupiter.api.Assertions.assertThrows;\nimport static org.junit.jupiter.api.Assertions.assertTrue;\n\npublic class LessonTest {\n    @Test\n    void rangeLengthAndContains() {\n        Lesson.Range range = new Lesson.Range(2, 5);\n        assertEquals(3, range.length());\n        assertTrue(range.contains(2));\n        assertTrue(range.contains(5));\n        assertFalse(range.contains(6));\n    }\n\n    @Test\n    void invalidRangeThrows() {\n        assertThrows(IllegalArgumentException.class, () -> new Lesson.Range(5, 2));\n    }\n\n    @Test\n    void turnsRight() {\n        assertEquals(Lesson.Direction.EAST, Lesson.Direction.NORTH.turnRight());\n        assertEquals(Lesson.Direction.NORTH, Lesson.Direction.WEST.turnRight());\n    }\n}\n",
+            "preview": "public class Preview {\n    public static void main(String[] args) {\n        Lesson.Range range = new Lesson.Range(2, 5);\n        System.out.println(\"range.length() = \" + range.length());\n        System.out.println(\"range.contains(2) = \" + range.contains(2));\n        System.out.println(\"range.contains(6) = \" + range.contains(6));\n        System.out.println(\"NORTH.turnRight() = \" + Lesson.Direction.NORTH.turnRight());\n    }\n}\n"
           }
         ]
       },
       {
         "key": "java-functional",
         "title": "函数式与常用类",
-        "description": "用 lambda、Stream、Optional 与 java.time 写出更简洁的 Java 21 代码。",
+        "description": "用 lambda、Stream、Optional 与 java.time 写出更简洁的 Java 21 代码，先运行示例看输出，再用测试覆盖边界。",
         "lessons": [
           {
             "key": "lambda",
@@ -5053,7 +5074,8 @@ export const tracks: Track[] = [
               "@FunctionalInterface 保证接口只有一个抽象方法。",
               "方法引用 String::trim 等价于 value -> value.trim()。"
             ],
-            "grader": "import org.junit.jupiter.api.Test;\nimport java.util.Arrays;\nimport java.util.List;\nimport static org.junit.jupiter.api.Assertions.assertEquals;\n\npublic class LessonTest {\n    @Test\n    void appliesMethodReference() {\n        assertEquals(List.of(\"a\", \"b\"), Lesson.transform(Arrays.asList(\" a \", \"b\"), String::trim));\n    }\n\n    @Test\n    void appliesLambda() {\n        assertEquals(List.of(\"A\", \"B\"), Lesson.transform(List.of(\"a\", \"b\"), value -> value.toUpperCase()));\n    }\n}\n"
+            "grader": "import org.junit.jupiter.api.Test;\nimport java.util.Arrays;\nimport java.util.List;\nimport static org.junit.jupiter.api.Assertions.assertEquals;\n\npublic class LessonTest {\n    @Test\n    void appliesMethodReference() {\n        assertEquals(List.of(\"a\", \"b\"), Lesson.transform(Arrays.asList(\" a \", \"b\"), String::trim));\n    }\n\n    @Test\n    void appliesLambda() {\n        assertEquals(List.of(\"A\", \"B\"), Lesson.transform(List.of(\"a\", \"b\"), value -> value.toUpperCase()));\n    }\n}\n",
+            "preview": "public class Preview {\n    public static void main(String[] args) {\n        System.out.println(\"transform(trim) = \" + Lesson.transform(java.util.Arrays.asList(\" a \", \"b\"), String::trim));\n        System.out.println(\"transform(upper) = \" + Lesson.transform(java.util.List.of(\"a\", \"b\"), value -> value.toUpperCase()));\n    }\n}\n"
           },
           {
             "key": "stream-filter",
@@ -5064,7 +5086,8 @@ export const tracks: Track[] = [
               "Stream 的每一步都返回新流，不会修改原列表。",
               "toList() 返回不可变列表，适合只读结果。"
             ],
-            "grader": "import org.junit.jupiter.api.Test;\nimport java.util.Arrays;\nimport java.util.List;\nimport static org.junit.jupiter.api.Assertions.assertEquals;\n\npublic class LessonTest {\n    @Test\n    void filtersSortsAndDeduplicates() {\n        assertEquals(List.of(\"Ada\", \"Al\", \"Bo\"),\n            Lesson.longNames(Arrays.asList(\"Bo\", \"Ada\", \"Al\", \"Ada\"), 2));\n    }\n\n    @Test\n    void nullListIsEmpty() {\n        assertEquals(List.of(), Lesson.longNames(null, 2));\n    }\n}\n"
+            "grader": "import org.junit.jupiter.api.Test;\nimport java.util.Arrays;\nimport java.util.List;\nimport static org.junit.jupiter.api.Assertions.assertEquals;\n\npublic class LessonTest {\n    @Test\n    void filtersSortsAndDeduplicates() {\n        assertEquals(List.of(\"Ada\", \"Al\", \"Bo\"),\n            Lesson.longNames(Arrays.asList(\"Bo\", \"Ada\", \"Al\", \"Ada\"), 2));\n    }\n\n    @Test\n    void nullListIsEmpty() {\n        assertEquals(List.of(), Lesson.longNames(null, 2));\n    }\n}\n",
+            "preview": "public class Preview {\n    public static void main(String[] args) {\n        System.out.println(\"longNames(...) = \" + Lesson.longNames(java.util.Arrays.asList(\"Bo\", \"Ada\", \"Al\", \"Ada\"), 2));\n    }\n}\n"
           },
           {
             "key": "stream-map",
@@ -5075,7 +5098,8 @@ export const tracks: Track[] = [
               "map 负责转换，filter 负责剔除失败结果。",
               "Objects::nonNull 是 Predicate 的方法引用。"
             ],
-            "grader": "import org.junit.jupiter.api.Test;\nimport java.util.Arrays;\nimport java.util.List;\nimport static org.junit.jupiter.api.Assertions.assertEquals;\n\npublic class LessonTest {\n    @Test\n    void parsesValidNumbers() {\n        assertEquals(List.of(42, -7, 3),\n            Lesson.parseNumbers(Arrays.asList(\"42\", \" \", \"x\", \"-7\", \"3\")));\n    }\n\n    @Test\n    void nullListIsEmpty() {\n        assertEquals(List.of(), Lesson.parseNumbers(null));\n    }\n}\n"
+            "grader": "import org.junit.jupiter.api.Test;\nimport java.util.Arrays;\nimport java.util.List;\nimport static org.junit.jupiter.api.Assertions.assertEquals;\n\npublic class LessonTest {\n    @Test\n    void parsesValidNumbers() {\n        assertEquals(List.of(42, -7, 3),\n            Lesson.parseNumbers(Arrays.asList(\"42\", \" \", \"x\", \"-7\", \"3\")));\n    }\n\n    @Test\n    void nullListIsEmpty() {\n        assertEquals(List.of(), Lesson.parseNumbers(null));\n    }\n}\n",
+            "preview": "public class Preview {\n    public static void main(String[] args) {\n        System.out.println(\"parseNumbers(...) = \" + Lesson.parseNumbers(java.util.Arrays.asList(\"42\", \" \", \"x\", \"-7\", \"3\")));\n    }\n}\n"
           },
           {
             "key": "optional",
@@ -5086,7 +5110,8 @@ export const tracks: Track[] = [
               "Optional.empty() 表示没有结果，而不是返回 null。",
               "Optional.of 只能用于确定非 null 的值。"
             ],
-            "grader": "import org.junit.jupiter.api.Test;\nimport java.util.List;\nimport java.util.Optional;\nimport static org.junit.jupiter.api.Assertions.assertEquals;\nimport static org.junit.jupiter.api.Assertions.assertTrue;\n\npublic class LessonTest {\n    @Test\n    void findsEmailIgnoringCase() {\n        Lesson.User user = new Lesson.User(\"Ada\", \"ada@example.com\");\n        Optional<Lesson.User> found = Lesson.findByEmail(List.of(user), \" ADA@example.com \");\n        assertTrue(found.isPresent());\n        assertEquals(\"Ada\", found.get().getName());\n    }\n\n    @Test\n    void missingReturnsEmpty() {\n        assertTrue(Lesson.findByEmail(List.of(new Lesson.User(\"Lin\", \"lin@example.com\")), \"x@example.com\").isEmpty());\n    }\n}\n"
+            "grader": "import org.junit.jupiter.api.Test;\nimport java.util.List;\nimport java.util.Optional;\nimport static org.junit.jupiter.api.Assertions.assertEquals;\nimport static org.junit.jupiter.api.Assertions.assertTrue;\n\npublic class LessonTest {\n    @Test\n    void findsEmailIgnoringCase() {\n        Lesson.User user = new Lesson.User(\"Ada\", \"ada@example.com\");\n        Optional<Lesson.User> found = Lesson.findByEmail(List.of(user), \" ADA@example.com \");\n        assertTrue(found.isPresent());\n        assertEquals(\"Ada\", found.get().getName());\n    }\n\n    @Test\n    void missingReturnsEmpty() {\n        assertTrue(Lesson.findByEmail(List.of(new Lesson.User(\"Lin\", \"lin@example.com\")), \"x@example.com\").isEmpty());\n    }\n}\n",
+            "preview": "public class Preview {\n    public static void main(String[] args) {\n        Lesson.User user = new Lesson.User(\"Ada\", \"ada@example.com\");\n        System.out.println(\"findByEmail(...) = \" + Lesson.findByEmail(java.util.List.of(user), \" ADA@example.com \").map(Lesson.User::getName).orElse(\"not found\"));\n    }\n}\n"
           },
           {
             "key": "date-time",
@@ -5097,14 +5122,15 @@ export const tracks: Track[] = [
               "ChronoUnit.DAYS.between 会保留正负方向。",
               "ISO_LOCAL_DATE 的输出就是 yyyy-MM-dd。"
             ],
-            "grader": "import org.junit.jupiter.api.Test;\nimport java.time.LocalDate;\nimport static org.junit.jupiter.api.Assertions.assertEquals;\n\npublic class LessonTest {\n    @Test\n    void countsDaysAcrossLeapYear() {\n        assertEquals(2, Lesson.daysBetween(LocalDate.of(2024, 2, 28), LocalDate.of(2024, 3, 1)));\n    }\n\n    @Test\n    void formatsIsoDate() {\n        assertEquals(\"2026-12-05\", Lesson.formatIso(LocalDate.of(2026, 12, 5)));\n    }\n}\n"
+            "grader": "import org.junit.jupiter.api.Test;\nimport java.time.LocalDate;\nimport static org.junit.jupiter.api.Assertions.assertEquals;\n\npublic class LessonTest {\n    @Test\n    void countsDaysAcrossLeapYear() {\n        assertEquals(2, Lesson.daysBetween(LocalDate.of(2024, 2, 28), LocalDate.of(2024, 3, 1)));\n    }\n\n    @Test\n    void formatsIsoDate() {\n        assertEquals(\"2026-12-05\", Lesson.formatIso(LocalDate.of(2026, 12, 5)));\n    }\n}\n",
+            "preview": "public class Preview {\n    public static void main(String[] args) {\n        System.out.println(\"daysBetween(...) = \" + Lesson.daysBetween(java.time.LocalDate.of(2024, 2, 28), java.time.LocalDate.of(2024, 3, 1)));\n        System.out.println(\"formatIso(...) = \" + Lesson.formatIso(java.time.LocalDate.of(2026, 12, 5)));\n    }\n}\n"
           }
         ]
       },
       {
         "key": "java-junit-advanced",
         "title": "JUnit 5 进阶",
-        "description": "用生命周期、嵌套测试、Mockito 与 assertAll 组织更接近真实项目的测试。",
+        "description": "用生命周期、嵌套测试、Mockito 与 assertAll 组织更接近真实项目的测试，先运行示例观察行为，再写测试。",
         "lessons": [
           {
             "key": "lifecycle",
@@ -5115,7 +5141,8 @@ export const tracks: Track[] = [
               "@BeforeEach 适合创建每个测试独立的对象。",
               "@AfterEach 可以清理共享资源或验证收尾行为。"
             ],
-            "grader": "import org.junit.jupiter.api.AfterEach;\nimport org.junit.jupiter.api.BeforeEach;\nimport org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.assertEquals;\n\npublic class LessonTest {\n    private Lesson.Counter counter;\n\n    @BeforeEach\n    void setUp() {\n        counter = new Lesson.Counter();\n    }\n\n    @AfterEach\n    void tearDown() {\n        counter.reset();\n        assertEquals(0, counter.value());\n    }\n\n    @Test\n    void startsAtZero() {\n        assertEquals(0, counter.value());\n    }\n\n    @Test\n    void increments() {\n        counter.increment();\n        counter.increment();\n        assertEquals(2, counter.value());\n    }\n}\n"
+            "grader": "import org.junit.jupiter.api.AfterEach;\nimport org.junit.jupiter.api.BeforeEach;\nimport org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.assertEquals;\n\npublic class LessonTest {\n    private Lesson.Counter counter;\n\n    @BeforeEach\n    void setUp() {\n        counter = new Lesson.Counter();\n    }\n\n    @AfterEach\n    void tearDown() {\n        counter.reset();\n        assertEquals(0, counter.value());\n    }\n\n    @Test\n    void startsAtZero() {\n        assertEquals(0, counter.value());\n    }\n\n    @Test\n    void increments() {\n        counter.increment();\n        counter.increment();\n        assertEquals(2, counter.value());\n    }\n}\n",
+            "preview": "public class Preview {\n    public static void main(String[] args) {\n        Lesson.Counter counter = new Lesson.Counter();\n        counter.increment();\n        counter.increment();\n        System.out.println(\"counter.value() = \" + counter.value());\n        counter.reset();\n        System.out.println(\"after reset = \" + counter.value());\n    }\n}\n"
           },
           {
             "key": "nested",
@@ -5127,7 +5154,8 @@ export const tracks: Track[] = [
               "@Nested 适合按状态或场景分组，共享外层测试实例。",
               "栈是后进先出，pop 移除最后一个元素。"
             ],
-            "grader": "import org.junit.jupiter.api.Nested;\nimport org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.assertEquals;\nimport static org.junit.jupiter.api.Assertions.assertThrows;\nimport static org.junit.jupiter.api.Assertions.assertTrue;\n\npublic class LessonTest {\n    @Nested\n    class WhenEmpty {\n        @Test\n        void isEmpty() {\n            assertTrue(new SimpleStack().isEmpty());\n        }\n\n        @Test\n        void popThrows() {\n            assertThrows(IllegalStateException.class, () -> new SimpleStack().pop());\n        }\n    }\n\n    @Nested\n    class AfterPushes {\n        private final SimpleStack stack = new SimpleStack();\n\n        {\n            stack.push(1);\n            stack.push(2);\n        }\n\n        @Test\n        void popsLastInFirstOut() {\n            assertEquals(2, stack.pop());\n            assertEquals(1, stack.pop());\n        }\n\n        @Test\n        void peekDoesNotRemove() {\n            assertEquals(2, stack.peek());\n            assertEquals(2, stack.size());\n        }\n    }\n}\n"
+            "grader": "import org.junit.jupiter.api.Nested;\nimport org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.assertEquals;\nimport static org.junit.jupiter.api.Assertions.assertThrows;\nimport static org.junit.jupiter.api.Assertions.assertTrue;\n\npublic class LessonTest {\n    @Nested\n    class WhenEmpty {\n        @Test\n        void isEmpty() {\n            assertTrue(new SimpleStack().isEmpty());\n        }\n\n        @Test\n        void popThrows() {\n            assertThrows(IllegalStateException.class, () -> new SimpleStack().pop());\n        }\n    }\n\n    @Nested\n    class AfterPushes {\n        private final SimpleStack stack = new SimpleStack();\n\n        {\n            stack.push(1);\n            stack.push(2);\n        }\n\n        @Test\n        void popsLastInFirstOut() {\n            assertEquals(2, stack.pop());\n            assertEquals(1, stack.pop());\n        }\n\n        @Test\n        void peekDoesNotRemove() {\n            assertEquals(2, stack.peek());\n            assertEquals(2, stack.size());\n        }\n    }\n}\n",
+            "preview": "public class Preview {\n    public static void main(String[] args) {\n        SimpleStack stack = new SimpleStack();\n        stack.push(1);\n        stack.push(2);\n        System.out.println(\"stack.peek() = \" + stack.peek());\n        System.out.println(\"stack.pop() = \" + stack.pop());\n        System.out.println(\"stack.size() = \" + stack.size());\n    }\n}\n"
           },
           {
             "key": "mockito",
@@ -5138,7 +5166,8 @@ export const tracks: Track[] = [
               "Mockito 用 @Mock 创建替身，@InjectMocks 注入被测对象。",
               "when(...).thenReturn(...) 固定依赖返回值，verify 检查调用行为。"
             ],
-            "grader": "import org.junit.jupiter.api.Test;\nimport org.junit.jupiter.api.extension.ExtendWith;\nimport org.mockito.InjectMocks;\nimport org.mockito.Mock;\nimport org.mockito.junit.jupiter.MockitoExtension;\nimport java.util.Optional;\nimport static org.junit.jupiter.api.Assertions.assertEquals;\nimport static org.mockito.Mockito.verify;\nimport static org.mockito.Mockito.when;\n\n@ExtendWith(MockitoExtension.class)\npublic class LessonTest {\n    @Mock\n    Lesson.UserRepository repository;\n\n    @InjectMocks\n    Lesson.UserService service;\n\n    @Test\n    void displaysFoundName() {\n        when(repository.findName(\"u1\")).thenReturn(Optional.of(\"Ada\"));\n        assertEquals(\"User: Ada\", service.displayName(\"u1\"));\n        verify(repository).findName(\"u1\");\n    }\n\n    @Test\n    void missingNameIsUnknown() {\n        when(repository.findName(\"u2\")).thenReturn(Optional.empty());\n        assertEquals(\"unknown\", service.displayName(\"u2\"));\n    }\n}\n"
+            "grader": "import org.junit.jupiter.api.Test;\nimport org.junit.jupiter.api.extension.ExtendWith;\nimport org.mockito.InjectMocks;\nimport org.mockito.Mock;\nimport org.mockito.junit.jupiter.MockitoExtension;\nimport java.util.Optional;\nimport static org.junit.jupiter.api.Assertions.assertEquals;\nimport static org.mockito.Mockito.verify;\nimport static org.mockito.Mockito.when;\n\n@ExtendWith(MockitoExtension.class)\npublic class LessonTest {\n    @Mock\n    Lesson.UserRepository repository;\n\n    @InjectMocks\n    Lesson.UserService service;\n\n    @Test\n    void displaysFoundName() {\n        when(repository.findName(\"u1\")).thenReturn(Optional.of(\"Ada\"));\n        assertEquals(\"User: Ada\", service.displayName(\"u1\"));\n        verify(repository).findName(\"u1\");\n    }\n\n    @Test\n    void missingNameIsUnknown() {\n        when(repository.findName(\"u2\")).thenReturn(Optional.empty());\n        assertEquals(\"unknown\", service.displayName(\"u2\"));\n    }\n}\n",
+            "preview": "public class Preview {\n    public static void main(String[] args) {\n        Lesson.UserService service = new Lesson.UserService(id -> java.util.Optional.of(\"Ada\"));\n        System.out.println(\"service.displayName(\\\"u1\\\") = \" + service.displayName(\"u1\"));\n    }\n}\n"
           },
           {
             "key": "assert-all",
@@ -5149,7 +5178,8 @@ export const tracks: Track[] = [
               "assertAll 会执行全部断言，最后一起报告失败项。",
               "校验函数返回错误列表，比抛第一个异常更容易展示表单错误。"
             ],
-            "grader": "import org.junit.jupiter.api.Test;\nimport java.util.List;\nimport static org.junit.jupiter.api.Assertions.assertAll;\nimport static org.junit.jupiter.api.Assertions.assertEquals;\nimport static org.junit.jupiter.api.Assertions.assertTrue;\n\npublic class LessonTest {\n    @Test\n    void reportsAllFieldErrors() {\n        List<String> errors = Lesson.validate(\"\", -1);\n        assertAll(\n            () -> assertTrue(errors.contains(\"name required\")),\n            () -> assertTrue(errors.contains(\"age must be >= 0\"))\n        );\n    }\n\n    @Test\n    void validProfileHasNoErrors() {\n        assertEquals(List.of(), Lesson.validate(\"Ada\", 36));\n    }\n}\n"
+            "grader": "import org.junit.jupiter.api.Test;\nimport java.util.List;\nimport static org.junit.jupiter.api.Assertions.assertAll;\nimport static org.junit.jupiter.api.Assertions.assertEquals;\nimport static org.junit.jupiter.api.Assertions.assertTrue;\n\npublic class LessonTest {\n    @Test\n    void reportsAllFieldErrors() {\n        List<String> errors = Lesson.validate(\"\", -1);\n        assertAll(\n            () -> assertTrue(errors.contains(\"name required\")),\n            () -> assertTrue(errors.contains(\"age must be >= 0\"))\n        );\n    }\n\n    @Test\n    void validProfileHasNoErrors() {\n        assertEquals(List.of(), Lesson.validate(\"Ada\", 36));\n    }\n}\n",
+            "preview": "public class Preview {\n    public static void main(String[] args) {\n        System.out.println(\"validate(\\\"\\\", -1) = \" + Lesson.validate(\"\", -1));\n        System.out.println(\"validate(\\\"Ada\\\", 36) = \" + Lesson.validate(\"Ada\", 36));\n    }\n}\n"
           }
         ]
       },

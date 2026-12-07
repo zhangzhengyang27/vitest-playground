@@ -17,7 +17,7 @@ import { pytestAdapter } from './pytestRunner';
 import { vitestAdapter } from './vitestAdapter';
 import { playwrightAdapter } from './playwrightRunner';
 import { nextAdapter } from './nextRunner';
-import { junitAdapter } from './javaRunner';
+import { junitAdapter, canPreviewJavaLesson, runJavaCodePreview } from './javaRunner';
 import { canPreviewLesson, runCodePreview } from './codePreview';
 import { canPreviewPythonLesson, runPythonCodePreview } from './pytestRunner';
 
@@ -150,7 +150,9 @@ export async function handleRunLesson(req: IncomingMessage, res: ServerResponse)
       ? canPreviewLesson(found.lesson)
       : runtime === 'pytest'
         ? canPreviewPythonLesson(found.lesson)
-        : false;
+        : runtime === 'junit'
+          ? canPreviewJavaLesson(found.lesson)
+          : false;
   const adapter = ADAPTERS[runtime];
   if (mode === 'run') {
     if (!canRunCode) {
@@ -180,7 +182,9 @@ export async function handleRunLesson(req: IncomingMessage, res: ServerResponse)
           ? await runWithSlot(() =>
               runtime === 'pytest'
                 ? runPythonCodePreview(found.lesson, body.code as string, controller.signal)
-                : runCodePreview(found.lesson, body.code as string, controller.signal),
+                : runtime === 'junit'
+                  ? runJavaCodePreview(found.lesson, body.code as string, controller.signal)
+                  : runCodePreview(found.lesson, body.code as string, controller.signal),
             )
           : await runWithSlot(() =>
               adapter!.run({

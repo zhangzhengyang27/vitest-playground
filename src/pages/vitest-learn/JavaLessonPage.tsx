@@ -93,6 +93,10 @@ export default function JavaLessonPage() {
     () => (chapter ? getChapterQuiz(chapter.key) : []),
     [chapter],
   );
+  const canRunCode = Boolean(
+    currentLesson?.preview?.trim()
+      && (!currentLesson.runtime || currentLesson.runtime === 'junit'),
+  );
 
   const handleCodeChange = useCallback(
     (value: string) => {
@@ -104,36 +108,49 @@ export default function JavaLessonPage() {
     [chapter, effectiveLessonKey],
   );
 
-  const handleRun = useCallback(() => {
+  const handleRun = useCallback((mode: 'test' | 'run' = 'test') => {
     if (!chapter || !effectiveLessonKey || !currentLesson) return;
     abortRef.current?.abort();
     const controller = new AbortController();
     abortRef.current = controller;
     const codeToRun = showSolution && solution ? solution : code;
-    setResult({ status: 'running', output: '准备启动 Java 21 + Maven + JUnit 5 沙箱...\n' });
+    setResult({
+      status: 'running',
+      output: mode === 'run'
+        ? '准备编译并运行 Java 示例...\n'
+        : '准备启动 Java 21 + Maven + JUnit 5 沙箱...\n',
+      ...(mode === 'run' ? { kind: 'run' as const } : {}),
+    });
 
     runLesson({
       trackKey: TRACK_KEY,
       chapterKey: chapter.key,
       lessonKey: effectiveLessonKey,
       code: codeToRun,
+      mode,
       signal: controller.signal,
     })
       .then((runResult) => {
         if (controller.signal.aborted) return;
         if (runResult.output.includes('已取消')) {
-          setResult({ status: 'idle', output: runResult.output });
+          setResult({ status: 'idle', output: runResult.output, kind: runResult.kind });
           return;
         }
         setResult({
           status: runResult.success ? 'success' : 'error',
           output: runResult.output,
+          kind: runResult.kind,
           passed: runResult.passed,
           failed: runResult.failed,
           tests: runResult.tests,
           markers: runResult.markers,
           coverage: runResult.coverage,
         });
+        if (mode === 'run') {
+          if (runResult.success) message.success('代码已运行，查看输出面板');
+          else message.error('代码运行失败，请查看输出');
+          return;
+        }
         if (runResult.success) {
           setLessonProgress(chapter.key, effectiveLessonKey, {
             status: 'passed',
@@ -151,7 +168,7 @@ export default function JavaLessonPage() {
       })
       .catch((error: Error) => {
         if (controller.signal.aborted) return;
-        setResult({ status: 'error', output: `运行错误: ${error.message}`, passed: 0, failed: 1 });
+        setResult({ status: 'error', output: `运行错误: ${error.message}`, passed: 0, failed: 1, kind: mode === 'run' ? 'run' : undefined });
       });
   }, [chapter, effectiveLessonKey, currentLesson, code, showSolution, solution]);
 
@@ -284,9 +301,9 @@ export default function JavaLessonPage() {
               <h2 className={styles.lessonTitle}>{currentLesson.title}</h2>
               <div className={styles.lessonBadges}>
                 <Tag color="gold" className={styles.lessonBadge}>
-                  JUnit 5 实战
+                  {canRunCode ? '代码实战' : 'JUnit 5 实战'}
                 </Tag>
-                <Tag className={styles.lessonBadge}>Maven 沙箱</Tag>
+                <Tag className={styles.lessonBadge}>{canRunCode ? 'Java 21 沙箱' : 'Maven 沙箱'}</Tag>
               </div>
             </div>
             <p className={styles.lessonDesc}>{currentLesson.description}</p>
@@ -318,7 +335,8 @@ export default function JavaLessonPage() {
           <CodeEditor
             value={showSolution && solution ? solution : code}
             onChange={handleCodeChange}
-            onRun={handleRun}
+            onRun={() => handleRun('test')}
+            onRunCode={canRunCode ? () => handleRun('run') : undefined}
             result={result}
             fileName={editorFileName}
             language="java"

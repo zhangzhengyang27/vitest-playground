@@ -154,6 +154,8 @@ export interface Lesson {
   entry?: string;
   /** 是否为本课收集覆盖率；默认由运行时决定 */
   coverage?: boolean;
+  /** Java 独立运行示例：默认包中带 main 的 Preview 类源码 */
+  preview?: string;
   /** 进阶选修课：可运行、可记录进度，但不计入当前就业证书的核心课时 */
   optional?: boolean;
   /** Playwright 课时的夹具页面 key（服务端 fixture，不下发 HTML） */

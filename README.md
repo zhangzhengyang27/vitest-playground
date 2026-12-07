@@ -14,9 +14,9 @@
 - **服务端共享社区**：游标分页帖子墙、登录发帖/点赞/评论/举报、3 人举报自动隐藏、管理员审核队列、站内通知与作者申诉（不接邮件）。
 - **多轨道学习入口**：`/testing`、`/python`、`/java` 分别承载前端开发、Python 全栈、Java 全栈；前端轨道已扩展为 74 节基础 + 76 节测试专项，Python 已开放 100 节（30 核心 + 70 进阶选修）与 4 个项目，Java 40 节已落地。`/foundation` 另提供 24 节前端共同基础，便于跨轨道补课。
 - **前端共同基础**：`/foundation` 从 HTML、CSS、JavaScript、TypeScript、浏览器网络 6 章中各取 4 节，共 24 节；直接复用现有课时与进度，不复制课程内容。
-- **Java 21 + JUnit 5**：`/java` 开放 7 章 40 课（Java 基础、JUnit 5、集合与泛型、面向对象、函数式与常用类、JUnit 5 进阶、Spring Boot 与 JPA 实战）。课时全部为 TDD，隐藏测试只在服务端注入，JUnit 进阶含 Mockito，Spring 10 节与 Java Capstone 统一使用真实 Spring Boot 3.4 + Web/JPA/Validation/MySQL；每次 Spring 课时运行创建独立临时库，结束后删除。普通 Java 课时默认 `JAVA_RUNNER_MODE=auto`：存在镜像时用一次性 Docker 容器（无网络、限内存/CPU/PID、离线 Maven 缓存），否则回退本机 JDK/Maven；Spring 课时固定需要 Docker 与 MySQL。构建：`docker build -f docker/Dockerfile.java-runner -t vitest-playground-java-runner:latest docker/java-runner`。
+- **Java 21 + JUnit 5**：`/java` 开放 7 章 40 课（Java 基础、JUnit 5、集合与泛型、面向对象、函数式与常用类、JUnit 5 进阶、Spring Boot 与 JPA 实战）。30 节普通 Java 课时可先「运行代码」编译 `Preview` 示例并执行 `main`，再用 JUnit 5 验证；Spring 10 节继续只提供测试验证。课时全部为 TDD，隐藏测试只在服务端注入，JUnit 进阶含 Mockito，Spring 10 节与 Java Capstone 统一使用真实 Spring Boot 3.4 + Web/JPA/Validation/MySQL；每次 Spring 课时运行创建独立临时库，结束后删除。普通 Java 课时默认 `JAVA_RUNNER_MODE=auto`：存在镜像时用一次性 Docker 容器（无网络、限内存/CPU/PID、离线 Maven 缓存），否则回退本机 JDK/Maven；Spring 课时固定需要 Docker 与 MySQL。构建：`docker build -f docker/Dockerfile.java-runner -t vitest-playground-java-runner:latest docker/java-runner`。
 - **测试出口作品集**：`/testing/portfolio` 把三个测试出口项目提交到服务端复验后收录，记录验收明细、代码审查分、提交时间与文件哈希；前端应用 Capstone 作为附加项目展示，不计入测试工程师证书。
-- **代码优先运行**：前端纯 TS/JS 的 TDD 课时与 Python 实战课时在编辑器上方提供「运行代码」：前端由 `server/runner/codePreview.ts` 直接执行当前文件并回传 console 输出，Python 在一次性容器里执行入口文件并回传 stdout/stderr；两者都不跑断言、不记通关，「运行测试」保留为第二步验证。
+- **代码优先运行**：前端纯 TS/JS 的 TDD 课时、Python 实战课时与 30 节普通 Java 课时在编辑器上方提供「运行代码」：前端由 `server/runner/codePreview.ts` 直接执行当前文件并回传 console 输出，Python 在一次性容器里执行入口文件并回传 stdout/stderr，Java 编译入口类与课时自带的 `Preview` 示例后执行 `main`；三者都不跑断言、不记通关，「运行测试」保留为第二步验证。Spring 10 节仍只提供测试验证。
 - **测试工程师路径**：`/testing/path` 把 Vitest 全部 20 个测试章节、76 节课重组为 6 个阶段——测试基础与 TDD、Mock/异步与测试数据、组件测试、Playwright E2E、API 契约与质量门禁、覆盖率/项目/CI；按阶段聚合本机进度，顶部根据进度显示“继续下一节”，阶段卡片标记当前/未开始/进行中/已完成，并直达三个测试出口项目与就业证书。
 - **测试工程师就业证书**：`/testing/certificate` 在 Vitest 测试专项 76 课 + 考试 80 分基础上，要求三个项目通过服务端隐藏验收且代码审查 ≥80，生成 `VP-TE-` 前缀证书；前端基础 74 节不计入该证书。
 - **内测埋点与运营看板**：`/admin/metrics` 只对 `COMMUNITY_ADMIN_EMAILS` 中的账号开放，汇总第一课完成率、课时运行通过率、项目提交率、7 日留存与证书转化率，并展示近 14 天活跃、P95 运行耗时、分轨道表现、各运行时累计时长与容器占用、异常快速通过、失败课时排行，以及按用户去重的已通过课时、项目提交、考试通过、证书签发学习成果。事件只写账号 id、课时/项目 key、通过状态、耗时与时间戳，不记录代码、邮箱或 IP；`lesson_open` 允许客户端上报，运行、项目提交、考试与证书事件只由服务端在真实结果发生后写入。数据落在 `.data/analytics/events.jsonl`，保留 90 天，单机内测足够，多实例需换数据库或事件服务。
@@ -105,6 +105,12 @@ Java 40 节全量校验（Docker 模式）：
 
 ```powershell
 $env:JAVA_CURRICULUM_CHECK='1'; $env:JAVA_RUNNER_MODE='docker'; pnpm vitest run tests/java-runner.test.ts
+```
+
+Java 独立运行代码验证（真实编译并执行 Preview；默认跳过真实运行）：
+
+```powershell
+$env:JAVA_PREVIEW_CHECK='1'; pnpm vitest run tests/java-code-preview.test.ts
 ```
 
 Java Spring Boot 10 节真实运行（固定 Docker + MySQL 项目库，先启动 `docker compose -f docker/docker-compose.java-project-db.yml up -d`）：

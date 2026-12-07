@@ -23,11 +23,11 @@
 
 `POST /api/run` 是通用入口，body：`{ trackKey, chapterKey, lessonKey, code, testName? }`。登录账号默认 1 个运行 + 1 个排队（`MAX_RUNS_PER_USER` / `MAX_RUN_QUEUE_PER_USER`），超出 429；匿名请求只受全局 2 并发 / 8 排队约束。
 
-- `server/runner/index.ts` 按 `track.runtime` 选择适配器；旧 `/api/run-vitest` 保持兼容。`POST /api/run` 额外支持 `mode: 'run'`：前端纯 TS/JS TDD 课时由 `server/runner/codePreview.ts` 直接执行当前文件，Python 实战课时由 `server/runner/pytestRunner.ts` 的 `runPythonCodePreview` 在一次性容器里执行入口文件；两者只回传 stdout/stderr，不注入测试、不记通关。`mode: 'test'`（默认）才走 Vitest/pytest/JUnit 适配器。`/api/run-vitest` 不支持该模式。
+- `server/runner/index.ts` 按 `track.runtime` 选择适配器；旧 `/api/run-vitest` 保持兼容。`POST /api/run` 额外支持 `mode: 'run'`：前端纯 TS/JS TDD 课时由 `server/runner/codePreview.ts` 直接执行当前文件，Python 实战课时由 `server/runner/pytestRunner.ts` 的 `runPythonCodePreview` 在一次性容器里执行入口文件，30 节普通 Java 课时由 `server/runner/javaRunner.ts` 的 `runJavaCodePreview` 编译入口类与 `lesson.preview` 的 `Preview` 后执行 `main`；三者只回传 stdout/stderr，不注入测试、不记通关。`mode: 'test'`（默认）才走 Vitest/pytest/JUnit 适配器。`/api/run-vitest` 不支持该模式。
 - `server/runner/vitestAdapter.ts` 包装现有 `vitestServerRunner`；`server/runner/pytestRunner.ts` 负责 Python 文件装配、pytest 容器执行与 JSON 报告解析。
 - Python 运行在 `docker/Dockerfile.python-runner` 构建的镜像里：Python 3.13 + pytest + pytest-json-report + FastAPI + Pydantic + HTTPX + SQLAlchemy + psycopg，非 root、限内存/CPU/进程数，每请求独立 `.vitest-runs/pytest-*` 目录。普通课时无网络；Capstone 仅加入项目数据库专用网络。
 - Python 30 节就业核心 + 70 节进阶选修在 `src/content/tracks/python.ts`、`python-advanced.ts`（工程/FastAPI 进阶）、`python-pytest-advanced.ts`（测试编写进阶）、`python-database-advanced.ts`（SQL/SQLAlchemy 进阶）、`python-stdlib.ts`（标准库）、`python-docker.ts`（Docker/部署）与 `python-ci.ts`（CI/质量）；进阶课 `optional: true`，就业/结业证书只统计核心课时，完课证书统计全部课时。`grader` 是可见 pytest 文件，`hiddenGrader` 是隐藏测试，`entry` 默认 `lesson.py`。`coverage: true` 会从 pytest-cov JSON 读取覆盖率。
-- Java 40 节在 `src/content/tracks/java.ts`（7 章：Java 基础、JUnit 5、集合与泛型、面向对象、函数式与常用类、JUnit 5 进阶、Spring Boot 与 JPA 实战）。Spring 10 节在同目录 `java-spring.ts`，`runtime: 'java-spring'`，使用真实 Spring Boot 3.4.1 + Web/Validation/JPA/MySQL；`server/runner/javaRunner.ts` 的 `JAVA_SPRING_POM` 与 `buildJavaSpringLessonFiles()` 装配固定包 `com.stackgym.lesson`，自动生成 `TestApplication` 与 MySQL 配置。Spring 课时与 Java Capstone 共用 `docker/docker-compose.java-project-db.yml` 的 MySQL 实例，每次课时运行由 `server/projects/javaDatabase.ts` 创建独立临时库，跑完即删除；`@DataJpaTest` 显式关闭内存库替换，真实走 MySQL。普通 Java 课时装配成 Maven 工程，在 `.vitest-runs/java-*` 运行 `mvn test` 并解析 Surefire XML；`grader` 是可见 JUnit 测试，`hiddenGrader` 只在服务端注入，`entry` 默认 `Lesson.java`。普通 Java 课时默认 `JAVA_RUNNER_MODE=auto`：检测到 `vitest-playground-java-runner:latest` 时在一次性 Docker 容器中离线运行（`--network none`、内存/CPU/PID 限制、`/opt/m2` 预热），否则回退本机 JDK 21+ / Maven 3.9+；Spring 课时固定要求 Docker 与 MySQL，`JAVA_RUNNER_MODE=local` 只适用于普通 Java 课时。镜像在 `docker/Dockerfile.java-runner`，`pom.xml` 必须与 `JAVA_POM`、`spring-pom.xml` 必须与 `JAVA_PROJECT_POM` 保持一致（测试会校验）。
+- Java 40 节在 `src/content/tracks/java.ts`（7 章：Java 基础、JUnit 5、集合与泛型、面向对象、函数式与常用类、JUnit 5 进阶、Spring Boot 与 JPA 实战）。Spring 10 节在同目录 `java-spring.ts`，`runtime: 'java-spring'`，使用真实 Spring Boot 3.4.1 + Web/Validation/JPA/MySQL；`server/runner/javaRunner.ts` 的 `JAVA_SPRING_POM` 与 `buildJavaSpringLessonFiles()` 装配固定包 `com.stackgym.lesson`，自动生成 `TestApplication` 与 MySQL 配置。Spring 课时与 Java Capstone 共用 `docker/docker-compose.java-project-db.yml` 的 MySQL 实例，每次课时运行由 `server/projects/javaDatabase.ts` 创建独立临时库，跑完即删除；`@DataJpaTest` 显式关闭内存库替换，真实走 MySQL。普通 Java 课时装配成 Maven 工程，在 `.vitest-runs/java-*` 运行 `mvn test` 并解析 Surefire XML；`grader` 是可见 JUnit 测试，`hiddenGrader` 只在服务端注入，`entry` 默认 `Lesson.java`。30 节普通 Java 课时还在 `java-previews.ts` 提供 `Preview` 示例（调用课时公开 API 并打印结果），`mode: 'run'` 会编译入口类与 `Preview.java` 后执行 `main`，走 `.vitest-runs/java-preview-*`，不装配 JUnit；Spring 10 节没有 `preview`，继续只提供测试验证。普通 Java 课时默认 `JAVA_RUNNER_MODE=auto`：检测到 `vitest-playground-java-runner:latest` 时在一次性 Docker 容器中离线运行（`--network none`、内存/CPU/PID 限制、`/opt/m2` 预热），否则回退本机 JDK 21+ / Maven 3.9+；Spring 课时固定要求 Docker 与 MySQL，`JAVA_RUNNER_MODE=local` 只适用于普通 Java 课时。镜像在 `docker/Dockerfile.java-runner`，`pom.xml` 必须与 `JAVA_POM`、`spring-pom.xml` 必须与 `JAVA_PROJECT_POM` 保持一致（测试会校验）。
 - 测试出口作品集在 `/testing/portfolio`：`POST /api/testing/portfolio` 由服务端重跑隐藏验收，只有通过才写入 `.data/users/<uid>/testing-portfolio.json`；记录验收明细、代码审查、文件哈希。`GET /api/testing/portfolio` 读取记录，返回 `required`（三个测试出口项目）与 `optional`（前端应用 Capstone，仅展示，不计入测试证书）。
 - 测试工程师路径在 `/testing/path`：`testingPath.ts` 把 Vitest 全部 20 个测试章节（76 节）重组为 6 个阶段，只做导航与进度聚合，不复制课时内容；顶部按本机进度显示“继续下一节”并直达下一课时，阶段卡片标记当前/未开始/进行中/已完成；`tests/testing-path.test.ts` 锁定章节全覆盖、无重复、总课时 76 与阶段产出文案。
 - 测试工程师就业证书在 `/testing/certificate`：`GET /api/me/testing-certificate` 在 Vitest 76 课测试专项（`chapter.category === 'testing'`）+ 考试 80 分基础上，要求三个测试出口项目均收录且代码审查 ≥80；前端应用 Capstone 只在作品集附加展示，不计入该证书。与原有 `certificate.ts` 的结业证书分开，避免改变旧证书语义。前端基础章节 `category: 'foundation'` 不计入测试工程师证书。
@@ -130,6 +130,12 @@ Python 课时独立运行验证（真实容器，默认跳过）：
 
 ```powershell
 $env:PYTHON_PREVIEW_CHECK='1'; pnpm vitest run tests/python-code-preview.test.ts
+```
+
+Java 课时独立运行验证（真实编译并执行 Preview，默认跳过）：
+
+```powershell
+$env:JAVA_PREVIEW_CHECK='1'; pnpm vitest run tests/java-code-preview.test.ts
 ```
 
 Capstone 项目真实验收（starter 失败、参考实现通过；需先启动项目 PostgreSQL）：
@@ -264,6 +270,7 @@ interface Lesson {
   runtime?: TrackRuntime; // 单课时覆盖轨道运行时（pytest / junit / playwright / next）
   entry?: string;         // 用户代码文件名（Python 默认 lesson.py）
   coverage?: boolean;     // 是否为本课收集覆盖率
+  preview?: string;       // Java 独立运行示例：默认包中带 main 的 Preview 类
 }
 interface Chapter { key: string; title: string; description: string; lessons: Lesson[] }
 ```
@@ -271,6 +278,7 @@ interface Chapter { key: string; title: string; description: string; lessons: Le
 新增课时：在对应 `Chapter` 的 `lessons` 里追加一个 `Lesson`；新增章：在 `chapters` 末尾追加 `Chapter`。注意：
 - 测试代码里引用用户代码用相对路径 `./lesson` 或 `./lesson.ts`，服务端会按 `lesson.ts/lesson.tsx/lesson.spec.ts/lesson.spec.tsx` 候选写入沙箱。
 - 普通模式用户编辑 `lesson.spec.ts`；TDD 模式用户编辑 `lesson.ts`，`grader` 作为主校验。
+- Java 普通课时若要有「运行代码」，在 `src/content/tracks/java-previews.ts` 按 `lesson.key` 提供默认包 `Preview` 类（`main` 只调用课时公开 API 并打印结果），`java.ts` 会把它挂到 `lesson.preview`；Spring 课时不提供。
 
 ## 铁律（改动前务必遵守）
 
