@@ -8,6 +8,8 @@
 
 站点域名：`https://vitest-playground.zhangzhengyang.com`
 
+当前交付范围以**桌面端**为准，移动端兼容不在验收范围内；已有小屏样式仅保留，不再新增移动端适配或移动端验收。
+
 ## 核心架构（必读）
 
 本项目的差异化能力是“**浏览器内运行真实 Vitest**”，实现方式**不是** WebContainer / StackBlitz CDN，而是：
@@ -41,7 +43,7 @@
 - 社区种子帖在 `communityStore.ts`：首次读取空 `posts.json` 时写入 4 条官方帖并写 `.data/community/.seeded` 标记，之后不再覆盖用户内容。
 - 证书拆分：`/completion-certificate` 由 `evaluateCompletionCertificate`（`certificate.ts`）统计全部课时（含 optional），API 为 `GET /api/me/completion-certificate`，编号前缀 `VC-`；`/certificate` 的就业/结业证书仍走 `evaluateCertificate`，只统计核心课时并要求考试 80 分，编号前缀 `VP-`。
 - 应用壳层：`AppLayout` 桌面端固定侧边栏，900px 以下切换为抽屉导航；含“跳到主要内容”链接、`aria-current`、键盘焦点样式。新增页面时同步 `PAGE_LABELS` 与 sitemap。
-- 响应式布局：首页与轨道落地页在 1240px 以下 Hero 改单列，900px 以下章节/模块/项目网格降列，560px 以下单列；课时工作台与三类项目工作区在 900px 以下改为纵向堆叠，课时导航变成横向滑轨。轨道页主按钮按真实进度显示“继续下一节”，Python / Java 的模块卡可直达各章第一节，完整课时索引默认折叠。
+- 响应式布局（历史实现，非当前验收项）：首页与轨道落地页在 1240px 以下 Hero 改单列，900px 以下章节/模块/项目网格降列，560px 以下单列；课时工作台与三类项目工作区在 900px 以下改为纵向堆叠，课时导航变成横向滑轨。轨道页主按钮按真实进度显示“继续下一节”，Python / Java 的模块卡可直达各章第一节，完整课时索引默认折叠。新增功能按桌面端设计和验收即可。
 - 测试出口项目在 `/testing/project` 与 `/testing/project/:projectKey`：质量门禁 starter 在 `src/content/projects/vitest-quality-gate.ts`，组件库 starter 在 `src/content/projects/vitest-component-library.ts`，API 契约 starter 在 `src/content/projects/vitest-api-contract.ts`；服务端隐藏验收与参考实现只在 `server/projects/qualityGateProject.ts`；`POST /api/project-run` 按 projectKey 分派到 Vitest 沙箱，验收报告只统计各项目 `acceptancePath` 的结果，代码审查按项目分别检查门禁规则、Button 语义或 API 客户端契约。
 - MSW 2.x 放在 `dependencies` 供课程用户代码在服务端沙箱 `import 'msw/node'`；它不会进入前端 bundle。修改 MSW 主版本前先确认与 `@vitest/mocker` 的 peer 范围兼容。
 - Playwright E2E 课时在 `src/content/tracks/vitest.ts` 的第三十二章，`runtime: 'playwright'`、`e2eFixture` 指向 `server/fixtures/e2e/*.html`。`server/runner/playwrightRunner.ts` 为每次运行启动一次性夹具 HTTP 服务，在 `.vitest-runs/e2e-*` 里用 `@playwright/test` 驱动本机 Chromium，解析 JSON reporter；浏览器路径由 `chromium.executablePath()` 显式传入，部署机需先 `pnpm exec playwright install chromium`。课时页统一走 `/api/run`，不要再假设只有 Vitest。
