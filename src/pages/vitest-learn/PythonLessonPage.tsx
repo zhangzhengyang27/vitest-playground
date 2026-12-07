@@ -65,6 +65,10 @@ export default function PythonLessonPage() {
   const [progressVersion, setProgressVersion] = useState(0);
   const abortRef = useRef<AbortController | null>(null);
   const editorFileName = currentLesson?.entry?.trim() || 'lesson.py';
+  const canRunCode =
+    Boolean(currentLesson?.grader) &&
+    (!currentLesson?.runtime || currentLesson.runtime === 'pytest') &&
+    editorFileName.endsWith('.py');
 
   useEffect(() => {
     const bump = () => setProgressVersion((value) => value + 1);
@@ -105,56 +109,90 @@ export default function PythonLessonPage() {
     [chapter, effectiveLessonKey],
   );
 
-  const handleRun = useCallback(() => {
-    if (!chapter || !effectiveLessonKey || !currentLesson) return;
-    abortRef.current?.abort();
-    const controller = new AbortController();
-    abortRef.current = controller;
-    const codeToRun = showSolution && solution ? solution : code;
-    setResult({ status: 'running', output: '准备启动 Python 3.13 + pytest 容器...\n' });
-
-    runLesson({
-      trackKey: TRACK_KEY,
-      chapterKey: chapter.key,
-      lessonKey: effectiveLessonKey,
-      code: codeToRun,
-      signal: controller.signal,
-    })
-      .then((runResult) => {
-        if (controller.signal.aborted) return;
-        if (runResult.output.includes('已取消')) {
-          setResult({ status: 'idle', output: runResult.output });
-          return;
-        }
-        setResult({
-          status: runResult.success ? 'success' : 'error',
-          output: runResult.output,
-          passed: runResult.passed,
-          failed: runResult.failed,
-          tests: runResult.tests,
-          markers: runResult.markers,
-          coverage: runResult.coverage,
-        });
-        if (runResult.success) {
-          setLessonProgress(chapter.key, effectiveLessonKey, {
-            status: 'passed',
-            lastRunAt: Date.now(),
-          }, TRACK_KEY);
-          const xp = awardLessonXp(chapter.key, effectiveLessonKey, 20, new Date(), TRACK_KEY);
-          message.success(
-            `${xp.awarded ? 'pytest 全部通过！+20 XP' : 'pytest 全部通过！'}${
-              xp.weekly.justReached ? ` 本周目标达成，额外 +${xp.weekly.bonusXp} XP` : ''
-            }`,
-          );
-        } else {
-          message.error(runResult.failed > 0 ? '有测试未通过' : '运行失败');
-        }
-      })
-      .catch((error: Error) => {
-        if (controller.signal.aborted) return;
-        setResult({ status: 'error', output: `运行错误: ${error.message}`, passed: 0, failed: 1 });
+  const handleRun = useCallback(
+    (mode: 'test' | 'run' = 'test') => {
+      if (!chapter || !effectiveLessonKey || !currentLesson) return;
+      abortRef.current?.abort();
+      const controller = new AbortController();
+      abortRef.current = controller;
+      const codeToRun = showSolution && solution ? solution : code;
+      setResult({
+        status: 'running',
+        kind: mode === 'run' ? 'run' : undefined,
+        output:
+          mode === 'run'
+            ? '准备启动 Python 3.13 代码沙箱...\n'
+            : '准备启动 Python 3.13 + pytest 容器...\n',
       });
-  }, [chapter, effectiveLessonKey, currentLesson, code, showSolution, solution]);
+
+      runLesson({
+        trackKey: TRACK_KEY,
+        chapterKey: chapter.key,
+        lessonKey: effectiveLessonKey,
+        code: codeToRun,
+        mode,
+        signal: controller.signal,
+      })
+        .then((runResult) => {
+          if (controller.signal.aborted) return;
+          if (runResult.output.includes('已取消')) {
+            setResult({
+              status: 'idle',
+              output: runResult.output,
+              kind: mode === 'run' ? 'run' : undefined,
+            });
+            return;
+          }
+          if (mode === 'run') {
+            setResult({
+              status: runResult.success ? 'success' : 'error',
+              output: runResult.output,
+              kind: 'run',
+            });
+            if (runResult.success) message.success('代码运行成功');
+            else message.error('代码运行失败，请查看输出');
+            return;
+          }
+          setResult({
+            status: runResult.success ? 'success' : 'error',
+            output: runResult.output,
+            passed: runResult.passed,
+            failed: runResult.failed,
+            tests: runResult.tests,
+            markers: runResult.markers,
+            coverage: runResult.coverage,
+          });
+          if (runResult.success) {
+            setLessonProgress(chapter.key, effectiveLessonKey, {
+              status: 'passed',
+              lastRunAt: Date.now(),
+            }, TRACK_KEY);
+            const xp = awardLessonXp(chapter.key, effectiveLessonKey, 20, new Date(), TRACK_KEY);
+            message.success(
+              `${xp.awarded ? 'pytest 全部通过！+20 XP' : 'pytest 全部通过！'}${
+                xp.weekly.justReached ? ` 本周目标达成，额外 +${xp.weekly.bonusXp} XP` : ''
+              }`,
+            );
+          } else {
+            message.error(runResult.failed > 0 ? '有测试未通过' : '运行失败');
+          }
+        })
+        .catch((error: Error) => {
+          if (controller.signal.aborted) return;
+          setResult({
+            status: 'error',
+            output: `运行错误: ${error.message}`,
+            kind: mode === 'run' ? 'run' : undefined,
+            passed: 0,
+            failed: 1,
+          });
+        });
+    },
+    [chapter, effectiveLessonKey, currentLesson, code, showSolution, solution],
+  );
+
+  const handleRunTest = useCallback(() => handleRun('test'), [handleRun]);
+  const handleRunCode = useCallback(() => handleRun('run'), [handleRun]);
 
   const handleCancel = useCallback(() => {
     abortRef.current?.abort();
@@ -293,7 +331,7 @@ export default function PythonLessonPage() {
               <h2 className={styles.lessonTitle}>{currentLesson.title}</h2>
               <div className={styles.lessonBadges}>
                 <Tag color="green" className={styles.lessonBadge}>
-                  pytest 实战
+                  {canRunCode ? '代码实战' : 'pytest 实战'}
                 </Tag>
                 <Tag className={styles.lessonBadge}>Docker 隔离</Tag>
                 {currentLesson.optional && <Tag color="purple" className={styles.lessonBadge}>进阶选修</Tag>}
@@ -332,7 +370,8 @@ export default function PythonLessonPage() {
           <CodeEditor
             value={showSolution && solution ? solution : code}
             onChange={handleCodeChange}
-            onRun={handleRun}
+            onRun={handleRunTest}
+            onRunCode={canRunCode ? handleRunCode : undefined}
             result={result}
             fileName={editorFileName}
             language="python"

@@ -1,6 +1,6 @@
 /**
  * 基于 Monaco 的代码编辑器
- * 提供：行号、语法高亮、自动补全、括号匹配、主题切换、Ctrl/Cmd+Enter 运行。
+ * 提供：行号、语法高亮、自动补全、括号匹配、主题切换、Ctrl/Cmd+Enter 运行代码（没有代码预览时运行测试）。
  * 结果面板：输出 / 逐用例（可重跑）/ 覆盖率（无源文件时明确显示 N/A）。
  */
 import { useRef, useState, useEffect } from 'react';
@@ -23,7 +23,7 @@ interface CodeEditorProps {
   value: string;
   onChange: (value: string) => void;
   onRun: () => void;
-  /** 独立运行用户代码（不跑测试）；TDD 前端课时提供 */
+  /** 独立运行用户代码（不跑测试）；前端 TDD 与 Python 课时提供 */
   onRunCode?: () => void;
   result: TestResult;
   isReady?: boolean;
@@ -55,6 +55,8 @@ const CodeEditor: React.FC<CodeEditorProps> = ({
 }) => {
   const onRunRef = useRef(onRun);
   onRunRef.current = onRun;
+  const onRunCodeRef = useRef(onRunCode);
+  onRunCodeRef.current = onRunCode;
   const [copied, setCopied] = useState(false);
   const editorRef = useRef<any>(null);
   const monacoRef = useRef<any>(null);
@@ -143,7 +145,8 @@ const CodeEditor: React.FC<CodeEditorProps> = ({
     monacoRef.current = monaco;
     if (readOnly) return;
     editor.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.Enter, () => {
-      onRunRef.current();
+      if (onRunCodeRef.current) onRunCodeRef.current();
+      else onRunRef.current();
     });
   };
 

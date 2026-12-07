@@ -479,3 +479,91 @@ export async function runPytestLesson(lesson: Lesson, userCode: string, options:
   const ctx: RunContext = { lesson, userCode, ...options };
   return runPytestContainer(pytestAdapter.buildFiles(ctx), ctx);
 }
+
+/** 独立运行 Python 课时：只执行入口文件与额外文件，不注入测试。 */
+export function canPreviewPythonLesson(lesson: Lesson): boolean {
+  if (!lesson.grader?.trim()) return false;
+  if (lesson.runtime && lesson.runtime !== 'pytest') return false;
+  const entry = lesson.entry?.trim() || 'lesson.py';
+  return entry.endsWith('.py');
+}
+
+export function buildPythonPreviewFiles(lesson: Lesson, userCode: string): Record<string, string> {
+  const entry = sanitizePythonPath(lesson.entry?.trim() || 'lesson.py');
+  const files: Record<string, string> = { [entry]: userCode };
+  for (const [name, content] of Object.entries(lesson.extraFiles ?? {})) {
+    const safe = sanitizePythonPath(name);
+    if (safe === entry) throw new Error('额外文件不能覆盖入口文件');
+    files[safe] = content;
+  }
+  return files;
+}
+
+const PYTHON_PREVIEW_TIMEOUT = 15_000;
+const MAX_PREVIEW_OUTPUT = 80_000;
+
+function previewFailure(output: string): RunResult {
+  return {
+    success: false,
+    output,
+    passed: 0,
+    failed: 1,
+    kind: 'run',
+  };
+}
+
+/** 在一次性 Python 容器里执行入口文件；成功但没输出时明确提示用户加 print。 */
+export async function runPythonCodePreview(
+  lesson: Lesson,
+  userCode: string,
+  signal?: AbortSignal,
+): Promise<RunResult> {
+  if (!canPreviewPythonLesson(lesson)) {
+    return previewFailure('本课暂不支持独立运行代码；可以先使用「运行测试」验证。');
+  }
+  const entry = sanitizePythonPath(lesson.entry?.trim() || 'lesson.py');
+  const runDir = await makeRunDir();
+  try {
+    await writePythonFiles(runDir, buildPythonPreviewFiles(lesson, userCode));
+    const res = await spawnContainer(
+      runDir,
+      [entry],
+      Math.min(PYTHON_PREVIEW_TIMEOUT, DEFAULT_RUN_TIMEOUT),
+      signal,
+    );
+    if (res.error) {
+      return previewFailure(
+        `启动 Python 沙箱失败: ${res.error}\n（请先构建镜像：docker build -f docker/Dockerfile.python-runner -t vitest-playground-python-runner:latest .）`,
+      );
+    }
+    if (res.aborted) return previewFailure('已取消本次运行');
+    if (res.timedOut) {
+      return previewFailure(
+        `代码运行超过 ${PYTHON_PREVIEW_TIMEOUT / 1000} 秒，已终止。\n${res.stdout.slice(-3000)}`,
+      );
+    }
+    if (res.code === 125) {
+      return previewFailure(
+        `Python 沙箱镜像不可用。请构建：docker build -f docker/Dockerfile.python-runner -t vitest-playground-python-runner:latest .\n${res.stdout.slice(-2000)}`,
+      );
+    }
+    const success = res.code === 0;
+    let body = res.stdout.trim();
+    if (body.length > MAX_PREVIEW_OUTPUT) {
+      body = `${body.slice(0, MAX_PREVIEW_OUTPUT)}\n…（输出过长，已截断）`;
+    }
+    return {
+      success,
+      output: body || (
+        success
+          ? '代码已运行，但没有输出。可以在代码末尾写 print(...) 查看结果。'
+          : '代码运行失败，没有输出。请检查语法或运行错误。'
+      ),
+      passed: 0,
+      failed: success ? 0 : 1,
+      kind: 'run',
+    };
+  } finally {
+    await fs.promises.rm(runDir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
+  }
+}

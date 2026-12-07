@@ -19,6 +19,7 @@ import { playwrightAdapter } from './playwrightRunner';
 import { nextAdapter } from './nextRunner';
 import { junitAdapter } from './javaRunner';
 import { canPreviewLesson, runCodePreview } from './codePreview';
+import { canPreviewPythonLesson, runPythonCodePreview } from './pytestRunner';
 
 export interface RunLessonBody {
   trackKey: unknown;
@@ -144,9 +145,15 @@ export async function handleRunLesson(req: IncomingMessage, res: ServerResponse)
 
   const runtime = found.lesson.runtime ?? track.runtime;
   const mode = body.mode === 'run' ? 'run' : 'test';
+  const canRunCode =
+    runtime === 'vitest'
+      ? canPreviewLesson(found.lesson)
+      : runtime === 'pytest'
+        ? canPreviewPythonLesson(found.lesson)
+        : false;
   const adapter = ADAPTERS[runtime];
   if (mode === 'run') {
-    if (runtime !== 'vitest' || !canPreviewLesson(found.lesson)) {
+    if (!canRunCode) {
       sendJson(res, 400, failResult('本课暂不支持独立运行代码；可以先使用「运行测试」验证。'));
       return;
     }
@@ -170,7 +177,11 @@ export async function handleRunLesson(req: IncomingMessage, res: ServerResponse)
     try {
       result =
         mode === 'run'
-          ? await runWithSlot(() => runCodePreview(found.lesson, body.code as string, controller.signal))
+          ? await runWithSlot(() =>
+              runtime === 'pytest'
+                ? runPythonCodePreview(found.lesson, body.code as string, controller.signal)
+                : runCodePreview(found.lesson, body.code as string, controller.signal),
+            )
           : await runWithSlot(() =>
               adapter!.run({
                 lesson: found.lesson,

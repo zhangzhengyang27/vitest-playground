@@ -57,13 +57,14 @@ export default function TrackLandingPage({ trackKey }: { trackKey: TrackKey }) {
       ? [
           '100 节已开放：30 节就业核心 + 70 节进阶选修；Capstone、PostgreSQL 项目库、登录态预览与结业考试已接入',
           '进阶选修可运行、可记录进度，但不改变当前 30 节就业证书口径',
+          'Python 实战课时可先「运行代码」看输出，再用 pytest 验证边界',
           '课程运行在一次性 Python 容器中；SQL 课用 SQLite 兼容语法演练，生产连接 PostgreSQL',
           '只做站内通知，不接邮件；不承诺包就业',
         ]
       : track.key === 'vitest'
         ? [
-            '前端开发基础 74 节 + 测试专项 76 节，共 150 课',
-            '每节代码都能在真实运行时执行：先运行看输出，再用测试验证边界',
+            '前端开发 74 节，另配 76 节 Vitest/Playwright 测试专项，可先写代码再按需深入测试',
+            '实战课时支持「运行代码」：先运行看输出，再用测试验证边界',
             'HTML/CSS/JavaScript/TypeScript/浏览器/React，再到 React 进阶、真实 Next.js、状态管理、性能与工程化',
             '新增响应式、DOM 渲染、表单鉴权、Web 安全与部署交付 5 个应用章节',
             '测试工程师就业证书继续只按 76 节测试专项核验',

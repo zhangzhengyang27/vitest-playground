@@ -3226,7 +3226,7 @@ export const tracks: Track[] = [
       {
         "key": "python-basics",
         "title": "Python 基础",
-        "description": "从函数、类型和容器开始，逐步掌握控制流、模块、异常与类。每节课都用 pytest 验证结果。",
+        "description": "从函数、类型和容器开始，逐步掌握控制流、模块、异常与类。实战课时可先运行代码看输出，再用 pytest 验证结果；测试编写课直接运行 pytest。",
         "lessons": [
           {
             "runtime": "pytest",

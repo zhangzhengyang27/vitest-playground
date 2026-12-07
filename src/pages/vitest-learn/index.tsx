@@ -62,7 +62,7 @@ const FEATURES = [
   {
     icon: <ExperimentOutlined />,
     title: '代码真实运行，不只读文档',
-    desc: '写完代码立刻在真实运行时执行，先看到输出；测试作为下一步验证。',
+    desc: '前端与 Python 实战课时写完代码立刻在真实运行时执行，先看到输出；测试作为下一步验证。',
   },
   {
     icon: <ApartmentOutlined />,
