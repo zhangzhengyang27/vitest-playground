@@ -69,6 +69,8 @@ export default function PythonLessonPage() {
     Boolean(currentLesson?.grader) &&
     (!currentLesson?.runtime || currentLesson.runtime === 'pytest') &&
     editorFileName.endsWith('.py');
+  const canRunDemo = !canRunCode && Boolean(currentLesson?.demo?.trim());
+  const canRunAction = canRunCode || canRunDemo;
 
   useEffect(() => {
     const bump = () => setProgressVersion((value) => value + 1);
@@ -330,8 +332,8 @@ export default function PythonLessonPage() {
             <div className={styles.lessonInfoHead}>
               <h2 className={styles.lessonTitle}>{currentLesson.title}</h2>
               <div className={styles.lessonBadges}>
-                <Tag color="green" className={styles.lessonBadge}>
-                  {canRunCode ? '代码实战' : 'pytest 实战'}
+                <Tag color={canRunDemo ? 'cyan' : 'green'} className={styles.lessonBadge}>
+                  {canRunDemo ? '运行示例' : canRunCode ? '代码实战' : 'pytest 实战'}
                 </Tag>
                 <Tag className={styles.lessonBadge}>Docker 隔离</Tag>
                 {currentLesson.optional && <Tag color="purple" className={styles.lessonBadge}>进阶选修</Tag>}
@@ -371,7 +373,13 @@ export default function PythonLessonPage() {
             value={showSolution && solution ? solution : code}
             onChange={handleCodeChange}
             onRun={handleRunTest}
-            onRunCode={canRunCode ? handleRunCode : undefined}
+            onRunCode={canRunAction ? handleRunCode : undefined}
+            runCodeLabel={canRunDemo ? '运行示例' : '运行代码'}
+            runHint={
+              canRunDemo
+                ? '运行示例会执行服务端准备的演示脚本，不执行编辑器里的测试代码；先观察行为，再写断言'
+                : undefined
+            }
             result={result}
             fileName={editorFileName}
             language="python"

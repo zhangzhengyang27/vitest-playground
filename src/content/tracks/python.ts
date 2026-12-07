@@ -9,6 +9,7 @@
 import type { Chapter, Lesson } from '../../pages/vitest-learn/types';
 import { pythonAdvanced, pythonFastapiAdvanced } from './python-advanced.ts';
 import { pythonPytestAdvanced } from './python-pytest-advanced.ts';
+import { pythonTestDemos } from './python-test-demos.ts';
 import { pythonDatabaseAdvanced } from './python-database-advanced.ts';
 import { pythonStdlib } from './python-stdlib.ts';
 import { pythonDocker } from './python-docker.ts';
@@ -2130,6 +2131,14 @@ def test_total_is_before_pagination():
   ],
 };
 
+const withPythonTestDemos = (chapter: Chapter): Chapter => ({
+  ...chapter,
+  lessons: chapter.lessons.map((lesson) => {
+    const demo = pythonTestDemos[lesson.key];
+    return demo && !lesson.demo ? { ...lesson, demo } : lesson;
+  }),
+});
+
 export const pythonChapters: Chapter[] = [
   pythonBasics,
   pythonPytest,
@@ -2142,4 +2151,4 @@ export const pythonChapters: Chapter[] = [
   pythonStdlib,
   pythonDocker,
   pythonCi,
-];
+].map(withPythonTestDemos);

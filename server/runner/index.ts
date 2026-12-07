@@ -21,8 +21,14 @@ import { junitAdapter, canPreviewJavaLesson, runJavaCodePreview } from './javaRu
 import { runJavaSpringPreview } from './javaSpringPreview';
 import { canPreviewJavaSpringLesson } from './javaSpringPreviews';
 import { canPreviewLesson, runCodePreview } from './codePreview';
+import { canPreviewTestDemo, runTestDemo } from './testDemo';
 import { canPreviewJsdomLesson, runJsdomCodePreview } from './jsdomPreview';
-import { canPreviewPythonLesson, runPythonCodePreview } from './pytestRunner';
+import {
+  canPreviewPythonLesson,
+  canPreviewPythonTestDemo,
+  runPythonCodePreview,
+  runPythonTestDemo,
+} from './pytestRunner';
 
 export interface RunLessonBody {
   trackKey: unknown;
@@ -150,16 +156,20 @@ export async function handleRunLesson(req: IncomingMessage, res: ServerResponse)
   const mode = body.mode === 'run' ? 'run' : 'test';
   const canRunCode =
     runtime === 'vitest'
-      ? canPreviewLesson(found.lesson) || canPreviewJsdomLesson(found.lesson)
-      : runtime === 'pytest'
-        ? canPreviewPythonLesson(found.lesson)
-        : runtime === 'junit'
-          ? canPreviewJavaLesson(found.lesson)
-          : runtime === 'java-spring'
-            ? canPreviewJavaSpringLesson(found.lesson)
-            : runtime === 'next'
-              ? canPreviewNextLesson(found.lesson)
-              : false;
+      ? canPreviewLesson(found.lesson) ||
+        canPreviewJsdomLesson(found.lesson) ||
+        canPreviewTestDemo(found.lesson)
+      : runtime === 'playwright'
+        ? canPreviewTestDemo(found.lesson)
+        : runtime === 'pytest'
+          ? canPreviewPythonLesson(found.lesson) || canPreviewPythonTestDemo(found.lesson)
+          : runtime === 'junit'
+            ? canPreviewJavaLesson(found.lesson)
+            : runtime === 'java-spring'
+              ? canPreviewJavaSpringLesson(found.lesson)
+              : runtime === 'next'
+                ? canPreviewNextLesson(found.lesson)
+                : false;
   const adapter = ADAPTERS[runtime];
   if (mode === 'run') {
     if (!canRunCode) {
@@ -188,16 +198,22 @@ export async function handleRunLesson(req: IncomingMessage, res: ServerResponse)
         mode === 'run'
           ? await runWithSlot(() =>
               runtime === 'pytest'
-                ? runPythonCodePreview(found.lesson, body.code as string, controller.signal)
+                ? canPreviewPythonTestDemo(found.lesson)
+                  ? runPythonTestDemo(found.lesson, controller.signal)
+                  : runPythonCodePreview(found.lesson, body.code as string, controller.signal)
                 : runtime === 'junit'
                   ? runJavaCodePreview(found.lesson, body.code as string, controller.signal)
                   : runtime === 'java-spring'
                     ? runJavaSpringPreview(found.lesson, body.code as string, controller.signal)
                     : runtime === 'next'
                       ? runNextCodePreview(found.lesson, body.code as string, controller.signal)
-                      : canPreviewJsdomLesson(found.lesson)
-                        ? runJsdomCodePreview(found.lesson, body.code as string, controller.signal)
-                        : runCodePreview(found.lesson, body.code as string, controller.signal),
+                      : runtime === 'playwright'
+                        ? runTestDemo(found.lesson, controller.signal)
+                        : canPreviewTestDemo(found.lesson)
+                          ? runTestDemo(found.lesson, controller.signal)
+                          : canPreviewJsdomLesson(found.lesson)
+                            ? runJsdomCodePreview(found.lesson, body.code as string, controller.signal)
+                            : runCodePreview(found.lesson, body.code as string, controller.signal),
             )
           : await runWithSlot(() =>
               adapter!.run({

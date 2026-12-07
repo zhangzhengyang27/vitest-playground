@@ -25,6 +25,8 @@ interface CodeEditorProps {
   onRun: () => void;
   /** 独立运行用户代码（不跑测试）；前端 TDD、Next、Python 与普通 Java 课时提供 */
   onRunCode?: () => void;
+  /** 运行按钮文案：普通课时为「运行代码」，测试专项为「运行示例」 */
+  runCodeLabel?: string;
   /** 覆盖「输出」页首次打开时的运行提示（如 Next 课时展示页面渲染结果） */
   runHint?: string;
   result: TestResult;
@@ -46,6 +48,7 @@ const CodeEditor: React.FC<CodeEditorProps> = ({
   onChange,
   onRun,
   onRunCode,
+  runCodeLabel = '运行代码',
   runHint,
   result,
   isReady = true,
@@ -153,6 +156,7 @@ const CodeEditor: React.FC<CodeEditorProps> = ({
   // 可运行课时在首次打开「输出」页时也应提示「运行代码」，而不是「运行测试」。
   const showRunPlaceholder =
     result.kind === 'run' || (Boolean(onRunCode) && (result.tests?.length ?? 0) === 0);
+  const runActionLabel = runCodeLabel;
 
   const handleMount: OnMount = (editor, monaco) => {
     editorRef.current = editor;
@@ -295,7 +299,7 @@ const CodeEditor: React.FC<CodeEditorProps> = ({
                   loading={result.status === 'running'}
                   disabled={!isReady}
                 >
-                  运行代码
+                  {runActionLabel}
                 </Button>
                 <Button
                   icon={<ExperimentOutlined />}
@@ -387,7 +391,7 @@ const CodeEditor: React.FC<CodeEditorProps> = ({
                   <pre className={styles.resultOutput}>
                     {result.output ||
                       (showRunPlaceholder
-                        ? `点击「运行代码」查看输出；${runOutputHint}。`
+                        ? `点击「${runActionLabel}」查看输出；${runOutputHint}。`
                         : '点击「运行测试」查看结果（依赖已预装，无需联网）')}
                   </pre>
                 ),

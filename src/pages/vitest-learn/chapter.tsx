@@ -129,6 +129,9 @@ const LessonPage: React.FC = () => {
       (currentLesson?.runtime !== 'next' &&
         currentLesson?.runtime !== 'playwright' &&
         !editorFileName?.endsWith('.tsx')));
+  // 测试专项：不执行编辑器里的测试文件，只运行服务端准备的示例脚本。
+  const canRunDemo = !isTDD && Boolean(currentLesson?.demo?.trim());
+  const canRunAction = canRunCode || canRunDemo;
 
   const [code, setCode] = useState(currentLesson?.code || '');
   const [result, setResult] = useState<TestResult>({ status: 'idle', output: '' });
@@ -441,6 +444,11 @@ const LessonPage: React.FC = () => {
                         {canRunCode ? '代码实战' : 'TDD 实战'}
                       </Tag>
                     )}
+                    {canRunDemo && (
+                      <Tag color="cyan" className={styles.lessonBadge}>
+                        运行示例
+                      </Tag>
+                    )}
                     {isJsdom && (
                       <Tag color="geekblue" className={styles.lessonBadge}>
                         {hasNodePreview ? 'DOM 测试环境' : 'React + jsdom'}
@@ -484,13 +492,17 @@ const LessonPage: React.FC = () => {
                     <ThunderboltOutlined />
                   </span>
                   <div>
-                    <h3 className={styles.practiceTitle}>{canRunCode ? '动手运行' : '动手练习'}</h3>
+                    <h3 className={styles.practiceTitle}>
+                      {canRunDemo ? '先运行示例' : canRunCode ? '动手运行' : '动手练习'}
+                    </h3>
                     <p className={styles.practiceDesc}>
-                      {isTDD
-                        ? canRunCode
-                          ? '先写代码并点击「运行代码」看输出，再点击「运行测试」验证边界。'
-                          : '下面是已给定的测试用例（只读），请在编辑器中实现让它们全部通过。'
-                        : '在编辑器中编写测试代码，点击「运行测试」验证结果。'}
+                      {canRunDemo
+                        ? '先点击「运行示例」观察被测行为，再在编辑器中编写测试并点击「运行测试」验证。'
+                        : isTDD
+                          ? canRunCode
+                            ? '先写代码并点击「运行代码」看输出，再点击「运行测试」验证边界。'
+                            : '下面是已给定的测试用例（只读），请在编辑器中实现让它们全部通过。'
+                          : '在编辑器中编写测试代码，点击「运行测试」验证结果。'}
                     </p>
                   </div>
                 </div>
@@ -514,13 +526,16 @@ const LessonPage: React.FC = () => {
                   value={showSolution && solution ? solution : code}
                   onChange={handleCodeChange}
                   onRun={handleRunTest}
-                  onRunCode={canRunCode ? handleRunCode : undefined}
+                  onRunCode={canRunAction ? handleRunCode : undefined}
+                  runCodeLabel={canRunDemo ? '运行示例' : '运行代码'}
                   runHint={
-                    currentLesson.runtime === 'next'
-                      ? '运行后会启动真实 next dev，并显示当前页面或接口的真实响应'
-                      : hasJsdomPreview
-                        ? '运行后用 happy-dom 执行当前组件，显示一次静态渲染结果'
-                        : undefined
+                    canRunDemo
+                      ? '运行示例会执行服务端准备的演示脚本，不执行编辑器里的测试代码；先观察行为，再写断言'
+                      : currentLesson.runtime === 'next'
+                        ? '运行后会启动真实 next dev，并显示当前页面或接口的真实响应'
+                        : hasJsdomPreview
+                          ? '运行后用 happy-dom 执行当前组件，显示一次静态渲染结果'
+                          : undefined
                   }
                   result={result}
                   isReady={isReady}

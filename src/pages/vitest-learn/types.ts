@@ -156,6 +156,8 @@ export interface Lesson {
   coverage?: boolean;
   /** 独立运行示例：Java 为带 main 的 Preview 类源码；前端为 Node/jsdom 追加片段 */
   preview?: string;
+  /** 测试专项课时的演示脚本：不执行用户测试，只运行服务端准备的示例以展示被测行为 */
+  demo?: string;
   /** 前端 preview 的执行方式：node 为纯 TS/JS；jsdom 为 React/DOM 组件预览 */
   previewKind?: 'node' | 'jsdom';
   /** Spring Boot 课时：可启动真实应用并预览接口或运行示例 */

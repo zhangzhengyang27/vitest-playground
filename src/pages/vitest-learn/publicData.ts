@@ -1828,7 +1828,8 @@ export const tracks: Track[] = [
                 ],
                 "answer": 1
               }
-            ]
+            ],
+            "demo": "\nconst add = (a, b) => a + b;\nconst cases = [[1, 2, 3], [0, 0, 0], [-1, 1, 0], [100, 200, 300]];\nfor (const [a, b, expected] of cases) {\n  console.log('add(' + a + ', ' + b + ') = ' + add(a, b) + '（期望 ' + expected + '）');\n}\n"
           },
           {
             "key": "matchers-basic",
@@ -1840,7 +1841,8 @@ export const tracks: Track[] = [
               "toEqual() 递归检查对象/数组的每个属性",
               "toContain() 可以检查数组、字符串、Map、Set 等",
               "使用 .not 取反任何匹配器"
-            ]
+            ],
+            "demo": "\nconst deepEqual = (a, b) => JSON.stringify(a) === JSON.stringify(b);\nconsole.log('toBe(2 + 2, 4) =', Object.is(2 + 2, 4));\nconsole.log('toEqual({name:\"Vitest\"}, {name:\"Vitest\"}) =', deepEqual({ name: 'Vitest' }, { name: 'Vitest' }));\nconsole.log('null 是 null =', null === null);\nconsole.log('空字符串为假 =', !'');\nconsole.log('字符串包含 Vitest =', 'Hello Vitest'.includes('Vitest'));\nconsole.log('正则匹配 hello =', /hello/.test('hello world'));\nconsole.log('10 > 5 =', 10 > 5);\n"
           },
           {
             "key": "run-mode",
@@ -1852,7 +1854,8 @@ export const tracks: Track[] = [
               "vitest (不带参数) 默认进入 watch 模式",
               "vitest --ui 提供可视化测试界面",
               "按 q 退出 watch 模式"
-            ]
+            ],
+            "demo": "\nconst commands = ['vitest（watch）', 'vitest run（单次）', 'vitest --ui（界面）', 'vitest -t \"add\"（按名称筛选）'];\nconsole.log('常用运行方式：');\nfor (const command of commands) console.log('- ' + command);\nconst tests = ['add works', 'add handles zero', 'subtract works'];\nconsole.log('按名称筛选 add：', tests.filter((name) => name.includes('add')));\n"
           }
         ],
         "category": "testing"
@@ -1872,7 +1875,8 @@ export const tracks: Track[] = [
               "嵌套的 describe 有助于组织相关测试",
               "describe 内的变量对子测试可见",
               "描述文本推荐使用 \"should\" 风格"
-            ]
+            ],
+            "demo": "\nconst suite = {\n  name: 'Calculator',\n  children: [\n    { name: 'add', tests: ['should add two positive numbers', 'should handle negative numbers'] },\n    { name: 'subtract', tests: ['should subtract two numbers'] },\n  ],\n};\nconsole.log(JSON.stringify(suite, null, 2));\n"
           },
           {
             "key": "before-after",
@@ -1884,7 +1888,8 @@ export const tracks: Track[] = [
               "beforeEach/afterEach 在每个测试前后执行",
               "beforeEach 最常用于重置共享状态",
               "异步操作记得用 async/await"
-            ]
+            ],
+            "demo": "\nconst log = [];\nlog.push('beforeAll：连接数据库');\nfor (const name of ['first operation', 'second operation']) {\n  log.push('beforeEach：重置数据');\n  log.push('test：' + name);\n  log.push('afterEach：清理数据');\n}\nlog.push('afterAll：断开数据库');\nconsole.log(log.join('\\n'));\n"
           },
           {
             "key": "skip-only",
@@ -1896,7 +1901,8 @@ export const tracks: Track[] = [
               "test.only() 只运行这一个测试",
               "test.todo() 标记计划要写的测试",
               "describe.skip/describe.only 可以控制整个套件"
-            ]
+            ],
+            "demo": "\nconst tests = [\n  { name: 'always run this', status: 'run' },\n  { name: 'skip this test', status: 'skip' },\n  { name: 'only this test runs', status: 'only' },\n  { name: 'implement this later', status: 'todo' },\n];\nfor (const item of tests) console.log(item.status.toUpperCase().padEnd(5), item.name);\nconsole.log('实际执行：always run this + only this test runs');\n"
           }
         ],
         "category": "testing"
@@ -1916,7 +1922,8 @@ export const tracks: Track[] = [
               "mockReturnValue 设置固定返回值",
               "mockImplementation 自定义实现逻辑",
               "mockClear() 清除调用记录"
-            ]
+            ],
+            "demo": "\nfunction createMock(implementation) {\n  const calls = [];\n  const fn = (...args) => {\n    calls.push(args);\n    return implementation ? implementation(...args) : undefined;\n  };\n  fn.calls = calls;\n  return fn;\n}\nconst mockFn = createMock();\nmockFn('hello', 123);\nconsole.log('调用参数：', JSON.stringify(mockFn.calls));\nconst withReturn = createMock(() => 'mocked');\nconsole.log('mockReturnValue 后：', withReturn());\n"
           },
           {
             "key": "vi-mock",
@@ -1931,7 +1938,8 @@ export const tracks: Track[] = [
               "使用 mockResolvedValue 模拟异步成功",
               "使用 mockRejectedValue 模拟异步失败",
               "mockResolvedValueOnce 只在下次调用生效"
-            ]
+            ],
+            "demo": "\nconst realApi = {\n  fetchUser: async (id) => ({ id, name: 'User ' + id }),\n};\nconst mockedApi = {\n  fetchUser: async () => ({ id: 1, name: 'Test' }),\n};\n(async () => {\n  console.log('真实模块：', await realApi.fetchUser(7));\n  console.log('替换后的模块：', await mockedApi.fetchUser(7));\n})();\n"
           },
           {
             "key": "vi-spy",
@@ -1943,7 +1951,8 @@ export const tracks: Track[] = [
               "mockRestore() 恢复原始方法",
               "常用于测试方法的调用次数和参数",
               "只能 spy 对象上已存在的属性"
-            ]
+            ],
+            "demo": "\nconst obj = { getName: () => 'original' };\nconst original = obj.getName;\nlet calls = 0;\nobj.getName = function () {\n  calls += 1;\n  return original();\n};\nconsole.log('监控后调用：', obj.getName(), '；调用次数：', calls);\nobj.getName = () => 'mocked';\nconsole.log('替换实现：', obj.getName());\nobj.getName = original;\nconsole.log('恢复后：', obj.getName());\n"
           },
           {
             "key": "vi-clear",
@@ -1955,7 +1964,8 @@ export const tracks: Track[] = [
               "mockReset() 完全重置 mock 状态",
               "vi.restoreAllMocks() 恢复所有被 spy 的方法",
               "在 beforeEach 中常用 mockClear()"
-            ]
+            ],
+            "demo": "\nfunction createMock() {\n  let calls = 0;\n  const fn = () => {\n    calls += 1;\n    return 'value';\n  };\n  fn.count = () => calls;\n  fn.clear = () => { calls = 0; };\n  return fn;\n}\nconst mock = createMock();\nmock();\nmock();\nconsole.log('清除前调用次数：', mock.count());\nmock.clear();\nconsole.log('清除后调用次数：', mock.count());\n"
           }
         ],
         "category": "testing"
@@ -1975,7 +1985,8 @@ export const tracks: Track[] = [
               "resolves/rejects 自动 unwrap Promise",
               "记得在 test 函数前加 async",
               "await expect().resolves 更易读"
-            ]
+            ],
+            "demo": "\nasync function fetchData() {\n  await new Promise((resolve) => setTimeout(resolve, 10));\n  return { status: 'ok', items: 3 };\n}\n(async () => {\n  const data = await fetchData();\n  console.log('await 结果：', JSON.stringify(data));\n})();\n"
           },
           {
             "key": "promise-test",
@@ -1987,7 +1998,8 @@ export const tracks: Track[] = [
               ".rejects.toThrow() 检查抛出的错误",
               ".finally() 常用于清理资源",
               "不要忘记 return Promise"
-            ]
+            ],
+            "demo": "\nPromise.resolve(21)\n  .then((value) => value * 2)\n  .then((value) => console.log('链式结果：', value));\nPromise.reject(new Error('boom')).catch((error) => console.log('捕获错误：', error.message));\n"
           },
           {
             "key": "error-handling",
@@ -1999,7 +2011,8 @@ export const tracks: Track[] = [
               "async 错误用 .rejects.toThrow()",
               "可以用 try/catch 手动验证错误信息",
               "toThrow() 期望的是函数，不是函数调用"
-            ]
+            ],
+            "demo": "\nfunction parseAge(text) {\n  const age = Number(text);\n  if (Number.isNaN(age)) throw new Error('not a number');\n  if (age < 0) throw new Error('negative age');\n  return age;\n}\nfor (const input of ['18', 'abc', '-1']) {\n  try {\n    console.log('parseAge(' + input + ') =', parseAge(input));\n  } catch (error) {\n    console.log('parseAge(' + input + ') 抛出：', error.message);\n  }\n}\n"
           }
         ],
         "category": "testing"
@@ -2019,7 +2032,8 @@ export const tracks: Track[] = [
               "toEqual() 递归比较每个属性值",
               "对于原始类型两者效果相同",
               "对象和数组比较用 toEqual()"
-            ]
+            ],
+            "demo": "\nconst a = { user: { name: 'Ada' }, roles: ['admin'] };\nconst b = { user: { name: 'Ada' }, roles: ['admin'] };\nconsole.log('toBe 引用相等：', a === b);\nconsole.log('TODO 深度相等：', JSON.stringify(a) === JSON.stringify(b));\n"
           },
           {
             "key": "array-matchers",
@@ -2031,7 +2045,8 @@ export const tracks: Track[] = [
               "toContain() 检查元素存在（严格相等）",
               "toContainEqual() 检查深度相等",
               "arrayContaining + objectContaining 组合使用"
-            ]
+            ],
+            "demo": "\nconst items = [\n  { id: 1, done: false },\n  { id: 2, done: true },\n  { id: 3, done: false },\n];\nconsole.log('数组长度：', items.length);\nconsole.log('包含 id=2：', items.some((item) => item.id === 2));\nconsole.log('有未完成项：', items.some((item) => !item.done));\nconsole.log('全部都有 id：', items.every((item) => typeof item.id === 'number'));\n"
           },
           {
             "key": "object-matchers",
@@ -2043,7 +2058,8 @@ export const tracks: Track[] = [
               "objectContaining() 只需包含指定属性",
               "可以嵌套使用 objectContaining",
               "用 not 排除某些属性"
-            ]
+            ],
+            "demo": "\nconst user = { id: 1, name: 'Ada', role: 'admin' };\nconsole.log('部分字段匹配：', user.id === 1 && user.name === 'Ada');\nconsole.log('扩展后对象：', JSON.stringify({ ...user, active: true }));\nconsole.log('嵌套对象：', JSON.stringify({ profile: { city: 'Yangzhou' } }));\n"
           },
           {
             "key": "combined-matchers",
@@ -2055,7 +2071,8 @@ export const tracks: Track[] = [
               "every() + expect.any() 检查所有元素",
               "expect.any(Type) 匹配任何该类型的值",
               "可以无限嵌套匹配器"
-            ]
+            ],
+            "demo": "\nconst order = {\n  id: 'A1',\n  items: [\n    { name: 'keyboard', price: 199 },\n    { name: 'mouse', price: 99 },\n  ],\n  total: 298,\n};\nconsole.log('有商品：', order.items.length > 0);\nconsole.log('包含 keyboard：', order.items.some((item) => item.name === 'keyboard'));\nconsole.log('总价等于各项之和：', order.total === order.items.reduce((sum, item) => sum + item.price, 0));\n"
           }
         ],
         "category": "testing"
@@ -2075,7 +2092,8 @@ export const tracks: Track[] = [
               "vi.useRealTimers() 恢复正常时钟",
               "advanceTimersByTime(ms) 快进指定时间",
               "beforeEach/afterEach 管理时钟状态"
-            ]
+            ],
+            "demo": "\n(async () => {\n  const events = [];\n  setTimeout(() => events.push('timer 20ms'), 20);\n  events.push('同步代码');\n  await new Promise((resolve) => setTimeout(resolve, 50));\n  console.log(events.join(' -> '));\n})();\n"
           },
           {
             "key": "setinterval",
@@ -2087,7 +2105,8 @@ export const tracks: Track[] = [
               "记得在适当时候 clearInterval",
               "用 advanceTimersByTime 快进",
               "可以用 clearInterval 停止"
-            ]
+            ],
+            "demo": "\n(async () => {\n  let count = 0;\n  const timer = setInterval(() => {\n    count += 1;\n    console.log('tick', count);\n    if (count === 3) clearInterval(timer);\n  }, 10);\n  await new Promise((resolve) => setTimeout(resolve, 60));\n  console.log('最终次数：', count);\n})();\n"
           },
           {
             "key": "date-fake",
@@ -2099,7 +2118,8 @@ export const tracks: Track[] = [
               "Date.now() 会返回设定的时间",
               "可以配合 advanceTimersByTime",
               "setSystemTime(0) 重置为 1970"
-            ]
+            ],
+            "demo": "\nconst fixed = new Date('2026-01-01T00:00:00.000Z').getTime();\nconsole.log('固定时间：', new Date(fixed).toISOString());\nconsole.log('一天后：', new Date(fixed + 24 * 60 * 60 * 1000).toISOString());\nconsole.log('当前年份：', new Date(fixed).getUTCFullYear());\n"
           }
         ],
         "category": "testing"
@@ -2119,7 +2139,8 @@ export const tracks: Track[] = [
               "代码变更后需要更新快照 (-u)",
               "快照记录数据/UI 的精确状态",
               "用 --updateSnapshot 更新"
-            ]
+            ],
+            "demo": "\nconst user = { id: 1, name: 'Ada', roles: ['admin', 'editor'] };\nconst snapshot = JSON.stringify(user, null, 2);\nconsole.log('首次生成的快照：');\nconsole.log(snapshot);\n"
           },
           {
             "key": "snapshot-update",
@@ -2131,7 +2152,8 @@ export const tracks: Track[] = [
               "只更新失败测试的快照: vitest run -u -f pattern",
               "property matchers 处理动态值",
               "快照应该加入版本控制"
-            ]
+            ],
+            "demo": "\nconst oldSnapshot = JSON.stringify({ name: 'Ada', role: 'admin' }, null, 2);\nconst nextValue = { name: 'Ada', role: 'owner' };\nconsole.log('旧快照：');\nconsole.log(oldSnapshot);\nconsole.log('新值：');\nconsole.log(JSON.stringify(nextValue, null, 2));\nconsole.log('需要更新快照：', oldSnapshot !== JSON.stringify(nextValue, null, 2));\n"
           }
         ],
         "category": "testing"
@@ -2151,7 +2173,8 @@ export const tracks: Track[] = [
               "$variable 语法访问对象属性",
               "%i, %s, %j 格式化输出",
               "大大减少重复代码"
-            ]
+            ],
+            "demo": "\nconst cases = [\n  ['Ada', 3],\n  ['Grace', 5],\n  ['Lin', 3],\n];\nfor (const [name, expectedLength] of cases) {\n  console.log('name=' + name + '，期望长度=' + expectedLength + '，实际=' + name.length);\n}\n"
           },
           {
             "key": "custom-matchers",
@@ -2163,7 +2186,8 @@ export const tracks: Track[] = [
               "返回 { pass, message } 对象",
               "自动与 .not 配合使用",
               "放在单独文件或 setup 中"
-            ]
+            ],
+            "demo": "\nfunction toBeWithin(actual, expected, tolerance) {\n  return Math.abs(actual - expected) <= tolerance;\n}\nconsole.log('3.14 在 3.1 ± 0.05 内：', toBeWithin(3.14, 3.1, 0.05));\nconsole.log('3.2 在 3.1 ± 0.05 内：', toBeWithin(3.2, 3.1, 0.05));\n"
           },
           {
             "key": "setup-teardown",
@@ -2175,7 +2199,8 @@ export const tracks: Track[] = [
               "每个测试用独立的数据",
               "用 let 而不是 const",
               "mock 也要在 beforeEach 中创建"
-            ]
+            ],
+            "demo": "\nconst log = [];\nconst setup = () => log.push('setup：创建临时目录');\nconst teardown = () => log.push('teardown：删除临时目录');\nlog.push('beforeAll');\nfor (const name of ['test 1', 'test 2']) {\n  setup();\n  log.push('run：' + name);\n  teardown();\n}\nlog.push('afterAll');\nconsole.log(log.join('\\n'));\n"
           }
         ],
         "category": "testing"
@@ -2194,7 +2219,8 @@ export const tracks: Track[] = [
               "覆盖率面板来自 Vitest 的 --coverage（@vitest/coverage-v8）",
               "提高覆盖率能发现未被测试触达的分支",
               "100% 覆盖率不等于没有 bug，但能减少回归风险"
-            ]
+            ],
+            "demo": "\nfunction isLeapYear(year) {\n  return year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0);\n}\nfor (const year of [2024, 2023, 1900, 2000]) {\n  console.log(year + ' 是闰年：' + isLeapYear(year));\n}\n"
           },
           {
             "key": "test-tags",
@@ -2205,7 +2231,8 @@ export const tracks: Track[] = [
               "test.only 会忽略同文件其他用例，调试时很有用，提交前记得去掉",
               "test.skip 与 test.todo 都不会让套件失败",
               "运行器当前默认全量运行；only 由测试代码控制"
-            ]
+            ],
+            "demo": "\nconst tests = [\n  { name: '快速用例', tag: 'run' },\n  { name: '暂时跳过', tag: 'skip' },\n  { name: '只跑这一个', tag: 'only' },\n  { name: '以后再写', tag: 'todo' },\n];\nfor (const test of tests) console.log('[' + test.tag + '] ' + test.name);\nconsole.log('本次实际执行 run 与 only 的用例');\n"
           },
           {
             "key": "concurrent",
@@ -2216,7 +2243,8 @@ export const tracks: Track[] = [
               "并发用例共享状态会互相干扰，务必保持独立",
               "并发能显著缩短大量异步用例的总耗时",
               "可在 describe 上用 test.concurrent 影响整组"
-            ]
+            ],
+            "demo": "\n(async () => {\n  const started = Date.now();\n  const tasks = [60, 20, 40].map((ms) => new Promise((resolve) => setTimeout(() => resolve(ms), ms)));\n  const values = await Promise.all(tasks);\n  console.log('完成值：', values);\n  console.log('总耗时约：', Date.now() - started, 'ms（不是 120ms）');\n})();\n"
           },
           {
             "key": "retry-flaky",
@@ -2227,7 +2255,8 @@ export const tracks: Track[] = [
               "retry 是权宜之计，根因仍是代码/环境不稳定，应优先修复",
               "重试会重复执行用例，可能拖慢套件",
               "Vitest 默认不重试，需在用例选项里显式开启"
-            ]
+            ],
+            "demo": "\nlet attempts = 0;\nfunction flaky() {\n  attempts += 1;\n  if (attempts < 3) throw new Error('flaky failure');\n  return 'ok';\n}\nfunction retry(fn, times) {\n  let lastError;\n  for (let i = 0; i < times; i += 1) {\n    try {\n      return fn();\n    } catch (error) {\n      lastError = error;\n    }\n  }\n  throw lastError;\n}\nconsole.log('重试结果：', retry(flaky, 3), '；实际尝试：', attempts);\n"
           },
           {
             "key": "organization",
@@ -2238,7 +2267,8 @@ export const tracks: Track[] = [
               "beforeEach 保证每个用例拿到干净状态",
               "嵌套 describe 让报告层级清晰",
               "钩子执行顺序：外层 beforeEach → 内层 beforeEach → 用例"
-            ]
+            ],
+            "demo": "\nconst log = [];\nlog.push('describe Calculator');\nlog.push('beforeEach：重置计算器');\nlog.push('test add');\nlog.push('afterEach：清理状态');\nlog.push('describe subtract');\nlog.push('beforeEach：重置计算器');\nlog.push('test subtract');\nlog.push('afterEach：清理状态');\nconsole.log(log.join('\\n'));\n"
           },
           {
             "key": "mock-advanced",
@@ -2249,7 +2279,8 @@ export const tracks: Track[] = [
               "mockImplementationOnce 用尽后回落到默认实现",
               "useFakeTimers 后定时器不会真的等待，用 advanceTimersByTime 推进",
               "务必在测试结束恢复真实时间（useRealTimers 或 afterEach）"
-            ]
+            ],
+            "demo": "\nlet call = 0;\nconst mock = () => {\n  call += 1;\n  return call === 1 ? 'first' : 'second';\n};\nconsole.log('第一次：', mock());\nconsole.log('第二次：', mock());\nconsole.log('固定时间：', new Date(1704067200000).toISOString());\n"
           },
           {
             "key": "benchmark",
@@ -2261,7 +2292,8 @@ export const tracks: Track[] = [
               "bench 用于度量性能，不同于 test 的正确性断言",
               "报告中的 mean 是平均耗时（ms），hz 是每秒操作数",
               "基准结果会受机器负载影响，只作相对比较"
-            ]
+            ],
+            "demo": "\nfunction work(n) {\n  let sum = 0;\n  for (let i = 0; i < n; i += 1) sum += i;\n  return sum;\n}\nconst samples = [];\nfor (let i = 0; i < 5; i += 1) {\n  const started = performance.now();\n  work(100000);\n  samples.push(performance.now() - started);\n}\nconst average = samples.reduce((sum, value) => sum + value, 0) / samples.length;\nconsole.log('5 次采样耗时：', samples.map((value) => value.toFixed(2) + 'ms').join(', '));\nconsole.log('平均耗时：', average.toFixed(2) + 'ms');\n"
           }
         ],
         "category": "testing"
@@ -2281,7 +2313,8 @@ export const tracks: Track[] = [
               "通常使用空对象或 as 断言",
               "适合只需要满足接口签名的场景",
               "实际测试中 Dummy 很少单独使用"
-            ]
+            ],
+            "demo": "\nfunction createReport(logger) {\n  logger.log('生成报表');\n  return 'report-ready';\n}\nconst dummyLogger = { log() {} };\nconsole.log('Dummy 只是占位：', createReport(dummyLogger));\n"
           },
           {
             "key": "stub",
@@ -2293,7 +2326,8 @@ export const tracks: Track[] = [
               "使用 mockReturnValue 设置固定值",
               "使用 mockResolvedValue 模拟 Promise 成功",
               "使用 mockRejectedValue 模拟 Promise 失败"
-            ]
+            ],
+            "demo": "\nfunction loadUser(repo) {\n  return repo.findById(1);\n}\nconst stubRepo = { findById: () => ({ id: 1, name: 'Stub User' }) };\nconsole.log('Stub 固定返回：', loadUser(stubRepo));\n"
           },
           {
             "key": "spy",
@@ -2305,7 +2339,8 @@ export const tracks: Track[] = [
               "vi.spyOn() 创建监视器",
               "mockRestore() 恢复原始实现",
               "可以验证调用次数、参数、顺序"
-            ]
+            ],
+            "demo": "\nconst service = {\n  save(value) {\n    return 'saved:' + value;\n  },\n};\nconst calls = [];\nconst original = service.save;\nservice.save = function (value) {\n  calls.push(value);\n  return original(value);\n};\nservice.save('Ada');\nconsole.log('Spy 记录调用：', calls);\nconsole.log('原行为仍在：', service.save('Lin'));\n"
           },
           {
             "key": "fake",
@@ -2317,7 +2352,8 @@ export const tracks: Track[] = [
               "适合需要状态或复杂交互的场景",
               "可以添加测试辅助方法（如 trigger）",
               "比 Stub 更接近真实对象"
-            ]
+            ],
+            "demo": "\nfunction createFakeRepo() {\n  const rows = new Map();\n  return {\n    save(user) { rows.set(user.id, user); },\n    findById(id) { return rows.get(id) ?? null; },\n  };\n}\nconst repo = createFakeRepo();\nrepo.save({ id: 1, name: 'Ada' });\nconsole.log('Fake 保存后读取：', repo.findById(1));\nconsole.log('Fake 未命中：', repo.findById(2));\n"
           },
           {
             "key": "test-doubles-summary",
@@ -2330,7 +2366,8 @@ export const tracks: Track[] = [
               "Spy：监控调用，保留原行为",
               "Fake：有完整实现但更简单（无外部依赖）",
               "实际开发中，vi.fn() 最常用"
-            ]
+            ],
+            "demo": "\nconst rows = [\n  ['Dummy', '只填充参数，不参与逻辑', 'logger = { log() {} }'],\n  ['Stub', '固定返回值', 'repo.findById = () => user'],\n  ['Spy', '记录调用，保留原行为', 'spyOn(service, \"save\")'],\n  ['Fake', '简化但可工作的实现', '内存 Map 仓库'],\n];\nfor (const row of rows) console.log(row[0].padEnd(6), row[1], '| 例：' + row[2]);\n"
           }
         ],
         "category": "testing"
@@ -2350,7 +2387,8 @@ export const tracks: Track[] = [
               "使用展开运算符合并基础数据",
               "内联适合数据差异大的情况",
               "共享基础数据减少重复"
-            ]
+            ],
+            "demo": "\nconst inlineUser = { name: 'Ada', role: 'admin' };\nfunction makeUser() {\n  return { name: 'Ada', role: 'admin' };\n}\nconsole.log('内联数据：', inlineUser);\nconsole.log('工厂数据：', makeUser());\nconsole.log('两者字段一致：', JSON.stringify(inlineUser) === JSON.stringify(makeUser()));\n"
           },
           {
             "key": "factory-function",
@@ -2362,7 +2400,8 @@ export const tracks: Track[] = [
               "使用默认参数减少重复",
               "支持部分覆盖（Partial）",
               "可以创建专门化工厂函数"
-            ]
+            ],
+            "demo": "\nfunction makeUser(overrides = {}) {\n  return { name: 'Ada', role: 'student', active: true, ...overrides };\n}\nconsole.log('默认用户：', makeUser());\nconsole.log('管理员：', makeUser({ role: 'admin' }));\nconsole.log('未激活：', makeUser({ active: false }));\n"
           },
           {
             "key": "factory-sequence",
@@ -2374,7 +2413,8 @@ export const tracks: Track[] = [
               "使用 beforeEach 重置计数器",
               "可以创建关联实体（如 Order 引用 User）",
               "reset() 方法清理状态"
-            ]
+            ],
+            "demo": "\nlet sequence = 0;\nfunction makeUser() {\n  sequence += 1;\n  return { id: sequence, name: 'User ' + sequence };\n}\nconsole.log(makeUser());\nconsole.log(makeUser());\nconsole.log(makeUser());\n"
           }
         ],
         "category": "testing"
@@ -2394,7 +2434,8 @@ export const tracks: Track[] = [
               "Vitest 使用 vi.fn() 而不是 jest.fn()",
               "Vitest 配置更简单，复用 Vite 配置",
               "Vitest 基于 Vite，启动和热更新更快"
-            ]
+            ],
+            "demo": "\nconst rows = [\n  ['定义测试', 'test() / it()', 'test() / it()'],\n  ['分组', 'describe()', 'describe()'],\n  ['断言', 'expect()', 'expect()'],\n  ['mock 函数', 'vi.fn()', 'jest.fn()'],\n];\nfor (const row of rows) console.log(row[0].padEnd(8), 'Vitest: ' + row[1].padEnd(14), 'Jest: ' + row[2]);\n"
           },
           {
             "key": "migration-guide",
@@ -2409,7 +2450,8 @@ export const tracks: Track[] = [
               "只需将 jest.fn() 改为 vi.fn()",
               "Vitest 配置更简单，集成度更高",
               "迁移成本低，大多数测试无需修改"
-            ]
+            ],
+            "demo": "\nconst mapping = [\n  ['jest.fn()', 'vi.fn()'],\n  ['jest.mock()', 'vi.mock()'],\n  ['jest.spyOn()', 'vi.spyOn()'],\n  ['jest.useFakeTimers()', 'vi.useFakeTimers()'],\n];\nfor (const [from, to] of mapping) console.log(from + ' -> ' + to);\n"
           },
           {
             "key": "why-vitest",
@@ -2421,7 +2463,8 @@ export const tracks: Track[] = [
               "Vitest 在大型项目启动速度优势明显",
               "TypeScript 项目使用 Vitest 配置更简单",
               "Vitest 和 Jest 可以共存，逐步迁移"
-            ]
+            ],
+            "demo": "\nconsole.log('Vitest 与 Vite 共享配置和转换链路');\nconsole.log('原生 ESM、TypeScript、JSX 开箱即用');\nconsole.log('与 Jest API 高度兼容，迁移成本低');\nconsole.log('浏览器与 Node 环境可切换，覆盖率集成简单');\n"
           }
         ],
         "category": "testing"
@@ -2441,7 +2484,8 @@ export const tracks: Track[] = [
               "行为验证用于无法检查状态的场景",
               "行为验证检查\"是否调用\"，状态验证检查\"结果是什么\"",
               "过度使用行为验证会让测试脆弱"
-            ]
+            ],
+            "demo": "\nconst account = { balance: 100 };\nconst audit = [];\nfunction transfer(amount) {\n  account.balance -= amount;\n  audit.push('transfer:' + amount);\n}\ntransfer(30);\nconsole.log('状态验证：余额 =', account.balance);\nconsole.log('行为验证：审计记录 =', audit);\n"
           },
           {
             "key": "solitary-sociable",
@@ -2453,7 +2497,8 @@ export const tracks: Track[] = [
               "群居测试：使用真实依赖，更真实",
               "没有绝对的好坏，根据场景选择",
               "大多数单元测试适合独居风格"
-            ]
+            ],
+            "demo": "\nfunction priceWithTax(rateProvider) {\n  return 100 * (1 + rateProvider());\n}\nconst fixedRate = () => 0.1;\nconst realRate = () => 0.06;\nconsole.log('独居测试（stub 税率）：', priceWithTax(fixedRate));\nconsole.log('群居测试（真实依赖）：', priceWithTax(realRate));\n"
           },
           {
             "key": "what-not-to-test",
@@ -2466,7 +2511,8 @@ export const tracks: Track[] = [
               "测试使用代码，而不是工具代码",
               "测试有逻辑判断的部分",
               "配置对象只是数据，不需要测试"
-            ]
+            ],
+            "demo": "\nconst examples = [\n  ['普通 getter', '框架已经保证，重复测试价值低'],\n  ['第三方库内部实现', '应测自己的集成边界'],\n  ['业务规则', '必须测，且要覆盖边界'],\n  ['纯样式细节', '优先用可访问性/行为断言'],\n];\nfor (const [example, reason] of examples) console.log(example.padEnd(12), reason);\n"
           }
         ],
         "category": "testing"
@@ -2751,7 +2797,8 @@ export const tracks: Track[] = [
               "测试通过只说明“当前代码满足断言”，不说明断言覆盖了所有分支",
               "边界值：18 岁、相等、负数，都是最容易漏的输入",
               "变异体存活 = 你的测试在这个位置没有有效断言"
-            ]
+            ],
+            "demo": "\nfunction add(a, b) { return a + b; }\nfunction isAdult(age) { return age >= 18; }\nfunction isPositive(n) { return n > 0; }\nconsole.log('add(1, 2) =', add(1, 2));\nconsole.log('isAdult(20) =', isAdult(20), '；isAdult(17) =', isAdult(17));\nconsole.log('isPositive(1) =', isPositive(1), '；isPositive(0) =', isPositive(0));\nconsole.log('若把 >= 改成 >，isAdult(18) 会从 true 变成 false；只测 20 杀不死这个变异体');\n"
           },
           {
             "key": "mutation-boundaries",
@@ -2769,7 +2816,8 @@ export const tracks: Track[] = [
               ">= 改成 > 后，price=100 的行为会变；你的测试有没有正好测 100？",
               "&& 改成 || 后，“满 100 但不是会员”会走错分支；补一个组合用例",
               "边界测试要同时测“刚好等于”和“刚好小于”"
-            ]
+            ],
+            "demo": "\nfunction discount(price, isMember) {\n  if (price < 0) throw new Error('price must be >= 0');\n  if (price >= 100 && isMember) return price * 0.8;\n  if (price >= 100) return price * 0.9;\n  return price;\n}\nfor (const [price, member] of [[99, true], [100, true], [100, false]]) {\n  console.log('discount(' + price + ', ' + member + ') =', discount(price, member));\n}\nconsole.log('边界 100 与非会员组合，分别对应 >= 和 && 两个变异点');\n"
           },
           {
             "key": "mutation-branches",
@@ -2787,7 +2835,8 @@ export const tracks: Track[] = [
               "只测一个合法密码，通常杀不死“条件被放宽/收紧”的变异体",
               "补：太短、没有大写、没有数字、刚好 8 位四类用例",
               "每个提前 return 都应该有一个能让它执行的输入"
-            ]
+            ],
+            "demo": "\nfunction validatePassword(password) {\n  if (password.length >= 8 && /[A-Z]/.test(password) && /[0-9]/.test(password)) return true;\n  return false;\n}\nfor (const password of ['Abcdef12', 'Abc1', 'abcdef12', 'Abcdefgh']) {\n  console.log(password.padEnd(10), '=>', validatePassword(password));\n}\nconsole.log('只测 Abcdef12，会漏掉太短、没有大写、没有数字三个失败分支');\n"
           },
           {
             "key": "review-happy-path",
@@ -2801,6 +2850,7 @@ export const tracks: Track[] = [
               "先看断言强度，再看分支覆盖",
               "toBeDefined 几乎是最弱的断言之一"
             ],
+            "demo": "\nfunction divide(a, b) {\n  if (b === 0) throw new Error('cannot divide by zero');\n  return a / b;\n}\nconsole.log('happy path：divide(10, 2) =', divide(10, 2));\ntry {\n  divide(1, 0);\n} catch (error) {\n  console.log('除数为 0：', error.message);\n}\nconsole.log('只用 toBeDefined 断言，5、0、NaN 都能通过');\n",
             "review": {
               "aiCode": "import { describe, test, expect } from 'vitest';\nimport { divide } from './calculator';\n\ndescribe('divide', () => {\n  test('works', () => {\n    const result = divide(10, 2);\n    expect(result).toBeDefined();\n  });\n});\n",
               "issues": [
@@ -2835,6 +2885,7 @@ export const tracks: Track[] = [
               "mock 的边界：隔离 I/O，不隔离被测逻辑",
               "每个 if 分支至少一个用例"
             ],
+            "demo": "\nconst repo = { findById: async () => ({ id: 1, name: 'Ada' }) };\nclass UserService {\n  constructor(repository) { this.repo = repository; }\n  async getUser(id) {\n    const user = await this.repo.findById(id);\n    if (!user) throw new Error('not found');\n    return user;\n  }\n}\n(async () => {\n  const service = new UserService(repo);\n  console.log('真实映射结果：', await service.getUser(1));\n  const missing = new UserService({ findById: async () => null });\n  try {\n    await missing.getUser(999);\n  } catch (error) {\n    console.log('not found 分支：', error.message);\n  }\n})();\n",
             "review": {
               "aiCode": "import { describe, test, expect, vi } from 'vitest';\nimport { UserService } from './user-service';\n\ntest('getUser', async () => {\n  const repo = {\n    findById: vi.fn().mockResolvedValue({ id: 1, name: 'Ada' }),\n  };\n  const service = new UserService(repo);\n\n  const user = await service.getUser(1);\n\n  expect(repo.findById).toHaveBeenCalledWith(1);\n  expect(user).toEqual({ id: 1, name: 'Ada' });\n});\n",
               "issues": [
@@ -2870,6 +2921,7 @@ export const tracks: Track[] = [
               "快照是“实现细节探测器”，不是行为断言",
               "优先 getByRole / getByText"
             ],
+            "demo": "\nconst userCard = { name: 'Ada', role: 'admin', className: 'user-card' };\nconsole.log('大快照会锁死整段结构：', JSON.stringify({ div: { className: userCard.className, children: ['h2:Ada', 'p:admin'] } }, null, 2));\nconsole.log('语义断言只关心用户可见行为：', userCard.name === 'Ada' && userCard.role === 'admin');\n",
             "review": {
               "aiCode": "import { render } from '@testing-library/react';\nimport { expect, test } from 'vitest';\nimport { UserCard } from './UserCard';\n\ntest('UserCard', () => {\n  const { container } = render(<UserCard name=\"Ada\" role=\"admin\" />);\n  expect(container).toMatchSnapshot();\n});\n",
               "issues": [
@@ -2979,7 +3031,8 @@ export const tracks: Track[] = [
                 ],
                 "answer": 1
               }
-            ]
+            ],
+            "demo": "\nasync function fetchUser(fetchImpl, id) {\n  const response = await fetchImpl('/api/users/' + id);\n  return { status: response.status, body: await response.json() };\n}\nconst fakeFetch = async (url) => ({\n  status: 200,\n  json: async () => ({ id: 1, path: url }),\n});\n(async () => {\n  console.log('请求结果：', await fetchUser(fakeFetch, 1));\n})();\n"
           },
           {
             "key": "flaky-clock",
@@ -3002,7 +3055,8 @@ export const tracks: Track[] = [
                 ],
                 "answer": 1
               }
-            ]
+            ],
+            "demo": "\nfunction isExpired(createdAt, ttlMs, now = Date.now()) {\n  return now - createdAt > ttlMs;\n}\nconst createdAt = new Date('2026-01-01T00:00:00Z').getTime();\nconsole.log('刚好过期边界：', isExpired(createdAt, 1000, createdAt + 1000));\nconsole.log('超过 1ms：', isExpired(createdAt, 1000, createdAt + 1001));\n"
           },
           {
             "key": "a11y-role",
@@ -3026,7 +3080,8 @@ export const tracks: Track[] = [
                 ],
                 "answer": 1
               }
-            ]
+            ],
+            "demo": "\nconst button = { role: 'button', name: '保存' };\nconsole.log('按角色查找：', button.role === 'button');\nconsole.log('按可访问名称查找：', button.name === '保存');\nconsole.log('即使按钮内部结构变化，角色和名称仍是用户意图');\n"
           },
           {
             "key": "msw-fetch",
@@ -3049,7 +3104,8 @@ export const tracks: Track[] = [
                 ],
                 "answer": 1
               }
-            ]
+            ],
+            "demo": "\nasync function getUser(fetchImpl) {\n  const response = await fetchImpl('/api/users/1');\n  return response.json();\n}\nconst handler = async (url) => ({ json: async () => ({ url, id: 1, name: 'Ada' }) });\n(async () => {\n  console.log('MSW 风格 handler 返回：', await getUser(handler));\n})();\n"
           },
           {
             "key": "msw-errors",
@@ -3072,7 +3128,8 @@ export const tracks: Track[] = [
                 ],
                 "answer": 1
               }
-            ]
+            ],
+            "demo": "\nasync function safeGetUser(fetchImpl) {\n  try {\n    const response = await fetchImpl('/api/users/1');\n    if (response.status >= 500) throw new Error('server error');\n    return await response.json();\n  } catch (error) {\n    return { error: error.message };\n  }\n}\n(async () => {\n  console.log('500 响应：', await safeGetUser(async () => ({ status: 500, json: async () => ({}) })));\n  console.log('网络错误：', await safeGetUser(async () => { throw new Error('network down'); }));\n})();\n"
           },
           {
             "key": "msw-request",
@@ -3095,7 +3152,8 @@ export const tracks: Track[] = [
                 ],
                 "answer": 1
               }
-            ]
+            ],
+            "demo": "\nasync function createUser(fetchImpl, payload) {\n  return fetchImpl('/api/users', {\n    method: 'POST',\n    headers: { Authorization: 'Bearer token-1' },\n    body: JSON.stringify(payload),\n  });\n}\nconst handler = async (url, init) => ({\n  status: 201,\n  body: JSON.parse(init.body),\n  auth: init.headers.Authorization,\n});\n(async () => {\n  console.log('请求体与鉴权头：', await createUser(handler, { name: 'Ada' }));\n})();\n"
           },
           {
             "key": "ci-gate",
@@ -3118,7 +3176,8 @@ export const tracks: Track[] = [
                 ],
                 "answer": 1
               }
-            ]
+            ],
+            "demo": "\nfunction shouldBlock({ failed, coverage, retries }) {\n  if (failed > 0) return '阻断：存在失败用例';\n  if (coverage < 80) return '阻断：覆盖率低于 80%';\n  if (retries > 0) return '警告：存在 flaky，需要修复';\n  return '通过';\n}\nconsole.log(shouldBlock({ failed: 0, coverage: 90, retries: 0 }));\nconsole.log(shouldBlock({ failed: 1, coverage: 90, retries: 0 }));\nconsole.log(shouldBlock({ failed: 0, coverage: 72, retries: 0 }));\nconsole.log(shouldBlock({ failed: 0, coverage: 90, retries: 2 }));\n"
           }
         ],
         "category": "testing"
@@ -3152,7 +3211,8 @@ export const tracks: Track[] = [
                 ],
                 "answer": 1
               }
-            ]
+            ],
+            "demo": "\nconst page = {\n  url: '',\n  async goto(url) { this.url = url; },\n  getByRole(role, options) {\n    return { role, name: options.name, exists: role === 'button' && options.name === '添加任务' };\n  },\n};\n(async () => {\n  await page.goto('http://localhost:4173/');\n  const button = page.getByRole('button', { name: '添加任务' });\n  console.log('打开页面：', page.url);\n  console.log('找到按钮：', button.exists);\n})();\n"
           },
           {
             "key": "e2e-form",
@@ -3178,7 +3238,8 @@ export const tracks: Track[] = [
                 ],
                 "answer": 1
               }
-            ]
+            ],
+            "demo": "\nconst state = { tasks: [], input: '' };\nfunction addTask(title) {\n  state.tasks.push(title);\n  state.input = '';\n}\naddTask('写测试');\nconsole.log('列表数量：', state.tasks.length);\nconsole.log('统计文案：', state.tasks.length + ' 项任务');\nconsole.log('输入框已清空：', state.input === '');\n"
           },
           {
             "key": "e2e-filter",
@@ -3204,7 +3265,8 @@ export const tracks: Track[] = [
                 ],
                 "answer": 1
               }
-            ]
+            ],
+            "demo": "\nconst tasks = [\n  { title: '写测试', done: false },\n  { title: '运行测试', done: true },\n  { title: '提交代码', done: false },\n];\nfor (const filter of ['all', 'active', 'done']) {\n  const visible = tasks.filter((task) => filter === 'all' || (filter === 'done' ? task.done : !task.done));\n  console.log(filter.padEnd(6), '数量：', visible.length, '；按钮 aria-pressed：', filter === 'all');\n}\n"
           },
           {
             "key": "e2e-network",
@@ -3230,7 +3292,8 @@ export const tracks: Track[] = [
                 ],
                 "answer": 1
               }
-            ]
+            ],
+            "demo": "\nasync function loadTasks(route) {\n  try {\n    const response = await route();\n    if (response.status === 500) throw new Error('加载失败');\n    return response.body;\n  } catch (error) {\n    return { error: error.message };\n  }\n}\n(async () => {\n  console.log('成功响应：', await loadTasks(async () => ({ status: 200, body: ['任务 A'] })));\n  console.log('500 响应：', await loadTasks(async () => ({ status: 500, body: [] })));\n})();\n"
           }
         ],
         "category": "testing"
@@ -3409,7 +3472,8 @@ export const tracks: Track[] = [
               "pytest 默认发现 test_*.py 文件里的 test_* 函数。",
               "先把需要的函数 import 进来，再写断言；一个测试只验证一个行为。",
               "测试文件里不需要写 if __name__ == \"__main__\"。"
-            ]
+            ],
+            "demo": "\nfrom calculator import add, subtract\n\nprint(\"add(2, 3) =\", add(2, 3))\nprint(\"subtract(7, 4) =\", subtract(7, 4))\nprint(\"add(-2, 2) =\", add(-2, 2))\n"
           },
           {
             "runtime": "pytest",
@@ -3425,7 +3489,8 @@ export const tracks: Track[] = [
               "pytest.raises(ValueError) 只有在代码真的抛出异常时才会通过。",
               "match 参数接收正则表达式，可以用来检查错误消息。",
               "异常测试也要覆盖正常路径，避免只测“会报错”。"
-            ]
+            ],
+            "demo": "\nfrom validators import parse_age\n\nprint(\"parse_age('18') =\", parse_age(\"18\"))\nfor raw in (\"-1\", \"abc\"):\n    try:\n        parse_age(raw)\n    except ValueError as error:\n        print(\"parse_age(\" + repr(raw) + \") 抛出 ValueError:\", error)\n"
           },
           {
             "runtime": "pytest",
@@ -3441,7 +3506,8 @@ export const tracks: Track[] = [
               "fixture 函数名就是测试参数名；pytest 会自动注入返回值。",
               "默认 fixture 每个测试都会重新执行，测试之间不会共享同一份数据。",
               "不要在 fixture 里写断言；把断言留给测试函数。"
-            ]
+            ],
+            "demo": "\nfrom orders import total\n\ncart = [\n    {\"price\": 10.0, \"qty\": 2},\n    {\"price\": 5.0, \"qty\": 2},\n]\nprint(\"购物车总价 =\", total(cart))\nprint(\"空购物车总价 =\", total([]))\n"
           },
           {
             "runtime": "pytest",
@@ -3457,7 +3523,8 @@ export const tracks: Track[] = [
               "parametrize 的第一个参数是参数名列表，第二个参数是元组列表。",
               "测试函数参数要与 parametrize 的参数名一一对应。",
               "先保留一组基础用例，再逐步加入空格、数字和符号边界。"
-            ]
+            ],
+            "demo": "\nfrom text import slugify\n\nfor raw in (\"Hello World\", \"  Python 3.13  \", \"already-slug\", \"!!!\"):\n    print(repr(raw), \"->\", repr(slugify(raw)))\n"
           },
           {
             "runtime": "pytest",
@@ -3473,7 +3540,8 @@ export const tracks: Track[] = [
               "monkeypatch.setattr 会在测试结束后自动恢复原属性。",
               "要替换模块里的函数时，先 import 模块，再 setattr(模块, \"函数名\", 假函数)。",
               "不要在测试里真的发网络请求；用固定的假返回值让测试稳定。"
-            ]
+            ],
+            "demo": "\nimport pricing\nfrom pricing import quote\n\npricing.fetch_rate = lambda: 2.0\nprint(\"替换 fetch_rate 后 quote(10) =\", quote(10))\npricing.fetch_rate = lambda: 1.5\nprint(\"替换 fetch_rate 后 quote(20) =\", quote(20))\n"
           },
           {
             "runtime": "pytest",
@@ -3607,7 +3675,8 @@ export const tracks: Track[] = [
               "TestClient 会直接调用 ASGI 应用，不需要启动 uvicorn 或占用端口。",
               "创建任务通常返回 201；查询不存在资源返回 404。",
               "测试之间可能共享应用内存状态，尽量使用响应里的 id，不要假设固定 id。"
-            ]
+            ],
+            "demo": "\nfrom fastapi.testclient import TestClient\nfrom app import app\n\nclient = TestClient(app)\nhealth = client.get(\"/health\")\nprint(\"GET /health ->\", health.status_code, health.json())\ncreated = client.post(\"/tasks\", json={\"title\": \"写测试\"})\nprint(\"POST /tasks ->\", created.status_code, created.json())\nprint(\"GET /tasks/9999 ->\", client.get(\"/tasks/9999\").status_code)\n"
           }
         ]
       },
@@ -4050,7 +4119,8 @@ export const tracks: Track[] = [
               "`@pytest.mark.parametrize(\"a, b\", [...])` 的每个元组会生成一个独立用例。",
               "参数名顺序要和元组顺序一致，否则测试会拿到错位的值。",
               "先写一个正常输入，再补空格、大小写和标点边界。"
-            ]
+            ],
+            "demo": "\nfrom slugify import slugify\n\nfor text in (\"Hello World\", \"A  B\", \" Python! \", \"Python 3.13\"):\n    print(repr(text), \"->\", repr(slugify(text)))\n"
           },
           {
             "runtime": "pytest",
@@ -4067,7 +4137,8 @@ export const tracks: Track[] = [
               "fixture 不一定返回数据，也可以返回一个“创建数据”的函数。",
               "工厂 fixture 让每个测试传入不同参数，避免为每个角色写一个 fixture。",
               "fixture 里的内部函数可以叫 `_make`，表示只在这个 fixture 内使用。"
-            ]
+            ],
+            "demo": "\nfrom build_user import build_user\n\nprint(\"默认角色：\", build_user(\"Ada\"))\nprint(\"管理员：\", build_user(\"Lin\", \"admin\"))\n"
           },
           {
             "runtime": "pytest",
@@ -4084,7 +4155,8 @@ export const tracks: Track[] = [
               "yield 之前的代码是 setup，yield 之后的代码是 teardown。",
               "fixture 默认是 function 作用域，每个测试都会拿到新的列表。",
               "清理逻辑放在 yield 之后，测试失败时 pytest 仍会执行它。"
-            ]
+            ],
+            "demo": "\nfrom store import add_item\n\nitems = []\nprint(\"初始列表：\", items)\nprint(\"add_item 返回：\", add_item(items, \"book\"))\nprint(\"调用后的列表：\", items)\nitems.clear()\nprint(\"清理后：\", items)\n"
           },
           {
             "runtime": "pytest",
@@ -4101,7 +4173,8 @@ export const tracks: Track[] = [
               "`monkeypatch.setenv` 会在测试结束后自动恢复原环境变量。",
               "`delenv(..., raising=False)` 在变量不存在时也不会报错。",
               "不要直接修改 `os.environ`，否则测试之间会互相污染。"
-            ]
+            ],
+            "demo": "\nimport os\nfrom settings import current_mode\n\nos.environ.pop(\"APP_MODE\", None)\nprint(\"未设置 APP_MODE：\", current_mode())\nos.environ[\"APP_MODE\"] = \"prod\"\nprint(\"设置 APP_MODE=prod：\", current_mode())\n"
           },
           {
             "runtime": "pytest",
@@ -4118,7 +4191,8 @@ export const tracks: Track[] = [
               "`capsys.readouterr()` 返回 `out` 和 `err`，读取后缓冲区会清空。",
               "`print` 会自动加换行，所以精确断言时不要漏掉 `\\n`。",
               "如果函数用 logging 而不是 print，应使用 `caplog`。"
-            ]
+            ],
+            "demo": "\nfrom report import print_summary\n\nprint_summary(\"Tests\", 3)\nprint_summary(\"Bugs\", 0)\n"
           },
           {
             "runtime": "pytest",
@@ -4135,7 +4209,8 @@ export const tracks: Track[] = [
               "`match` 是正则表达式，写普通单词即可匹配错误消息的一部分。",
               "只断言异常类型不够，消息匹配能防止“抛对了类型但原因不对”。",
               "正常路径和异常路径都要覆盖，避免只会抛错的实现蒙混过关。"
-            ]
+            ],
+            "demo": "\nfrom validation import parse_positive\n\nprint(\"parse_positive('2') =\", parse_positive(\"2\"))\nfor raw in (\"0\", \"-3\"):\n    try:\n        parse_positive(raw)\n    except ValueError as error:\n        print(\"parse_positive(\" + repr(raw) + \") 抛出:\", error)\n"
           },
           {
             "runtime": "pytest",
@@ -4152,7 +4227,8 @@ export const tracks: Track[] = [
               "浮点数 `0.1 + 0.2` 不一定精确等于 `0.3`，直接 `==` 容易误报。",
               "`pytest.approx(0.2)` 默认允许很小的相对误差。",
               "对金额等需要精确小数的场景，应使用 `Decimal`，而不是只靠 approx。"
-            ]
+            ],
+            "demo": "\nfrom stats import average\n\nprint(\"average([0.1, 0.2, 0.3]) =\", average([0.1, 0.2, 0.3]))\nprint(\"0.1 + 0.2 =\", 0.1 + 0.2)\nprint(\"直接比较 0.1 + 0.2 == 0.3：\", 0.1 + 0.2 == 0.3)\n"
           },
           {
             "runtime": "pytest",
@@ -4169,7 +4245,8 @@ export const tracks: Track[] = [
               "`tmp_path` 是 pytest 为每个测试创建的独立临时目录。",
               "用 `tmp_path / \"name.txt\"` 拼路径，跨平台且不需要手动清理。",
               "文件读写显式指定 UTF-8，避免中文在 Windows 默认编码下出错。"
-            ]
+            ],
+            "demo": "\nimport tempfile\nfrom pathlib import Path\nfrom notes import read_note, save_note\n\nwith tempfile.TemporaryDirectory() as directory:\n    target = Path(directory) / \"note.txt\"\n    save_note(target, \"hello\")\n    print(\"保存后读取：\", read_note(target))\n    save_note(target, \"你好\")\n    print(\"UTF-8 中文读取：\", read_note(target))\n"
           },
           {
             "runtime": "pytest",
@@ -4186,7 +4263,8 @@ export const tracks: Track[] = [
               "`pytest.param(value, id=\"...\")` 可以给单个参数组合起可读的名字。",
               "边界值测试至少覆盖 59 和 60，才能证明比较符号没有写反。",
               "用例 ID 会出现在 `pytest -q` 和报告里，方便定位失败。"
-            ]
+            ],
+            "demo": "\nfrom scores import classify\n\nfor score in (59, 60, 0, 100):\n    print(\"classify(\" + str(score) + \") =\", classify(score))\n"
           },
           {
             "runtime": "pytest",
@@ -4203,7 +4281,8 @@ export const tracks: Track[] = [
               "测试类名以 `Test` 开头，pytest 才会收集。",
               "`setup_method` 在每个测试方法前运行，适合创建独立对象。",
               "测试之间不要共享同一个 Cart，否则前一个测试的商品会污染后一个。"
-            ]
+            ],
+            "demo": "\nfrom cart import Cart\n\ncart = Cart()\nprint(\"新购物车总数：\", cart.total())\ncart.add(\"book\").add(\"pen\")\nprint(\"添加两件后：\", cart.total())\nprint(\"add 返回自身：\", cart.add(\"note\") is cart)\n"
           }
         ]
       },

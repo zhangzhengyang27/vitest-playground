@@ -23,7 +23,8 @@
 
 `POST /api/run` 是通用入口，body：`{ trackKey, chapterKey, lessonKey, code, mode?: 'test' | 'run', testName? }`。登录账号默认 1 个运行 + 1 个排队（`MAX_RUNS_PER_USER` / `MAX_RUN_QUEUE_PER_USER`），超出 429；匿名请求只受全局 2 并发 / 8 排队约束。
 
-- `server/runner/index.ts` 按 `track.runtime` 选择适配器；旧 `/api/run-vitest` 保持兼容。`POST /api/run` 额外支持 `mode: 'run'`：前端纯 TS/JS TDD 课时与带 `preview` 的 HTML 课时由 `server/runner/codePreview.ts` 直接执行当前文件（HTML 课时追加 `lesson.preview` 示例调用），19 节 React/DOM 组件课时由 `server/runner/jsdomPreview.ts` 用 esbuild 打包当前 `.tsx` 与 `lesson.preview`，在 happy-dom + `react-dom/server` 中渲染并回传结果，Python 实战课时由 `server/runner/pytestRunner.ts` 的 `runPythonCodePreview` 在一次性容器里执行入口文件，30 节普通 Java 课时由 `server/runner/javaRunner.ts` 的 `runJavaCodePreview` 编译入口类与 `lesson.preview` 的 `Preview` 后执行 `main`，10 节 Spring Boot 课时由 `server/runner/javaSpringPreview.ts` 启动真实 Spring Boot 应用并请求接口或执行 Bean，6 节 Next 课时由 `server/runner/nextRunner.ts` 的 `runNextCodePreview` 启动真实 `next dev` 并访问 `lesson.previewUrl`；六者只回传 stdout/stderr、渲染结果或页面/接口响应，不注入测试、不记通关。`mode: 'test'`（默认）才走 Vitest/pytest/JUnit/Next 测试适配器。`/api/run-vitest` 不支持该模式。
+- `server/runner/index.ts` 按 `track.runtime` 选择适配器；旧 `/api/run-vitest` 保持兼容。`POST /api/run` 额外支持 `mode: 'run'`：前端纯 TS/JS TDD 课时与带 `preview` 的 HTML 课时由 `server/runner/codePreview.ts` 直接执行当前文件（HTML 课时追加 `lesson.preview` 示例调用），19 节 React/DOM 组件课时由 `server/runner/jsdomPreview.ts` 用 esbuild 打包当前 `.tsx` 与 `lesson.preview`，在 happy-dom + `react-dom/server` 中渲染并回传结果，Python 实战课时由 `server/runner/pytestRunner.ts` 的 `runPythonCodePreview` 在一次性容器里执行入口文件，30 节普通 Java 课时由 `server/runner/javaRunner.ts` 的 `runJavaCodePreview` 编译入口类与 `lesson.preview` 的 `Preview` 后执行 `main`，10 节 Spring Boot 课时由 `server/runner/javaSpringPreview.ts` 启动真实 Spring Boot 应用并请求接口或执行 Bean，6 节 Next 课时由 `server/runner/nextRunner.ts` 的 `runNextCodePreview` 启动真实 `next dev` 并访问 `lesson.previewUrl`；它们只回传 stdout/stderr、渲染结果或页面/接口响应，不注入测试、不记通关。`mode: 'test'`（默认）才走 Vitest/pytest/JUnit/Next 测试适配器。`/api/run-vitest` 不支持该模式。
+- 测试专项 79 节（前端 63、Python 16）没有可见 `grader`，通过 `demo` 字段提供自包含演示脚本：前端由 `server/runner/testDemo.ts` 调用 `nodeScript.ts` 执行 `demo`，Python 由 `pytestRunner.ts` 的 `runPythonTestDemo` 在一次性容器里执行 `test_demo.py`，可 import 课时 `extraFiles`。示例只打印被测行为，不执行编辑器里的测试文件；UI 按钮文案为「运行示例」，测试仍走 `mode: 'test'`。课程数据在 `vitest-test-demos.ts` / `python-test-demos.ts`，覆盖基线由 `tests/code-preview-coverage.test.ts` 锁定为 211 节运行代码 + 79 节运行示例 = 290。
 - `server/runner/vitestAdapter.ts` 包装现有 `vitestServerRunner`；`server/runner/pytestRunner.ts` 负责 Python 文件装配、pytest 容器执行与 JSON 报告解析。
 - Python 运行在 `docker/Dockerfile.python-runner` 构建的镜像里：Python 3.13 + pytest + pytest-json-report + FastAPI + Pydantic + HTTPX + SQLAlchemy + psycopg，非 root、限内存/CPU/进程数，每请求独立 `.vitest-runs/pytest-*` 目录。普通课时无网络；Capstone 仅加入项目数据库专用网络。
 - Python 30 节就业核心 + 70 节进阶选修在 `src/content/tracks/python.ts`、`python-advanced.ts`（工程/FastAPI 进阶）、`python-pytest-advanced.ts`（测试编写进阶）、`python-database-advanced.ts`（SQL/SQLAlchemy 进阶）、`python-stdlib.ts`（标准库）、`python-docker.ts`（Docker/部署）与 `python-ci.ts`（CI/质量）；进阶课 `optional: true`，就业/结业证书只统计核心课时，完课证书统计全部课时。`grader` 是可见 pytest 文件，`hiddenGrader` 是隐藏测试，`entry` 默认 `lesson.py`。`coverage: true` 会从 pytest-cov JSON 读取覆盖率。
@@ -118,6 +119,12 @@ React/DOM 19 节「运行代码」验证（esbuild + happy-dom + react-dom/serve
 $env:JSDOM_PREVIEW_CHECK='1'; pnpm vitest run tests/jsdom-code-preview.test.ts
 ```
 
+测试专项 79 节「运行示例」验证（前端 63 节全部执行 + Python 16 节真实容器）：
+
+```powershell
+$env:TEST_DEMO_CHECK='1'; $env:PYTHON_DEMO_CHECK='1'; pnpm vitest run tests/test-demo.test.ts
+```
+
 Python pytest 试点需要先构建镜像（只需一次，改 Dockerfile 后重建）：
 
 ```bash
@@ -207,7 +214,7 @@ index.html                 # 入口；含 SEO/OG/JSON-LD 元信息
 vite.config.ts             # 插件（含 /api/run-vitest 中间件）、manualChunks、COEP/COOP 头、allowedHosts
 progressStore.ts           # 登录用户进度与游戏化快照（.data/users/<id>/*.json）及 API
 vitestServerRunner.ts      # 服务端 Vitest 运行器（替代 WebContainer）
-server/runner/             # 通用运行入口、Vitest/Python/Playwright/Next/Java 适配器、jsdomPreview.ts、javaSpringPreview(s).ts
+server/runner/             # 通用运行入口、Vitest/Python/Playwright/Next/Java 适配器、nodeScript.ts、testDemo.ts、jsdomPreview.ts、javaSpringPreview(s).ts
 server/testingPortfolio.ts # 测试出口作品集服务端记录与提交复验
 server/testingCertificate.ts # 测试工程师就业证书核验
 server/analytics.ts        # 内测事件存储、指标聚合与管理员 API
@@ -289,6 +296,7 @@ interface Lesson {
   entry?: string;         // 用户代码文件名（Python 默认 lesson.py）
   coverage?: boolean;     // 是否为本课收集覆盖率
   preview?: string;       // 独立运行示例：Java 为 Preview 类源码；前端为 Node/jsdom 追加片段
+  demo?: string;          // 测试专项演示脚本；不执行用户测试文件，只展示被测行为
   previewKind?: 'node' | 'jsdom'; // 前端 preview 执行方式；jsdom 走 esbuild + happy-dom
 }
 interface Chapter { key: string; title: string; description: string; lessons: Lesson[] }

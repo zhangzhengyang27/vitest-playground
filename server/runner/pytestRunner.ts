@@ -490,7 +490,20 @@ export function canPreviewPythonLesson(lesson: Lesson): boolean {
 
 export function buildPythonPreviewFiles(lesson: Lesson, userCode: string): Record<string, string> {
   const entry = sanitizePythonPath(lesson.entry?.trim() || 'lesson.py');
-  const files: Record<string, string> = { [entry]: userCode };
+  return buildPythonFilesWithEntry(lesson, entry, userCode);
+}
+
+/** 测试专项运行示例：使用独立入口，不与用户正在编写的 test_lesson.py 冲突。 */
+export function buildPythonDemoFiles(lesson: Lesson, demo: string): Record<string, string> {
+  return buildPythonFilesWithEntry(lesson, 'test_demo.py', demo);
+}
+
+function buildPythonFilesWithEntry(
+  lesson: Lesson,
+  entry: string,
+  source: string,
+): Record<string, string> {
+  const files: Record<string, string> = { [entry]: source };
   for (const [name, content] of Object.entries(lesson.extraFiles ?? {})) {
     const safe = sanitizePythonPath(name);
     if (safe === entry) throw new Error('额外文件不能覆盖入口文件');
@@ -512,19 +525,15 @@ function previewFailure(output: string): RunResult {
   };
 }
 
-/** 在一次性 Python 容器里执行入口文件；成功但没输出时明确提示用户加 print。 */
-export async function runPythonCodePreview(
+async function runPythonPreviewSource(
   lesson: Lesson,
-  userCode: string,
+  entry: string,
+  source: string,
   signal?: AbortSignal,
 ): Promise<RunResult> {
-  if (!canPreviewPythonLesson(lesson)) {
-    return previewFailure('本课暂不支持独立运行代码；可以先使用「运行测试」验证。');
-  }
-  const entry = sanitizePythonPath(lesson.entry?.trim() || 'lesson.py');
   const runDir = await makeRunDir();
   try {
-    await writePythonFiles(runDir, buildPythonPreviewFiles(lesson, userCode));
+    await writePythonFiles(runDir, buildPythonFilesWithEntry(lesson, entry, source));
     const res = await spawnContainer(
       runDir,
       [entry],
@@ -566,4 +575,31 @@ export async function runPythonCodePreview(
   } finally {
     await fs.promises.rm(runDir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
   }
+}
+
+/** 在一次性 Python 容器里执行入口文件；成功但没输出时明确提示用户加 print。 */
+export async function runPythonCodePreview(
+  lesson: Lesson,
+  userCode: string,
+  signal?: AbortSignal,
+): Promise<RunResult> {
+  if (!canPreviewPythonLesson(lesson)) {
+    return previewFailure('本课暂不支持独立运行代码；可以先使用「运行测试」验证。');
+  }
+  const entry = sanitizePythonPath(lesson.entry?.trim() || 'lesson.py');
+  return runPythonPreviewSource(lesson, entry, userCode, signal);
+}
+
+/** 测试专项课时：执行服务端演示脚本，不执行用户正在编写的测试文件。 */
+export function canPreviewPythonTestDemo(lesson: Lesson): boolean {
+  if (!lesson.demo?.trim()) return false;
+  if (lesson.runtime && lesson.runtime !== 'pytest') return false;
+  return true;
+}
+
+export async function runPythonTestDemo(lesson: Lesson, signal?: AbortSignal): Promise<RunResult> {
+  if (!canPreviewPythonTestDemo(lesson)) {
+    return previewFailure('本课暂未提供运行示例；可以直接使用「运行测试」验证。');
+  }
+  return runPythonPreviewSource(lesson, 'test_demo.py', lesson.demo!.trim(), signal);
 }
