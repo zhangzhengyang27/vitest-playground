@@ -18,12 +18,14 @@ import { vitestAdapter } from './vitestAdapter';
 import { playwrightAdapter } from './playwrightRunner';
 import { nextAdapter } from './nextRunner';
 import { junitAdapter } from './javaRunner';
+import { canPreviewLesson, runCodePreview } from './codePreview';
 
 export interface RunLessonBody {
   trackKey: unknown;
   chapterKey: unknown;
   lessonKey: unknown;
   code: unknown;
+  mode?: unknown;
   testName?: unknown;
 }
 
@@ -121,6 +123,10 @@ export async function handleRunLesson(req: IncomingMessage, res: ServerResponse)
     sendJson(res, 400, failResult('请求无效: 代码超过 1MB'));
     return;
   }
+  if (body.mode !== undefined && body.mode !== 'test' && body.mode !== 'run') {
+    sendJson(res, 400, failResult('请求无效: mode 只能是 test 或 run'));
+    return;
+  }
   if (
     body.testName !== undefined &&
     (typeof body.testName !== 'string' || body.testName.length === 0 || body.testName.length > 200)
@@ -137,8 +143,14 @@ export async function handleRunLesson(req: IncomingMessage, res: ServerResponse)
   }
 
   const runtime = found.lesson.runtime ?? track.runtime;
+  const mode = body.mode === 'run' ? 'run' : 'test';
   const adapter = ADAPTERS[runtime];
-  if (!adapter) {
+  if (mode === 'run') {
+    if (runtime !== 'vitest' || !canPreviewLesson(found.lesson)) {
+      sendJson(res, 400, failResult('本课暂不支持独立运行代码；可以先使用「运行测试」验证。'));
+      return;
+    }
+  } else if (!adapter) {
     sendJson(res, 501, failResult(`${runtime} 运行时尚未开放`));
     return;
   }
@@ -156,18 +168,21 @@ export async function handleRunLesson(req: IncomingMessage, res: ServerResponse)
       : () => undefined;
     let result: RunResult;
     try {
-      result = await runWithSlot(() =>
-        adapter.run({
-          lesson: found.lesson,
-          userCode: body.code as string,
-          testName: typeof body.testName === 'string' ? body.testName : undefined,
-          signal: controller.signal,
-        }),
-      );
+      result =
+        mode === 'run'
+          ? await runWithSlot(() => runCodePreview(found.lesson, body.code as string, controller.signal))
+          : await runWithSlot(() =>
+              adapter!.run({
+                lesson: found.lesson,
+                userCode: body.code as string,
+                testName: typeof body.testName === 'string' ? body.testName : undefined,
+                signal: controller.signal,
+              }),
+            );
     } finally {
       releaseUserSlot();
     }
-    if (user) {
+    if (user && mode === 'test') {
       const durationMs = Date.now() - startedAt;
       const anomaly = detectRunAnomaly(result, durationMs);
       void recordAnalyticsEvent(user.id, 'lesson_run', {

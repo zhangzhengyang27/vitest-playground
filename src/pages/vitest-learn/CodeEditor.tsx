@@ -13,6 +13,7 @@ import {
   CheckCircleOutlined,
   StopOutlined,
   ReloadOutlined,
+  ExperimentOutlined,
 } from '@ant-design/icons';
 import type { TestResult, ErrorMarker } from './types';
 import { useTheme } from '../../theme';
@@ -22,6 +23,8 @@ interface CodeEditorProps {
   value: string;
   onChange: (value: string) => void;
   onRun: () => void;
+  /** 独立运行用户代码（不跑测试）；TDD 前端课时提供 */
+  onRunCode?: () => void;
   result: TestResult;
   isReady?: boolean;
   fileName?: string;
@@ -40,6 +43,7 @@ const CodeEditor: React.FC<CodeEditorProps> = ({
   value,
   onChange,
   onRun,
+  onRunCode,
   result,
   isReady = true,
   fileName = 'test.ts',
@@ -102,6 +106,22 @@ const CodeEditor: React.FC<CodeEditorProps> = ({
   };
 
   const getResultTitle = () => {
+    if (result.kind === 'run') {
+      switch (result.status) {
+        case 'running':
+          return '运行中...';
+        case 'success':
+          return (
+            <>
+              <CheckCircleOutlined /> 运行成功
+            </>
+          );
+        case 'error':
+          return '运行失败';
+        default:
+          return '运行结果';
+      }
+    }
     switch (result.status) {
       case 'running':
         return '运行中...';
@@ -249,15 +269,37 @@ const CodeEditor: React.FC<CodeEditorProps> = ({
         </div>
         {!readOnly && (
           <Space>
-            <Button
-              type="primary"
-              icon={<PlayCircleOutlined />}
-              onClick={onRun}
-              loading={result.status === 'running'}
-              disabled={!isReady}
-            >
-              运行测试
-            </Button>
+            {onRunCode ? (
+              <>
+                <Button
+                  type="primary"
+                  icon={<PlayCircleOutlined />}
+                  onClick={onRunCode}
+                  loading={result.status === 'running'}
+                  disabled={!isReady}
+                >
+                  运行代码
+                </Button>
+                <Button
+                  icon={<ExperimentOutlined />}
+                  onClick={onRun}
+                  loading={result.status === 'running'}
+                  disabled={!isReady}
+                >
+                  运行测试
+                </Button>
+              </>
+            ) : (
+              <Button
+                type="primary"
+                icon={<PlayCircleOutlined />}
+                onClick={onRun}
+                loading={result.status === 'running'}
+                disabled={!isReady}
+              >
+                运行测试
+              </Button>
+            )}
             <Button icon={<CopyOutlined />} onClick={handleCopy}>
               {copied ? '已复制' : '复制'}
             </Button>
@@ -297,7 +339,7 @@ const CodeEditor: React.FC<CodeEditorProps> = ({
           <div className={styles.resultHeader}>
             <span className={styles.resultTitle}>{getResultTitle()}</span>
             <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
-              {result.passed !== undefined && result.failed !== undefined && (
+              {result.kind !== 'run' && result.passed !== undefined && result.failed !== undefined && (
                 <span className={styles.resultStats}>
                   <span className={styles.statPassed}>通过 {result.passed}</span>
                   {result.failed > 0 && <span className={styles.statFailed}>失败 {result.failed}</span>}
@@ -319,27 +361,34 @@ const CodeEditor: React.FC<CodeEditorProps> = ({
           <Tabs
             className={styles.resultTabs}
             size="small"
-            defaultActiveKey={result.tests?.length ? 'tests' : 'output'}
+            defaultActiveKey="output"
             items={[
               {
                 key: 'output',
                 label: '输出',
                 children: (
                   <pre className={styles.resultOutput}>
-                    {result.output || '点击「运行测试」查看结果（依赖已预装，无需联网）'}
+                    {result.output ||
+                      (result.kind === 'run'
+                        ? '点击「运行代码」查看输出；在代码末尾写 console.log(...) 可以直接打印结果。'
+                        : '点击「运行测试」查看结果（依赖已预装，无需联网）')}
                   </pre>
                 ),
               },
-              {
-                key: 'tests',
-                label: `用例${result.tests?.length ? ` (${result.tests.length})` : ''}`,
-                children: testsContent,
-              },
-              {
-                key: 'coverage',
-                label: '覆盖率',
-                children: coverageContent,
-              },
+              ...(result.kind === 'run'
+                ? []
+                : [
+                    {
+                      key: 'tests',
+                      label: `测试验证${result.tests?.length ? ` (${result.tests.length})` : ''}`,
+                      children: testsContent,
+                    },
+                    {
+                      key: 'coverage',
+                      label: '覆盖率',
+                      children: coverageContent,
+                    },
+                  ]),
             ]}
           />
         </div>

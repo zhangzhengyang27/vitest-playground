@@ -61,8 +61,8 @@ const TAG_MAP: Record<string, string[]> = {
 const FEATURES = [
   {
     icon: <ExperimentOutlined />,
-    title: '真实运行，不只读文档',
-    desc: 'Vitest、pytest、JUnit 5 都在真实运行器里执行，写完立刻看到通过或失败。',
+    title: '代码真实运行，不只读文档',
+    desc: '写完代码立刻在真实运行时执行，先看到输出；测试作为下一步验证。',
   },
   {
     icon: <ApartmentOutlined />,
@@ -158,8 +158,8 @@ const Welcome: React.FC = () => {
               练成<span className={styles.heroAccent}>真实作品</span>
             </h1>
             <p className={styles.heroSubtitle}>
-              StackGym 把 HTML、CSS、JavaScript、TypeScript、React、真实 Next.js 与测试运行器放进同一个浏览器工作台：
-              写代码、跑测试、做项目、拿证书，每一步都有即时反馈。
+              StackGym 把 HTML、CSS、JavaScript、TypeScript、React、真实 Next.js 与代码运行器放进同一个浏览器工作台：
+              写代码、运行代码、做项目、拿证书，每一步都有即时反馈。
             </p>
             <div className={styles.heroActions}>
               <Button

@@ -107,6 +107,13 @@ const LessonPage: React.FC = () => {
     ? entryFileName || (isJsdom ? 'lesson.tsx' : 'lesson.ts')
     : 'lesson.spec.ts';
   const graderFileName = isJsdom ? 'lesson.spec.tsx' : 'lesson.spec.ts';
+  // 代码优先：前端纯 TS/JS TDD 课时提供“运行代码”，测试作为第二步验证。
+  const canRunCode =
+    isTDD &&
+    !isJsdom &&
+    currentLesson?.runtime !== 'next' &&
+    currentLesson?.runtime !== 'playwright' &&
+    !editorFileName?.endsWith('.tsx');
 
   const [code, setCode] = useState(currentLesson?.code || '');
   const [result, setResult] = useState<TestResult>({ status: 'idle', output: '' });
@@ -189,14 +196,20 @@ const LessonPage: React.FC = () => {
   }, [showSolution, solution, chapterKey, effectiveLessonKey]);
 
   const runWithOptions = useCallback(
-    (testName?: string) => {
+    (testName?: string, mode: 'test' | 'run' = 'test') => {
       if (!chapterKey || !effectiveLessonKey || !currentLesson) return;
       abortRef.current?.abort();
       const controller = new AbortController();
       abortRef.current = controller;
       setResult({
         status: 'running',
-        output: testName ? `只运行「${testName}」...\n` : '准备运行环境...\n',
+        kind: mode === 'run' ? 'run' : undefined,
+        output:
+          mode === 'run'
+            ? '正在运行代码...\n'
+            : testName
+              ? `只运行「${testName}」...\n`
+              : '准备运行环境...\n',
       });
 
       const codeToRun = showSolution && solution ? solution : code;
@@ -206,6 +219,7 @@ const LessonPage: React.FC = () => {
         chapterKey,
         lessonKey: effectiveLessonKey,
         code: codeToRun,
+        mode,
         testName,
         signal: controller.signal,
       };
@@ -214,7 +228,16 @@ const LessonPage: React.FC = () => {
         .then((runResult) => {
           if (controller.signal.aborted) return;
           if (runResult.output.includes('已取消')) {
-            setResult({ status: 'idle', output: runResult.output });
+            setResult({ status: 'idle', output: runResult.output, kind: mode === 'run' ? 'run' : undefined });
+            return;
+          }
+          if (mode === 'run') {
+            setResult({
+              status: runResult.success ? 'success' : 'error',
+              output: runResult.output,
+              kind: 'run',
+            });
+            if (!runResult.success) message.error('代码运行失败，请查看输出');
             return;
           }
           if (runResult.success) {
@@ -255,6 +278,7 @@ const LessonPage: React.FC = () => {
           setResult({
             status: 'error',
             output: `运行错误: ${err.message}`,
+            kind: mode === 'run' ? 'run' : undefined,
             passed: 0,
             failed: 1,
           });
@@ -264,6 +288,7 @@ const LessonPage: React.FC = () => {
   );
 
   const handleRunTest = useCallback(() => runWithOptions(), [runWithOptions]);
+  const handleRunCode = useCallback(() => runWithOptions(undefined, 'run'), [runWithOptions]);
   const handleRerunTest = useCallback(
     (name: string) => runWithOptions(name),
     [runWithOptions],
@@ -398,7 +423,7 @@ const LessonPage: React.FC = () => {
                   <div className={styles.lessonBadges}>
                     {isTDD && (
                       <Tag color="gold" className={styles.lessonBadge}>
-                        TDD 实战
+                        {canRunCode ? '代码实战' : 'TDD 实战'}
                       </Tag>
                     )}
                     {isJsdom && (
@@ -444,10 +469,12 @@ const LessonPage: React.FC = () => {
                     <ThunderboltOutlined />
                   </span>
                   <div>
-                    <h3 className={styles.practiceTitle}>动手练习</h3>
+                    <h3 className={styles.practiceTitle}>{canRunCode ? '动手运行' : '动手练习'}</h3>
                     <p className={styles.practiceDesc}>
                       {isTDD
-                        ? '下面是已给定的测试用例（只读），请在编辑器中实现让它们全部通过。'
+                        ? canRunCode
+                          ? '先写代码并点击「运行代码」看输出，再点击「运行测试」验证边界。'
+                          : '下面是已给定的测试用例（只读），请在编辑器中实现让它们全部通过。'
                         : '在编辑器中编写测试代码，点击「运行测试」验证结果。'}
                     </p>
                   </div>
@@ -472,6 +499,7 @@ const LessonPage: React.FC = () => {
                   value={showSolution && solution ? solution : code}
                   onChange={handleCodeChange}
                   onRun={handleRunTest}
+                  onRunCode={canRunCode ? handleRunCode : undefined}
                   result={result}
                   isReady={isReady}
                   fileName={editorFileName}

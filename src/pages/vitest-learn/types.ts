@@ -1,6 +1,8 @@
 export interface TestResult {
   status: 'idle' | 'running' | 'success' | 'error';
   output: string;
+  /** 独立“运行代码”结果；测试运行不设置 */
+  kind?: 'run';
   duration?: string;
   passed?: number;
   failed?: number;
@@ -21,6 +23,8 @@ export interface RunResult {
   output: string;
   passed: number;
   failed: number;
+  /** 独立“运行代码”结果；测试运行不设置 */
+  kind?: 'run';
   pending?: number;
   error?: string;
   tests?: TestCaseSummary[];

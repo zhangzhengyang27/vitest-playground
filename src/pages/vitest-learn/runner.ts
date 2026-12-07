@@ -32,6 +32,8 @@ export interface RunOptions {
   lessonKey: string;
   /** 用户当前编辑的代码（普通模式=测试文件，TDD=实现文件） */
   code: string;
+  /** 运行模式：test=完整测试；run=只执行用户代码 */
+  mode?: 'test' | 'run';
   /** 只跑匹配的用例（Vitest --testNamePattern / pytest -k） */
   testName?: string;
   /** 取消请求（客户端中断；服务端会尝试终止子进程） */
@@ -53,6 +55,7 @@ export async function runLesson(opts: LessonRunOptions): Promise<RunResult> {
         chapterKey: opts.chapterKey,
         lessonKey: opts.lessonKey,
         code: opts.code,
+        mode: opts.mode ?? 'test',
         testName: opts.testName,
       }),
       signal: opts.signal,
