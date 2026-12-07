@@ -21,7 +21,7 @@
 
 ### Python / 多轨运行链路
 
-`POST /api/run` 是通用入口，body：`{ trackKey, chapterKey, lessonKey, code, testName? }`。登录账号默认 1 个运行 + 1 个排队（`MAX_RUNS_PER_USER` / `MAX_RUN_QUEUE_PER_USER`），超出 429；匿名请求只受全局 2 并发 / 8 排队约束。
+`POST /api/run` 是通用入口，body：`{ trackKey, chapterKey, lessonKey, code, mode?: 'test' | 'run', testName? }`。登录账号默认 1 个运行 + 1 个排队（`MAX_RUNS_PER_USER` / `MAX_RUN_QUEUE_PER_USER`），超出 429；匿名请求只受全局 2 并发 / 8 排队约束。
 
 - `server/runner/index.ts` 按 `track.runtime` 选择适配器；旧 `/api/run-vitest` 保持兼容。`POST /api/run` 额外支持 `mode: 'run'`：前端纯 TS/JS TDD 课时由 `server/runner/codePreview.ts` 直接执行当前文件（纯函数型 jsdom 课时可用 `lesson.preview` 追加示例调用），Python 实战课时由 `server/runner/pytestRunner.ts` 的 `runPythonCodePreview` 在一次性容器里执行入口文件，30 节普通 Java 课时由 `server/runner/javaRunner.ts` 的 `runJavaCodePreview` 编译入口类与 `lesson.preview` 的 `Preview` 后执行 `main`，6 节 Next 课时由 `server/runner/nextRunner.ts` 的 `runNextCodePreview` 启动真实 `next dev` 并访问 `lesson.previewUrl`；四者只回传 stdout/stderr 或页面/接口响应，不注入测试、不记通关。`mode: 'test'`（默认）才走 Vitest/pytest/JUnit/Next 测试适配器。`/api/run-vitest` 不支持该模式。
 - `server/runner/vitestAdapter.ts` 包装现有 `vitestServerRunner`；`server/runner/pytestRunner.ts` 负责 Python 文件装配、pytest 容器执行与 JSON 报告解析。
