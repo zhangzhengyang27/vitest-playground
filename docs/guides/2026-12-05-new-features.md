@@ -150,7 +150,7 @@ docker build -f docker/Dockerfile.python-runner -t vitest-playground-python-runn
 | 10 | 游戏化 streak/XP/每周目标 | 已落地；每周 3/5/7 课目标，按不同课时计数，达标 +50 XP；登录后云同步 | `progress.ts`、`useCloudProgress.ts`、顶栏、进度页 |
 | 11 | 浏览器模式/视觉回归 | Canvas 像素 diff + Playwright 真实浏览器测试 | `/visual-lab`、`vitest.browser.config.ts`、`tests/browser` |
 | 12 | 隔离沙箱/并发扩容 | Docker 隔离运行镜像 + 原有 2 并发/8 排队 | `docker/Dockerfile.runner`、`VITEST_RUNNER_MODE` |
-| 13 | 移动端/PWA | 已落地 | `manifest.webmanifest`、`sw.js`、响应式 CSS |
+| 13 | PWA | 已落地；移动端适配已移除 | `manifest.webmanifest`、`sw.js` |
 | 14 | 社区/导师（轻量） | 服务端社区：游标分页、举报、管理员审核队列 | `/community`、`communityStore.ts`、`/api/community` |
 
 ## 3. AI 助教
@@ -259,11 +259,11 @@ VITEST_RUNNER_MODE=docker + /api/run-vitest
   - 命令：`pnpm test:browser`（2 tests passed）
 - 日常 `pnpm test` 会排除 `tests/browser/**`，避免 happy-dom 误跑浏览器用例。
 
-## 10. PWA 与移动端
+## 10. PWA
 
 - `public/manifest.webmanifest`、`public/sw.js`；仅生产环境注册 SW。
 - 缓存策略：导航 network-first；静态资源 stale-while-revalidate；`/api/*` 永不缓存。
-- 顶栏在 ≤767px 隐藏导航/进度标签，保留主题切换与进度条；课时页面包屑横向滚动。
+- 工作台仅面向桌面端，不提供移动端布局或移动端验收。
 
 ## 11. 共享社区
 

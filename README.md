@@ -1,6 +1,6 @@
 # StackGym 全栈训练场
 
-一个面向桌面与移动端的全栈开发与测试学习工作台：固定侧边栏（窄屏抽屉导航）+ 代码编辑器 + 真实 Vitest / pytest / JUnit 5 运行器，三条学习轨道共用项目验收、考试与证书体系，让你边学边练。
+一个面向桌面端的全栈开发与测试学习工作台：固定侧边栏 + 代码编辑器 + 真实 Vitest / pytest / JUnit 5 运行器，三条学习轨道共用项目验收、考试与证书体系，让你边学边练。
 
 ## 2026-12 新增能力
 
@@ -35,8 +35,8 @@
 - **真实 Next.js 运行时**：Next.js 章节的 10.5–10.10 使用 `runtime: 'next'`。`server/runner/nextRunner.ts` 在 `.vitest-runs/next-*` 装配最小 App Router 工程，启动真实 `next dev`，再用 Playwright Chromium 验证页面、动态路由、Server Component、Route Handler、Server Actions 与缓存失效；这 6 节也支持先「运行代码」访问 `lesson.previewUrl`，直接查看页面文本或 Route Handler JSON。`next` 不进入前端 bundle。验证：`$env:NEXT_RUNNER_CHECK='1'; pnpm vitest run tests/next-runner.test.ts` 与 `$env:NEXT_PREVIEW_CHECK='1'; pnpm vitest run tests/next-code-preview.test.ts`。
 - **Vitest 浏览器模式**：真实 Chromium 组件测试（`pnpm test:browser`，与课程 E2E 运行链路相互独立）。
 - **证书拆分**：`/completion-certificate` 是完课证书，完成该轨道全部课时（含进阶选修）即可签发，不要求考试；`/certificate` 保留就业/结业证书，仍只统计核心课时并要求考试 80 分，Python/Java/前端三条轨道分开核验。完课证书编号前缀 `VC-`，就业证书沿用 `VP-`。
-- **桌面与移动端工作台**：桌面端保留固定侧边栏 + 顶部状态条；900px 以下切换为抽屉导航与移动端状态条，新增“跳到主要内容”跳转链接、键盘焦点样式、面包屑真实链接与 `aria-current` 导航状态。
-- **视觉回归实验室**、**PWA/响应式工作台**、**Docker 隔离运行器**、**课时级 SEO**。
+- **桌面端工作台**：固定侧边栏 + 顶部状态条；新增“跳到主要内容”跳转链接、键盘焦点样式、面包屑真实链接与 `aria-current` 导航状态。当前不提供移动端适配与移动端验收。
+- **视觉回归实验室**、**PWA 工作台**、**Docker 隔离运行器**、**课时级 SEO**。
 
 完整说明与验收命令见 [`docs/guides/2026-12-05-new-features.md`](docs/guides/2026-12-05-new-features.md)。
 

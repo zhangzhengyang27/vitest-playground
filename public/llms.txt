@@ -3,7 +3,7 @@
 > 在浏览器里真实运行代码、再用测试验证结果的全栈开发训练场。三条学习轨道共用代码编辑器、项目验收、考试与证书体系：前端开发（HTML/CSS/JavaScript/TypeScript/React/React 进阶/真实 Next.js/状态管理/性能 + Vitest/Playwright）、Python 全栈（pytest / FastAPI / SQLAlchemy / Docker / CI，100 节 + 4 个项目）、Java 全栈（Java 21 / JUnit 5 / Mockito / Maven）。
 
 ## 它是什么
-StackGym 全栈训练场（vitest-playground）是一个面向工程师与前端初学者的桌面/移动端学习工作台。前端轨道先打 HTML、CSS、JavaScript、TypeScript、浏览器、React、React 进阶、真实 Next.js、状态管理与性能基础，再进入 Vitest / Playwright 测试专项；与纯文档不同，它把“编辑器 + 真实代码运行器”放在浏览器里，前端 TDD 课时、4 节 HTML 纯函数课时、19 节 React/DOM 组件课时、6 节 Next.js 真实运行时课时、Python 实战课时、30 节普通 Java 课时与 10 节 Spring Boot 课时可以先「运行代码」看输出，测试专项课时可以先「运行示例」看被测行为，再用「运行测试」拿到通过/失败、覆盖率、逐用例耗时与失败行内定位。
+StackGym 全栈训练场（vitest-playground）是一个面向工程师与前端初学者的桌面端学习工作台。前端轨道先打 HTML、CSS、JavaScript、TypeScript、浏览器、React、React 进阶、真实 Next.js、状态管理与性能基础，再进入 Vitest / Playwright 测试专项；与纯文档不同，它把“编辑器 + 真实代码运行器”放在浏览器里，前端 TDD 课时、4 节 HTML 纯函数课时、19 节 React/DOM 组件课时、6 节 Next.js 真实运行时课时、Python 实战课时、30 节普通 Java 课时与 10 节 Spring Boot 课时可以先「运行代码」看输出，测试专项课时可以先「运行示例」看被测行为，再用「运行测试」拿到通过/失败、覆盖率、逐用例耗时与失败行内定位。
 
 ## 核心能力
 - 真实 Vitest 运行：多文件、vi.mock、快照、覆盖率与本地完全一致；离线可用（只要本机 pnpm install 过）。

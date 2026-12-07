@@ -34,7 +34,7 @@ img {
   max-width: 100%;
 }
 
-/* 项目工作区：桌面为文件树 + 编辑器，窄屏自动改为上下布局 */
+/* 项目工作区：桌面为文件树 + 编辑器 */
 .testing-project-grid,
 .python-project-grid,
 .java-project-grid {
@@ -46,14 +46,6 @@ img {
 
 .java-project-grid {
   grid-template-columns: minmax(230px, 290px) minmax(0, 1fr);
-}
-
-@media (max-width: 900px) {
-  .testing-project-grid,
-  .python-project-grid,
-  .java-project-grid {
-    grid-template-columns: minmax(0, 1fr);
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {

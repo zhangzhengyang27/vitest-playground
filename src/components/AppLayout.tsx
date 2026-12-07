@@ -1,6 +1,5 @@
 /**
- * 全局应用布局：桌面端固定侧边栏 + 顶部状态条 + 内容工作区；
- * 900px 以下切换为抽屉导航，保留同一套导航与进度入口。
+ * 全局应用布局：桌面端固定侧边栏 + 顶部状态条 + 内容工作区。
  */
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
@@ -17,7 +16,6 @@ import {
   FireOutlined,
   FolderOpenOutlined,
   GlobalOutlined,
-  MenuOutlined,
   ReadOutlined,
   RightOutlined,
   SafetyCertificateOutlined,
@@ -110,21 +108,10 @@ const AppLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { user } = useAuth();
   useCloudProgressSync();
   const [version, setVersion] = useState(0);
-  const [mobileOpen, setMobileOpen] = useState(false);
 
   useEffect(() => {
-    setMobileOpen(false);
     window.scrollTo(0, 0);
   }, [location.pathname]);
-
-  useEffect(() => {
-    if (!mobileOpen) return;
-    const close = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setMobileOpen(false);
-    };
-    window.addEventListener('keydown', close);
-    return () => window.removeEventListener('keydown', close);
-  }, [mobileOpen]);
 
   useEffect(() => {
     const bump = () => setVersion((v) => v + 1);
@@ -268,19 +255,7 @@ const AppLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
       <a className={styles.skipLink} href="#main-content">
         跳到主要内容
       </a>
-      {mobileOpen && (
-        <button
-          type="button"
-          className={styles.sidebarOverlay}
-          aria-label="关闭导航菜单"
-          onClick={() => setMobileOpen(false)}
-        />
-      )}
-      <aside
-        id="app-sidebar"
-        className={`${styles.sidebar} ${mobileOpen ? styles.sidebarOpen : ''}`}
-        aria-label="主导航"
-      >
+      <aside id="app-sidebar" className={styles.sidebar} aria-label="主导航">
         <div
           className={styles.brand}
           onClick={() => navigate('/')}
@@ -376,25 +351,6 @@ const AppLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
       </aside>
 
       <div className={styles.main}>
-        <div className={styles.mobileBar}>
-          <button
-            type="button"
-            className={styles.menuButton}
-            aria-label="打开导航菜单"
-            aria-expanded={mobileOpen}
-            aria-controls="app-sidebar"
-            onClick={() => setMobileOpen(true)}
-          >
-            <MenuOutlined />
-          </button>
-          <div className={styles.mobileBrand}>
-            <strong>{BRAND_NAME}</strong>
-            <small>{page}</small>
-          </div>
-          <span className={styles.mobileTrack}>
-            {contextLabel} {passed}/{total}
-          </span>
-        </div>
         <header className={styles.contextbar}>
           <div className={styles.breadcrumb}>
             <span className={styles.breadcrumbBrand}>{BRAND_NAME}</span>

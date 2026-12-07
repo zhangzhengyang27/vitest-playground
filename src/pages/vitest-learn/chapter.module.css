@@ -410,37 +410,6 @@
   border-bottom: 1px solid #3c3c3c;
 }
 
-@media (max-width: 560px) {
-  .toolbar {
-    flex-wrap: wrap;
-    gap: 8px;
-    padding: 8px 10px;
-  }
-
-  .toolbarLeft {
-    flex: 1 1 100%;
-    min-width: 0;
-  }
-
-  .toolbarTitle {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  .toolbar :global(.ant-space) {
-    width: 100%;
-  }
-
-  .toolbar :global(.ant-space-item) {
-    flex: 1;
-  }
-
-  .toolbar :global(.ant-btn) {
-    width: 100%;
-  }
-}
-
 .toolbarLeft {
   display: flex;
   align-items: center;
@@ -655,76 +624,6 @@
   outline-offset: 2px;
 }
 
-/* ---- 平板与手机：课时导航改为横向滑轨，编辑器占满整行 ---- */
-@media (max-width: 900px) {
-  .workbench {
-    flex-direction: column;
-    gap: 12px;
-  }
-
-  .sidebar {
-    position: static;
-    width: 100%;
-    max-height: none;
-    padding: 13px 12px;
-  }
-
-  .content {
-    width: 100%;
-  }
-
-  .lessonList {
-    flex: 0 0 auto;
-    flex-direction: row;
-    width: 100%;
-    max-height: none;
-    overflow-x: auto;
-    overflow-y: hidden;
-    padding: 2px 2px 5px;
-    scroll-snap-type: x proximity;
-  }
-
-  .lessonItem {
-    flex: 0 0 auto;
-    min-width: 158px;
-    border-color: #eef2f6;
-    scroll-snap-align: start;
-  }
-
-  .lessonItemTitle {
-    white-space: nowrap;
-  }
-
-  .chapterOverview {
-    align-items: flex-start;
-    padding: 18px;
-  }
-}
-
-@media (max-width: 560px) {
-  .chapterOverview {
-    gap: 14px;
-    padding: 16px;
-  }
-
-  .chapterTitle {
-    font-size: 20px;
-  }
-
-  .lessonInfo,
-  .practiceCard {
-    padding: 16px;
-  }
-
-  .workbench {
-    gap: 10px;
-  }
-
-  .navigation {
-    flex-wrap: wrap;
-  }
-}
-
 /* 章节导读：课时页共享的知识地图 */
 .chapterGuide {
   margin: 0 0 14px;
@@ -796,10 +695,4 @@
 .chapterGuidePitfalls ul {
   margin: 0;
   padding-left: 18px;
-}
-
-@media (max-width: 900px) {
-  .chapterGuideGrid {
-    grid-template-columns: 1fr;
-  }
 }
