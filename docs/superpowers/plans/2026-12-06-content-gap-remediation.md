@@ -159,8 +159,8 @@
 ### Task 10：Java Spring Boot 模块
 
 - [x] 新增 `src/content/tracks/java-spring.ts` 10 节：启动类、REST Controller、Service 构造器注入、Bean Validation、JPA 实体、JPA Repository、事务回滚、统一异常、类型安全配置、CORS。
-- [x] 新增 `java-spring` runtime：`JAVA_SPRING_POM`、固定包 `com.stackgym.lesson`、自动生成 `TestApplication` 与 H2 `application.properties`。
-- [x] `docker/java-runner/spring-pom.xml` 增加 H2 并重建镜像；10 节参考实现本机 10/10、Docker 抽样通过；4 节曾误通过的 starter 已改为真正缺失关键注解/逻辑，重新验证失败。
+- [x] 新增 `java-spring` runtime：`JAVA_SPRING_POM`、固定包 `com.stackgym.lesson`、自动生成 `TestApplication` 与 MySQL `application.properties`（2026-12-07 由 H2 统一改为 MySQL）。
+- [x] `docker/java-runner/spring-pom.xml` 增加 MySQL 驱动并重建镜像；10 节参考实现本机 10/10、Docker 抽样通过；4 节曾误通过的 starter 已改为真正缺失关键注解/逻辑，重新验证失败。
 - [x] Java 课程从 6 章 30 节扩到 7 章 40 节；证书、轨道目录、sitemap、公开数据与文案同步。<br>
 
 ### Task 11：前端基础补章
@@ -201,7 +201,7 @@
 
 - 呈现层：新增 55 章导读；章节检查覆盖 55 章 × 2 题；Python/Java 每节显示章节检查，前端课时无自带 quiz 时回退到章节检查。
 - 评估层：前端基础 15 题 / 测试专项 14 题拆库；测试工程师证书固定 `vitest` 口径；AI 助教支持三轨。
-- Java：新增 Spring Boot 10 节（真实 Spring Boot 3.4.1 + Web/Validation/JPA/H2），Java 40 节 / 7 章；Docker 镜像重建后 H2 可用。
+- Java：新增 Spring Boot 10 节（真实 Spring Boot 3.4.1 + Web/Validation/JPA/MySQL），Java 40 节 / 7 章；Docker 镜像重建后 MySQL 可用。
 - 前端：新增 5 个应用章节 20 节，前端 150 课 / 37 章；新增 React 应用 Capstone，隐藏验收 6 项。
 - 社区/面试：4 条官方种子帖；面试题 40 题（每轨 10 题）。
 - 验证：`pnpm tsc`、`pnpm build`（当时 375 个 sitemap URL；新增 About 后为 376）、`pnpm test`（191 passed / 128 skipped）；Spring 10 节本机 10/10，Docker 模式 10/10；前端应用 20 节参考答案 20/20、起始代码 20/20 未通过；Capstone 参考实现 6/6、starter 失败；1440px / 390px 浏览 10 个页面（首页、Java、响应式课时、前端 Capstone、社区、面试、两类考试、隐私、协议）均 h1=1、无横向溢出、无控制台错误。
