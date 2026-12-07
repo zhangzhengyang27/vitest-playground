@@ -23,7 +23,7 @@ interface CodeEditorProps {
   value: string;
   onChange: (value: string) => void;
   onRun: () => void;
-  /** 独立运行用户代码（不跑测试）；前端 TDD 与 Python 课时提供 */
+  /** 独立运行用户代码（不跑测试）；前端 TDD、Python 与普通 Java 课时提供 */
   onRunCode?: () => void;
   result: TestResult;
   isReady?: boolean;
@@ -139,6 +139,16 @@ const CodeEditor: React.FC<CodeEditorProps> = ({
         return '测试结果';
     }
   };
+
+  const runOutputHint =
+    language === 'java'
+      ? '在代码里写 System.out.println(...)'
+      : language === 'python'
+        ? '在代码末尾写 print(...)'
+        : '在代码末尾写 console.log(...)';
+  // 可运行课时在首次打开「输出」页时也应提示「运行代码」，而不是「运行测试」。
+  const showRunPlaceholder =
+    result.kind === 'run' || (Boolean(onRunCode) && (result.tests?.length ?? 0) === 0);
 
   const handleMount: OnMount = (editor, monaco) => {
     editorRef.current = editor;
@@ -372,8 +382,8 @@ const CodeEditor: React.FC<CodeEditorProps> = ({
                 children: (
                   <pre className={styles.resultOutput}>
                     {result.output ||
-                      (result.kind === 'run'
-                        ? '点击「运行代码」查看输出；在代码末尾写 console.log(...) 可以直接打印结果。'
+                      (showRunPlaceholder
+                        ? `点击「运行代码」查看输出；${runOutputHint}，可以直接打印结果。`
                         : '点击「运行测试」查看结果（依赖已预装，无需联网）')}
                   </pre>
                 ),

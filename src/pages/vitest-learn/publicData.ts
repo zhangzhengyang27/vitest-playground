@@ -56,6 +56,7 @@ export const tracks: Track[] = [
             "title": "1.1 语义化页面骨架",
             "description": "一个页面至少要有 lang、charset、viewport、title 和 description。实现 renderPage，把标题与描述渲染成完整的 HTML 文档骨架。",
             "environment": "jsdom",
+            "preview": "console.log(renderPage({ title: '前端开发', description: '从语义化 HTML 开始' }));",
             "code": "export interface PageOptions {\n  title: string;\n  description: string;\n}\n\nexport function renderPage(options: PageOptions): string {\n  // TODO: 返回包含 doctype、html[lang]、head、title、meta description 和 main 的完整文档\n  return '';\n}\n",
             "grader": "import { describe, expect, test } from 'vitest';\nimport { renderPage } from './lesson';\n\ndescribe('renderPage', () => {\n  test('生成完整、可识别的文档骨架', () => {\n    const html = renderPage({ title: '前端开发', description: '从语义化 HTML 开始' });\n    const doc = new DOMParser().parseFromString(html, 'text/html');\n    expect(doc.documentElement.lang).toBe('zh-CN');\n    expect(doc.title).toBe('前端开发');\n    expect(doc.querySelector('meta[charset]')?.getAttribute('charset')?.toLowerCase()).toBe('utf-8');\n    expect(doc.querySelector('meta[name=\"viewport\"]')?.getAttribute('content')).toContain('width=device-width');\n    expect(doc.querySelector('meta[name=\"description\"]')?.getAttribute('content')).toBe('从语义化 HTML 开始');\n    expect(doc.querySelector('main h1')?.textContent).toBe('前端开发');\n  });\n});\n",
             "tips": [
@@ -82,6 +83,7 @@ export const tracks: Track[] = [
             "title": "1.2 文章与章节结构",
             "description": "用 article、header、section、h1/h2 组织一篇内容，而不是一堆 div。实现 renderArticle，让标题、摘要和每个小节都有正确的语义层级。",
             "environment": "jsdom",
+            "preview": "console.log(renderArticle({\n  title: '前端学习路线',\n  summary: '从基础到工程化',\n  sections: [{ heading: 'HTML', body: '先写语义结构' }],\n}));",
             "code": "export interface ArticleSection {\n  heading: string;\n  body: string;\n}\n\nexport interface Article {\n  title: string;\n  summary: string;\n  sections: ArticleSection[];\n}\n\nexport function renderArticle(article: Article): string {\n  // TODO: 使用 article / header / h1 / p / section / h2 组织内容\n  return '<article></article>';\n}\n",
             "grader": "import { describe, expect, test } from 'vitest';\nimport { renderArticle } from './lesson';\n\ndescribe('renderArticle', () => {\n  test('用 article 和 section 表达内容层级', () => {\n    const html = renderArticle({\n      title: '前端学习路线',\n      summary: '从基础到工程化',\n      sections: [\n        { heading: 'HTML', body: '先写语义结构' },\n        { heading: 'CSS', body: '再做布局与视觉' },\n      ],\n    });\n    const article = new DOMParser().parseFromString(html, 'text/html').querySelector('article');\n    expect(article).toBeTruthy();\n    expect(article?.querySelector('header h1')?.textContent).toBe('前端学习路线');\n    expect(article?.querySelectorAll('section')).toHaveLength(2);\n    expect(article?.querySelectorAll('section h2')[1]?.textContent).toBe('CSS');\n  });\n});\n",
             "tips": [
@@ -107,6 +109,7 @@ export const tracks: Track[] = [
             "title": "1.3 可访问的登录表单",
             "description": "表单的每个输入都应该有可点击的 label、正确的 type 与 autocomplete。实现 renderLoginForm，让键盘和屏幕阅读器用户都能完成登录。",
             "environment": "jsdom",
+            "preview": "console.log(renderLoginForm());",
             "code": "export function renderLoginForm(): string {\n  // TODO: 渲染带 label、email/password 输入和提交按钮的表单\n  return '<form></form>';\n}\n",
             "grader": "import { describe, expect, test } from 'vitest';\nimport { renderLoginForm } from './lesson';\n\ndescribe('renderLoginForm', () => {\n  test('label 与输入框正确关联', () => {\n    const doc = new DOMParser().parseFromString(renderLoginForm(), 'text/html');\n    const form = doc.querySelector('form');\n    const email = doc.querySelector('input#email') as HTMLInputElement | null;\n    const password = doc.querySelector('input#password') as HTMLInputElement | null;\n    expect(form).toBeTruthy();\n    expect(doc.querySelector('label[for=\"email\"]')?.textContent).toBe('邮箱');\n    expect(doc.querySelector('label[for=\"password\"]')?.textContent).toBe('密码');\n    expect(email?.type).toBe('email');\n    expect(email?.autocomplete).toBe('email');\n    expect(password?.type).toBe('password');\n    expect(password?.autocomplete).toBe('current-password');\n    expect(doc.querySelector('button')?.getAttribute('type')).toBe('submit');\n  });\n});\n",
             "tips": [
@@ -133,6 +136,7 @@ export const tracks: Track[] = [
             "title": "1.4 语义化数据表格",
             "description": "表格不是布局工具。实现 renderPriceTable，用 caption、thead、tbody、th[scope] 让价格表既好读又能被辅助技术理解。",
             "environment": "jsdom",
+            "preview": "console.log(renderPriceTable([\n  { name: '前端开发', price: 199 },\n  { name: 'Python 全栈', price: 299 },\n]));",
             "code": "export interface PriceRow {\n  name: string;\n  price: number;\n}\n\nexport function renderPriceTable(rows: PriceRow[]): string {\n  // TODO: 使用 table / caption / thead / tbody / th[scope] 渲染价格表\n  return '';\n}\n",
             "grader": "import { describe, expect, test } from 'vitest';\nimport { renderPriceTable } from './lesson';\n\ndescribe('renderPriceTable', () => {\n  test('表格有标题、表头和正确行数', () => {\n    const html = renderPriceTable([\n      { name: '前端开发', price: 199 },\n      { name: 'Python 全栈', price: 299 },\n    ]);\n    const doc = new DOMParser().parseFromString(html, 'text/html');\n    const table = doc.querySelector('table');\n    expect(table?.querySelector('caption')?.textContent).toBe('课程价格');\n    expect(table?.querySelectorAll('thead th')).toHaveLength(2);\n    expect(table?.querySelector('th')?.getAttribute('scope')).toBe('col');\n    expect(table?.querySelectorAll('tbody tr')).toHaveLength(2);\n    expect(table?.querySelector('tbody tr td')?.textContent).toBe('前端开发');\n  });\n});\n",
             "tips": [

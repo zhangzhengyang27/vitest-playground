@@ -11,6 +11,7 @@ export const htmlChapter: Chapter = {
       description:
         '一个页面至少要有 lang、charset、viewport、title 和 description。实现 renderPage，把标题与描述渲染成完整的 HTML 文档骨架。',
       environment: 'jsdom',
+      preview: `console.log(renderPage({ title: '前端开发', description: '从语义化 HTML 开始' }));`,
       code: `export interface PageOptions {
   title: string;
   description: string;
@@ -98,6 +99,11 @@ describe('renderPage 隐藏校验', () => {
       description:
         '用 article、header、section、h1/h2 组织一篇内容，而不是一堆 div。实现 renderArticle，让标题、摘要和每个小节都有正确的语义层级。',
       environment: 'jsdom',
+      preview: `console.log(renderArticle({
+  title: '前端学习路线',
+  summary: '从基础到工程化',
+  sections: [{ heading: 'HTML', body: '先写语义结构' }],
+}));`,
       code: `export interface ArticleSection {
   heading: string;
   body: string;
@@ -196,6 +202,7 @@ describe('renderArticle 隐藏校验', () => {
       description:
         '表单的每个输入都应该有可点击的 label、正确的 type 与 autocomplete。实现 renderLoginForm，让键盘和屏幕阅读器用户都能完成登录。',
       environment: 'jsdom',
+      preview: `console.log(renderLoginForm());`,
       code: `export function renderLoginForm(): string {
   // TODO: 渲染带 label、email/password 输入和提交按钮的表单
   return '<form></form>';
@@ -261,6 +268,10 @@ describe('renderLoginForm 隐藏校验', () => {
       description:
         '表格不是布局工具。实现 renderPriceTable，用 caption、thead、tbody、th[scope] 让价格表既好读又能被辅助技术理解。',
       environment: 'jsdom',
+      preview: `console.log(renderPriceTable([
+  { name: '前端开发', price: 199 },
+  { name: 'Python 全栈', price: 299 },
+]));`,
       code: `export interface PriceRow {
   name: string;
   price: number;

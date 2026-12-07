@@ -968,7 +968,7 @@ export async function runJavaCodePreview(
       success,
       output: body || (
         success
-          ? '代码已运行，但没有输出。可以在 Preview 里加 System.out.println(...) 查看结果。'
+          ? '代码已运行，但没有输出。可以在代码里写 System.out.println(...) 查看结果；Preview 示例只调用本课公开方法。'
           : '代码运行失败，没有输出。请检查编译错误或 main 是否抛出异常。'
       ),
       passed: 0,

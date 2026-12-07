@@ -99,18 +99,20 @@ const LessonPage: React.FC = () => {
 
   // TDD 课时：存在 grader（可见测试）即进入 TDD 模式，用户编辑实现，测试由 grader 提供
   const isTDD = !!currentLesson?.grader;
-  // jsdom 课时（React 组件测试）：用户编辑 .tsx 组件，测试文件为 .spec.tsx
+  // jsdom 课时（React 组件测试）：用户编辑 .tsx 组件，测试文件为 .spec.tsx；
+  // 纯函数型 jsdom 课时（如 HTML 字符串渲染）可通过 preview 示例直接运行 .ts。
   const isJsdom = currentLesson?.environment === 'jsdom';
+  const hasPreview = Boolean(currentLesson?.preview?.trim());
+  const isJsdomComponent = isJsdom && !hasPreview;
   // Next 课时编辑 App Router 的真实入口（如 app/page.tsx），其余课时沿用默认文件名。
   const entryFileName = currentLesson?.runtime === 'next' ? currentLesson.entry?.trim() : undefined;
   const editorFileName = isTDD
-    ? entryFileName || (isJsdom ? 'lesson.tsx' : 'lesson.ts')
+    ? entryFileName || (isJsdomComponent ? 'lesson.tsx' : 'lesson.ts')
     : 'lesson.spec.ts';
   const graderFileName = isJsdom ? 'lesson.spec.tsx' : 'lesson.spec.ts';
-  // 代码优先：前端纯 TS/JS TDD 课时提供“运行代码”，测试作为第二步验证。
+  // 代码优先：前端 TDD 课时提供“运行代码”，测试作为第二步验证。
   const canRunCode =
     isTDD &&
-    !isJsdom &&
     currentLesson?.runtime !== 'next' &&
     currentLesson?.runtime !== 'playwright' &&
     !editorFileName?.endsWith('.tsx');
@@ -428,7 +430,7 @@ const LessonPage: React.FC = () => {
                     )}
                     {isJsdom && (
                       <Tag color="geekblue" className={styles.lessonBadge}>
-                        React + jsdom
+                        {hasPreview ? 'DOM 测试环境' : 'React + jsdom'}
                       </Tag>
                     )}
                     {currentLesson.runtime === 'next' && (

@@ -2,7 +2,8 @@
  * 课时「运行代码」：只执行用户当前文件，不注入测试、不跑断言。
  *
  * 与 Vitest 运行器分开，避免把“代码能不能跑”和“测试过不过”混成同一个动作。
- * 当前先支持前端纯 TS/JS 课时（非 jsdom / Next / Playwright）；Node 22 的
+ * 当前支持前端 TS/JS 课时；纯函数型 jsdom 课时可通过 `preview` 追加一段示例调用，
+ * 让用户不用自己写 console.log 也能看到真实输出。Node 22 的
  * `--experimental-strip-types` 负责去掉类型标注，子进程独立临时目录执行。
  */
 import { spawn } from 'node:child_process';
@@ -16,8 +17,9 @@ const MAX_OUTPUT = 80_000;
 
 /** 只有 TDD 前端课时、且不是浏览器组件/Next/Playwright 时，才适合直接跑模块。 */
 export function canPreviewLesson(lesson: Lesson): boolean {
-  if (!lesson.grader || lesson.environment === 'jsdom') return false;
+  if (!lesson.grader) return false;
   if (lesson.runtime && lesson.runtime !== 'vitest') return false;
+  if (lesson.environment === 'jsdom' && !lesson.preview?.trim()) return false;
   const entry = lesson.entry?.trim() || 'lesson.ts';
   return entry.endsWith('.ts') || entry.endsWith('.js');
 }
@@ -54,9 +56,13 @@ export async function runCodePreview(
   const runDir = await fs.promises.mkdtemp(path.join(RUNS_ROOT, 'preview-'));
   const entry = path.basename(lesson.entry?.trim() || 'lesson.ts');
   const file = path.join(runDir, entry);
+  const preview = lesson.preview?.trim();
+  const source = preview
+    ? `${userCode.replace(/\s*$/, '')}\n\n// 服务端提供的运行示例\n${preview}\n`
+    : userCode;
 
   try {
-    await fs.promises.writeFile(file, userCode, 'utf-8');
+    await fs.promises.writeFile(file, source, 'utf-8');
 
     return await new Promise<RunResult>((resolve) => {
       let settled = false;
