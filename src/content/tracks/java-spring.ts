@@ -3,9 +3,9 @@ import type { Chapter } from '../../pages/vitest-learn/types';
 /**
  * Java Spring Boot 实战章：全部课时在真实 Spring Boot 3.4 + JUnit 5 环境中运行。
  *
- * POM 由服务端固定为 JAVA_SPRING_POM（Web + Validation + JPA + H2），
- * 用户只编辑入口类，可见/隐藏测试由服务端装配。H2 仅用于课程内可重复的
- * 数据库练习；Capstone 仍使用独立 MySQL 项目库。
+ * POM 由服务端固定为 JAVA_SPRING_POM（Web + Validation + JPA + MySQL），
+ * 用户只编辑入口类，可见/隐藏测试由服务端装配。Spring 课时与 Capstone
+ * 共用同一套 MySQL 实例，每次运行使用独立临时库。
  */
 export const javaSpringChapter: Chapter = {
   key: 'java-spring',
@@ -441,12 +441,13 @@ public class Lesson {
 `,
       tips: [
         'JPA 实体需要无参构造器，可以是 protected。',
-        '@DataJpaTest 默认使用内存数据库并回滚每个测试。',
+        '@DataJpaTest 默认会替换成内存数据库；这里显式关闭替换，使用真实 MySQL，并回滚每个测试。',
       ],
       grader: `package com.stackgym.lesson;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.jdbc.AutoConfigureTestDatabase;
 import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
 import org.springframework.boot.test.autoconfigure.orm.jpa.TestEntityManager;
 
@@ -454,6 +455,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 @DataJpaTest
+@AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
 class LessonTest {
     @Autowired
     TestEntityManager entityManager;
@@ -470,12 +472,14 @@ class LessonTest {
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.jdbc.AutoConfigureTestDatabase;
 import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
 import org.springframework.boot.test.autoconfigure.orm.jpa.TestEntityManager;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 @DataJpaTest
+@AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
 class LessonHiddenTest {
     @Autowired
     TestEntityManager entityManager;
@@ -491,7 +495,7 @@ class LessonHiddenTest {
     {
       key: 'spring-jpa-repository',
       title: 'Repository 派生查询',
-      description: '写一个 JpaRepository 接口与 findByTitle 派生查询，用 H2 验证真实 SQL 行为。',
+      description: '写一个 JpaRepository 接口与 findByTitle 派生查询，用 MySQL 验证真实 SQL 行为。',
       runtime: 'java-spring',
       entry: 'LessonRepository.java',
       code: `package com.stackgym.lesson;
@@ -557,6 +561,7 @@ public class Book {
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.jdbc.AutoConfigureTestDatabase;
 import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
 
 import java.util.List;
@@ -564,6 +569,7 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 @DataJpaTest
+@AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
 class LessonTest {
     @Autowired
     LessonRepository repository;
@@ -580,11 +586,13 @@ class LessonTest {
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.jdbc.AutoConfigureTestDatabase;
 import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 @DataJpaTest
+@AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
 class LessonHiddenTest {
     @Autowired
     LessonRepository repository;

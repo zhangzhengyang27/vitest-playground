@@ -211,3 +211,5 @@
 - 新增 `/about` 关于页并接入页脚、`PAGE_LABELS` 与 sitemap，补齐 Task 5 中“关于 StackGym”入口。
 - 面试题库从 32 题扩到 40 题、每轨 10 题，新增可访问性、发布回滚、变异测试、E2E 路径、Python 并发、FastAPI 鉴权、Spring Security 与配置；报告计数同步为 `/40`。
 - 清理过期文案：README 前端基础 54→74、章节列表补 5 个应用章节；`index.html` 结构化数据 54→74；AGENTS 面试 24→40；历史功能说明增加“以当前 README 为准”的提示。
+- 前端 Capstone 统一进作品集：`GET /api/testing/portfolio` 返回 `required` 三个测试项目与 `optional` 前端应用 Capstone；`/testing/portfolio` 与 `/portfolio` 均展示前端项目，测试工程师证书仍只统计三个必做测试项目。
+- Java 数据库统一为 MySQL：Spring 10 节改用 `JAVA_SPRING_POM` 的 MySQL 驱动与 `DB_URL/DB_USERNAME/DB_PASSWORD`，每次运行创建 `vp_lesson_*` 临时库、跑完删除；`@DataJpaTest` 关闭内存库替换。10 节 Docker 真实运行 10/10，临时库无残留。

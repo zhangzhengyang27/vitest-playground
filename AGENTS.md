@@ -27,10 +27,10 @@
 - `server/runner/vitestAdapter.ts` 包装现有 `vitestServerRunner`；`server/runner/pytestRunner.ts` 负责 Python 文件装配、pytest 容器执行与 JSON 报告解析。
 - Python 运行在 `docker/Dockerfile.python-runner` 构建的镜像里：Python 3.13 + pytest + pytest-json-report + FastAPI + Pydantic + HTTPX + SQLAlchemy + psycopg，非 root、限内存/CPU/进程数，每请求独立 `.vitest-runs/pytest-*` 目录。普通课时无网络；Capstone 仅加入项目数据库专用网络。
 - Python 30 节就业核心 + 70 节进阶选修在 `src/content/tracks/python.ts`、`python-advanced.ts`（工程/FastAPI 进阶）、`python-pytest-advanced.ts`（测试编写进阶）、`python-database-advanced.ts`（SQL/SQLAlchemy 进阶）、`python-stdlib.ts`（标准库）、`python-docker.ts`（Docker/部署）与 `python-ci.ts`（CI/质量）；进阶课 `optional: true`，就业/结业证书只统计核心课时，完课证书统计全部课时。`grader` 是可见 pytest 文件，`hiddenGrader` 是隐藏测试，`entry` 默认 `lesson.py`。`coverage: true` 会从 pytest-cov JSON 读取覆盖率。
-- Java 40 节在 `src/content/tracks/java.ts`（7 章：Java 基础、JUnit 5、集合与泛型、面向对象、函数式与常用类、JUnit 5 进阶、Spring Boot 与 JPA 实战）。Spring 10 节在同目录 `java-spring.ts`，`runtime: 'java-spring'`，使用真实 Spring Boot 3.4.1 + Web/Validation/JPA/H2；`server/runner/javaRunner.ts` 的 `JAVA_SPRING_POM` 与 `buildJavaSpringLessonFiles()` 装配固定包 `com.stackgym.lesson`，自动生成 `TestApplication` 与 H2 测试配置。普通 Java 课时装配成 Maven 工程，在 `.vitest-runs/java-*` 运行 `mvn test` 并解析 Surefire XML；`grader` 是可见 JUnit 测试，`hiddenGrader` 只在服务端注入，`entry` 默认 `Lesson.java`。默认 `JAVA_RUNNER_MODE=auto`：检测到 `vitest-playground-java-runner:latest` 时在一次性 Docker 容器中离线运行（`--network none`、内存/CPU/PID 限制、`/opt/m2` 预热），否则回退本机 JDK 21+ / Maven 3.9+；`JAVA_RUNNER_MODE=docker` 强制容器，`local` 强制本机。镜像在 `docker/Dockerfile.java-runner`，`pom.xml` 必须与 `JAVA_POM`、`spring-pom.xml` 必须与 `JAVA_PROJECT_POM` 保持一致（测试会校验）。
-- 测试出口作品集在 `/testing/portfolio`：`POST /api/testing/portfolio` 由服务端重跑隐藏验收，只有通过才写入 `.data/users/<uid>/testing-portfolio.json`；记录验收明细、代码审查、文件哈希。`GET /api/testing/portfolio` 读取记录。
+- Java 40 节在 `src/content/tracks/java.ts`（7 章：Java 基础、JUnit 5、集合与泛型、面向对象、函数式与常用类、JUnit 5 进阶、Spring Boot 与 JPA 实战）。Spring 10 节在同目录 `java-spring.ts`，`runtime: 'java-spring'`，使用真实 Spring Boot 3.4.1 + Web/Validation/JPA/MySQL；`server/runner/javaRunner.ts` 的 `JAVA_SPRING_POM` 与 `buildJavaSpringLessonFiles()` 装配固定包 `com.stackgym.lesson`，自动生成 `TestApplication` 与 MySQL 配置。Spring 课时与 Java Capstone 共用 `docker/docker-compose.java-project-db.yml` 的 MySQL 实例，每次课时运行由 `server/projects/javaDatabase.ts` 创建独立临时库，跑完即删除；`@DataJpaTest` 显式关闭内存库替换，真实走 MySQL。普通 Java 课时装配成 Maven 工程，在 `.vitest-runs/java-*` 运行 `mvn test` 并解析 Surefire XML；`grader` 是可见 JUnit 测试，`hiddenGrader` 只在服务端注入，`entry` 默认 `Lesson.java`。普通 Java 课时默认 `JAVA_RUNNER_MODE=auto`：检测到 `vitest-playground-java-runner:latest` 时在一次性 Docker 容器中离线运行（`--network none`、内存/CPU/PID 限制、`/opt/m2` 预热），否则回退本机 JDK 21+ / Maven 3.9+；Spring 课时固定要求 Docker 与 MySQL，`JAVA_RUNNER_MODE=local` 只适用于普通 Java 课时。镜像在 `docker/Dockerfile.java-runner`，`pom.xml` 必须与 `JAVA_POM`、`spring-pom.xml` 必须与 `JAVA_PROJECT_POM` 保持一致（测试会校验）。
+- 测试出口作品集在 `/testing/portfolio`：`POST /api/testing/portfolio` 由服务端重跑隐藏验收，只有通过才写入 `.data/users/<uid>/testing-portfolio.json`；记录验收明细、代码审查、文件哈希。`GET /api/testing/portfolio` 读取记录，返回 `required`（三个测试出口项目）与 `optional`（前端应用 Capstone，仅展示，不计入测试证书）。
 - 测试工程师路径在 `/testing/path`：`testingPath.ts` 把 Vitest 全部 20 个测试章节（76 节）重组为 6 个阶段，只做导航与进度聚合，不复制课时内容；顶部按本机进度显示“继续下一节”并直达下一课时，阶段卡片标记当前/未开始/进行中/已完成；`tests/testing-path.test.ts` 锁定章节全覆盖、无重复、总课时 76 与阶段产出文案。
-- 测试工程师就业证书在 `/testing/certificate`：`GET /api/me/testing-certificate` 在 Vitest 76 课测试专项（`chapter.category === 'testing'`）+ 考试 80 分基础上，要求三个测试出口项目均收录且代码审查 ≥80；与原有 `certificate.ts` 的结业证书分开，避免改变旧证书语义。前端基础章节 `category: 'foundation'` 不计入测试工程师证书。
+- 测试工程师就业证书在 `/testing/certificate`：`GET /api/me/testing-certificate` 在 Vitest 76 课测试专项（`chapter.category === 'testing'`）+ 考试 80 分基础上，要求三个测试出口项目均收录且代码审查 ≥80；前端应用 Capstone 只在作品集附加展示，不计入该证书。与原有 `certificate.ts` 的结业证书分开，避免改变旧证书语义。前端基础章节 `category: 'foundation'` 不计入测试工程师证书。
 - Capstone 项目工作区在 `/python/project`：starter 在 `src/content/projects/python-task-api.ts`，服务端验收与参考实现只在 `server/projects/taskApiProject.ts`；运行入口为 `POST /api/project-run`，文件走 allowlist 校验，验收测试强制服务端覆盖。登录后走 `POST /api/python-capstone` 提交，服务端重新验收通过才写入 `.data/users/<uid>/python-project.json`；`GET /api/python-capstone` 恢复记录。项目数据库由 `server/projects/database.ts` 管理，使用 `docker/docker-compose.project-db.yml` 的独立 PostgreSQL 实例，每项目独立 database/role，`DATABASE_URL` 只注入容器。`buildProjectReport` 只读取 `test_acceptance.py` 的结果，避免用户同名测试覆盖验收项；`buildProjectReview` 提供静态代码审查规则（连接串、错误处理、自有测试、README）。Python 项目证书在 `/python/project/certificate`，由 `server/pythonProjectCertificate.ts` 核验 30 节 + Python 考试 80 + 项目验收 8/8 + 代码审查 ≥80，签发 `VP-PY-` 证书。
 - Java Spring Boot 项目在 `/java/project`（key `java-library-api`）：starter 在 `src/content/projects/java-library-api.ts`，服务端隐藏验收/参考实现/代码审查只在 `server/projects/javaProject.ts`，固定 POM 为 `JAVA_PROJECT_POM`。`POST /api/project-run` 先按 `isVitestProject`、`isJavaProject` 分派；验收在 Docker 内运行 `-Dtest=AcceptanceTest`，强制覆盖 `pom.xml` 与验收测试并删除用户测试。MySQL 隔离库由 `server/projects/javaDatabase.ts` 管理，使用 `docker/docker-compose.java-project-db.yml` 的独立实例，一项目一 database/user，JDBC 只注入容器。项目记录走 `POST/GET /api/java-capstone`，证书走 `GET /api/me/java-capstone-certificate`，预览走 `/api/java-project-preview/start|stop`（与 Python 的 `/api/project-preview` 分开）。
 - Python 项目中心在 `/python/projects`，通用工作区 `/python/project/:projectKey`：3 个无外部数据库项目 starter 在 `src/content/projects/python-mini-projects.ts`，隐藏验收与参考实现只在 `server/projects/pythonMiniProjects.ts`；`PYTHON_MINI_PROJECTS` 合并进 `PYTHON_PROJECTS`，`POST /api/project-run` 按 projectKey 分派。验收在一次性 Python 容器中运行 8 项隐藏用例，结果只保存在浏览器，不计入 30 节就业证书；Capstone 任务 API 仍走 `/python/project` 的服务端提交与项目证书。
@@ -118,7 +118,7 @@ Java Docker 运行器镜像（推荐；改名或改 POM 后重建）：
 docker build -f docker/Dockerfile.java-runner -t vitest-playground-java-runner:latest docker/java-runner
 ```
 
-Java 默认 `JAVA_RUNNER_MODE=auto`：镜像存在则容器运行，否则本机 Maven。生产建议 `JAVA_RUNNER_MODE=docker`；已有镜像时可加 `JAVA_RUNNER_MODE=local` 跳过容器调试。
+普通 Java 课时默认 `JAVA_RUNNER_MODE=auto`：镜像存在则容器运行，否则本机 Maven。生产建议 `JAVA_RUNNER_MODE=docker`；已有镜像时可加 `JAVA_RUNNER_MODE=local` 跳过容器调试普通 Java 课时（Spring 课时不适用）。
 
 Python 全量课程校验（会真实启动 100 个容器，默认不在 `pnpm test` 中运行）：
 
@@ -158,10 +158,10 @@ $env:JAVA_CURRICULUM_CHECK='1'; pnpm vitest run tests/java-runner.test.ts
 $env:JAVA_CURRICULUM_CHECK='1'; $env:JAVA_RUNNER_MODE='docker'; pnpm vitest run tests/java-runner.test.ts
 ```
 
-Spring Boot 10 节真实运行（本机或 Docker，建议先 `JAVA_RUNNER_MODE=local` 快速定位）：
+Spring Boot 10 节真实运行（固定 Docker + MySQL 项目库，需先启动 `docker compose -f docker/docker-compose.java-project-db.yml up -d`）：
 
 ```powershell
-$env:JAVA_SPRING_CHECK='1'; $env:JAVA_RUNNER_MODE='local'; pnpm vitest run tests/java-spring.test.ts
+$env:JAVA_SPRING_CHECK='1'; $env:JAVA_RUNNER_MODE='docker'; pnpm vitest run tests/java-spring.test.ts
 ```
 
 前端应用 Capstone 参考实现验收：

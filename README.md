@@ -14,8 +14,8 @@
 - **服务端共享社区**：游标分页帖子墙、登录发帖/点赞/评论/举报、3 人举报自动隐藏、管理员审核队列、站内通知与作者申诉（不接邮件）。
 - **多轨道学习入口**：`/testing`、`/python`、`/java` 分别承载前端开发、Python 全栈、Java 全栈；前端轨道已扩展为 74 节基础 + 76 节测试专项，Python 已开放 100 节（30 核心 + 70 进阶选修）与 4 个项目，Java 40 节已落地。`/foundation` 另提供 24 节前端共同基础，便于跨轨道补课。
 - **前端共同基础**：`/foundation` 从 HTML、CSS、JavaScript、TypeScript、浏览器网络 6 章中各取 4 节，共 24 节；直接复用现有课时与进度，不复制课程内容。
-- **Java 21 + JUnit 5**：`/java` 开放 7 章 40 课（Java 基础、JUnit 5、集合与泛型、面向对象、函数式与常用类、JUnit 5 进阶、Spring Boot 与 JPA 实战）。课时全部为 TDD，隐藏测试只在服务端注入，JUnit 进阶含 Mockito，Spring 10 节使用真实 Spring Boot 3.4 + Web/JPA/Validation/H2。默认 `JAVA_RUNNER_MODE=auto`：存在镜像时用一次性 Docker 容器（无网络、限内存/CPU/PID、离线 Maven 缓存），否则回退本机 JDK/Maven；构建：`docker build -f docker/Dockerfile.java-runner -t vitest-playground-java-runner:latest docker/java-runner`。
-- **测试出口作品集**：`/testing/portfolio` 把三个测试出口项目提交到服务端复验后收录，记录验收明细、代码审查分、提交时间与文件哈希。
+- **Java 21 + JUnit 5**：`/java` 开放 7 章 40 课（Java 基础、JUnit 5、集合与泛型、面向对象、函数式与常用类、JUnit 5 进阶、Spring Boot 与 JPA 实战）。课时全部为 TDD，隐藏测试只在服务端注入，JUnit 进阶含 Mockito，Spring 10 节与 Java Capstone 统一使用真实 Spring Boot 3.4 + Web/JPA/Validation/MySQL；每次 Spring 课时运行创建独立临时库，结束后删除。普通 Java 课时默认 `JAVA_RUNNER_MODE=auto`：存在镜像时用一次性 Docker 容器（无网络、限内存/CPU/PID、离线 Maven 缓存），否则回退本机 JDK/Maven；Spring 课时固定需要 Docker 与 MySQL。构建：`docker build -f docker/Dockerfile.java-runner -t vitest-playground-java-runner:latest docker/java-runner`。
+- **测试出口作品集**：`/testing/portfolio` 把三个测试出口项目提交到服务端复验后收录，记录验收明细、代码审查分、提交时间与文件哈希；前端应用 Capstone 作为附加项目展示，不计入测试工程师证书。
 - **测试工程师路径**：`/testing/path` 把 Vitest 全部 20 个测试章节、76 节课重组为 6 个阶段——测试基础与 TDD、Mock/异步与测试数据、组件测试、Playwright E2E、API 契约与质量门禁、覆盖率/项目/CI；按阶段聚合本机进度，顶部根据进度显示“继续下一节”，阶段卡片标记当前/未开始/进行中/已完成，并直达三个测试出口项目与就业证书。
 - **测试工程师就业证书**：`/testing/certificate` 在 Vitest 测试专项 76 课 + 考试 80 分基础上，要求三个项目通过服务端隐藏验收且代码审查 ≥80，生成 `VP-TE-` 前缀证书；前端基础 74 节不计入该证书。
 - **内测埋点与运营看板**：`/admin/metrics` 只对 `COMMUNITY_ADMIN_EMAILS` 中的账号开放，汇总第一课完成率、课时运行通过率、项目提交率、7 日留存与证书转化率，并展示近 14 天活跃、P95 运行耗时、分轨道表现、各运行时累计时长与容器占用、异常快速通过、失败课时排行，以及按用户去重的已通过课时、项目提交、考试通过、证书签发学习成果。事件只写账号 id、课时/项目 key、通过状态、耗时与时间戳，不记录代码、邮箱或 IP；`lesson_open` 允许客户端上报，运行、项目提交、考试与证书事件只由服务端在真实结果发生后写入。数据落在 `.data/analytics/events.jsonl`，保留 90 天，单机内测足够，多实例需换数据库或事件服务。
@@ -23,9 +23,9 @@
 - **Capstone 项目工作区**：`/python/project` 提供 `app.py`、`test_app.py`、`README.md` 文件树、本地保存/重置、服务端 8 项隐藏验收和登录后服务端提交记录；项目使用独立 PostgreSQL database 与账号，连接串只在服务端注入，启动：`docker compose -f docker/docker-compose.project-db.yml up -d`。登录用户可启动独立 API 预览，空闲 15 分钟自动停止；验收后生成可下载的 Markdown 报告与项目代码审查结果。
 - **Python 后端项目证书**：`/python/project/certificate` 在 Python 30 节核心课时 + 考试 80 分基础上，要求 FastAPI + PostgreSQL Capstone 通过服务端隐藏验收且代码审查 ≥80，签发 `VP-PY-` 前缀证书；进阶选修 70 节不计入该证书。项目记录写入 `.data/users/<id>/python-project.json`，前端不能伪造。
 - **Python 项目中心**：`/python/projects` 汇总 4 个项目：任务 API Capstone（服务端记录与项目证书）、CLI 记账、图书借阅 REST API、FastAPI 全栈任务板。后三者不依赖外部数据库，在真实 Docker 容器中按 8 项隐藏验收运行，结果保存在当前浏览器，不计入 30 节就业证书。
-- **统一就业作品集**：`/portfolio` 把 Python Capstone、Java Capstone 与 3 个测试出口项目的服务端提交记录、验收结果、代码审查分和证书状态汇总到一页；登录后可见，页面 `noindex`，不进入 sitemap。面试前可直接用这一页说明“做过什么、验收多少、审查多少分”，并一键生成、复制或下载 Markdown 求职材料；材料只包含已收录项目与已签发证书。
+- **统一就业作品集**：`/portfolio` 把 Python Capstone、Java Capstone、前端应用 Capstone 与 3 个测试出口项目的服务端提交记录、验收结果、代码审查分和证书状态汇总到一页；登录后可见，页面 `noindex`，不进入 sitemap。面试前可直接用这一页说明“做过什么、验收多少、审查多少分”，并一键生成、复制或下载 Markdown 求职材料；材料只包含已收录项目与已签发证书。
 - **项目人工审查**：`/admin/reviews` 只对 `COMMUNITY_ADMIN_EMAILS` 管理员开放，把三条轨道已通过自动验收的项目排成队列，可标记“已通过 / 需修改”并写 500 字以内备注；学习者会在 `/portfolio` 看到人工状态和备注。审查结果存 `.data/reviews/project-reviews.json`，不复制源码，结论绑定当次提交，也不改变自动验收、自动代码审查和证书判定。
-- **模拟面试与自评**：`/interview` 按前端、测试、Python、Java 四条轨道提供 24 道常见面试题，含答题要点、追问、0–3 分自评与补充笔记；自评保存在本机浏览器，可导出 Markdown 复盘报告。
+- **模拟面试与自评**：`/interview` 按前端、测试、Python、Java 四条轨道提供 40 道常见面试题，含答题要点、追问、0–3 分自评与补充笔记；自评保存在本机浏览器，可导出 Markdown 复盘报告。
 - **Java Spring Boot 项目**：`/java/project` 提供 Spring Boot 3.4 + Spring Data JPA + MySQL 8.4 图书管理 API 的 10 文件 starter，隐藏注入 8 个 JUnit 5 验收用例，使用一项目一 MySQL database/账号与 Docker 隔离运行；登录用户可启动独立 Spring Boot 预览，验收通过后可提交 `/api/java-capstone` 并生成 `/java/project/certificate` 项目证书（`VP-JAVA-` 前缀）。MySQL 启动：`docker compose -f docker/docker-compose.java-project-db.yml up -d`。
 - **测试出口项目**：`/testing/project` 提供 CI 质量门禁项目，服务端隐藏注入 6 个 Vitest 验收用例，覆盖失败用例、覆盖率、flaky、耗时与多原因聚合；`/testing/project/vitest-component-library` 提供组件库 Button 项目，隐藏注入 4 个 happy-dom 验收用例；`/testing/project/vitest-api-contract` 提供 API 契约客户端，隐藏注入 4 个 MSW 验收用例。三个项目都输出验收报告与代码审查。
 - **前端开发基础课程**：前端课程扩为 17 章 74 节：在原 12 章 54 节 HTML/CSS/JavaScript/TypeScript/浏览器/React/工程化/React 进阶/Next.js/状态管理/性能之上，新增响应式界面、DOM 与渲染、表单与鉴权、Web 安全、部署与持续交付 5 个应用章节 20 节；与原有 76 节 Vitest / Playwright 测试专项合并为 37 章 / 150 课；测试工程师就业证书仍只按 76 节测试专项核验。
@@ -106,10 +106,10 @@ Java 40 节全量校验（Docker 模式）：
 $env:JAVA_CURRICULUM_CHECK='1'; $env:JAVA_RUNNER_MODE='docker'; pnpm vitest run tests/java-runner.test.ts
 ```
 
-Java Spring Boot 10 节真实运行（本机模式更快；Docker 模式需重建镜像）：
+Java Spring Boot 10 节真实运行（固定 Docker + MySQL 项目库，先启动 `docker compose -f docker/docker-compose.java-project-db.yml up -d`）：
 
 ```powershell
-$env:JAVA_SPRING_CHECK='1'; $env:JAVA_RUNNER_MODE='local'; pnpm vitest run tests/java-spring.test.ts
+$env:JAVA_SPRING_CHECK='1'; $env:JAVA_RUNNER_MODE='docker'; pnpm vitest run tests/java-spring.test.ts
 ```
 
 前端应用 Capstone 参考实现验收：
@@ -167,8 +167,8 @@ $env:JAVA_PROJECT_CHECK='1'; pnpm vitest run tests/java-project.test.ts
 
 - 页面仍设置了跨域隔离头（`Cross-Origin-Embedder-Policy: require-corp` 与 `Cross-Origin-Opener-Policy: same-origin`），主要用于 Monaco Worker 同源加载与一致性，并非运行 Vitest 所必需。
 - 首次运行测试时，若本机 `node_modules` 未安装 `vitest` 等依赖，请先执行 `pnpm install`；Playwright E2E 课时还需要 `pnpm exec playwright install chromium`。Next.js 课时依赖已包含在 `pnpm install` 中。依赖就绪后即可离线运行。
-- Java 课时支持两种运行方式：默认 `JAVA_RUNNER_MODE=auto`，检测到 `vitest-playground-java-runner:latest` 镜像时在一次性 Docker 容器中离线运行，否则回退本机 JDK 21+ / Maven 3.9+；设置 `JAVA_RUNNER_MODE=docker` 可强制要求镜像。镜像构建：`docker build -f docker/Dockerfile.java-runner -t vitest-playground-java-runner:latest docker/java-runner`。
-- 回退到本机模式时，运行器会在本机执行用户代码，仅适用于本地学习工具；生产环境应强制 `JAVA_RUNNER_MODE=docker` 并只开放受信网络。
+- 普通 Java 课时支持两种运行方式：默认 `JAVA_RUNNER_MODE=auto`，检测到 `vitest-playground-java-runner:latest` 镜像时在一次性 Docker 容器中离线运行，否则回退本机 JDK 21+ / Maven 3.9+；设置 `JAVA_RUNNER_MODE=docker` 可强制要求镜像。Spring 10 节固定需要 Docker 与 MySQL 项目库，`JAVA_RUNNER_MODE=local` 只适用于普通 Java 课时。镜像构建：`docker build -f docker/Dockerfile.java-runner -t vitest-playground-java-runner:latest docker/java-runner`。
+- 普通 Java 课时回退到本机模式时，运行器会在本机执行用户代码，仅适用于本地学习工具；生产环境应强制 `JAVA_RUNNER_MODE=docker` 并只开放受信网络。
 
 > 说明：本项目已从 Ant Design Pro（Umi Max）模板剥离，仅保留 antd 组件库。
 > 测试执行引擎为本地服务端内的真实 Vitest、Playwright 与 Next.js（见 `src/pages/vitest-learn/runner.ts`、`vitestServerRunner.ts`、`server/runner/playwrightRunner.ts`、`server/runner/nextRunner.ts`）。

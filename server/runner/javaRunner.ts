@@ -12,6 +12,7 @@ import path from 'node:path';
 import { promisify } from 'node:util';
 import type { ErrorMarker, Lesson, RunResult, TestCaseSummary } from '../../src/pages/vitest-learn/types';
 import { failResult, type RunContext, type RunnerAdapter } from './core';
+import { createJavaLessonDatabase, JAVA_PROJECT_DB_NETWORK, javaProjectDatabaseError } from '../projects/javaDatabase';
 
 const ROOT = process.cwd();
 const RUNS_ROOT = path.join(ROOT, '.vitest-runs');
@@ -160,7 +161,7 @@ export const JAVA_PROJECT_POM = `<?xml version="1.0" encoding="UTF-8"?>
 </project>
 `;
 
-/** Spring Boot 课时固定 POM：真实 Spring Boot + Web + Validation + JPA + H2。 */
+/** Spring Boot 课时固定 POM：真实 Spring Boot + Web + Validation + JPA + MySQL。 */
 export const JAVA_SPRING_POM = `<?xml version="1.0" encoding="UTF-8"?>
 <project xmlns="http://maven.apache.org/POM/4.0.0"
          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
@@ -193,9 +194,9 @@ export const JAVA_SPRING_POM = `<?xml version="1.0" encoding="UTF-8"?>
       <artifactId>spring-boot-starter-validation</artifactId>
     </dependency>
     <dependency>
-      <groupId>com.h2database</groupId>
-      <artifactId>h2</artifactId>
-      <scope>test</scope>
+      <groupId>com.mysql</groupId>
+      <artifactId>mysql-connector-j</artifactId>
+      <scope>runtime</scope>
     </dependency>
     <dependency>
       <groupId>org.springframework.boot</groupId>
@@ -248,7 +249,7 @@ export function buildJavaLessonFiles(lesson: Lesson, userCode: string): Record<s
   return files;
 }
 
-/** Spring Boot 课时：入口类、测试类与额外类都放进统一包，固定 POM 和 H2 配置。 */
+/** Spring Boot 课时：入口类、测试类与额外类都放进统一包，固定 POM 与 MySQL 配置。 */
 export function buildJavaSpringLessonFiles(lesson: Lesson, userCode: string): Record<string, string> {
   const entry = sanitizeJavaFileName(lesson.entry?.trim() || 'Lesson.java');
   if (!lesson.grader?.trim()) {
@@ -268,10 +269,13 @@ public class TestApplication {
 }
 `,
     'src/test/resources/application.properties': `spring.main.banner-mode=off
-spring.datasource.url=jdbc:h2:mem:lesson;MODE=MySQL;DB_CLOSE_DELAY=-1
-spring.datasource.driver-class-name=org.h2.Driver
+spring.datasource.url=\${DB_URL}
+spring.datasource.username=\${DB_USERNAME}
+spring.datasource.password=\${DB_PASSWORD}
+spring.datasource.driver-class-name=com.mysql.cj.jdbc.Driver
 spring.jpa.hibernate.ddl-auto=create-drop
 spring.jpa.open-in-view=false
+spring.datasource.hikari.maximum-pool-size=2
 `,
   };
   if (lesson.hiddenGrader?.trim()) {
@@ -668,6 +672,39 @@ async function runMaven(runDir: string, signal?: AbortSignal): Promise<MavenRun>
   return runMavenLocal(runDir, signal);
 }
 
+/**
+ * Spring 课时与 Java Capstone 统一使用 MySQL：每次运行创建独立临时库，
+ * 容器加入项目数据库内部网络，跑完立即删除库和账号。
+ */
+async function runSpringMaven(runDir: string, signal?: AbortSignal): Promise<MavenRun> {
+  const mode = await resolveRunnerMode();
+  if (mode !== 'docker') {
+    return {
+      stdout: '',
+      stderr: '',
+      code: null,
+      timedOut: false,
+      aborted: false,
+      mode: 'docker',
+      error: `Spring Boot 课时统一使用 MySQL，需要 Docker 运行环境。请构建 ${JAVA_DOCKER_IMAGE} 并设置 JAVA_RUNNER_MODE=docker。`,
+    };
+  }
+  const database = await createJavaLessonDatabase(path.basename(runDir));
+  try {
+    return await runMavenDocker(runDir, signal, {
+      network: JAVA_PROJECT_DB_NETWORK,
+      env: {
+        DB_URL: database.runnerUrl,
+        DB_USERNAME: database.user,
+        DB_PASSWORD: database.password,
+      },
+      containerPrefix: 'vp-java-spring',
+    });
+  } finally {
+    await database.drop().catch(() => undefined);
+  }
+}
+
 export function parseSurefireReports(runDir: string, entry: string): ParsedJavaTest {
   const reportDir = path.join(runDir, 'target', 'surefire-reports');
   if (!fs.existsSync(reportDir)) return { tests: [], markers: [] };
@@ -721,6 +758,7 @@ export const junitAdapter: RunnerAdapter = {
   buildFiles: (ctx: RunContext) => buildLessonFiles(ctx.lesson, ctx.userCode),
   async run(ctx: RunContext): Promise<RunResult> {
     const entry = sanitizeJavaFileName(ctx.lesson.entry?.trim() || 'Lesson.java');
+    const spring = ctx.lesson.runtime === 'java-spring';
     const files = buildLessonFiles(ctx.lesson, ctx.userCode);
     for (const [name, content] of Object.entries(files)) {
       if (Buffer.byteLength(content, 'utf-8') > MAX_FILE_BYTES) {
@@ -737,7 +775,14 @@ export const junitAdapter: RunnerAdapter = {
         await fs.promises.writeFile(target, content, 'utf-8');
       }
 
-      const raw = await runMaven(runDir, ctx.signal);
+      let raw: MavenRun;
+      try {
+        raw = spring ? await runSpringMaven(runDir, ctx.signal) : await runMaven(runDir, ctx.signal);
+      } catch (error) {
+        return failResult(
+          `${spring ? javaProjectDatabaseError(error) : error instanceof Error ? error.message : String(error)}`,
+        );
+      }
       if (raw.aborted) {
         return { success: false, output: '已取消本次运行', passed: 0, failed: 0 };
       }
@@ -745,8 +790,9 @@ export const junitAdapter: RunnerAdapter = {
         return failResult(`Java 运行超过 ${Math.round(JAVA_TIMEOUT / 1000)} 秒，已终止。\n${raw.stdout.slice(-3000)}`);
       }
       if (raw.error) {
-        const hint =
-          raw.mode === 'docker'
+        const hint = spring
+          ? 'Spring Boot 课时统一使用 MySQL。请先启动 docker/docker-compose.java-project-db.yml，并构建 Java Docker 镜像。'
+          : raw.mode === 'docker'
             ? '请确认 Docker 可用、镜像已构建；也可设置 JAVA_RUNNER_MODE=local 使用本机 Maven。'
             : '请安装 JDK 21+ 与 Maven 3.9+，或设置 MAVEN_BIN / JAVA_HOME。';
         return failResult(`无法启动 Java 运行环境（${raw.mode === 'docker' ? 'Docker' : MAVEN_BIN}）：${raw.error}\n${hint}`);

@@ -215,6 +215,12 @@ export interface TestingPortfolioResponse {
     description: string;
     minReviewScore: number;
   }>;
+  optional: Array<{
+    key: string;
+    title: string;
+    description: string;
+    minReviewScore: number;
+  }>;
   updatedAt: number;
 }
 

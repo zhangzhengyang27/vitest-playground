@@ -151,7 +151,7 @@ function ProjectCard({
   cert: CertificateSummary | null;
   manualReview: ProjectReviewState | null;
   onOpenProject: () => void;
-  onOpenCert: () => void;
+  onOpenCert?: () => void;
 }) {
   return (
     <Card
@@ -175,20 +175,22 @@ function ProjectCard({
           <div style={{ marginTop: 4, fontWeight: 600, fontSize: 13 }}>{formatDate(submittedAt)}</div>
         </div>
       </div>
-      <div style={{ marginTop: 14, padding: 10, borderRadius: 8, background: cert?.eligible ? '#ecfdf5' : '#f8fafc' }}>
-        <Text strong style={{ fontSize: 13 }}>
-          {cert?.eligible ? <><CheckCircleOutlined /> 证书已签发</> : '项目证书'}
-        </Text>
-        <div style={{ marginTop: 4 }}>
-          <Text type="secondary" style={{ fontSize: 12 }}>
-            {cert ? `课时 ${cert.passed}/${cert.total} · 考试与项目要求见证书页` : '证书状态暂不可用，可打开证书页重试'}
+      {onOpenCert && (
+        <div style={{ marginTop: 14, padding: 10, borderRadius: 8, background: cert?.eligible ? '#ecfdf5' : '#f8fafc' }}>
+          <Text strong style={{ fontSize: 13 }}>
+            {cert?.eligible ? <><CheckCircleOutlined /> 证书已签发</> : '项目证书'}
           </Text>
+          <div style={{ marginTop: 4 }}>
+            <Text type="secondary" style={{ fontSize: 12 }}>
+              {cert ? `课时 ${cert.passed}/${cert.total} · 考试与项目要求见证书页` : '证书状态暂不可用，可打开证书页重试'}
+            </Text>
+          </div>
         </div>
-      </div>
+      )}
       {accepted && <ManualReviewBox review={manualReview} />}
       <div style={{ display: 'flex', gap: 8, marginTop: 14, flexWrap: 'wrap' }}>
         <Button size="small" onClick={onOpenProject}>打开项目 <ArrowRightOutlined /></Button>
-        <Button size="small" type="link" onClick={onOpenCert}>查看证书</Button>
+        {onOpenCert && <Button size="small" type="link" onClick={onOpenCert}>查看证书</Button>}
       </div>
     </Card>
   );
@@ -203,7 +205,7 @@ export default function PortfolioPage() {
   const [resumeOpen, setResumeOpen] = useState(false);
   const [resumeText, setResumeText] = useState('');
 
-  usePageMeta('就业作品集 | StackGym', '把 Python、Java 与测试出口的项目和证书放在一起，作为求职时的可核验材料。');
+  usePageMeta('就业作品集 | StackGym', '把 Python、Java、前端 Capstone 与测试出口的项目和证书放在一起，作为求职时的可核验材料。');
 
   useEffect(() => {
     const existing = document.head.querySelector<HTMLMetaElement>('meta[name="robots"]');
@@ -259,6 +261,9 @@ export default function PortfolioPage() {
 
   const python = data?.pythonProject;
   const java = data?.javaProject;
+  const frontendSubmission = data?.testingPortfolio?.submissions.find(
+    (item) => item.projectKey === 'frontend-app-capstone',
+  );
   const testingCert = data?.testingCert;
   const submissionByKey = new Map(
     (data?.testingPortfolio?.submissions ?? []).map((item) => [item.projectKey, item]),
@@ -282,11 +287,12 @@ export default function PortfolioPage() {
         };
       });
   const testingAccepted = testingCert?.projectsAccepted ?? testingProjects.filter((item) => item.accepted).length;
-  const acceptedProjects = (python ? 1 : 0) + (java ? 1 : 0) + testingAccepted;
-  const totalProjects = 5;
+  const acceptedProjects = (python ? 1 : 0) + (java ? 1 : 0) + (frontendSubmission ? 1 : 0) + testingAccepted;
+  const totalProjects = 6;
   const reviewScores = [
     python?.report.review?.score,
     java?.report.review?.score,
+    frontendSubmission?.report.review?.score,
     ...testingProjects.map((item) => item.reviewScore),
   ].filter((score): score is number => typeof score === 'number');
   const averageReview = reviewScores.length
@@ -296,6 +302,7 @@ export default function PortfolioPage() {
   const latestSubmittedAt = Math.max(
     python?.submittedAt ?? 0,
     java?.submittedAt ?? 0,
+    frontendSubmission?.submittedAt ?? 0,
     ...(data?.testingPortfolio?.submissions.map((item) => item.submittedAt) ?? []),
     ...testingProjects.map((item) => item.submittedAt ?? 0),
   );
@@ -355,6 +362,20 @@ export default function PortfolioPage() {
       reviewScore: java.report.review?.score ?? null,
       submittedAt: java.submittedAt,
       certificateId: data?.javaCert?.certificateId ?? null,
+    });
+  }
+  if (frontendSubmission) {
+    resumeProjects.push({
+      track: '前端开发',
+      title: frontendSubmission.title,
+      summary: 'React 任务看板，覆盖路由解析、API 成功与失败、表单新增和加载错误态，服务端隐藏验收 6 项。',
+      stack: 'React 19、Vite 6、happy-dom、Testing Library、Vitest 4',
+      accepted: true,
+      passed: frontendSubmission.report.passed,
+      total: frontendSubmission.report.total,
+      reviewScore: frontendSubmission.report.review?.score ?? null,
+      submittedAt: frontendSubmission.submittedAt,
+      certificateId: null,
     });
   }
   for (const item of testingProjects) {
@@ -475,7 +496,7 @@ export default function PortfolioPage() {
               <Card size="small" styles={{ body: { padding: 16 } }}>
                 <Text type="secondary">已收录项目</Text>
                 <div style={{ fontSize: 30, fontWeight: 800, color: '#111827', margin: '4px 0' }}>{acceptedProjects}/{totalProjects}</div>
-                <Text type="secondary" style={{ fontSize: 12 }}>Python、Java 与 3 个测试出口项目</Text>
+                <Text type="secondary" style={{ fontSize: 12 }}>Python、Java、前端 Capstone 与 3 个测试出口项目</Text>
               </Card>
               <Card size="small" styles={{ body: { padding: 16 } }}>
                 <Text type="secondary">平均代码审查</Text>
@@ -520,6 +541,18 @@ export default function PortfolioPage() {
                 manualReview={reviewByKey.get(reviewKey('java', java?.projectKey ?? 'java-library-api')) ?? null}
                 onOpenProject={() => navigate('/java/project')}
                 onOpenCert={() => navigate('/java/project/certificate')}
+              />
+              <ProjectCard
+                title="前端应用 Capstone"
+                description="React 任务看板，服务端隐藏验收 6 项，覆盖路由、API、表单与错误态；作为前端项目展示，不计入测试工程师证书。"
+                accepted={Boolean(frontendSubmission)}
+                passed={frontendSubmission?.report.passed ?? 0}
+                total={frontendSubmission?.report.total ?? 6}
+                reviewScore={frontendSubmission?.report.review?.score ?? null}
+                submittedAt={frontendSubmission?.submittedAt ?? null}
+                cert={null}
+                manualReview={reviewByKey.get(reviewKey('vitest', 'frontend-app-capstone')) ?? null}
+                onOpenProject={() => navigate('/frontend/project/frontend-app-capstone')}
               />
             </div>
 
@@ -570,7 +603,7 @@ export default function PortfolioPage() {
               </div>
             </Card>
 
-            {!python && !java && testingAccepted === 0 && (
+            {!python && !java && !frontendSubmission && testingAccepted === 0 && (
               <Card style={{ marginTop: 16 }}>
                 <Empty
                   description="还没有项目记录，先从任意一条轨道完成一个 Capstone"

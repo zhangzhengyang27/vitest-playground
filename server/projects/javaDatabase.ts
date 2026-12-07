@@ -150,6 +150,50 @@ export function ensureJavaProjectDatabase(projectKey: string): Promise<JavaProje
   return pending;
 }
 
+export interface JavaLessonDatabase extends JavaProjectDatabase {
+  /** 课时结束后删除临时库与账号；失败不影响课时结果。 */
+  drop: () => Promise<void>;
+}
+
+/** Spring 课时与 Capstone 共用同一个 MySQL 实例，但每次运行使用独立临时库。 */
+async function createLessonDatabase(runKey: string): Promise<JavaLessonDatabase> {
+  const suffix = createHmac('sha256', SECRET).update(`java-lesson-db:${runKey}`).digest('hex').slice(0, 16);
+  const database = `vp_lesson_${suffix}`;
+  const user = `vp_lesson_${suffix}`.slice(0, 32);
+  const password = createHmac('sha256', SECRET).update(`java-lesson-db-password:${runKey}`).digest('hex').slice(0, 32);
+
+  await waitForMysql();
+  await mysqlExec(
+    [
+      `CREATE DATABASE IF NOT EXISTS ${quoteIdentifier(database)} CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;`,
+      `CREATE USER IF NOT EXISTS ${quoteLiteral(user)}@'%' IDENTIFIED BY ${quoteLiteral(password)};`,
+      `ALTER USER ${quoteLiteral(user)}@'%' IDENTIFIED BY ${quoteLiteral(password)};`,
+      `GRANT ALL PRIVILEGES ON ${quoteIdentifier(database)}.* TO ${quoteLiteral(user)}@'%';`,
+      'FLUSH PRIVILEGES;',
+    ].join('\n'),
+  );
+
+  return {
+    database,
+    user,
+    password,
+    runnerUrl: `jdbc:mysql://${RUNNER_HOST}:${RUNNER_PORT}/${database}?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC&characterEncoding=utf8&useUnicode=true`,
+    drop: async () => {
+      await mysqlExec(
+        [
+          `DROP DATABASE IF EXISTS ${quoteIdentifier(database)};`,
+          `DROP USER IF EXISTS ${quoteLiteral(user)}@'%';`,
+          'FLUSH PRIVILEGES;',
+        ].join('\n'),
+      );
+    },
+  };
+}
+
+export function createJavaLessonDatabase(runKey: string): Promise<JavaLessonDatabase> {
+  return createLessonDatabase(runKey);
+}
+
 /** 可读错误：不把 root 连接串或密码带进前端。 */
 export function javaProjectDatabaseError(error: unknown): string {
   const message = error instanceof Error ? error.message : String(error);
@@ -158,7 +202,7 @@ export function javaProjectDatabaseError(error: unknown): string {
       message,
     )
   ) {
-    return 'MySQL 项目库不可用，请先启动 docker/docker-compose.java-project-db.yml，并检查 JAVA_PROJECT_DB_CONTAINER / JAVA_PROJECT_DB_ROOT_PASSWORD。';
+    return 'Java MySQL 实例不可用，请先启动 docker/docker-compose.java-project-db.yml，并检查 JAVA_PROJECT_DB_CONTAINER / JAVA_PROJECT_DB_ROOT_PASSWORD。';
   }
-  return `MySQL 项目库初始化失败：${message}`;
+  return `Java MySQL 初始化失败：${message}`;
 }

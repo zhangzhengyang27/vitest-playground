@@ -479,7 +479,7 @@ export const CHAPTER_GUIDES: Record<string, ChapterGuide> = {
     '从启动类到 Controller、Service、JPA、事务、异常和 CORS，用真实 Spring Boot 测试跑通后端分层。',
     [
       ['Web 层', '@RestController 暴露 HTTP，MockMvc 验证状态码、JSON 与参数校验。'],
-      ['数据层', '@Entity + JpaRepository 映射表与查询；@DataJpaTest 用 H2 验证持久化。'],
+      ['数据层', '@Entity + JpaRepository 映射表与查询；@DataJpaTest 显式使用 MySQL 验证持久化。'],
       ['横切能力', '构造器注入、@Transactional、@RestControllerAdvice 与 CORS 配置决定边界与失败行为。'],
     ],
     ['把业务逻辑全塞进 Controller，Service 和事务边界消失。', '只在浏览器手测，没有 MockMvc/DataJpaTest 回归。'],

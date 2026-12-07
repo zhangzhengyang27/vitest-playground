@@ -43,6 +43,15 @@ const FALLBACK_REQUIRED = [
   },
 ];
 
+const FALLBACK_OPTIONAL = [
+  {
+    key: 'frontend-app-capstone',
+    title: '前端应用 Capstone：任务看板',
+    description: '用 React 完成路由、API、表单与错误态，服务端隐藏验收 6 项。',
+    minReviewScore: 80,
+  },
+];
+
 function statusOf(submission: TestingPortfolioSubmission | undefined) {
   if (!submission) return { label: '待提交', color: 'default' as const };
   if ((submission.report.review?.score ?? 0) >= 80) return { label: '已收录', color: 'success' as const };
@@ -52,6 +61,9 @@ function statusOf(submission: TestingPortfolioSubmission | undefined) {
 function portfolioMarkdown(portfolio: TestingPortfolioResponse): string {
   const requiredSubmissions = portfolio.submissions.filter((record) =>
     portfolio.required.some((requiredItem) => requiredItem.key === record.projectKey),
+  );
+  const optionalSubmissions = portfolio.submissions.filter((record) =>
+    portfolio.optional.some((optionalItem) => optionalItem.key === record.projectKey),
   );
   const lines = [
     '# 测试出口作品集',
@@ -68,6 +80,15 @@ function portfolioMarkdown(portfolio: TestingPortfolioResponse): string {
     lines.push('', '### 验收项', '');
     lines.push(...item.report.criteria.map((c) => `- ${c.status === 'passed' ? '✓' : '✗'} ${c.label}`), '');
   }
+  if (optionalSubmissions.length > 0) {
+    lines.push('## 前端应用项目（不计入测试工程师证书）', '');
+    for (const item of optionalSubmissions) {
+      lines.push(`### ${item.title}`, '', `- 项目 key：${item.projectKey}`);
+      lines.push(`- 验收：${item.report.passed}/${item.report.total} 通过（${item.report.status}）`);
+      lines.push(`- 代码审查：${item.report.review?.score ?? 0}/100`);
+      lines.push(`- 提交时间：${new Date(item.submittedAt).toLocaleString('zh-CN')}`, '');
+    }
+  }
   return lines.join('\n');
 }
 
@@ -80,7 +101,7 @@ export default function TestingPortfolioPage() {
 
   usePageMeta(
     '测试出口作品集 | StackGym 全栈训练场',
-    '把三个测试出口项目做成可核验的作品集，并申请测试工程师就业证书。',
+    '把三个测试出口项目做成可核验的作品集，并附加展示前端应用 Capstone；测试工程师证书只统计三个测试项目。',
   );
 
   const load = useCallback(() => {
@@ -102,8 +123,10 @@ export default function TestingPortfolioPage() {
   }, [load]);
 
   const required = portfolio?.required ?? FALLBACK_REQUIRED;
+  const optional = portfolio?.optional ?? FALLBACK_OPTIONAL;
   const submissions = portfolio?.submissions ?? [];
   const requiredSubmissions = submissions.filter((item) => required.some((requiredItem) => requiredItem.key === item.projectKey));
+  const optionalSubmissions = submissions.filter((item) => optional.some((optionalItem) => optionalItem.key === item.projectKey));
   const accepted = requiredSubmissions.filter((item) => (item.report.review?.score ?? 0) >= 80).length;
   const percent = required.length ? Math.round((accepted / required.length) * 100) : 0;
 
@@ -142,7 +165,7 @@ export default function TestingPortfolioPage() {
               </h1>
               <Paragraph style={{ margin: 0, color: '#4b5563', lineHeight: 1.9, fontSize: 15 }}>
                 三个项目分别对应质量门禁、组件测试与 API 契约。提交时服务端会重新运行隐藏验收，
-                通过后才收录；代码审查达到 80 分，可作为测试工程师就业证书的项目材料。
+                通过后才收录；代码审查达到 80 分，可作为测试工程师就业证书的项目材料。前端应用 Capstone 也在这里附加展示，但不计入测试证书。
               </Paragraph>
               <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginTop: 20 }}>
                 <Button type="primary" icon={<SafetyCertificateOutlined />} onClick={() => navigate('/testing/certificate')}>
@@ -252,6 +275,74 @@ export default function TestingPortfolioPage() {
           </div>
         </Spin>
 
+        {optional.length > 0 && (
+          <div style={{ marginTop: 28 }}>
+            <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 12 }}>
+              <h2 style={{ margin: 0, fontSize: 22, color: '#111827' }}>前端应用项目</h2>
+              <Text type="secondary">附加展示，不计入测试工程师证书</Text>
+            </div>
+            <div style={{ display: 'grid', gap: 14, marginTop: 14 }}>
+              {optional.map((item) => {
+                const submission = optionalSubmissions.find((record) => record.projectKey === item.key);
+                const status = statusOf(submission);
+                return (
+                  <Card key={item.key} style={{ borderColor: submission ? '#bbf7d0' : '#e5e7eb' }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', gap: 18, flexWrap: 'wrap' }}>
+                      <div style={{ minWidth: 0, flex: '1 1 520px' }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                          <Tag color="purple">前端应用</Tag>
+                          <Tag color={status.color} icon={status.color === 'success' ? <CheckCircleOutlined /> : undefined}>
+                            {status.label}
+                          </Tag>
+                          {submission && (
+                            <Text type="secondary" style={{ fontSize: 12 }}>
+                              提交于 {new Date(submission.submittedAt).toLocaleString('zh-CN')}
+                            </Text>
+                          )}
+                        </div>
+                        <h3 style={{ margin: '10px 0 6px', fontSize: 18, color: '#111827' }}>{item.title}</h3>
+                        <Paragraph style={{ margin: 0, color: '#4b5563', lineHeight: 1.8 }}>{item.description}</Paragraph>
+                        {submission && (
+                          <div style={{ marginTop: 12, color: '#374151', fontSize: 13, lineHeight: 1.8 }}>
+                            <div>验收项：{submission.report.passed}/{submission.report.total} 通过</div>
+                            <div>代码审查：{submission.report.review?.score ?? 0}/100（展示门槛 {item.minReviewScore}）</div>
+                            <div>文件：{submission.fileNames.join('、')}</div>
+                          </div>
+                        )}
+                      </div>
+                      <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 8, minWidth: 170 }}>
+                        {submission && (
+                          <div style={{ textAlign: 'center', padding: '10px 12px', borderRadius: 10, background: '#faf5ff' }}>
+                            <div style={{ fontSize: 24, fontWeight: 800, color: '#7e22ce' }}>
+                              {submission.report.review?.score ?? 0}
+                            </div>
+                            <Text type="secondary" style={{ fontSize: 12 }}>代码审查分</Text>
+                          </div>
+                        )}
+                        <Button
+                          type={submission ? 'default' : 'primary'}
+                          onClick={() => navigate(`/frontend/project/${item.key}`)}
+                        >
+                          {submission ? '继续完善' : '进入项目'} <ArrowRightOutlined />
+                        </Button>
+                      </div>
+                    </div>
+                    {submission && submission.report.criteria.length > 0 && (
+                      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: 12, paddingTop: 12, borderTop: '1px solid #f1f5f9' }}>
+                        {submission.report.criteria.map((criterion) => (
+                          <Tag key={criterion.name} color={criterion.status === 'passed' ? 'success' : 'error'}>
+                            {criterion.status === 'passed' ? '✓' : '✗'} {criterion.label}
+                          </Tag>
+                        ))}
+                      </div>
+                    )}
+                  </Card>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
         {!loading && user && submissions.length === 0 && (
           <Empty style={{ marginTop: 30 }} description="还没有项目进入作品集。先完成一个测试出口项目，再提交服务端复验。" />
         )}
@@ -261,7 +352,8 @@ export default function TestingPortfolioPage() {
           <ul style={{ margin: '10px 0 0', paddingLeft: 20, color: '#4b5563', lineHeight: 1.9 }}>
             <li>项目验收必须由服务端注入隐藏测试并全部通过，localStorage 不能代替。</li>
             <li>作品集记录包含验收明细、代码审查分、提交时间与文件哈希。</li>
-            <li>就业证书要求三个项目都收录，且每个项目代码审查 ≥ 80 分。</li>
+            <li>就业证书要求三个测试项目都收录，且每个项目代码审查 ≥ 80 分。</li>
+            <li>前端应用 Capstone 作为附加项目展示，不参与测试工程师证书判定。</li>
             <li>重新提交同一项目会覆盖旧记录；项目代码仍保存在本机浏览器。</li>
           </ul>
         </Card>

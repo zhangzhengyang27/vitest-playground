@@ -771,8 +771,8 @@ const CHAPTER_QUIZZES: Record<string, Quiz[]> = {
       answer: 0,
     },
     {
-      question: '`@DataJpaTest` 默认使用什么数据库？',
-      options: ['内存数据库（如 H2）', '生产 MySQL', 'Redis', 'MongoDB'],
+      question: '本课程为什么给 `@DataJpaTest` 加 `@AutoConfigureTestDatabase(replace = NONE)`？',
+      options: ['使用真实 MySQL', '禁用事务', '启用缓存', '切换到 Redis'],
       answer: 0,
     },
   ],

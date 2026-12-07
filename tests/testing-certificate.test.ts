@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { evaluateTestingCertificate } from '../server/testingCertificate';
-import { REQUIRED_TESTING_PROJECTS } from '../server/testingPortfolio';
+import { OPTIONAL_TESTING_PROJECTS, REQUIRED_TESTING_PROJECTS } from '../server/testingPortfolio';
 import { getTrackChapters } from '../src/pages/vitest-learn/tracks.server';
 import type { ProjectAcceptanceReport, TestingPortfolioSubmission } from '../src/pages/vitest-learn/types';
 
@@ -66,5 +66,26 @@ describe('测试工程师就业证书', () => {
     expect(evaluateTestingCertificate('u_test', missingLesson, { score: 90, at: 1 }, submissions()).eligible).toBe(false);
     expect(evaluateTestingCertificate('u_test', progress, { score: 79, at: 1 }, submissions()).eligible).toBe(false);
     expect(evaluateTestingCertificate('u_test', progress, null, submissions()).eligible).toBe(false);
+  });
+
+  it('前端应用 Capstone 只作附加项目，不改变测试证书要求', () => {
+    const frontend = OPTIONAL_TESTING_PROJECTS.find((project) => project.key === 'frontend-app-capstone');
+    expect(frontend).toBeTruthy();
+    const withFrontend = [
+      ...submissions(80),
+      {
+        projectKey: frontend!.key,
+        title: frontend!.title,
+        submittedAt: 3000,
+        filesHash: 'hash-frontend',
+        fileNames: ['App.tsx'],
+        report: report(frontend!.key, 95),
+      },
+    ];
+    const cert = evaluateTestingCertificate('u_test', progress, { score: 80, at: 2000 }, withFrontend);
+    expect(cert.eligible).toBe(true);
+    expect(cert.projects.map((project) => project.key)).toEqual(
+      REQUIRED_TESTING_PROJECTS.map((project) => project.key),
+    );
   });
 });

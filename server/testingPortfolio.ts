@@ -14,6 +14,7 @@ import { appendAudit } from '../audit';
 import { recordAnalyticsEvent } from './analytics';
 import { runWithSlot } from '../vitestServerRunner';
 import { isVitestProject, runVitestProject } from './projects/qualityGateProject';
+import { vitestFrontendAppProject } from '../src/content/projects/vitest-frontend-app';
 import type { ProjectAcceptanceReport } from '../src/pages/vitest-learn/types';
 
 const USER_DIR = path.join(process.cwd(), '.data', 'users');
@@ -48,6 +49,19 @@ export const REQUIRED_TESTING_PROJECTS: RequiredTestingProject[] = [
   },
 ];
 
+/**
+ * 前端应用 Capstone 也走同一套服务端复验与作品集记录，但只作为前端应用
+ * 项目展示，不计入测试工程师证书的必做项目。
+ */
+export const OPTIONAL_TESTING_PROJECTS: RequiredTestingProject[] = [
+  {
+    key: vitestFrontendAppProject.key,
+    title: vitestFrontendAppProject.title,
+    description: vitestFrontendAppProject.description,
+    minReviewScore: 80,
+  },
+];
+
 export interface TestingPortfolioSubmission {
   projectKey: string;
   title: string;
@@ -65,6 +79,7 @@ interface TestingPortfolioFile {
 export interface TestingPortfolioResponse {
   submissions: TestingPortfolioSubmission[];
   required: RequiredTestingProject[];
+  optional: RequiredTestingProject[];
   updatedAt: number;
 }
 
@@ -136,10 +151,16 @@ export async function readTestingPortfolio(uid: string): Promise<TestingPortfoli
     return {
       submissions,
       required: REQUIRED_TESTING_PROJECTS,
+      optional: OPTIONAL_TESTING_PROJECTS,
       updatedAt: typeof raw.updatedAt === 'number' ? raw.updatedAt : 0,
     };
   } catch {
-    return { submissions: [], required: REQUIRED_TESTING_PROJECTS, updatedAt: 0 };
+    return {
+      submissions: [],
+      required: REQUIRED_TESTING_PROJECTS,
+      optional: OPTIONAL_TESTING_PROJECTS,
+      updatedAt: 0,
+    };
   }
 }
 
@@ -156,7 +177,12 @@ export async function saveTestingSubmission(
   const tmp = `${file}.${process.pid}.tmp`;
   await fs.promises.writeFile(tmp, JSON.stringify(payload, null, 2), 'utf-8');
   await fs.promises.rename(tmp, file);
-  return { submissions, required: REQUIRED_TESTING_PROJECTS, updatedAt: payload.updatedAt };
+  return {
+    submissions,
+    required: REQUIRED_TESTING_PROJECTS,
+    optional: OPTIONAL_TESTING_PROJECTS,
+    updatedAt: payload.updatedAt,
+  };
 }
 
 function filesHash(files: Record<string, string>): string {
