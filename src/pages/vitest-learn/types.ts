@@ -156,6 +156,8 @@ export interface Lesson {
   coverage?: boolean;
   /** 独立运行示例：Java 为带 main 的 Preview 类源码；前端为追加到用户代码后的 Node 示例片段 */
   preview?: string;
+  /** Next 课时的运行地址：启动真实 next dev 后访问该路径并返回页面/接口响应 */
+  previewUrl?: string;
   /** 进阶选修课：可运行、可记录进度，但不计入当前就业证书的核心课时 */
   optional?: boolean;
   /** Playwright 课时的夹具页面 key（服务端 fixture，不下发 HTML） */

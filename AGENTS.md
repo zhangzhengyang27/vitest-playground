@@ -23,7 +23,7 @@
 
 `POST /api/run` 是通用入口，body：`{ trackKey, chapterKey, lessonKey, code, testName? }`。登录账号默认 1 个运行 + 1 个排队（`MAX_RUNS_PER_USER` / `MAX_RUN_QUEUE_PER_USER`），超出 429；匿名请求只受全局 2 并发 / 8 排队约束。
 
-- `server/runner/index.ts` 按 `track.runtime` 选择适配器；旧 `/api/run-vitest` 保持兼容。`POST /api/run` 额外支持 `mode: 'run'`：前端纯 TS/JS TDD 课时由 `server/runner/codePreview.ts` 直接执行当前文件，Python 实战课时由 `server/runner/pytestRunner.ts` 的 `runPythonCodePreview` 在一次性容器里执行入口文件，30 节普通 Java 课时由 `server/runner/javaRunner.ts` 的 `runJavaCodePreview` 编译入口类与 `lesson.preview` 的 `Preview` 后执行 `main`；三者只回传 stdout/stderr，不注入测试、不记通关。`mode: 'test'`（默认）才走 Vitest/pytest/JUnit 适配器。`/api/run-vitest` 不支持该模式。
+- `server/runner/index.ts` 按 `track.runtime` 选择适配器；旧 `/api/run-vitest` 保持兼容。`POST /api/run` 额外支持 `mode: 'run'`：前端纯 TS/JS TDD 课时由 `server/runner/codePreview.ts` 直接执行当前文件（纯函数型 jsdom 课时可用 `lesson.preview` 追加示例调用），Python 实战课时由 `server/runner/pytestRunner.ts` 的 `runPythonCodePreview` 在一次性容器里执行入口文件，30 节普通 Java 课时由 `server/runner/javaRunner.ts` 的 `runJavaCodePreview` 编译入口类与 `lesson.preview` 的 `Preview` 后执行 `main`，6 节 Next 课时由 `server/runner/nextRunner.ts` 的 `runNextCodePreview` 启动真实 `next dev` 并访问 `lesson.previewUrl`；四者只回传 stdout/stderr 或页面/接口响应，不注入测试、不记通关。`mode: 'test'`（默认）才走 Vitest/pytest/JUnit/Next 测试适配器。`/api/run-vitest` 不支持该模式。
 - `server/runner/vitestAdapter.ts` 包装现有 `vitestServerRunner`；`server/runner/pytestRunner.ts` 负责 Python 文件装配、pytest 容器执行与 JSON 报告解析。
 - Python 运行在 `docker/Dockerfile.python-runner` 构建的镜像里：Python 3.13 + pytest + pytest-json-report + FastAPI + Pydantic + HTTPX + SQLAlchemy + psycopg，非 root、限内存/CPU/进程数，每请求独立 `.vitest-runs/pytest-*` 目录。普通课时无网络；Capstone 仅加入项目数据库专用网络。
 - Python 30 节就业核心 + 70 节进阶选修在 `src/content/tracks/python.ts`、`python-advanced.ts`（工程/FastAPI 进阶）、`python-pytest-advanced.ts`（测试编写进阶）、`python-database-advanced.ts`（SQL/SQLAlchemy 进阶）、`python-stdlib.ts`（标准库）、`python-docker.ts`（Docker/部署）与 `python-ci.ts`（CI/质量）；进阶课 `optional: true`，就业/结业证书只统计核心课时，完课证书统计全部课时。`grader` 是可见 pytest 文件，`hiddenGrader` 是隐藏测试，`entry` 默认 `lesson.py`。`coverage: true` 会从 pytest-cov JSON 读取覆盖率。
@@ -104,6 +104,12 @@ Windows PowerShell：
 
 ```powershell
 $env:NEXT_RUNNER_CHECK='1'; pnpm vitest run tests/next-runner.test.ts
+```
+
+Next.js 6 节「运行代码」验证（真实启动 6 次 next dev）：
+
+```powershell
+$env:NEXT_PREVIEW_CHECK='1'; pnpm vitest run tests/next-code-preview.test.ts
 ```
 
 Python pytest 试点需要先构建镜像（只需一次，改 Dockerfile 后重建）：

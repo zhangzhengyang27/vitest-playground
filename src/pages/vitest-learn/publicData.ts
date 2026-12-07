@@ -1109,6 +1109,7 @@ export const tracks: Track[] = [
             "description": "这一节不再用纯函数模拟，而是把 app/page.tsx 放进一次性沙箱，启动真实 next dev，再用 Playwright Chromium 访问页面。完成首页标题与说明文字。",
             "runtime": "next",
             "entry": "app/page.tsx",
+            "previewUrl": "/",
             "code": "export default function HomePage() {\n  return (\n    <main>\n      <h1>待实现</h1>\n    </main>\n  );\n}\n",
             "grader": "import { expect, test } from '@playwright/test';\n\ntest('首页展示真实 Next 页面', async ({ page }) => {\n  await page.goto('/');\n  await expect(page.getByRole('heading', { name: '你好，Next.js' })).toBeVisible();\n  await expect(page.getByText('真实 App Router 页面')).toBeVisible();\n});\n",
             "tips": [
@@ -1135,6 +1136,7 @@ export const tracks: Track[] = [
             "description": "在真实 Next 运行时里实现 app/blog/[slug]/page.tsx，从 params 读取文章 slug 并渲染标题。Next 16 的 params 是 Promise，需要 await。",
             "runtime": "next",
             "entry": "app/blog/[slug]/page.tsx",
+            "previewUrl": "/blog/hello-next",
             "code": "export default function BlogPage() {\n  return (\n    <main>\n      <h1>文章</h1>\n    </main>\n  );\n}\n",
             "grader": "import { expect, test } from '@playwright/test';\n\ntest('动态路由读取 slug', async ({ page }) => {\n  await page.goto('/blog/hello-next');\n  await expect(page.getByRole('heading', { name: 'hello-next' })).toBeVisible();\n});\n",
             "tips": [
@@ -1161,6 +1163,7 @@ export const tracks: Track[] = [
             "description": "在 Server Component 中异步加载商品列表并渲染。页面在服务端完成数据读取，浏览器只接收最终 HTML；用真实 Next 运行时验证列表内容与顺序。",
             "runtime": "next",
             "entry": "app/products/page.tsx",
+            "previewUrl": "/products",
             "code": "async function loadProducts() {\n  await new Promise((resolve) => setTimeout(resolve, 10));\n  return [\n    { id: 1, name: '机械键盘' },\n    { id: 2, name: '人体工学鼠标' },\n    { id: 3, name: '4K 显示器' },\n  ];\n}\n\nexport default async function ProductsPage() {\n  await loadProducts();\n  return (\n    <main>\n      <h1>商品</h1>\n      <ul></ul>\n    </main>\n  );\n}\n",
             "grader": "import { expect, test } from '@playwright/test';\n\ntest('Server Component 渲染商品列表', async ({ page }) => {\n  await page.goto('/products');\n  await expect(page.getByRole('heading', { name: '商品' })).toBeVisible();\n  await expect(page.getByRole('listitem')).toHaveCount(3);\n  await expect(page.getByText('机械键盘')).toBeVisible();\n  await expect(page.getByText('人体工学鼠标')).toBeVisible();\n});\n",
             "tips": [
@@ -1187,6 +1190,7 @@ export const tracks: Track[] = [
             "description": "实现 app/api/health/route.ts 的 GET 处理器，从查询参数读取 name 并返回 JSON。用 Playwright request 直接验证真实 HTTP 响应。",
             "runtime": "next",
             "entry": "app/api/health/route.ts",
+            "previewUrl": "/api/health?name=testlab",
             "code": "export async function GET() {\n  return Response.json({ ok: false });\n}\n",
             "grader": "import { expect, test } from '@playwright/test';\n\ntest('Route Handler 返回 JSON', async ({ request }) => {\n  const response = await request.get('/api/health?name=testlab');\n  expect(response.ok()).toBeTruthy();\n  expect(await response.json()).toEqual({ ok: true, message: 'hello testlab' });\n});\n",
             "tips": [
@@ -1213,6 +1217,7 @@ export const tracks: Track[] = [
             "description": "用 Server Action 处理表单提交：在服务端把任务写入内存列表，再用 revalidatePath 让 /todos 重新渲染。真实 Next 运行时验证点击后的页面结果。",
             "runtime": "next",
             "entry": "app/todos/page.tsx",
+            "previewUrl": "/todos",
             "code": "import { revalidatePath } from 'next/cache';\n\nconst todos: string[] = [];\n\nasync function addTodo(formData: FormData) {\n  'use server';\n  const title = String(formData.get('title') ?? '').trim();\n  if (title) {\n    // TODO: 写入 todos，并让 /todos 重新渲染\n  }\n}\n\nexport default function Page() {\n  return (\n    <main>\n      <h1>待办</h1>\n      <form action={addTodo}>\n        <input name=\"title\" aria-label=\"任务\" />\n        <button type=\"submit\">添加</button>\n      </form>\n      <ul>\n        {todos.map((item) => (\n          <li key={item}>{item}</li>\n        ))}\n      </ul>\n    </main>\n  );\n}\n",
             "grader": "import { expect, test } from '@playwright/test';\n\ntest('Server Action 添加任务后刷新列表', async ({ page }) => {\n  await page.goto('/todos');\n  await page.getByLabel('任务').fill('写一个 Server Action');\n  await page.getByRole('button', { name: '添加' }).click();\n  await expect(page.getByRole('listitem')).toHaveText(['写一个 Server Action']);\n});\n",
             "tips": [
@@ -1239,6 +1244,7 @@ export const tracks: Track[] = [
             "description": "用 unstable_cache 缓存一次昂贵计算结果，在 Server Action 中调用 revalidateTag 精确失效；验证普通刷新命中缓存，点击刷新按钮后版本递增。",
             "runtime": "next",
             "entry": "app/cache/page.tsx",
+            "previewUrl": "/cache",
             "code": "import { revalidateTag, unstable_cache } from 'next/cache';\n\nlet version = 0;\n\nconst getVersion = unstable_cache(\n  async () => {\n    version += 1;\n    return version;\n  },\n  ['version'],\n  { tags: ['version'] },\n);\n\nasync function refreshVersion() {\n  'use server';\n  // TODO: 让 version 标签失效\n}\n\nexport default async function Page() {\n  const current = await getVersion();\n  return (\n    <main>\n      <h1>缓存版本</h1>\n      <p data-testid=\"version\">{current}</p>\n      <form action={refreshVersion}>\n        <button type=\"submit\">刷新缓存</button>\n      </form>\n    </main>\n  );\n}\n",
             "grader": "import { expect, test } from '@playwright/test';\n\ntest('普通刷新命中缓存，Server Action 后失效', async ({ page }) => {\n  await page.goto('/cache');\n  const first = await page.getByTestId('version').innerText();\n  await page.reload();\n  await expect(page.getByTestId('version')).toHaveText(first);\n  await page.getByRole('button', { name: '刷新缓存' }).click();\n  await expect(page.getByTestId('version')).not.toHaveText(first);\n});\n",
             "tips": [

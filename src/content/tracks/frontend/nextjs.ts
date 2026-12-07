@@ -400,6 +400,7 @@ describe('buildMetadata 隐藏校验', () => {
         '这一节不再用纯函数模拟，而是把 app/page.tsx 放进一次性沙箱，启动真实 next dev，再用 Playwright Chromium 访问页面。完成首页标题与说明文字。',
       runtime: 'next',
       entry: 'app/page.tsx',
+      previewUrl: '/',
       code: `export default function HomePage() {
   return (
     <main>
@@ -454,6 +455,7 @@ test('首页有 main 且没有运行时错误提示', async ({ page }) => {
         '在真实 Next 运行时里实现 app/blog/[slug]/page.tsx，从 params 读取文章 slug 并渲染标题。Next 16 的 params 是 Promise，需要 await。',
       runtime: 'next',
       entry: 'app/blog/[slug]/page.tsx',
+      previewUrl: '/blog/hello-next',
       code: `export default function BlogPage() {
   return (
     <main>
@@ -509,6 +511,7 @@ test('另一个 slug 也能正确渲染', async ({ page }) => {
         '在 Server Component 中异步加载商品列表并渲染。页面在服务端完成数据读取，浏览器只接收最终 HTML；用真实 Next 运行时验证列表内容与顺序。',
       runtime: 'next',
       entry: 'app/products/page.tsx',
+      previewUrl: '/products',
       code: `async function loadProducts() {
   await new Promise((resolve) => setTimeout(resolve, 10));
   return [
@@ -592,6 +595,7 @@ test('商品列表保持服务端返回顺序', async ({ page }) => {
         '实现 app/api/health/route.ts 的 GET 处理器，从查询参数读取 name 并返回 JSON。用 Playwright request 直接验证真实 HTTP 响应。',
       runtime: 'next',
       entry: 'app/api/health/route.ts',
+      previewUrl: '/api/health?name=testlab',
       code: `export async function GET() {
   return Response.json({ ok: false });
 }
@@ -638,6 +642,7 @@ test('缺少 name 时回退到 world', async ({ request }) => {
         '用 Server Action 处理表单提交：在服务端把任务写入内存列表，再用 revalidatePath 让 /todos 重新渲染。真实 Next 运行时验证点击后的页面结果。',
       runtime: 'next',
       entry: 'app/todos/page.tsx',
+      previewUrl: '/todos',
       code: `import { revalidatePath } from 'next/cache';
 
 const todos: string[] = [];
@@ -735,6 +740,7 @@ test('空任务不会写入列表', async ({ page }) => {
         '用 unstable_cache 缓存一次昂贵计算结果，在 Server Action 中调用 revalidateTag 精确失效；验证普通刷新命中缓存，点击刷新按钮后版本递增。',
       runtime: 'next',
       entry: 'app/cache/page.tsx',
+      previewUrl: '/cache',
       code: `import { revalidateTag, unstable_cache } from 'next/cache';
 
 let version = 0;

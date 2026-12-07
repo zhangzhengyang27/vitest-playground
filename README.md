@@ -16,7 +16,7 @@
 - **前端共同基础**：`/foundation` 从 HTML、CSS、JavaScript、TypeScript、浏览器网络 6 章中各取 4 节，共 24 节；直接复用现有课时与进度，不复制课程内容。
 - **Java 21 + JUnit 5**：`/java` 开放 7 章 40 课（Java 基础、JUnit 5、集合与泛型、面向对象、函数式与常用类、JUnit 5 进阶、Spring Boot 与 JPA 实战）。30 节普通 Java 课时可先「运行代码」编译 `Preview` 示例并执行 `main`，再用 JUnit 5 验证；Spring 10 节继续只提供测试验证。课时全部为 TDD，隐藏测试只在服务端注入，JUnit 进阶含 Mockito，Spring 10 节与 Java Capstone 统一使用真实 Spring Boot 3.4 + Web/JPA/Validation/MySQL；每次 Spring 课时运行创建独立临时库，结束后删除。普通 Java 课时默认 `JAVA_RUNNER_MODE=auto`：存在镜像时用一次性 Docker 容器（无网络、限内存/CPU/PID、离线 Maven 缓存），否则回退本机 JDK/Maven；Spring 课时固定需要 Docker 与 MySQL。构建：`docker build -f docker/Dockerfile.java-runner -t vitest-playground-java-runner:latest docker/java-runner`。
 - **测试出口作品集**：`/testing/portfolio` 把三个测试出口项目提交到服务端复验后收录，记录验收明细、代码审查分、提交时间与文件哈希；前端应用 Capstone 作为附加项目展示，不计入测试工程师证书。
-- **代码优先运行**：前端纯 TS/JS 的 TDD 课时、Python 实战课时与 30 节普通 Java 课时在编辑器上方提供「运行代码」：前端由 `server/runner/codePreview.ts` 直接执行当前文件并回传 console 输出，Python 在一次性容器里执行入口文件并回传 stdout/stderr，Java 编译入口类与课时自带的 `Preview` 示例后执行 `main`；三者都不跑断言、不记通关，「运行测试」保留为第二步验证。Spring 10 节仍只提供测试验证。
+- **代码优先运行**：前端纯 TS/JS 的 TDD 课时、4 节纯函数型 HTML 课时、6 节 Next.js 真实运行时课时、Python 实战课时与 30 节普通 Java 课时在编辑器上方提供「运行代码」：前端由 `server/runner/codePreview.ts` 直接执行当前文件（HTML 课时追加 `lesson.preview` 示例调用）并回传 console 输出，Next 课时由 `nextRunner.ts` 启动真实 `next dev` 后访问 `lesson.previewUrl`，Python 在一次性容器里执行入口文件并回传 stdout/stderr，Java 编译入口类与课时自带的 `Preview` 示例后执行 `main`；都不跑断言、不记通关，「运行测试」保留为第二步验证。Spring 10 节仍只提供测试验证。
 - **测试工程师路径**：`/testing/path` 把 Vitest 全部 20 个测试章节、76 节课重组为 6 个阶段——测试基础与 TDD、Mock/异步与测试数据、组件测试、Playwright E2E、API 契约与质量门禁、覆盖率/项目/CI；按阶段聚合本机进度，顶部根据进度显示“继续下一节”，阶段卡片标记当前/未开始/进行中/已完成，并直达三个测试出口项目与就业证书。
 - **测试工程师就业证书**：`/testing/certificate` 在 Vitest 测试专项 76 课 + 考试 80 分基础上，要求三个项目通过服务端隐藏验收且代码审查 ≥80，生成 `VP-TE-` 前缀证书；前端基础 74 节不计入该证书。
 - **内测埋点与运营看板**：`/admin/metrics` 只对 `COMMUNITY_ADMIN_EMAILS` 中的账号开放，汇总第一课完成率、课时运行通过率、项目提交率、7 日留存与证书转化率，并展示近 14 天活跃、P95 运行耗时、分轨道表现、各运行时累计时长与容器占用、异常快速通过、失败课时排行，以及按用户去重的已通过课时、项目提交、考试通过、证书签发学习成果。事件只写账号 id、课时/项目 key、通过状态、耗时与时间戳，不记录代码、邮箱或 IP；`lesson_open` 允许客户端上报，运行、项目提交、考试与证书事件只由服务端在真实结果发生后写入。数据落在 `.data/analytics/events.jsonl`，保留 90 天，单机内测足够，多实例需换数据库或事件服务。
@@ -32,7 +32,7 @@
 - **前端开发基础课程**：前端课程扩为 17 章 74 节：在原 12 章 54 节 HTML/CSS/JavaScript/TypeScript/浏览器/React/工程化/React 进阶/Next.js/状态管理/性能之上，新增响应式界面、DOM 与渲染、表单与鉴权、Web 安全、部署与持续交付 5 个应用章节 20 节；与原有 76 节 Vitest / Playwright 测试专项合并为 37 章 / 150 课；测试工程师就业证书仍只按 76 节测试专项核验。
 - **Vitest 测试出口课程**：第三十一章 7 节（API 契约测试、假时钟消除 flaky、可访问性角色查询、MSW 拦截/错误/请求断言、CI 质量门禁），第三十二章 4 节 Playwright E2E（首个浏览器测试、表单交互、筛选定位、page.route 网络拦截），当前 37 章 / 150 课。
 - **Playwright E2E 运行链路**：`POST /api/run` 按课时 `runtime: 'playwright'` 分派；服务端为每次运行启动一次性夹具站点，用 `@playwright/test` 驱动真实 Chromium，解析 JSON reporter 返回逐用例结果与失败行号。需要本机已安装 Chromium（`pnpm exec playwright install chromium`）。
-- **真实 Next.js 运行时**：Next.js 章节的 10.5–10.10 使用 `runtime: 'next'`。`server/runner/nextRunner.ts` 在 `.vitest-runs/next-*` 装配最小 App Router 工程，启动真实 `next dev`，再用 Playwright Chromium 验证页面、动态路由、Server Component、Route Handler、Server Actions 与缓存失效；`next` 不进入前端 bundle。验证：`$env:NEXT_RUNNER_CHECK='1'; pnpm vitest run tests/next-runner.test.ts`。
+- **真实 Next.js 运行时**：Next.js 章节的 10.5–10.10 使用 `runtime: 'next'`。`server/runner/nextRunner.ts` 在 `.vitest-runs/next-*` 装配最小 App Router 工程，启动真实 `next dev`，再用 Playwright Chromium 验证页面、动态路由、Server Component、Route Handler、Server Actions 与缓存失效；这 6 节也支持先「运行代码」访问 `lesson.previewUrl`，直接查看页面文本或 Route Handler JSON。`next` 不进入前端 bundle。验证：`$env:NEXT_RUNNER_CHECK='1'; pnpm vitest run tests/next-runner.test.ts` 与 `$env:NEXT_PREVIEW_CHECK='1'; pnpm vitest run tests/next-code-preview.test.ts`。
 - **Vitest 浏览器模式**：真实 Chromium 组件测试（`pnpm test:browser`，与课程 E2E 运行链路相互独立）。
 - **证书拆分**：`/completion-certificate` 是完课证书，完成该轨道全部课时（含进阶选修）即可签发，不要求考试；`/certificate` 保留就业/结业证书，仍只统计核心课时并要求考试 80 分，Python/Java/前端三条轨道分开核验。完课证书编号前缀 `VC-`，就业证书沿用 `VP-`。
 - **桌面与移动端工作台**：桌面端保留固定侧边栏 + 顶部状态条；900px 以下切换为抽屉导航与移动端状态条，新增“跳到主要内容”跳转链接、键盘焦点样式、面包屑真实链接与 `aria-current` 导航状态。
@@ -111,6 +111,12 @@ Java 独立运行代码验证（真实编译并执行 Preview；默认跳过真�
 
 ```powershell
 $env:JAVA_PREVIEW_CHECK='1'; pnpm vitest run tests/java-code-preview.test.ts
+```
+
+Next.js 6 节「运行代码」验证（真实启动 6 次 next dev，约 30 秒）：
+
+```powershell
+$env:NEXT_PREVIEW_CHECK='1'; pnpm vitest run tests/next-code-preview.test.ts
 ```
 
 Java Spring Boot 10 节真实运行（固定 Docker + MySQL 项目库，先启动 `docker compose -f docker/docker-compose.java-project-db.yml up -d`）：

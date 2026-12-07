@@ -111,11 +111,15 @@ const LessonPage: React.FC = () => {
     : 'lesson.spec.ts';
   const graderFileName = isJsdom ? 'lesson.spec.tsx' : 'lesson.spec.ts';
   // 代码优先：前端 TDD 课时提供“运行代码”，测试作为第二步验证。
+  // Next 课时只有在声明 previewUrl 时才开放真实页面/接口运行。
+  const canRunNextCode =
+    isTDD && currentLesson?.runtime === 'next' && Boolean(currentLesson?.previewUrl?.trim());
   const canRunCode =
     isTDD &&
-    currentLesson?.runtime !== 'next' &&
-    currentLesson?.runtime !== 'playwright' &&
-    !editorFileName?.endsWith('.tsx');
+    (canRunNextCode ||
+      (currentLesson?.runtime !== 'next' &&
+        currentLesson?.runtime !== 'playwright' &&
+        !editorFileName?.endsWith('.tsx')));
 
   const [code, setCode] = useState(currentLesson?.code || '');
   const [result, setResult] = useState<TestResult>({ status: 'idle', output: '' });
@@ -502,6 +506,11 @@ const LessonPage: React.FC = () => {
                   onChange={handleCodeChange}
                   onRun={handleRunTest}
                   onRunCode={canRunCode ? handleRunCode : undefined}
+                  runHint={
+                    currentLesson.runtime === 'next'
+                      ? '运行后会启动真实 next dev，并显示当前页面或接口的真实响应'
+                      : undefined
+                  }
                   result={result}
                   isReady={isReady}
                   fileName={editorFileName}

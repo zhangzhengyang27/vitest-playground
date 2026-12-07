@@ -3,13 +3,13 @@
 > 在浏览器里真实运行代码、再用测试验证结果的全栈开发训练场。三条学习轨道共用代码编辑器、项目验收、考试与证书体系：前端开发（HTML/CSS/JavaScript/TypeScript/React/React 进阶/真实 Next.js/状态管理/性能 + Vitest/Playwright）、Python 全栈（pytest / FastAPI / SQLAlchemy / Docker / CI，100 节 + 4 个项目）、Java 全栈（Java 21 / JUnit 5 / Mockito / Maven）。
 
 ## 它是什么
-StackGym 全栈训练场（vitest-playground）是一个面向工程师与前端初学者的桌面/移动端学习工作台。前端轨道先打 HTML、CSS、JavaScript、TypeScript、浏览器、React、React 进阶、真实 Next.js、状态管理与性能基础，再进入 Vitest / Playwright 测试专项；与纯文档不同，它把“编辑器 + 真实代码运行器”放在浏览器里，前端 TDD 课时、Python 实战课时与 30 节普通 Java 课时可以先「运行代码」看输出，再用「运行测试」拿到通过/失败、覆盖率、逐用例耗时与失败行内定位。
+StackGym 全栈训练场（vitest-playground）是一个面向工程师与前端初学者的桌面/移动端学习工作台。前端轨道先打 HTML、CSS、JavaScript、TypeScript、浏览器、React、React 进阶、真实 Next.js、状态管理与性能基础，再进入 Vitest / Playwright 测试专项；与纯文档不同，它把“编辑器 + 真实代码运行器”放在浏览器里，前端 TDD 课时、4 节 HTML 纯函数课时、6 节 Next.js 真实运行时课时、Python 实战课时与 30 节普通 Java 课时可以先「运行代码」看输出，再用「运行测试」拿到通过/失败、覆盖率、逐用例耗时与失败行内定位。
 
 ## 核心能力
 - 真实 Vitest 运行：多文件、vi.mock、快照、覆盖率与本地完全一致；离线可用（只要本机 pnpm install 过）。
 - 真实 Playwright E2E：Playwright 课时在一次性夹具站点上用 @playwright/test 驱动本机 Chromium，返回逐用例结果与失败行号。
 - 真代码编辑器：Monaco，支持行号、补全、明暗主题、Ctrl/Cmd+Enter 运行。
-- 代码优先运行：前端纯 TS/JS TDD 课时、Python 实战课时与 30 节普通 Java 课时可独立「运行代码」查看真实输出，测试作为第二步验证，不跑断言、不记通关；Java 会编译入口类与课时自带的 `Preview` 示例后执行 `main`，Spring 10 节仍只提供测试验证。
+- 代码优先运行：前端纯 TS/JS TDD 课时、4 节 HTML 纯函数课时、6 节 Next.js 真实运行时课时、Python 实战课时与 30 节普通 Java 课时可独立「运行代码」查看真实输出，测试作为第二步验证，不跑断言、不记通关；Next 课时会启动真实 `next dev` 并访问 `lesson.previewUrl`，Java 会编译入口类与课时自带的 `Preview` 示例后执行 `main`，Spring 10 节仍只提供测试验证。
 - 覆盖率可视化、失败用例在编辑器对应行标红并附错误、逐用例耗时。
 - 进度持久化（localStorage）、知识小测、TDD 自动批改（可见 grader + 隐藏 hiddenGrader）、多文件预览、自动重跑、性能基准（vitest bench）。
 - 课程搜索与标签筛选、全局进度总览、代码导出。
@@ -71,7 +71,7 @@ StackGym 全栈训练场（vitest-playground）是一个面向工程师与前端
 - [React 开发基础](https://vitest-playground.zhangzhengyang.com/vitest-learn/react-foundations)：props、状态、受控表单、列表与空状态。
 - [前端工程化与性能](https://vitest-playground.zhangzhengyang.com/vitest-learn/frontend-engineering)：环境变量、防抖、节流、请求缓存。
 - [React 进阶模式](https://vitest-playground.zhangzhengyang.com/vitest-learn/react-advanced)：自定义 Hook、请求取消与状态机、Context + useReducer、错误边界。
-- [Next.js 应用与真实运行时](https://vitest-playground.zhangzhengyang.com/vitest-learn/nextjs-architecture)：10 节，App Router 动态路由、searchParams、缓存标签、Metadata，以及真实 next dev 页面、动态路由、Server Component、Route Handler、Server Actions 与缓存失效。
+- [Next.js 应用与真实运行时](https://vitest-playground.zhangzhengyang.com/vitest-learn/nextjs-architecture)：10 节，App Router 动态路由、searchParams、缓存标签、Metadata，以及真实 next dev 页面、动态路由、Server Component、Route Handler、Server Actions 与缓存失效；10.5–10.10 可先「运行代码」查看页面或接口响应。
 - [状态管理与数据流](https://vitest-playground.zhangzhengyang.com/vitest-learn/state-management)：可订阅 Store、选择器、乐观更新、撤销/重做。
 - [Web 性能与可观测性](https://vitest-playground.zhangzhengyang.com/vitest-learn/web-performance)：性能预算、虚拟列表、并发队列、错误归一化与上报。
 - [响应式界面](https://vitest-playground.zhangzhengyang.com/vitest-learn/responsive-ui)：断点、流体字号 clamp、响应式网格与容器查询。

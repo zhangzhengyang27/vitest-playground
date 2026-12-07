@@ -138,6 +138,11 @@ export function buildNextFiles(lesson: Lesson, userCode: string): Record<string,
   return files;
 }
 
+/** Next 课时只有声明 previewUrl 时，才提供“运行代码”入口。 */
+export function canPreviewNextLesson(lesson: Lesson): boolean {
+  return lesson.runtime === 'next' && Boolean(lesson.grader) && Boolean(lesson.previewUrl?.trim());
+}
+
 function buildNextEnv(runDir: string, port: number): NodeJS.ProcessEnv {
   const env = buildChildEnv(runDir);
   env.NODE_ENV = 'development';
@@ -231,6 +236,76 @@ async function waitForServer(
   throw new Error(`Next 开发服务器启动超时（${Math.round(timeoutMs / 1000)}s）:\n${log().slice(-3000)}`);
 }
 
+const MAX_PREVIEW_OUTPUT = 20_000;
+
+function truncatePreviewOutput(value: string): string {
+  return value.length > MAX_PREVIEW_OUTPUT
+    ? `${value.slice(0, MAX_PREVIEW_OUTPUT)}\n…（输出过长，已截断）`
+    : value;
+}
+
+/** 启动真实 next dev 后访问 previewUrl，把页面文本或 Route Handler JSON 作为运行输出。 */
+async function renderNextPreview(
+  baseURL: string,
+  route: string,
+  signal: AbortSignal | undefined,
+  timeoutMs: number,
+): Promise<RunResult> {
+  if (signal?.aborted) return failResult('已取消本次运行');
+  const url = new URL(route, baseURL).toString();
+  const browser = await chromium.launch({ headless: true });
+  const onAbort = () => {
+    void browser.close().catch(() => undefined);
+  };
+  signal?.addEventListener('abort', onAbort, { once: true });
+
+  try {
+    const page = await browser.newPage();
+    const response = await page.goto(url, {
+      waitUntil: 'networkidle',
+      timeout: Math.max(1_000, timeoutMs),
+    });
+    if (!response) return failResult(`Next 页面没有返回响应: ${route}`);
+
+    const status = response.status();
+    const contentType = (response.headers()['content-type'] || '').toLowerCase();
+    if (contentType.includes('application/json')) {
+      const body = truncatePreviewOutput(await response.text());
+      const success = response.ok();
+      return {
+        success,
+        output: `Next.js Route Handler\nGET ${route}\nHTTP ${status}\n\n${body}`,
+        passed: 0,
+        failed: success ? 0 : 1,
+        kind: 'run',
+      };
+    }
+
+    const title = await page.title().catch(() => '');
+    const visible = (await page.locator('body').innerText().catch(() => '')).trim();
+    const html = visible || (await page.content()).slice(0, MAX_PREVIEW_OUTPUT);
+    const failure = /Unhandled Runtime Error|Application error|Failed to compile|Module not found/i.test(
+      `${visible}\n${html}`,
+    );
+    const success = response.ok() && !failure;
+    return {
+      success,
+      output: truncatePreviewOutput(
+        `Next.js 真实页面\nGET ${route}\nHTTP ${status}\n标题: ${title || '(无)'}\n\n${visible || '(页面没有可见文本)'}`,
+      ),
+      passed: 0,
+      failed: success ? 0 : 1,
+      kind: 'run',
+    };
+  } catch (error) {
+    if (signal?.aborted) return failResult('已取消本次运行');
+    return failResult(`Next 页面访问失败: ${error instanceof Error ? error.message : String(error)}`);
+  } finally {
+    signal?.removeEventListener('abort', onAbort);
+    await browser.close().catch(() => undefined);
+  }
+}
+
 function escapeRegExp(value: string): string {
   return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
@@ -321,6 +396,8 @@ function spawnPlaywright(
 
 export interface NextRunOptions {
   testName?: string;
+  /** 传入后不跑 Playwright 测试，改为访问该路径并返回页面/接口输出 */
+  previewUrl?: string;
   signal?: AbortSignal;
   timeoutMs?: number;
 }
@@ -378,6 +455,15 @@ export async function runNextInSandbox(
     const remaining = Math.max(1_000, deadline - Date.now());
     await waitForServer(`http://127.0.0.1:${port}/`, nextChild, () => nextLog, options.signal, Math.min(NEXT_START_TIMEOUT, remaining));
 
+    if (options.previewUrl) {
+      return await renderNextPreview(
+        `http://127.0.0.1:${port}`,
+        options.previewUrl,
+        options.signal,
+        Math.max(1_000, deadline - Date.now()),
+      );
+    }
+
     const testRemaining = Math.max(1_000, deadline - Date.now());
     const result = await spawnPlaywright(runDir, `http://127.0.0.1:${port}`, {
       testName: options.testName,
@@ -414,3 +500,26 @@ export const nextAdapter: RunnerAdapter = {
     }
   },
 };
+
+const NEXT_PREVIEW_TIMEOUT = 45_000;
+
+/** “运行代码”：启动真实 next dev，访问课时声明的 previewUrl，返回页面文本或接口 JSON。 */
+export async function runNextCodePreview(
+  lesson: Lesson,
+  userCode: string,
+  signal?: AbortSignal,
+): Promise<RunResult> {
+  if (!canPreviewNextLesson(lesson)) {
+    return failResult('本课暂不支持独立运行代码；可以先使用「运行测试」验证。');
+  }
+  try {
+    return await runNextInSandbox(buildNextFiles(lesson, userCode), {
+      previewUrl: lesson.previewUrl!.trim(),
+      signal,
+      timeoutMs: NEXT_PREVIEW_TIMEOUT,
+    });
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    return failResult(`Next 运行失败: ${message}`);
+  }
+}
