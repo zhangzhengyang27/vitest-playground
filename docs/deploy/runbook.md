@@ -82,6 +82,33 @@ docker ps --filter name=vitest-playground-java-project-db
 - nginx 对 `/api/project-run`、`/api/java-capstone`、`/api/java-project-preview/start` 需要较长读超时（验收/首次预览可能 60-120s）；建议 `proxy_read_timeout 300s`，并按 IP 限流，避免项目验收绕过课时限流。
 - 预览代理前缀 `/api/java-project-preview/<projectKey>/` 只透传请求路径，不透传 Cookie/Authorization；不要把它和 Python 的 `/api/project-preview/` 混用。
 
+## Java Spring 课时「运行代码」
+
+Spring 10 节的 `mode: 'run'` 会启动真实 Spring Boot 应用，依赖 Java 运行器镜像、MySQL 项目库和可发布端口的预览网络：
+
+```bash
+docker build -f docker/Dockerfile.java-runner -t vitest-playground-java-runner:latest docker/java-runner
+docker compose -f docker/docker-compose.java-project-db.yml up -d
+```
+
+- 每次运行创建独立 `vp_lesson_*` 临时库，并创建一次性容器 `vp-java-spring-preview-*`；容器同时加入 `vitest-playground-java-project-net`（访问 MySQL）和 `vitest-playground-preview-net`（发布随机端口）。
+- 预览网络默认 `vitest-playground-preview-net`，可用 `PROJECT_PREVIEW_NETWORK` 覆盖；服务端在不存在时会自动 `docker network create`。MySQL 项目网络不存在时直接返回启动提示，不会静默失败。
+- 容器只在宿主 `127.0.0.1` 上发布随机端口（`-p 127.0.0.1::8080`）；服务端通过 `docker port` 取真实端口后发请求，不对外暴露应用端口。
+- 默认 `JAVA_SPRING_READY_TIMEOUT=90000`（首次 Maven 打包 + Spring Boot 启动），`JAVA_SPRING_HTTP_TIMEOUT=20000`；可用 `JAVA_DOCKER_IMAGE`、`JAVA_DOCKER_MEMORY`、`JAVA_DOCKER_CPUS`、`JAVA_DOCKER_PIDS` 调整镜像与资源限制。`JAVA_RUNNER_MODE=local` 不适用于 Spring 课时。
+- 运行结束会 `docker rm -f` 容器并删除临时库；排查残留：
+
+```bash
+docker ps -a --filter name=vp-java-spring-preview --format '{{.Names}} {{.Status}}'
+docker exec vitest-playground-java-project-db mysql -uroot -p"$JAVA_PROJECT_DB_ROOT_PASSWORD" -N -e "SHOW DATABASES LIKE 'vp_lesson_%';"
+```
+
+- nginx 的 `/api/run` 建议 `proxy_read_timeout 300s`，覆盖 Maven 打包、应用启动和接口请求；`/api/run` 也应按 IP 限流，不能只给 `/api/run-vitest` 配置。
+- 真实启动验证：
+
+```powershell
+$env:JAVA_SPRING_PREVIEW_CHECK='1'; pnpm vitest run tests/java-spring-preview.test.ts
+```
+
 ## nginx 限流（必须配置）
 
 `/etc/nginx/conf.d/vitest-playground.conf`：
