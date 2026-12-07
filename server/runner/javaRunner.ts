@@ -957,6 +957,13 @@ export async function runJavaCodePreview(
       body = `${body.slice(0, MAX_PREVIEW_OUTPUT)}\n…（输出过长，已截断）`;
     }
     const success = raw.code === 0;
+    if (!success && body.includes('Preview.java') && (
+      body.includes('cannot find symbol')
+      || body.includes('incompatible types')
+      || body.includes('method does not override')
+    )) {
+      body += '\n\n提示：Preview.java 是本课只读运行示例，会调用课时约定的公开方法。若你改了方法名或参数，请恢复签名；也可以先运行测试。';
+    }
     return {
       success,
       output: body || (
@@ -972,6 +979,7 @@ export async function runJavaCodePreview(
     await fs.promises.rm(runDir, { recursive: true, force: true }).catch(() => undefined);
   }
 }
+
 /**
  * Spring 课时与 Java Capstone 统一使用 MySQL：每次运行创建独立临时库，
  * 容器加入项目数据库内部网络，跑完立即删除库和账号。

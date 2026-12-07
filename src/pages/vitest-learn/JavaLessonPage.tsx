@@ -3,7 +3,7 @@
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { Alert, Breadcrumb, Button, Progress, Tag, Typography, message } from 'antd';
+import { Alert, Breadcrumb, Button, Collapse, Progress, Tag, Typography, message } from 'antd';
 import {
   ArrowLeftOutlined,
   ArrowRightOutlined,
@@ -321,6 +321,27 @@ export default function JavaLessonPage() {
                   {currentLesson.tips.map((tip) => <li key={tip}>{tip}</li>)}
                 </ul>
               }
+            />
+          )}
+
+          {canRunCode && currentLesson.preview && (
+            <Collapse
+              size="small"
+              className={styles.previewCollapse}
+              items={[
+                {
+                  key: 'preview',
+                  label: '查看「运行代码」执行的 Preview 示例',
+                  children: (
+                    <>
+                      <Text type="secondary">
+                        「运行代码」会编译当前 {editorFileName}，再执行下面这段只读示例；示例只调用本课公开方法并打印结果，不跑断言。
+                      </Text>
+                      <pre className={styles.previewCode}>{currentLesson.preview}</pre>
+                    </>
+                  ),
+                },
+              ]}
             />
           )}
 

@@ -294,6 +294,28 @@
   }
 }
 
+/* Java 运行示例 */
+.previewCollapse {
+  margin-bottom: 14px;
+  border-radius: 12px;
+  background: #fafafa;
+}
+
+.previewCode {
+  margin: 10px 0 0;
+  padding: 12px 14px;
+  max-width: 100%;
+  max-height: 280px;
+  overflow: auto;
+  box-sizing: border-box;
+  border-radius: 10px;
+  background: #0f172a;
+  color: #dbeafe;
+  font-size: 12px;
+  line-height: 1.65;
+  white-space: pre;
+}
+
 /* 代码练习区 */
 .practiceCard {
   background: #fff;
@@ -645,6 +667,10 @@
     width: 100%;
     max-height: none;
     padding: 13px 12px;
+  }
+
+  .content {
+    width: 100%;
   }
 
   .lessonList {
