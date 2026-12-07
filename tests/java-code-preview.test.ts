@@ -17,10 +17,11 @@ describe('Java 独立运行代码', () => {
     expect(previewable.every(({ lesson }) => lesson.runtime === undefined || lesson.runtime === 'junit')).toBe(true);
   });
 
-  it('Spring 课时不提供 Preview，继续走测试验证', () => {
+  it('Spring 课时不提供普通 Preview，改用 springPreview 启动真实应用', () => {
     const spring = allLessons.filter(({ lesson }) => lesson.runtime === 'java-spring');
     expect(spring).toHaveLength(10);
     expect(spring.every(({ lesson }) => !canPreviewJavaLesson(lesson))).toBe(true);
+    expect(spring.every(({ lesson }) => lesson.springPreview === true)).toBe(true);
   });
 
   it('只装配入口类与 Preview，不注入 JUnit 测试', () => {

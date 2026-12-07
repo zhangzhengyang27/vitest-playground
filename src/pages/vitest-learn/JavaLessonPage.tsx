@@ -93,9 +93,11 @@ export default function JavaLessonPage() {
     () => (chapter ? getChapterQuiz(chapter.key) : []),
     [chapter],
   );
+  const isSpringPreview = currentLesson?.runtime === 'java-spring' && currentLesson?.springPreview === true;
   const canRunCode = Boolean(
-    currentLesson?.preview?.trim()
-      && (!currentLesson.runtime || currentLesson.runtime === 'junit'),
+    isSpringPreview ||
+      (currentLesson?.preview?.trim()
+        && (!currentLesson.runtime || currentLesson.runtime === 'junit')),
   );
 
   const handleCodeChange = useCallback(
@@ -117,7 +119,9 @@ export default function JavaLessonPage() {
     setResult({
       status: 'running',
       output: mode === 'run'
-        ? '准备编译并运行 Java 示例...\n'
+        ? isSpringPreview
+          ? '准备启动 Spring Boot 应用（Docker + MySQL）...\n首次启动需要 Maven 打包，请稍候。\n'
+          : '准备编译并运行 Java 示例...\n'
         : '准备启动 Java 21 + Maven + JUnit 5 沙箱...\n',
       ...(mode === 'run' ? { kind: 'run' as const } : {}),
     });
@@ -170,7 +174,7 @@ export default function JavaLessonPage() {
         if (controller.signal.aborted) return;
         setResult({ status: 'error', output: `运行错误: ${error.message}`, passed: 0, failed: 1, kind: mode === 'run' ? 'run' : undefined });
       });
-  }, [chapter, effectiveLessonKey, currentLesson, code, showSolution, solution]);
+  }, [chapter, effectiveLessonKey, currentLesson, code, showSolution, solution, isSpringPreview]);
 
   const handleCancel = useCallback(() => {
     abortRef.current?.abort();
@@ -303,7 +307,9 @@ export default function JavaLessonPage() {
                 <Tag color="gold" className={styles.lessonBadge}>
                   {canRunCode ? '代码实战' : 'JUnit 5 实战'}
                 </Tag>
-                <Tag className={styles.lessonBadge}>{canRunCode ? 'Java 21 沙箱' : 'Maven 沙箱'}</Tag>
+                <Tag className={styles.lessonBadge}>
+                  {isSpringPreview ? 'Docker + MySQL' : canRunCode ? 'Java 21 沙箱' : 'Maven 沙箱'}
+                </Tag>
               </div>
             </div>
             <p className={styles.lessonDesc}>{currentLesson.description}</p>
@@ -321,6 +327,16 @@ export default function JavaLessonPage() {
                   {currentLesson.tips.map((tip) => <li key={tip}>{tip}</li>)}
                 </ul>
               }
+            />
+          )}
+
+          {isSpringPreview && (
+            <Alert
+              type="info"
+              showIcon
+              className={styles.tips}
+              title="运行代码会启动真实 Spring Boot 应用"
+              description="使用 Docker + 独立 MySQL 库启动当前课时；Controller/异常/CORS 课时会请求真实接口，Service/JPA/配置课时会执行只读示例。运行结束后自动停止容器并删除数据库。初始代码是待完成骨架，可先补全或查看参考答案再运行。"
             />
           )}
 

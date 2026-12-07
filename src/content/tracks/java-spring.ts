@@ -10,13 +10,14 @@ import type { Chapter } from '../../pages/vitest-learn/types';
 export const javaSpringChapter: Chapter = {
   key: 'java-spring',
   title: 'Spring Boot 与 JPA 实战',
-  description: '从启动类、REST Controller、依赖注入到 JPA、事务、异常处理与 CORS，用真实 Spring Boot 测试验证每一层。',
+  description: '从启动类、REST Controller、依赖注入到 JPA、事务、异常处理与 CORS，先运行真实 Spring Boot 应用看接口与 Bean 输出，再用测试验证每一层。',
   lessons: [
     {
       key: 'spring-boot-start',
       title: 'Spring Boot 启动类',
       description: '写一个 @SpringBootApplication 启动类，并让 Spring 上下文真正加载。',
       runtime: 'java-spring',
+      springPreview: true,
       code: `package com.stackgym.lesson;
 
 import org.springframework.boot.SpringApplication;
@@ -76,6 +77,7 @@ class LessonHiddenTest {
       title: 'REST Controller 与 MockMvc',
       description: '用 @RestController / @GetMapping 暴露 /hello，并用 MockMvc 验证状态码与响应体。',
       runtime: 'java-spring',
+      springPreview: true,
       code: `package com.stackgym.lesson;
 
 import org.springframework.web.bind.annotation.GetMapping;
@@ -163,6 +165,7 @@ class LessonHiddenTest {
       title: 'Service 与构造器注入',
       description: '把业务逻辑放进 @Service，通过构造器注入 Repository，并用 Spring 上下文验证装配。',
       runtime: 'java-spring',
+      springPreview: true,
       code: `package com.stackgym.lesson;
 
 import org.springframework.stereotype.Service;
@@ -259,6 +262,7 @@ class LessonHiddenTest {
       title: 'Bean Validation 参数校验',
       description: '用 @NotBlank / @Min / @Max 声明约束，并用 Validator 验证合法与非法输入。',
       runtime: 'java-spring',
+      springPreview: true,
       code: `package com.stackgym.lesson;
 
 import jakarta.validation.constraints.Max;
@@ -374,6 +378,7 @@ class LessonHiddenTest {
       title: 'JPA 实体与 @DataJpaTest',
       description: '把 Lesson 声明为 @Entity，用 TestEntityManager 验证持久化与主键生成。',
       runtime: 'java-spring',
+      springPreview: true,
       code: `package com.stackgym.lesson;
 
 import jakarta.persistence.Column;
@@ -497,6 +502,7 @@ class LessonHiddenTest {
       title: 'Repository 派生查询',
       description: '写一个 JpaRepository 接口与 findByTitle 派生查询，用 MySQL 验证真实 SQL 行为。',
       runtime: 'java-spring',
+      springPreview: true,
       entry: 'LessonRepository.java',
       code: `package com.stackgym.lesson;
 
@@ -610,6 +616,7 @@ class LessonHiddenTest {
       title: '事务边界与回滚',
       description: '在 @Transactional 方法里先写入再抛异常，验证整个事务回滚。',
       runtime: 'java-spring',
+      springPreview: true,
       code: `package com.stackgym.lesson;
 
 import org.springframework.stereotype.Service;
@@ -753,6 +760,7 @@ class LessonHiddenTest {
       title: '全局异常处理',
       description: '用 @RestControllerAdvice 把 IllegalArgumentException 映射为 400 错误信封。',
       runtime: 'java-spring',
+      springPreview: true,
       code: `package com.stackgym.lesson;
 
 import java.util.Map;
@@ -857,6 +865,7 @@ class LessonHiddenTest {
       title: '类型安全配置',
       description: '用 @ConfigurationProperties 绑定 app.name / app.retries，并通过 ApplicationContextRunner 验证。',
       runtime: 'java-spring',
+      springPreview: true,
       code: `package com.stackgym.lesson;
 
 import org.springframework.boot.context.properties.ConfigurationProperties;
@@ -973,6 +982,7 @@ class LessonHiddenTest {
       title: 'CORS 跨域配置',
       description: '用 WebMvcConfigurer 为 /api/** 放行指定来源，并用预检请求验证响应头。',
       runtime: 'java-spring',
+      springPreview: true,
       code: `package com.stackgym.lesson;
 
 import org.springframework.context.annotation.Configuration;

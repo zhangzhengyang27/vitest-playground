@@ -476,7 +476,7 @@ export const CHAPTER_GUIDES: Record<string, ChapterGuide> = {
     ['mock 了所有依赖，测试没有覆盖真实集成。', 'verify 断言了实现细节，重构后测试大量失败。'],
   ),
   'java-spring': guide(
-    '从启动类到 Controller、Service、JPA、事务、异常和 CORS，用真实 Spring Boot 测试跑通后端分层。',
+    '从启动类到 Controller、Service、JPA、事务、异常和 CORS，先启动真实 Spring Boot 应用看接口/Bean 输出，再用测试跑通后端分层。',
     [
       ['Web 层', '@RestController 暴露 HTTP，MockMvc 验证状态码、JSON 与参数校验。'],
       ['数据层', '@Entity + JpaRepository 映射表与查询；@DataJpaTest 显式使用 MySQL 验证持久化。'],

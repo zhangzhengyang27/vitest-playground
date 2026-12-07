@@ -5234,13 +5234,14 @@ export const tracks: Track[] = [
       {
         "key": "java-spring",
         "title": "Spring Boot 与 JPA 实战",
-        "description": "从启动类、REST Controller、依赖注入到 JPA、事务、异常处理与 CORS，用真实 Spring Boot 测试验证每一层。",
+        "description": "从启动类、REST Controller、依赖注入到 JPA、事务、异常处理与 CORS，先运行真实 Spring Boot 应用看接口与 Bean 输出，再用测试验证每一层。",
         "lessons": [
           {
             "key": "spring-boot-start",
             "title": "Spring Boot 启动类",
             "description": "写一个 @SpringBootApplication 启动类，并让 Spring 上下文真正加载。",
             "runtime": "java-spring",
+            "springPreview": true,
             "code": "package com.stackgym.lesson;\n\nimport org.springframework.boot.SpringApplication;\nimport org.springframework.boot.autoconfigure.SpringBootApplication;\n\npublic class Lesson {\n    public static void main(String[] args) {\n        // TODO: 给 Lesson 加上 @SpringBootApplication，并启动 SpringApplication\n    }\n}\n",
             "tips": [
               "@SpringBootApplication 组合了配置、自动配置与组件扫描。",
@@ -5253,6 +5254,7 @@ export const tracks: Track[] = [
             "title": "REST Controller 与 MockMvc",
             "description": "用 @RestController / @GetMapping 暴露 /hello，并用 MockMvc 验证状态码与响应体。",
             "runtime": "java-spring",
+            "springPreview": true,
             "code": "package com.stackgym.lesson;\n\nimport org.springframework.web.bind.annotation.GetMapping;\nimport org.springframework.web.bind.annotation.RequestParam;\nimport org.springframework.web.bind.annotation.RestController;\n\n@RestController\npublic class Lesson {\n    @GetMapping(\"/hello\")\n    public String hello(@RequestParam(defaultValue = \"world\") String name) {\n        // TODO: 返回 \"Hello, 名字!\"\n        return \"\";\n    }\n}\n",
             "tips": [
               "@RestController 等于 @Controller + @ResponseBody，返回值直接写响应体。",
@@ -5265,6 +5267,7 @@ export const tracks: Track[] = [
             "title": "Service 与构造器注入",
             "description": "把业务逻辑放进 @Service，通过构造器注入 Repository，并用 Spring 上下文验证装配。",
             "runtime": "java-spring",
+            "springPreview": true,
             "code": "package com.stackgym.lesson;\n\nimport org.springframework.stereotype.Service;\n\n@Service\npublic class Lesson {\n    private final GreetingRepository repository;\n\n    public Lesson(GreetingRepository repository) {\n        this.repository = repository;\n    }\n\n    public String greet(String name) {\n        // TODO: 用 repository.prefix() 拼接姓名\n        return \"\";\n    }\n}\n",
             "tips": [
               "构造器注入让依赖显式、可测试，也避免字段注入的可变性问题。",
@@ -5280,6 +5283,7 @@ export const tracks: Track[] = [
             "title": "Bean Validation 参数校验",
             "description": "用 @NotBlank / @Min / @Max 声明约束，并用 Validator 验证合法与非法输入。",
             "runtime": "java-spring",
+            "springPreview": true,
             "code": "package com.stackgym.lesson;\n\nimport jakarta.validation.constraints.Max;\nimport jakarta.validation.constraints.Min;\nimport jakarta.validation.constraints.NotBlank;\n\npublic class Lesson {\n    private String name;\n\n    @Min(0)\n    @Max(150)\n    private int age;\n\n    public Lesson() {\n    }\n\n    public Lesson(String name, int age) {\n        this.name = name;\n        this.age = age;\n    }\n\n    public String getName() {\n        return name;\n    }\n\n    public int getAge() {\n        return age;\n    }\n}\n",
             "tips": [
               "约束注解只是声明，必须由 Validator 或 @Valid 触发校验。",
@@ -5292,6 +5296,7 @@ export const tracks: Track[] = [
             "title": "JPA 实体与 @DataJpaTest",
             "description": "把 Lesson 声明为 @Entity，用 TestEntityManager 验证持久化与主键生成。",
             "runtime": "java-spring",
+            "springPreview": true,
             "code": "package com.stackgym.lesson;\n\nimport jakarta.persistence.Column;\nimport jakarta.persistence.Entity;\nimport jakarta.persistence.GeneratedValue;\nimport jakarta.persistence.GenerationType;\nimport jakarta.persistence.Id;\nimport jakarta.persistence.Table;\n\npublic class Lesson {\n    private Long id;\n\n    private String title;\n\n    protected Lesson() {\n    }\n\n    public Lesson(String title) {\n        this.title = title;\n    }\n\n    public Long getId() {\n        return id;\n    }\n\n    public String getTitle() {\n        return title;\n    }\n}\n",
             "tips": [
               "JPA 实体需要无参构造器，可以是 protected。",
@@ -5304,6 +5309,7 @@ export const tracks: Track[] = [
             "title": "Repository 派生查询",
             "description": "写一个 JpaRepository 接口与 findByTitle 派生查询，用 MySQL 验证真实 SQL 行为。",
             "runtime": "java-spring",
+            "springPreview": true,
             "entry": "LessonRepository.java",
             "code": "package com.stackgym.lesson;\n\nimport java.util.List;\nimport org.springframework.data.jpa.repository.JpaRepository;\n\npublic interface LessonRepository extends JpaRepository<Book, Long> {\n    // TODO: 声明按 title 查询的派生方法\n}\n",
             "tips": [
@@ -5320,6 +5326,7 @@ export const tracks: Track[] = [
             "title": "事务边界与回滚",
             "description": "在 @Transactional 方法里先写入再抛异常，验证整个事务回滚。",
             "runtime": "java-spring",
+            "springPreview": true,
             "code": "package com.stackgym.lesson;\n\nimport org.springframework.stereotype.Service;\nimport org.springframework.transaction.annotation.Transactional;\n\n@Service\npublic class Lesson {\n    private final BookRepository repository;\n\n    public Lesson(BookRepository repository) {\n        this.repository = repository;\n    }\n\n    @Transactional\n    public void createThenFail(String title) {\n        repository.save(new Book(title));\n        // TODO: 抛出 IllegalStateException 触发回滚\n    }\n}\n",
             "tips": [
               "默认只有 RuntimeException 会触发回滚，受检异常需要 rollbackFor。",
@@ -5336,6 +5343,7 @@ export const tracks: Track[] = [
             "title": "全局异常处理",
             "description": "用 @RestControllerAdvice 把 IllegalArgumentException 映射为 400 错误信封。",
             "runtime": "java-spring",
+            "springPreview": true,
             "code": "package com.stackgym.lesson;\n\nimport java.util.Map;\nimport org.springframework.http.ResponseEntity;\nimport org.springframework.web.bind.annotation.ExceptionHandler;\nimport org.springframework.web.bind.annotation.RestControllerAdvice;\n\n@RestControllerAdvice\npublic class Lesson {\n    @ExceptionHandler(IllegalArgumentException.class)\n    public ResponseEntity<Map<String, String>> handle(IllegalArgumentException error) {\n        // TODO: 返回 400 与 {\"error\": 错误信息}\n        return null;\n    }\n}\n",
             "tips": [
               "@RestControllerAdvice 让异常处理跨 Controller 复用。",
@@ -5351,6 +5359,7 @@ export const tracks: Track[] = [
             "title": "类型安全配置",
             "description": "用 @ConfigurationProperties 绑定 app.name / app.retries，并通过 ApplicationContextRunner 验证。",
             "runtime": "java-spring",
+            "springPreview": true,
             "code": "package com.stackgym.lesson;\n\nimport org.springframework.boot.context.properties.ConfigurationProperties;\n\npublic class Lesson {\n    private String name;\n    private int retries;\n\n    public String getName() {\n        return name;\n    }\n\n    public void setName(String name) {\n        this.name = name;\n    }\n\n    public int getRetries() {\n        return retries;\n    }\n\n    public void setRetries(int retries) {\n        this.retries = retries;\n    }\n}\n",
             "tips": [
               "@ConfigurationProperties 需要注册（@EnableConfigurationProperties 或扫描）。",
@@ -5363,6 +5372,7 @@ export const tracks: Track[] = [
             "title": "CORS 跨域配置",
             "description": "用 WebMvcConfigurer 为 /api/** 放行指定来源，并用预检请求验证响应头。",
             "runtime": "java-spring",
+            "springPreview": true,
             "code": "package com.stackgym.lesson;\n\nimport org.springframework.context.annotation.Configuration;\nimport org.springframework.web.servlet.config.annotation.CorsRegistry;\nimport org.springframework.web.servlet.config.annotation.WebMvcConfigurer;\n\n@Configuration\npublic class Lesson implements WebMvcConfigurer {\n    @Override\n    public void addCorsMappings(CorsRegistry registry) {\n        // TODO: 允许 https://example.com 访问 /api/**\n    }\n}\n",
             "tips": [
               "CORS 是浏览器策略，服务端要明确 allowedOrigins，不要用 * 搭配凭证。",

@@ -158,6 +158,8 @@ export interface Lesson {
   preview?: string;
   /** 前端 preview 的执行方式：node 为纯 TS/JS；jsdom 为 React/DOM 组件预览 */
   previewKind?: 'node' | 'jsdom';
+  /** Spring Boot 课时：可启动真实应用并预览接口或运行示例 */
+  springPreview?: boolean;
   /** Next 课时的运行地址：启动真实 next dev 后访问该路径并返回页面/接口响应 */
   previewUrl?: string;
   /** 进阶选修课：可运行、可记录进度，但不计入当前就业证书的核心课时 */

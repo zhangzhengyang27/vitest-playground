@@ -18,6 +18,8 @@ import { vitestAdapter } from './vitestAdapter';
 import { playwrightAdapter } from './playwrightRunner';
 import { nextAdapter, canPreviewNextLesson, runNextCodePreview } from './nextRunner';
 import { junitAdapter, canPreviewJavaLesson, runJavaCodePreview } from './javaRunner';
+import { runJavaSpringPreview } from './javaSpringPreview';
+import { canPreviewJavaSpringLesson } from './javaSpringPreviews';
 import { canPreviewLesson, runCodePreview } from './codePreview';
 import { canPreviewJsdomLesson, runJsdomCodePreview } from './jsdomPreview';
 import { canPreviewPythonLesson, runPythonCodePreview } from './pytestRunner';
@@ -153,9 +155,11 @@ export async function handleRunLesson(req: IncomingMessage, res: ServerResponse)
         ? canPreviewPythonLesson(found.lesson)
         : runtime === 'junit'
           ? canPreviewJavaLesson(found.lesson)
-          : runtime === 'next'
-            ? canPreviewNextLesson(found.lesson)
-            : false;
+          : runtime === 'java-spring'
+            ? canPreviewJavaSpringLesson(found.lesson)
+            : runtime === 'next'
+              ? canPreviewNextLesson(found.lesson)
+              : false;
   const adapter = ADAPTERS[runtime];
   if (mode === 'run') {
     if (!canRunCode) {
@@ -187,11 +191,13 @@ export async function handleRunLesson(req: IncomingMessage, res: ServerResponse)
                 ? runPythonCodePreview(found.lesson, body.code as string, controller.signal)
                 : runtime === 'junit'
                   ? runJavaCodePreview(found.lesson, body.code as string, controller.signal)
-                  : runtime === 'next'
-                    ? runNextCodePreview(found.lesson, body.code as string, controller.signal)
-                    : canPreviewJsdomLesson(found.lesson)
-                      ? runJsdomCodePreview(found.lesson, body.code as string, controller.signal)
-                      : runCodePreview(found.lesson, body.code as string, controller.signal),
+                  : runtime === 'java-spring'
+                    ? runJavaSpringPreview(found.lesson, body.code as string, controller.signal)
+                    : runtime === 'next'
+                      ? runNextCodePreview(found.lesson, body.code as string, controller.signal)
+                      : canPreviewJsdomLesson(found.lesson)
+                        ? runJsdomCodePreview(found.lesson, body.code as string, controller.signal)
+                        : runCodePreview(found.lesson, body.code as string, controller.signal),
             )
           : await runWithSlot(() =>
               adapter!.run({

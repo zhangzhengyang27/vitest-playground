@@ -71,7 +71,7 @@ export default function TrackLandingPage({ trackKey }: { trackKey: TrackKey }) {
           ]
         : [
             'Java 40 节核心课已开放：基础、集合、OOP、函数式、JUnit 5 进阶与 Spring Boot 10 节',
-            '30 节普通 Java 课时可先「运行代码」编译并执行 Preview 示例看输出，再用 JUnit 5 验证；Spring 10 节保持测试验证',
+            '30 节普通 Java 课时可先「运行代码」编译并执行 Preview 示例看输出，再用 JUnit 5 验证；Spring 10 节会启动真实 Spring Boot 应用并请求接口或执行 Bean',
             'Spring Boot 课时与 Capstone 统一使用 MySQL：课时每次创建独立临时库，项目使用独立 MySQL 项目库与登录态预览',
             '普通 Java 课时优先使用 Docker 隔离镜像（离线 Maven），无镜像时回退本机 JDK 21+ 与 Maven；Spring 课时固定需要 Docker 与 MySQL',
           ];
