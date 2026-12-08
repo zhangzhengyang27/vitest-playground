@@ -22,7 +22,8 @@
     "test:watch": "vitest",
     "test:ui": "vitest --ui",
     "test:coverage": "vitest run --coverage",
-    "check:lessons": "node --experimental-strip-types scripts/check-lessons.ts"
+    "check:lessons": "node --experimental-strip-types scripts/check-lessons.ts",
+    "check:generated": "node --experimental-strip-types scripts/check-generated.ts"
   },
   "dependencies": {
     "@ant-design/icons": "^6.2.3",

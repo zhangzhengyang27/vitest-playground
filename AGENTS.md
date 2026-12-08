@@ -326,6 +326,7 @@ interface Chapter { key: string; title: string; description: string; lessons: Le
 - [ ] `pnpm install` 成功且含 vitest
 - [ ] `pnpm tsc` 无类型错误
 - [ ] `pnpm build` 成功，无 chunk 体积告警
+- [ ] `pnpm check:generated` 通过（确认 `publicData.ts` 与课程数据一致，别用 `node_modules/.bin` 绕过 `pre*` 钩子）
 - [ ] 本地 `pnpm preview` 能正常跑测试（验证中间件）
 - [ ] 远程 `origin` 指向**自己的仓库**（默认仍是 ant-design-pro 的占位地址，需改）
 - [ ] 生产托管配置了 COEP/COOP 响应头（若需测试功能）
