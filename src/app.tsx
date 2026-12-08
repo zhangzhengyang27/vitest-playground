@@ -27,7 +27,6 @@ import TestingPortfolioPage from './pages/vitest-learn/TestingPortfolioPage';
 import TestingCertificatePage from './pages/vitest-learn/TestingCertificatePage';
 import TestingPathPage from './pages/vitest-learn/TestingPathPage';
 import { AboutPage, PrivacyPage, TermsPage } from './pages/vitest-learn/LegalPage';
-import { ThemeProvider } from './theme';
 import { AuthProvider } from './pages/vitest-learn/auth';
 
 const router = createBrowserRouter([
@@ -191,10 +190,8 @@ const router = createBrowserRouter([
 
 export default function App() {
   return (
-    <ThemeProvider>
-      <AuthProvider>
-        <RouterProvider router={router} />
-      </AuthProvider>
-    </ThemeProvider>
+    <AuthProvider>
+      <RouterProvider router={router} />
+    </AuthProvider>
   );
 }

@@ -85,15 +85,15 @@ export default function PythonProjectCertificatePage() {
             marginTop: 8,
             padding: '32px 28px',
             borderRadius: 18,
-            border: '1px solid #a7f3d0',
-            background: 'linear-gradient(135deg, #ecfdf5, #ffffff 60%)',
+            border: '1px solid var(--brand-tint-strong)',
+            background: 'linear-gradient(135deg, var(--brand-tint), #ffffff 60%)',
           }}
         >
-          <Tag color="green" icon={<SafetyCertificateOutlined />}>服务端核验</Tag>
-          <h1 style={{ margin: '12px 0 8px', fontSize: '36px', color: '#111827' }}>
+          <Tag color="geekblue" icon={<SafetyCertificateOutlined />}>服务端核验</Tag>
+          <h1 style={{ margin: '12px 0 8px', fontSize: '36px', color: 'var(--ink)' }}>
             Python 后端项目证书
           </h1>
-          <Paragraph style={{ maxWidth: 760, margin: 0, color: '#4b5563', lineHeight: 1.9, fontSize: 15 }}>
+          <Paragraph style={{ maxWidth: 760, margin: 0, color: 'var(--ink-secondary)', lineHeight: 1.9, fontSize: 15 }}>
             证书要求完成 Python 30 节核心课时、通过 Python 结业考试 80 分，并让 FastAPI + PostgreSQL
             任务管理 API 通过服务端隐藏验收且代码审查达到 80 分。进阶选修 70 节可继续学习，但不计入本证书门槛。
           </Paragraph>
@@ -129,34 +129,34 @@ export default function PythonProjectCertificatePage() {
               <Card size="small">
                 <Text type="secondary">Python 课程</Text>
                 <div style={{ display: 'flex', alignItems: 'baseline', gap: 6, marginTop: 4 }}>
-                  <span style={{ fontSize: 28, fontWeight: 800, color: lessonsOk ? '#15803d' : '#b45309' }}>
+                  <span style={{ fontSize: 28, fontWeight: 800, color: lessonsOk ? '#10b981' : '#d97706' }}>
                     {cert?.passed ?? 0}
                   </span>
-                  <span style={{ color: '#6b7280' }}>/ {cert?.total ?? 30}</span>
+                  <span style={{ color: 'var(--ink-muted)' }}>/ {cert?.total ?? 30}</span>
                 </div>
-                <Progress percent={cert?.percent ?? 0} showInfo={false} strokeColor={lessonsOk ? '#16a34a' : '#d97706'} />
+                <Progress percent={cert?.percent ?? 0} showInfo={false} strokeColor={lessonsOk ? '#10b981' : '#d97706'} />
                 {statusTag(lessonsOk, '还差课时', '已完成')}
               </Card>
               <Card size="small">
                 <Text type="secondary">Python 结业考试</Text>
                 <div style={{ display: 'flex', alignItems: 'baseline', gap: 6, marginTop: 4 }}>
-                  <span style={{ fontSize: 28, fontWeight: 800, color: cert?.examPassed ? '#15803d' : '#b45309' }}>
+                  <span style={{ fontSize: 28, fontWeight: 800, color: cert?.examPassed ? '#10b981' : '#d97706' }}>
                     {cert?.examScore ?? 0}
                   </span>
-                  <span style={{ color: '#6b7280' }}>/ 100 · 80 通过</span>
+                  <span style={{ color: 'var(--ink-muted)' }}>/ 100 · 80 通过</span>
                 </div>
-                <Progress percent={cert?.examScore ?? 0} showInfo={false} strokeColor={cert?.examPassed ? '#16a34a' : '#f59e0b'} />
+                <Progress percent={cert?.examScore ?? 0} showInfo={false} strokeColor={cert?.examPassed ? '#10b981' : '#d97706'} />
                 {statusTag(Boolean(cert?.examPassed), '待通过', '已通过')}
               </Card>
               <Card size="small">
                 <Text type="secondary">FastAPI 项目</Text>
                 <div style={{ display: 'flex', alignItems: 'baseline', gap: 6, marginTop: 4 }}>
-                  <span style={{ fontSize: 28, fontWeight: 800, color: projectOk ? '#15803d' : '#b45309' }}>
+                  <span style={{ fontSize: 28, fontWeight: 800, color: projectOk ? '#10b981' : '#d97706' }}>
                     {cert?.project.reviewScore ?? '—'}
                   </span>
-                  <span style={{ color: '#6b7280' }}>/ 100 审查分</span>
+                  <span style={{ color: 'var(--ink-muted)' }}>/ 100 审查分</span>
                 </div>
-                <Progress percent={cert?.project.reviewScore ?? 0} showInfo={false} strokeColor={projectOk ? '#16a34a' : '#f59e0b'} />
+                <Progress percent={cert?.project.reviewScore ?? 0} showInfo={false} strokeColor={projectOk ? '#10b981' : '#d97706'} />
                 {statusTag(projectOk, cert?.project.status === 'review-low' ? '审查分不足' : '未提交', '已收录')}
               </Card>
             </div>
@@ -167,43 +167,43 @@ export default function PythonProjectCertificatePage() {
                   marginTop: 24,
                   padding: '30px 26px',
                   borderRadius: 18,
-                  border: '3px double #059669',
-                  background: 'linear-gradient(135deg, #f0fdf4, #ffffff 55%, #ecfdf5)',
-                  boxShadow: '0 18px 45px rgba(5, 150, 105, 0.12)',
+                  border: '3px double var(--brand)',
+                  background: 'linear-gradient(135deg, var(--brand-tint), #ffffff 55%, var(--brand-tint))',
+                  boxShadow: '0 18px 45px rgba(94, 106, 210, 0.12)',
                 }}
               >
                 <div style={{ textAlign: 'center' }}>
-                  <SafetyCertificateOutlined style={{ fontSize: 34, color: '#047857' }} />
-                  <div style={{ marginTop: 8, letterSpacing: 6, color: '#065f46', fontSize: 13 }}>PYTHON BACKEND PROJECT</div>
-                  <h2 style={{ margin: '12px 0 6px', fontSize: '32px', color: '#111827' }}>
+                  <SafetyCertificateOutlined style={{ fontSize: 34, color: 'var(--brand)' }} />
+                  <div style={{ marginTop: 8, letterSpacing: 6, color: 'var(--brand)', fontSize: 13 }}>PYTHON BACKEND PROJECT</div>
+                  <h2 style={{ margin: '12px 0 6px', fontSize: '32px', color: 'var(--ink)' }}>
                     Python 后端项目证书
                   </h2>
                   <Text type="secondary">FastAPI + SQLAlchemy + PostgreSQL · 服务端核验</Text>
                 </div>
                 <div style={{ maxWidth: 650, margin: '26px auto 0', textAlign: 'center' }}>
                   <Text style={{ fontSize: 15 }}>兹证明</Text>
-                  <div style={{ margin: '10px 0', fontSize: 30, fontWeight: 800, color: '#111827' }}>
+                  <div style={{ margin: '10px 0', fontSize: 30, fontWeight: 800, color: 'var(--ink)' }}>
                     {cert.learnerName ?? user.name}
                   </div>
-                  <Paragraph style={{ color: '#4b5563', lineHeight: 2, fontSize: 15 }}>
+                  <Paragraph style={{ color: 'var(--ink-secondary)', lineHeight: 2, fontSize: 15 }}>
                     已完成 Python 全部 {cert.total} 个课时，通过 Python 结业考试（{cert.examScore} 分），
                     并完成 FastAPI + SQLAlchemy + PostgreSQL 任务管理 API 的服务端隐藏验收
                     （{cert.project.passedCriteria}/{cert.project.totalCriteria} 项），
                     代码审查 {cert.project.reviewScore} 分。
                   </Paragraph>
                 </div>
-                <div style={{ display: 'flex', justifyContent: 'space-between', gap: 16, flexWrap: 'wrap', maxWidth: 720, margin: '28px auto 0', paddingTop: 18, borderTop: '1px solid #a7f3d0' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', gap: 16, flexWrap: 'wrap', maxWidth: 720, margin: '28px auto 0', paddingTop: 18, borderTop: '1px solid var(--brand-tint-strong)' }}>
                   <div>
                     <Text type="secondary">证书编号</Text>
-                    <div style={{ fontFamily: 'monospace', color: '#065f46', fontWeight: 700 }}>{certificateNo}</div>
+                    <div style={{ fontFamily: 'monospace', color: 'var(--brand)', fontWeight: 700 }}>{certificateNo}</div>
                   </div>
                   <div>
                     <Text type="secondary">签发日期</Text>
-                    <div style={{ color: '#374151' }}>{dateText}</div>
+                    <div style={{ color: 'var(--ink-secondary)' }}>{dateText}</div>
                   </div>
                   <div>
                     <Text type="secondary">核验方式</Text>
-                    <div style={{ color: '#374151' }}>课时 + 考试 + 项目验收</div>
+                    <div style={{ color: 'var(--ink-secondary)' }}>课时 + 考试 + 项目验收</div>
                   </div>
                 </div>
                 <div style={{ display: 'flex', justifyContent: 'center', gap: 10, flexWrap: 'wrap', marginTop: 22 }}>
@@ -231,8 +231,8 @@ export default function PythonProjectCertificatePage() {
             <Card style={{ marginTop: 22 }} title="项目核验明细">
               <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, alignItems: 'center', flexWrap: 'wrap' }}>
                 <div style={{ minWidth: 0 }}>
-                  <div style={{ fontWeight: 600, color: '#111827' }}>{cert?.project.title ?? 'Capstone：任务管理 API'}</div>
-                  <div style={{ color: '#6b7280', fontSize: 13, marginTop: 2 }}>
+                  <div style={{ fontWeight: 600, color: 'var(--ink)' }}>{cert?.project.title ?? 'Capstone：任务管理 API'}</div>
+                  <div style={{ color: 'var(--ink-muted)', fontSize: 13, marginTop: 2 }}>
                     服务端隐藏验收 {cert?.project.passedCriteria ?? 0}/{cert?.project.totalCriteria ?? 8} 项通过
                   </div>
                 </div>
@@ -259,9 +259,9 @@ export default function PythonProjectCertificatePage() {
           </Spin>
         )}
 
-        <Card style={{ marginTop: 22, background: '#f8fafc', borderColor: '#e2e8f0' }}>
+        <Card style={{ marginTop: 22, background: 'var(--surface-subtle)', borderColor: 'var(--line)' }}>
           <Text strong>和 Python 结业证书的区别</Text>
-          <ul style={{ margin: '10px 0 0', paddingLeft: 20, color: '#4b5563', lineHeight: 1.9 }}>
+          <ul style={{ margin: '10px 0 0', paddingLeft: 20, color: 'var(--ink-secondary)', lineHeight: 1.9 }}>
             <li>结业证书：完成 Python 30 节核心课时 + 通过 Python 考试。</li>
             <li>项目证书：额外要求 FastAPI + SQLAlchemy + PostgreSQL 项目通过隐藏验收，代码审查 ≥ 80。</li>
             <li>项目验收由服务端重新运行，前端 localStorage 不能伪造。</li>

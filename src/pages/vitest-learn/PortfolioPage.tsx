@@ -86,9 +86,9 @@ const TESTING_STACKS: Record<string, string> = {
 };
 
 const REVIEW_META = {
-  pending: { label: '待审核', color: 'default', background: '#f8fafc' },
-  approved: { label: '已通过', color: 'success', background: '#ecfdf5' },
-  changes_requested: { label: '需修改', color: 'warning', background: '#fffbeb' },
+  pending: { label: '待审核', color: 'default', background: 'var(--surface-subtle)' },
+  approved: { label: '已通过', color: 'success', background: 'var(--brand-tint)' },
+  changes_requested: { label: '需修改', color: 'warning', background: 'var(--warning-tint)' },
 } as const;
 
 function reviewKey(trackKey: string, projectKey: string): string {
@@ -120,7 +120,7 @@ function ManualReviewBox({ review }: { review: ProjectReviewState | null }) {
         )}
       </div>
       {review?.note && (
-        <Paragraph style={{ margin: '6px 0 0', fontSize: 12, color: '#4b5563', whiteSpace: 'pre-wrap' }}>
+        <Paragraph style={{ margin: '6px 0 0', fontSize: 12, color: 'var(--ink-secondary)', whiteSpace: 'pre-wrap' }}>
           {review.note}
         </Paragraph>
       )}
@@ -176,7 +176,7 @@ function ProjectCard({
         </div>
       </div>
       {onOpenCert && (
-        <div style={{ marginTop: 14, padding: 10, borderRadius: 8, background: cert?.eligible ? '#ecfdf5' : '#f8fafc' }}>
+        <div style={{ marginTop: 14, padding: 10, borderRadius: 8, background: cert?.eligible ? 'var(--brand-tint)' : 'var(--surface-subtle)' }}>
           <Text strong style={{ fontSize: 13 }}>
             {cert?.eligible ? <><CheckCircleOutlined /> 证书已签发</> : '项目证书'}
           </Text>
@@ -457,9 +457,9 @@ export default function PortfolioPage() {
       <div style={{ maxWidth: 1180, margin: '0 auto' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', gap: 16, alignItems: 'flex-start', flexWrap: 'wrap' }}>
           <div>
-            <Tag color="purple" icon={<FolderOpenOutlined />}>就业作品集</Tag>
-            <h1 style={{ margin: '10px 0 8px', fontSize: 34, color: '#111827' }}>项目与证书</h1>
-            <Paragraph style={{ maxWidth: 760, margin: 0, color: '#4b5563', lineHeight: 1.8 }}>
+            <Tag icon={<FolderOpenOutlined />}>就业作品集</Tag>
+            <h1 style={{ margin: '10px 0 8px', fontSize: 32, fontWeight: 590, letterSpacing: '-0.035em', color: '#17181a' }}>项目与证书</h1>
+            <Paragraph style={{ maxWidth: 760, margin: 0, color: '#4b5058', lineHeight: 1.75, fontSize: 13 }}>
               这里汇总三条轨道的服务端提交记录、代码审查分和证书状态。面试前把“做过什么、验收结果、审查分”放在一页，比只发仓库链接更清楚。
             </Paragraph>
           </div>
@@ -479,7 +479,7 @@ export default function PortfolioPage() {
         {!authLoading && !user && (
           <Alert
             style={{ marginTop: 20 }}
-            type="warning"
+            type="info"
             showIcon
             icon={<LockOutlined />}
             title="请先登录查看作品集"
@@ -495,22 +495,22 @@ export default function PortfolioPage() {
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 12, marginTop: 20 }}>
               <Card size="small" styles={{ body: { padding: 16 } }}>
                 <Text type="secondary">已收录项目</Text>
-                <div style={{ fontSize: 30, fontWeight: 800, color: '#111827', margin: '4px 0' }}>{acceptedProjects}/{totalProjects}</div>
+                <div style={{ fontSize: 28, fontWeight: 590, letterSpacing: '-0.03em', color: '#17181a', margin: '4px 0' }}>{acceptedProjects}/{totalProjects}</div>
                 <Text type="secondary" style={{ fontSize: 12 }}>Python、Java、前端 Capstone 与 3 个测试出口项目</Text>
               </Card>
               <Card size="small" styles={{ body: { padding: 16 } }}>
                 <Text type="secondary">平均代码审查</Text>
-                <div style={{ fontSize: 30, fontWeight: 800, color: '#2563eb', margin: '4px 0' }}>{averageReview ?? '—'}{averageReview === null ? '' : ' 分'}</div>
+                <div style={{ fontSize: 28, fontWeight: 590, letterSpacing: '-0.03em', color: '#5e6ad2', margin: '4px 0' }}>{averageReview ?? '—'}{averageReview === null ? '' : ' 分'}</div>
                 <Text type="secondary" style={{ fontSize: 12 }}>{reviewScores.length} 份项目报告有审查分</Text>
               </Card>
               <Card size="small" styles={{ body: { padding: 16 } }}>
                 <Text type="secondary">已达证书条件</Text>
-                <div style={{ fontSize: 30, fontWeight: 800, color: '#059669', margin: '4px 0' }}>{certEligible}/3</div>
+                <div style={{ fontSize: 28, fontWeight: 590, letterSpacing: '-0.03em', color: 'var(--success)', margin: '4px 0' }}>{certEligible}/3</div>
                 <Text type="secondary" style={{ fontSize: 12 }}>Python / Java / 测试工程师</Text>
               </Card>
               <Card size="small" styles={{ body: { padding: 16 } }}>
                 <Text type="secondary">最近提交</Text>
-                <div style={{ fontSize: 18, fontWeight: 700, color: '#7c3aed', margin: '10px 0' }}>{latestSubmittedAt ? formatDate(latestSubmittedAt) : '暂无提交'}</div>
+                <div style={{ fontSize: 18, fontWeight: 590, color: '#5e6ad2', margin: '10px 0' }}>{latestSubmittedAt ? formatDate(latestSubmittedAt) : '暂无提交'}</div>
                 <Text type="secondary" style={{ fontSize: 12 }}>从项目工作区提交后更新</Text>
               </Card>
             </div>
@@ -566,7 +566,7 @@ export default function PortfolioPage() {
               ) : (
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: 12 }}>
                   {testingProjects.map((item) => (
-                    <Card key={item.key} size="small" style={{ background: item.accepted ? '#f0fdf4' : '#fafafa' }}>
+                    <Card key={item.key} size="small" style={{ background: item.accepted ? 'var(--brand-tint)' : 'var(--surface-subtle)' }}>
                       <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8 }}>
                         <Text strong>{item.title}</Text>
                         <Tag color={item.accepted ? 'success' : item.status === 'review-low' ? 'warning' : 'default'}>
@@ -585,7 +585,7 @@ export default function PortfolioPage() {
                   ))}
                 </div>
               )}
-              <div style={{ marginTop: 16, padding: 12, borderRadius: 8, background: testingCertSummary?.eligible ? '#ecfdf5' : '#f8fafc' }}>
+              <div style={{ marginTop: 16, padding: 12, borderRadius: 8, background: testingCertSummary?.eligible ? 'var(--brand-tint)' : 'var(--surface-subtle)' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, alignItems: 'center', flexWrap: 'wrap' }}>
                   <div>
                     <Text strong>测试工程师就业证书</Text>

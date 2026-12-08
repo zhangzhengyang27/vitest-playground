@@ -16,7 +16,7 @@ export const TRACK_CATALOG: TrackMeta[] = [
     runtime: 'vitest',
     status: 'live',
     plannedLessons: 150,
-    accent: '#059669',
+    accent: '#7170ff',
     icon: 'experiment',
     highlights: ['37 章 / 150 课', '74 节前端基础', '5 个应用章节', 'Vitest + Playwright + 真实 Next.js'],
     modules: [
@@ -50,7 +50,7 @@ export const TRACK_CATALOG: TrackMeta[] = [
     runtime: 'pytest',
     status: 'live',
     plannedLessons: 100,
-    accent: '#059669',
+    accent: '#5f9df7',
     icon: 'python',
     highlights: ['30 核心 + 70 进阶已开放', 'pytest + FastAPI', 'SQLAlchemy + Docker', '完整轨道已开放 100 课'],
     modules: [
@@ -79,7 +79,7 @@ export const TRACK_CATALOG: TrackMeta[] = [
     runtime: 'junit',
     status: 'live',
     plannedLessons: 40,
-    accent: '#d97706',
+    accent: '#b08cff',
     icon: 'java',
     highlights: ['40 节核心课', 'Java 21 + JUnit 5 + Mockito', 'Spring Boot + JPA 实战 10 节', 'MySQL Capstone 项目'],
     modules: ['Java 基础', 'JUnit 5 测试', '集合与泛型', '面向对象进阶', '函数式与常用类', 'JUnit 5 进阶', 'Spring Boot 与 JPA 实战'],

@@ -284,7 +284,7 @@ export default function PythonLessonPage() {
             type="circle"
             percent={chapterPercent}
             size={72}
-            strokeColor={{ '0%': '#2563eb', '100%': '#059669' }}
+            strokeColor={{ '0%': '#5e6ad2', '100%': '#10b981' }}
           />
         </div>
       </section>
@@ -297,7 +297,7 @@ export default function PythonLessonPage() {
             <span className={styles.sidebarTitle}>课时进度</span>
             <span className={styles.sidebarCount}>{chapterPassedCount}/{chapter.lessons.length}</span>
           </div>
-          <Progress percent={chapterPercent} size="small" strokeColor="#059669" showInfo={false} />
+          <Progress percent={chapterPercent} size="small" strokeColor="#5e6ad2" showInfo={false} />
           <div className={styles.lessonList}>
             {chapter.lessons.map((lesson, index) => {
               const passed = isLessonPassed(chapter.key, lesson.key, TRACK_KEY);

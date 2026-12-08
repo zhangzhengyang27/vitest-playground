@@ -37,7 +37,7 @@ function LegalPage({
           最后更新：{updatedAt}
         </Text>
 
-        <Space direction="vertical" size={16} className={styles.sections}>
+        <Space orientation="vertical" size={16} className={styles.sections}>
           {sections.map((section) => (
             <Card key={section.heading} className={styles.card} title={section.heading}>
               {section.paragraphs.map((paragraph) => (

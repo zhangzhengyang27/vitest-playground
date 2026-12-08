@@ -46,7 +46,7 @@ function MetricCard({
   label,
   value,
   detail,
-  color = '#059669',
+  color = 'var(--ink)',
   suffix,
 }: {
   label: string;
@@ -60,7 +60,7 @@ function MetricCard({
       <Text type="secondary">{label}</Text>
       <div style={{ display: 'flex', alignItems: 'baseline', gap: 6, margin: '4px 0 8px' }}>
         <span style={{ fontSize: 30, fontWeight: 800, color }}>{value}</span>
-        {suffix && <span style={{ color: '#6b7280', fontSize: 13 }}>{suffix}</span>}
+        {suffix && <span style={{ color: 'var(--ink-muted)', fontSize: 13 }}>{suffix}</span>}
       </div>
       <Text type="secondary" style={{ fontSize: 12 }}>{detail}</Text>
     </Card>
@@ -277,8 +277,8 @@ export default function AdminMetricsPage() {
         <div style={{ display: 'flex', justifyContent: 'space-between', gap: 16, alignItems: 'flex-start', flexWrap: 'wrap' }}>
           <div>
             <Tag color="gold" icon={<LockOutlined />}>管理员可见</Tag>
-            <h1 style={{ margin: '10px 0 8px', fontSize: 34, color: '#111827' }}>内测数据看板</h1>
-            <Paragraph style={{ maxWidth: 780, margin: 0, color: '#4b5563', lineHeight: 1.8 }}>
+            <h1 style={{ margin: '10px 0 8px', fontSize: 34, color: 'var(--ink)' }}>内测数据看板</h1>
+            <Paragraph style={{ maxWidth: 780, margin: 0, color: 'var(--ink-secondary)', lineHeight: 1.8 }}>
               看第一课完成、课时运行、项目提交、7 日留存与证书转化。事件只记录账号 id 和课时/项目 key，
               不记录代码、邮箱或 IP。
             </Paragraph>
@@ -329,19 +329,18 @@ export default function AdminMetricsPage() {
               />
             )}
 
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 12, marginTop: 20 }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 12, marginTop: 20 }}>
               <MetricCard
                 label="注册账号"
                 value={metrics?.users.total ?? 0}
                 detail={`${metrics?.users.active ?? 0} 个账号有学习事件`}
-                color="#111827"
+                color="var(--ink)"
                 suffix="人"
               />
               <MetricCard
                 label="第一课完成率"
                 value={`${metrics?.funnel.firstLesson.rate ?? 0}%`}
                 detail={`打开 ${metrics?.funnel.firstLesson.opened ?? 0} 人 · 通过 ${metrics?.funnel.firstLesson.passed ?? 0} 人`}
-                color="#2563eb"
               />
               <MetricCard
                 label="课时运行通过率"
@@ -352,14 +351,13 @@ export default function AdminMetricsPage() {
                 label="异常通过"
                 value={metrics?.funnel.lessonRun.suspiciousPasses ?? 0}
                 detail="有用例通过但总耗时低于 250ms，需人工复核"
-                color="#b45309"
+                color={(metrics?.funnel.lessonRun.suspiciousPasses ?? 0) > 0 ? 'var(--warning)' : 'var(--ink)'}
                 suffix="次"
               />
               <MetricCard
                 label="项目提交率"
                 value={`${metrics?.funnel.project.rate ?? 0}%`}
                 detail={`${metrics?.funnel.project.submitters ?? 0}/${metrics?.funnel.project.learners ?? 0} 名学习者提交`}
-                color="#7c3aed"
               />
               <MetricCard
                 label="7 日留存"
@@ -369,13 +367,12 @@ export default function AdminMetricsPage() {
                     ? `${metrics.funnel.retention7d.retained}/${metrics.funnel.retention7d.eligible} 名满 7 天用户回访`
                     : '还没有用户满 7 天观察窗'
                 }
-                color="#d97706"
+                color={metrics?.funnel.retention7d.eligible ? 'var(--ink)' : 'var(--ink-faint)'}
               />
               <MetricCard
                 label="证书转化率"
                 value={`${metrics?.funnel.certificate.rate ?? 0}%`}
                 detail={`${metrics?.funnel.certificate.earners ?? 0}/${metrics?.funnel.certificate.learners ?? 0} 名学习者获得证书`}
-                color="#059669"
               />
             </div>
 
@@ -385,30 +382,30 @@ export default function AdminMetricsPage() {
               style={{ marginTop: 20 }}
             >
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: 12 }}>
-                <div style={{ padding: 14, borderRadius: 10, background: '#f8fafc' }}>
+                <div style={{ padding: 14, borderRadius: 10, background: 'var(--surface-subtle)' }}>
                   <Text type="secondary">已通过课时</Text>
-                  <div style={{ fontSize: 28, fontWeight: 800, color: '#111827', margin: '4px 0' }}>
+                  <div style={{ fontSize: 28, fontWeight: 800, color: 'var(--ink)', margin: '4px 0' }}>
                     {metrics?.outcomes.lessonsPassed ?? 0}
                   </div>
                   <Text type="secondary" style={{ fontSize: 12 }}>{metrics?.outcomes.lessonLearners ?? 0} 名学员至少通过 1 节</Text>
                 </div>
-                <div style={{ padding: 14, borderRadius: 10, background: '#f5f3ff' }}>
+                <div style={{ padding: 14, borderRadius: 10, background: 'var(--surface-subtle)' }}>
                   <Text type="secondary">项目提交</Text>
-                  <div style={{ fontSize: 28, fontWeight: 800, color: '#7c3aed', margin: '4px 0' }}>
+                  <div style={{ fontSize: 28, fontWeight: 800, color: 'var(--ink)', margin: '4px 0' }}>
                     {metrics?.outcomes.projectsSubmitted ?? 0}
                   </div>
                   <Text type="secondary" style={{ fontSize: 12 }}>服务端验收通过并写入记录</Text>
                 </div>
-                <div style={{ padding: 14, borderRadius: 10, background: '#eff6ff' }}>
+                <div style={{ padding: 14, borderRadius: 10, background: 'var(--surface-subtle)' }}>
                   <Text type="secondary">考试通过</Text>
-                  <div style={{ fontSize: 28, fontWeight: 800, color: '#2563eb', margin: '4px 0' }}>
+                  <div style={{ fontSize: 28, fontWeight: 800, color: 'var(--ink)', margin: '4px 0' }}>
                     {metrics?.outcomes.examPassers ?? 0}
                   </div>
                   <Text type="secondary" style={{ fontSize: 12 }}>至少通过 1 次轨道考试的学员</Text>
                 </div>
-                <div style={{ padding: 14, borderRadius: 10, background: '#ecfdf5' }}>
+                <div style={{ padding: 14, borderRadius: 10, background: 'var(--surface-subtle)' }}>
                   <Text type="secondary">证书签发</Text>
-                  <div style={{ fontSize: 28, fontWeight: 800, color: '#059669', margin: '4px 0' }}>
+                  <div style={{ fontSize: 28, fontWeight: 800, color: 'var(--ink)', margin: '4px 0' }}>
                     {metrics?.outcomes.certificateEarners ?? 0}
                   </div>
                   <Text type="secondary" style={{ fontSize: 12 }}>至少获得 1 张证书的学员</Text>
@@ -446,9 +443,9 @@ export default function AdminMetricsPage() {
                   columns={trackColumns}
                   dataSource={metrics?.tracks ?? []}
                 />
-                <div style={{ marginTop: 18, padding: 14, borderRadius: 10, background: '#f8fafc', border: '1px solid #e2e8f0' }}>
+                <div style={{ marginTop: 18, padding: 14, borderRadius: 10, background: 'var(--surface-subtle)', border: '1px solid var(--line)' }}>
                   <Text strong>指标口径</Text>
-                  <ul style={{ margin: '8px 0 0', paddingLeft: 18, color: '#4b5563', lineHeight: 1.9, fontSize: 13 }}>
+                  <ul style={{ margin: '8px 0 0', paddingLeft: 18, color: 'var(--ink-secondary)', lineHeight: 1.9, fontSize: 13 }}>
                     <li>第一课：前端 `html-foundations/html-page-shell`，打开过该课时的用户为分母。</li>
                     <li>课时通过率：服务端每次真实运行结果，通过次数 / 总运行次数。</li>
                     <li>P95 耗时：服务端真实运行的 95 分位耗时，用于发现慢课时或运行器异常。</li>

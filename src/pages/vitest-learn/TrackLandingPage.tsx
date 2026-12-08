@@ -138,13 +138,7 @@ export default function TrackLandingPage({ trackKey }: { trackKey: TrackKey }) {
           返回课程中心
         </Button>
 
-        <section
-          className={styles.trackHero}
-          style={{
-            color: track.accent,
-            background: `linear-gradient(132deg, ${track.accent}12 0%, #ffffff 54%, #ffffff 100%)`,
-          }}
-        >
+        <section className={styles.trackHero}>
           <div className={styles.trackHeroMain}>
             <div className={styles.trackHeroTop}>
               <span
@@ -331,7 +325,7 @@ export default function TrackLandingPage({ trackKey }: { trackKey: TrackKey }) {
                       <div className={styles.trackLessonName}>
                         {lesson.title}
                         {lesson.optional && (
-                          <Tag color="purple" style={{ marginInlineStart: 8 }}>
+                          <Tag style={{ marginInlineStart: 8 }}>
                             选修
                           </Tag>
                         )}
@@ -358,9 +352,9 @@ export default function TrackLandingPage({ trackKey }: { trackKey: TrackKey }) {
             <Card
               className={styles.trackExtraCard}
               title="Python 项目实战"
-              extra={<Tag color="success">4 个项目</Tag>}
+              extra={<Tag>4 个项目</Tag>}
             >
-              <p style={{ margin: '0 0 14px', color: '#475569', lineHeight: 1.8 }}>
+              <p style={{ margin: '0 0 14px', color: 'var(--ink-secondary)', lineHeight: 1.8 }}>
                 CLI 记账、图书借阅 REST API、全栈任务板与任务 API Capstone。前三个项目在 pytest 容器中验收；
                 Capstone 使用独立 PostgreSQL 项目库，登录后可提交并启动 API 预览。
               </p>
@@ -378,9 +372,9 @@ export default function TrackLandingPage({ trackKey }: { trackKey: TrackKey }) {
             <Card
               className={styles.trackExtraCard}
               title="Python 结业考试与证书"
-              extra={<Tag color="blue">30 节后认证</Tag>}
+              extra={<Tag>30 节后认证</Tag>}
             >
-              <p style={{ margin: '0 0 14px', color: '#475569', lineHeight: 1.8 }}>
+              <p style={{ margin: '0 0 14px', color: 'var(--ink-secondary)', lineHeight: 1.8 }}>
                 服务端随机抽取 10 道 Python 基础、pytest、FastAPI、PostgreSQL 与工程化题目，80 分通过；
                 30 节核心课时全部通过后可生成服务端核验的 Python 结业证书；70 节进阶选修不计入证书门槛。
               </p>
@@ -399,9 +393,9 @@ export default function TrackLandingPage({ trackKey }: { trackKey: TrackKey }) {
             <Card
               className={styles.trackExtraCard}
               title="Spring Boot + JPA + MySQL 项目"
-              extra={<Tag color="gold">40 节后实战</Tag>}
+              extra={<Tag>40 节后实战</Tag>}
             >
-              <p style={{ margin: '0 0 14px', color: '#475569', lineHeight: 1.8 }}>
+              <p style={{ margin: '0 0 14px', color: 'var(--ink-secondary)', lineHeight: 1.8 }}>
                 在文件树里完成图书管理 API 的 CRUD、分页搜索、ISBN 去重、参数校验与错误处理；服务端隐藏注入 8 个
                 JUnit 5 验收用例，每个用户使用独立 MySQL 库，登录后可启动真实 Spring Boot 预览。
               </p>
@@ -425,9 +419,9 @@ export default function TrackLandingPage({ trackKey }: { trackKey: TrackKey }) {
             <Card
               className={styles.trackExtraCard}
               title="Java 结业考试与证书"
-              extra={<Tag color="gold">40 节后认证</Tag>}
+              extra={<Tag>40 节后认证</Tag>}
             >
-              <p style={{ margin: '0 0 14px', color: '#475569', lineHeight: 1.8 }}>
+              <p style={{ margin: '0 0 14px', color: 'var(--ink-secondary)', lineHeight: 1.8 }}>
                 服务端从 Java 题库随机抽取 10 题，覆盖集合、OOP、函数式、JUnit 5 与 Mockito，80 分通过；
                 全部 40 节通过后可生成按 Java 轨道核验的结业证书。
               </p>
@@ -446,11 +440,11 @@ export default function TrackLandingPage({ trackKey }: { trackKey: TrackKey }) {
             className={styles.trackExtraCard}
             style={{ marginTop: 20 }}
             title="测试出口项目"
-            extra={<Tag color="blue">4 个实战项目</Tag>}
+            extra={<Tag>4 个实战项目</Tag>}
           >
             <div className={styles.projectGrid}>
               <div className={styles.projectCard}>
-                <Tag color="blue">CI 质量门禁</Tag>
+                <Tag>CI 质量门禁</Tag>
                 <h3 className={styles.projectTitle}>决定什么时候阻断合并</h3>
                 <p className={styles.projectDesc}>
                   综合失败用例、覆盖率、flaky 与耗时，服务端隐藏注入 6 个验收用例。
@@ -460,7 +454,7 @@ export default function TrackLandingPage({ trackKey }: { trackKey: TrackKey }) {
                 </Button>
               </div>
               <div className={styles.projectCard}>
-                <Tag color="blue">组件库测试</Tag>
+                <Tag>组件库测试</Tag>
                 <h3 className={styles.projectTitle}>用用户语义验证 Button</h3>
                 <p className={styles.projectDesc}>
                   变体、禁用、点击与默认 type，服务端隐藏注入 4 个 happy-dom 验收用例。
@@ -470,7 +464,7 @@ export default function TrackLandingPage({ trackKey }: { trackKey: TrackKey }) {
                 </Button>
               </div>
               <div className={styles.projectCard}>
-                <Tag color="blue">API 契约</Tag>
+                <Tag>API 契约</Tag>
                 <h3 className={styles.projectTitle}>用 MSW 固定请求与错误</h3>
                 <p className={styles.projectDesc}>
                   查询参数、POST JSON、404/500 与网络错误，服务端隐藏注入 4 个契约用例。
@@ -480,7 +474,7 @@ export default function TrackLandingPage({ trackKey }: { trackKey: TrackKey }) {
                 </Button>
               </div>
               <div className={styles.projectCard}>
-                <Tag color="green">前端应用 Capstone</Tag>
+                <Tag>前端应用 Capstone</Tag>
                 <h3 className={styles.projectTitle}>路由、表单、API 与错误态</h3>
                 <p className={styles.projectDesc}>
                   React 任务看板，服务端隐藏注入 6 个验收用例，覆盖真实应用最小闭环。

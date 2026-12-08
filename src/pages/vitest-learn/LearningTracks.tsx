@@ -1,4 +1,3 @@
-import { Progress } from 'antd';
 import {
   ArrowRightOutlined,
   CodeOutlined,
@@ -10,7 +9,7 @@ import { TRACK_CATALOG } from './trackCatalog';
 import { tracks } from './publicData';
 import { isLessonPassed } from './progress';
 import type { TrackMeta } from './types';
-import styles from './welcome.module.css';
+import styles from './home.module.css';
 
 const ICONS: Record<TrackMeta['icon'], React.ReactNode> = {
   experiment: <ExperimentOutlined />,
@@ -23,9 +22,12 @@ export default function LearningTracks() {
 
   return (
     <section id="tracks" className={styles.trackSection}>
-      <div className={styles.trackSectionHeader}>
-        <h2 className={styles.trackSectionTitle}>选择一条学习轨道</h2>
-        <span className={styles.trackSectionHint}>一个工作台，三种技术栈，三条就业出口</span>
+      <div className={styles.sectionHeader}>
+        <div>
+          <span className={styles.sectionKicker}>TRACKS</span>
+          <h2 className={styles.sectionTitle}>选择一条学习轨道</h2>
+        </div>
+        <p className={styles.sectionHint}>一个工作台，三种技术栈，三条就业出口</p>
       </div>
 
       <div className={styles.trackGrid}>
@@ -56,7 +58,6 @@ export default function LearningTracks() {
             <article
               key={track.key}
               className={styles.trackCard}
-              style={{ borderTopColor: track.accent }}
               onClick={() => navigate(track.route)}
               role="button"
               tabIndex={0}
@@ -67,60 +68,34 @@ export default function LearningTracks() {
                 }
               }}
             >
-              <div className={styles.trackCardTop}>
-                <span
-                  className={styles.trackIcon}
-                  style={{ color: track.accent, background: `${track.accent}16` }}
-                >
+              <div className={styles.trackTop}>
+                <span className={styles.trackIcon} style={{ color: track.accent }}>
                   {ICONS[track.icon]}
                 </span>
-                <div className={styles.trackHeading}>
-                  <h3 className={styles.trackTitle}>{track.shortTitle}</h3>
-                  <div className={styles.trackMeta}>
-                    {track.key === 'vitest'
-                      ? '前端开发'
-                      : track.language === 'python'
-                        ? 'Python'
-                        : 'Java'}{' '}
-                    · {actualLessons || track.plannedLessons} 课
-                  </div>
-                </div>
+                <span className={styles.trackStatus}>{statusLabel}</span>
               </div>
 
+              <h3 className={styles.trackTitle}>{track.shortTitle}</h3>
               <p className={styles.trackDesc}>{track.description}</p>
 
-              <div className={styles.trackTags}>
-                {track.highlights.slice(0, 2).map((highlight) => (
-                  <span key={highlight} className={styles.trackTag}>
-                    {highlight}
-                  </span>
-                ))}
+              <div className={styles.trackMetaRow}>
+                <span>{actualLessons || track.plannedLessons} 节</span>
+                <span className={styles.trackMetaDot} />
+                <span>{track.highlights[0]}</span>
               </div>
 
-              <div className={styles.trackFoot}>
-                <div className={styles.trackProgressRow}>
-                  <Progress
-                    percent={percent}
-                    size="small"
-                    showInfo={false}
-                    strokeColor={track.accent}
-                    className={styles.trackProgressBar}
-                  />
-                  <span className={styles.trackProgressText}>
-                    {passed}/{actualLessons || track.plannedLessons}
-                  </span>
-                </div>
-                <div className={styles.trackActionRow}>
-                  <span
-                    className={styles.trackStatus}
-                    style={{ color: track.accent, background: `${track.accent}12` }}
-                  >
-                    {statusLabel}
-                  </span>
-                  <span className={styles.trackEnter}>
-                    进入轨道 <ArrowRightOutlined />
-                  </span>
-                </div>
+              <div className={styles.trackProgressRow}>
+                <span className={styles.progressTrack}>
+                  <span style={{ width: `${percent}%`, background: track.accent }} />
+                </span>
+                <span className={styles.trackProgressText}>{passed}/{actualLessons || track.plannedLessons}</span>
+              </div>
+
+              <div className={styles.trackFooter}>
+                <span className={styles.trackFootMeta}>已完成 {percent}%</span>
+                <span className={styles.trackEnter}>
+                  进入轨道 <ArrowRightOutlined />
+                </span>
               </div>
             </article>
           );

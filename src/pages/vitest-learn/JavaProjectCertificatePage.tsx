@@ -84,15 +84,15 @@ export default function JavaProjectCertificatePage() {
             marginTop: 8,
             padding: '32px 28px',
             borderRadius: 18,
-            border: '1px solid #fcd34d',
-            background: 'linear-gradient(135deg, #fffbeb, #ffffff 60%)',
+            border: '1px solid var(--brand-tint-strong)',
+            background: 'linear-gradient(135deg, var(--brand-tint), #ffffff 60%)',
           }}
         >
-          <Tag color="gold" icon={<SafetyCertificateOutlined />}>服务端核验</Tag>
-          <h1 style={{ margin: '12px 0 8px', fontSize: '36px', color: '#111827' }}>
+          <Tag color="geekblue" icon={<SafetyCertificateOutlined />}>服务端核验</Tag>
+          <h1 style={{ margin: '12px 0 8px', fontSize: '36px', color: 'var(--ink)' }}>
             Java 后端项目证书
           </h1>
-          <Paragraph style={{ maxWidth: 720, margin: 0, color: '#4b5563', lineHeight: 1.9, fontSize: 15 }}>
+          <Paragraph style={{ maxWidth: 720, margin: 0, color: 'var(--ink-secondary)', lineHeight: 1.9, fontSize: 15 }}>
             证书要求完成 Java 40 节、通过 Java 结业考试 80 分，并让 Spring Boot + JPA + MySQL
             图书管理项目通过服务端隐藏验收且代码审查达到 80 分。
           </Paragraph>
@@ -128,34 +128,34 @@ export default function JavaProjectCertificatePage() {
               <Card size="small">
                 <Text type="secondary">Java 课程</Text>
                 <div style={{ display: 'flex', alignItems: 'baseline', gap: 6, marginTop: 4 }}>
-                  <span style={{ fontSize: 28, fontWeight: 800, color: lessonsOk ? '#15803d' : '#b45309' }}>
+                  <span style={{ fontSize: 28, fontWeight: 800, color: lessonsOk ? '#10b981' : '#d97706' }}>
                     {cert?.passed ?? 0}
                   </span>
-                  <span style={{ color: '#6b7280' }}>/ {cert?.total ?? 30}</span>
+                  <span style={{ color: 'var(--ink-muted)' }}>/ {cert?.total ?? 30}</span>
                 </div>
-                <Progress percent={cert?.percent ?? 0} showInfo={false} strokeColor={lessonsOk ? '#16a34a' : '#d97706'} />
+                <Progress percent={cert?.percent ?? 0} showInfo={false} strokeColor={lessonsOk ? '#10b981' : '#d97706'} />
                 {statusTag(lessonsOk, '还差课时', '已完成')}
               </Card>
               <Card size="small">
                 <Text type="secondary">Java 结业考试</Text>
                 <div style={{ display: 'flex', alignItems: 'baseline', gap: 6, marginTop: 4 }}>
-                  <span style={{ fontSize: 28, fontWeight: 800, color: cert?.examPassed ? '#15803d' : '#b45309' }}>
+                  <span style={{ fontSize: 28, fontWeight: 800, color: cert?.examPassed ? '#10b981' : '#d97706' }}>
                     {cert?.examScore ?? 0}
                   </span>
-                  <span style={{ color: '#6b7280' }}>/ 100 · 80 通过</span>
+                  <span style={{ color: 'var(--ink-muted)' }}>/ 100 · 80 通过</span>
                 </div>
-                <Progress percent={cert?.examScore ?? 0} showInfo={false} strokeColor={cert?.examPassed ? '#16a34a' : '#f59e0b'} />
+                <Progress percent={cert?.examScore ?? 0} showInfo={false} strokeColor={cert?.examPassed ? '#10b981' : '#d97706'} />
                 {statusTag(Boolean(cert?.examPassed), '待通过', '已通过')}
               </Card>
               <Card size="small">
                 <Text type="secondary">Spring Boot 项目</Text>
                 <div style={{ display: 'flex', alignItems: 'baseline', gap: 6, marginTop: 4 }}>
-                  <span style={{ fontSize: 28, fontWeight: 800, color: projectOk ? '#15803d' : '#b45309' }}>
+                  <span style={{ fontSize: 28, fontWeight: 800, color: projectOk ? '#10b981' : '#d97706' }}>
                     {cert?.project.reviewScore ?? '—'}
                   </span>
-                  <span style={{ color: '#6b7280' }}>/ 100 审查分</span>
+                  <span style={{ color: 'var(--ink-muted)' }}>/ 100 审查分</span>
                 </div>
-                <Progress percent={cert?.project.reviewScore ?? 0} showInfo={false} strokeColor={projectOk ? '#16a34a' : '#f59e0b'} />
+                <Progress percent={cert?.project.reviewScore ?? 0} showInfo={false} strokeColor={projectOk ? '#10b981' : '#d97706'} />
                 {statusTag(projectOk, cert?.project.status === 'review-low' ? '审查分不足' : '未提交', '已收录')}
               </Card>
             </div>
@@ -167,24 +167,24 @@ export default function JavaProjectCertificatePage() {
                   padding: '30px 26px',
                   borderRadius: 18,
                   border: '3px double #d4a017',
-                  background: 'linear-gradient(135deg, #fffdf5, #ffffff 55%, #fffbeb)',
+                  background: 'linear-gradient(135deg, var(--brand-tint), #ffffff 55%, #ffffff)',
                   boxShadow: '0 18px 45px rgba(180, 130, 20, 0.12)',
                 }}
               >
                 <div style={{ textAlign: 'center' }}>
-                  <SafetyCertificateOutlined style={{ fontSize: 34, color: '#b45309' }} />
+                  <SafetyCertificateOutlined style={{ fontSize: 34, color: '#d97706' }} />
                   <div style={{ marginTop: 8, letterSpacing: 6, color: '#92400e', fontSize: 13 }}>JAVA BACKEND PROJECT</div>
-                  <h2 style={{ margin: '12px 0 6px', fontSize: '32px', color: '#111827' }}>
+                  <h2 style={{ margin: '12px 0 6px', fontSize: '32px', color: 'var(--ink)' }}>
                     Java 后端项目证书
                   </h2>
                   <Text type="secondary">Spring Boot + JPA + MySQL · 服务端核验</Text>
                 </div>
                 <div style={{ maxWidth: 650, margin: '26px auto 0', textAlign: 'center' }}>
                   <Text style={{ fontSize: 15 }}>兹证明</Text>
-                  <div style={{ margin: '10px 0', fontSize: 30, fontWeight: 800, color: '#111827' }}>
+                  <div style={{ margin: '10px 0', fontSize: 30, fontWeight: 800, color: 'var(--ink)' }}>
                     {cert.learnerName ?? user.name}
                   </div>
-                  <Paragraph style={{ color: '#4b5563', lineHeight: 2, fontSize: 15 }}>
+                  <Paragraph style={{ color: 'var(--ink-secondary)', lineHeight: 2, fontSize: 15 }}>
                     已完成 Java 全部 {cert.total} 个课时，通过 Java 结业考试（{cert.examScore} 分），
                     并完成 Spring Boot + JPA + MySQL 图书管理项目的服务端隐藏验收
                     （{cert.project.passedCriteria}/{cert.project.totalCriteria} 项），
@@ -198,11 +198,11 @@ export default function JavaProjectCertificatePage() {
                   </div>
                   <div>
                     <Text type="secondary">签发日期</Text>
-                    <div style={{ color: '#374151' }}>{dateText}</div>
+                    <div style={{ color: 'var(--ink-secondary)' }}>{dateText}</div>
                   </div>
                   <div>
                     <Text type="secondary">核验方式</Text>
-                    <div style={{ color: '#374151' }}>课时 + 考试 + 项目验收</div>
+                    <div style={{ color: 'var(--ink-secondary)' }}>课时 + 考试 + 项目验收</div>
                   </div>
                 </div>
                 <div style={{ display: 'flex', justifyContent: 'center', gap: 10, flexWrap: 'wrap', marginTop: 22 }}>
@@ -230,8 +230,8 @@ export default function JavaProjectCertificatePage() {
             <Card style={{ marginTop: 22 }} title="项目核验明细">
               <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, alignItems: 'center', flexWrap: 'wrap' }}>
                 <div style={{ minWidth: 0 }}>
-                  <div style={{ fontWeight: 600, color: '#111827' }}>{cert?.project.title ?? 'Capstone：图书管理 API'}</div>
-                  <div style={{ color: '#6b7280', fontSize: 13, marginTop: 2 }}>
+                  <div style={{ fontWeight: 600, color: 'var(--ink)' }}>{cert?.project.title ?? 'Capstone：图书管理 API'}</div>
+                  <div style={{ color: 'var(--ink-muted)', fontSize: 13, marginTop: 2 }}>
                     服务端隐藏验收 {cert?.project.passedCriteria ?? 0}/{cert?.project.totalCriteria ?? 8} 项通过
                   </div>
                 </div>
@@ -258,9 +258,9 @@ export default function JavaProjectCertificatePage() {
           </Spin>
         )}
 
-        <Card style={{ marginTop: 22, background: '#f8fafc', borderColor: '#e2e8f0' }}>
+        <Card style={{ marginTop: 22, background: 'var(--surface-subtle)', borderColor: 'var(--line)' }}>
           <Text strong>和 Java 结业证书的区别</Text>
-          <ul style={{ margin: '10px 0 0', paddingLeft: 20, color: '#4b5563', lineHeight: 1.9 }}>
+          <ul style={{ margin: '10px 0 0', paddingLeft: 20, color: 'var(--ink-secondary)', lineHeight: 1.9 }}>
             <li>结业证书：完成 Java 40 节 + 通过 Java 考试。</li>
             <li>项目证书：额外要求 Spring Boot + JPA + MySQL 项目通过隐藏验收，代码审查 ≥ 80。</li>
             <li>项目验收由服务端重新运行，前端 localStorage 不能伪造。</li>

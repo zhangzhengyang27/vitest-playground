@@ -5,16 +5,14 @@
 import { useMemo, useState } from 'react';
 import {
   ApartmentOutlined,
+  ArrowRightOutlined,
   BookOutlined,
+  CheckCircleFilled,
   CheckCircleOutlined,
   ExperimentOutlined,
-  FireOutlined,
-  ReadOutlined,
   SafetyCertificateOutlined,
   SearchOutlined,
-  ThunderboltOutlined,
 } from '@ant-design/icons';
-import { Button, Progress, Tag, Input } from 'antd';
 import { useNavigate } from 'react-router-dom';
 import AppLayout from '../../components/AppLayout';
 import { usePageMeta } from '../../usePageMeta';
@@ -22,15 +20,7 @@ import { BRAND_DESCRIPTION, BRAND_TITLE } from '../../brand';
 import { chapters, tracks } from './publicData';
 import LearningTracks from './LearningTracks';
 import { isLessonPassed } from './progress';
-import styles from './welcome.module.css';
-
-/** 各章节的图标色系（按章节顺序轮换） */
-const CHAPTER_STYLES = [
-  { icon: <ExperimentOutlined />, gradient: 'linear-gradient(135deg,#059669,#0d9488)' },
-  { icon: <ThunderboltOutlined />, gradient: 'linear-gradient(135deg,#0891b2,#2563eb)' },
-  { icon: <ReadOutlined />, gradient: 'linear-gradient(135deg,#d97706,#f59e0b)' },
-  { icon: <FireOutlined />, gradient: 'linear-gradient(135deg,#db2777,#7c3aed)' },
-];
+import styles from './home.module.css';
 
 const FILTER_TAGS = ['全部', 'HTML', 'CSS', 'JavaScript', 'TypeScript', 'React', 'Next.js', '状态管理', '性能', '浏览器', '工程化', '测试', 'TDD'];
 
@@ -120,6 +110,25 @@ const Welcome: React.FC = () => {
     [],
   );
 
+  const nextLesson = useMemo(() => {
+    for (const track of tracks) {
+      for (const chapter of track.chapters) {
+        for (const lesson of chapter.lessons) {
+          if (!isLessonPassed(chapter.key, lesson.key, track.key)) {
+            return {
+              title: lesson.title,
+              path:
+                track.key === 'vitest'
+                  ? `/vitest-learn/${chapter.key}/${lesson.key}`
+                  : `/${track.key}/${chapter.key}/${lesson.key}`,
+            };
+          }
+        }
+      }
+    }
+    return null;
+  }, []);
+
   const percent = stats.totalLessons
     ? Math.round((stats.passed / stats.totalLessons) * 100)
     : 0;
@@ -146,41 +155,45 @@ const Welcome: React.FC = () => {
     <AppLayout>
       {/* ===== Hero ===== */}
       <section className={styles.hero}>
+        <div className={styles.heroGrid} aria-hidden="true" />
         <div className={styles.heroInner}>
           <div className={styles.heroCopy}>
             <div className={styles.heroBadge}>
               <span className={styles.heroBadgeDot} />
-              真实运行的全栈开发训练场 · 桌面工作台
+              全栈开发工作台 · 真实运行器
             </div>
             <h1 className={styles.heroTitle}>
-              把工程能力，
+              把工程能力
               <br />
               练成<span className={styles.heroAccent}>真实作品</span>
             </h1>
             <p className={styles.heroSubtitle}>
-              StackGym 把 HTML、CSS、JavaScript、TypeScript、React、真实 Next.js 与代码运行器放进同一个浏览器工作台：
-              写代码、运行代码、做项目、拿证书，每一步都有即时反馈。
+              从 HTML、CSS、JavaScript、TypeScript、React 到真实 Next.js，
+              写代码、跑测试、做项目、拿证书，都在同一个浏览器工作台完成。
             </p>
             <div className={styles.heroActions}>
-              <Button
-                type="primary"
-                size="large"
-                icon={<ThunderboltOutlined />}
-                className={styles.heroCta}
-                onClick={() => navigate('/testing')}
+              <button
+                type="button"
+                className={styles.heroPrimary}
+                onClick={() => navigate(nextLesson?.path ?? '/testing')}
               >
-                进入前端开发
-              </Button>
-              <Button
-                size="large"
+                {stats.passed > 0 ? '继续下一课' : '开始前端开发'}
+                <ArrowRightOutlined />
+              </button>
+              <button
+                type="button"
                 className={styles.heroSecondary}
-                onClick={() => {
-                  document.getElementById('tracks')?.scrollIntoView({ behavior: 'smooth' });
-                }}
+                onClick={() => document.getElementById('tracks')?.scrollIntoView({ behavior: 'smooth' })}
               >
-                查看全部轨道
-              </Button>
+                浏览全部轨道
+              </button>
             </div>
+            {nextLesson && (
+              <p className={styles.heroNext}>
+                <span>NEXT</span>
+                <span className={styles.heroNextTitle}>{nextLesson.title}</span>
+              </p>
+            )}
 
             <div className={styles.heroStats}>
               <div className={styles.heroStat}>
@@ -200,37 +213,45 @@ const Welcome: React.FC = () => {
             </div>
           </div>
 
-          <div className={styles.heroConsole} aria-label="StackGym 示例运行输出">
-            <div className={styles.consoleTop}>
-              <span className={`${styles.consoleDot} ${styles.consoleDotRed}`} />
-              <span className={`${styles.consoleDot} ${styles.consoleDotAmber}`} />
-              <span className={`${styles.consoleDot} ${styles.consoleDotGreen}`} />
-              <span className={styles.consoleTitle}>示例运行 · stackgym</span>
-              <span className={styles.consoleLive}>
-                <span className={styles.consoleLiveDot} /> READY
+          <div className={styles.terminal} aria-label="StackGym 示例运行输出">
+            <div className={styles.terminalBar}>
+              <span className={styles.terminalDots} aria-hidden="true">
+                <i /><i /><i />
+              </span>
+              <span className={styles.terminalPath}>stackgym / workspace</span>
+              <span className={styles.terminalState}>
+                <span /> READY
               </span>
             </div>
-            <div className={styles.consoleBody}>
-              <div className={styles.consoleLine}>
-                <span className={styles.consolePrompt}>$</span>stackgym run --all-tracks
+            <div className={styles.terminalTabs} aria-hidden="true">
+              <span className={styles.terminalTabActive}>run</span>
+              <span>tests</span>
+              <span>output</span>
+            </div>
+            <div className={styles.terminalBody}>
+              <div className={styles.terminalLine}>
+                <span className={styles.terminalPrompt}>$</span>
+                stackgym run --all-tracks
               </div>
-              <div className={`${styles.consoleLine} ${styles.consoleMuted}`}>
-                检测到 {tracks.length} 条学习轨道，准备真实运行器…
-              </div>
+              <div className={styles.terminalMuted}>resolving 3 tracks · local sandbox</div>
               {trackRows.map((track, index) => (
-                <div key={track.key} className={`${styles.consoleLine} ${styles.consolePass}`}>
-                  ✓ {track.title} <span className={styles.consoleCount}>{track.lessons} lessons</span>
-                  <span className={styles.consoleTime}>{['8.2s', '5.6s', '7.1s'][index] ?? '—'}</span>
+                <div key={track.key} className={styles.terminalPass}>
+                  <span className={styles.terminalCheck}>✓</span>
+                  <span className={styles.terminalTrack}>{track.title}</span>
+                  <span className={styles.terminalCount}>{track.lessons} lessons</span>
+                  <span className={styles.terminalTime}>{['8.2s', '5.6s', '7.1s'][index] ?? '—'}</span>
                 </div>
               ))}
-              <div className={styles.consoleSummary}>
-                Test suites <strong>{tracks.length} passed</strong> · Lessons{' '}
-                <strong>{allStats.total} ready</strong>
+              <div className={styles.terminalRule} />
+              <div className={styles.terminalSummary}>
+                <CheckCircleFilled />
+                <span>3 suites passed</span>
+                <span className={styles.terminalSummaryMuted}>{allStats.total} lessons ready</span>
               </div>
             </div>
-            <div className={styles.consoleFooter}>
-              <span>浏览器内真实执行 · 服务端核验</span>
+            <div className={styles.terminalFooter}>
               <span>Vitest · pytest · JUnit 5</span>
+              <span>server verified</span>
             </div>
           </div>
         </div>
@@ -241,31 +262,41 @@ const Welcome: React.FC = () => {
       {/* ===== 前端开发课程大纲 + 搜索/筛选 ===== */}
       <section id="chapters" className={styles.section}>
         <div className={styles.sectionHeader}>
-          <h2 className={styles.sectionTitle}>前端开发课程</h2>
-          <span className={styles.sectionHint}>
+          <div>
+            <span className={styles.sectionKicker}>CURRICULUM</span>
+            <h2 className={styles.sectionTitle}>前端开发课程</h2>
+          </div>
+          <p className={styles.sectionHint}>
             {stats.chapters} 章 · {stats.totalLessons} 课 · 从 HTML/CSS 到 React 进阶、真实 Next.js、状态管理、性能与 Playwright E2E
-          </span>
+          </p>
         </div>
 
-        <div className={styles.filterBar}>
-          <Input
-            allowClear
-            prefix={<SearchOutlined />}
-            placeholder="搜索章节或课时关键词"
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-            className={styles.searchInput}
-          />
+        <div className={styles.catalogToolbar}>
+          <label className={styles.searchBox}>
+            <SearchOutlined />
+            <input
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              placeholder="搜索章节或课时关键词"
+              aria-label="搜索章节或课时关键词"
+            />
+            {query && (
+              <button type="button" onClick={() => setQuery('')} aria-label="清空搜索">
+                ×
+              </button>
+            )}
+          </label>
           <div className={styles.tagRow}>
             {FILTER_TAGS.map((tag) => (
-              <Tag.CheckableTag
+              <button
                 key={tag}
-                checked={activeTag === tag}
-                onChange={() => setActiveTag(tag)}
-                className={styles.filterTag}
+                type="button"
+                className={`${styles.filterTag} ${activeTag === tag ? styles.filterTagActive : ''}`}
+                onClick={() => setActiveTag(tag)}
+                aria-pressed={activeTag === tag}
               >
                 {tag}
-              </Tag.CheckableTag>
+              </button>
             ))}
           </div>
         </div>
@@ -274,19 +305,19 @@ const Welcome: React.FC = () => {
           <p className={styles.emptyHint}>没有匹配「{query || activeTag}」的章节，换个关键词试试。</p>
         ) : (
           <div className={styles.chapterGrid}>
-            {filtered.map((chapter, index) => {
+            {filtered.map((chapter) => {
               const chapterPassed = chapter.lessons.filter((lesson) =>
                 isLessonPassed(chapter.key, lesson.key),
               ).length;
               const chapterPercent = chapter.lessons.length
                 ? Math.round((chapterPassed / chapter.lessons.length) * 100)
                 : 0;
-              const style = CHAPTER_STYLES[index % CHAPTER_STYLES.length];
+              const index = chapters.indexOf(chapter) + 1;
 
               return (
                 <div
                   key={chapter.key}
-                  className={styles.chapterCard}
+                  className={styles.chapterRow}
                   onClick={() => navigate(`/vitest-learn/${chapter.key}`)}
                   role="button"
                   tabIndex={0}
@@ -297,37 +328,31 @@ const Welcome: React.FC = () => {
                     }
                   }}
                 >
-                  <div className={styles.chapterCardTop}>
-                    <span className={styles.chapterIcon} style={{ background: style.gradient }}>
-                      {style.icon}
-                    </span>
-                    <div className={styles.chapterCardInfo}>
+                  <span className={styles.chapterIndex}>{String(index).padStart(2, '0')}</span>
+                  <div className={styles.chapterBody}>
+                    <div className={styles.chapterTitleRow}>
                       <h3 className={styles.chapterTitle}>{chapter.title}</h3>
-                      <p className={styles.chapterDesc}>{chapter.description}</p>
+                      {chapter.category === 'testing' && (
+                        <span className={styles.chapterBadge}>测试专项</span>
+                      )}
+                    </div>
+                    <p className={styles.chapterDesc}>{chapter.description}</p>
+                    <div className={styles.chapterMeta}>
+                      <span><BookOutlined /> {chapter.lessons.length} 课</span>
+                      {chapterPassed > 0 && (
+                        <span className={styles.chapterPassed}>
+                          <CheckCircleOutlined /> 已通关 {chapterPassed}
+                        </span>
+                      )}
                     </div>
                   </div>
-
-                  <div className={styles.chapterCardMeta}>
-                    <Tag className={styles.chapterLessonsTag}>
-                      <BookOutlined /> {chapter.lessons.length} 个课时
-                    </Tag>
-                    {chapterPassed > 0 && (
-                      <Tag color="success" className={styles.chapterPassedTag}>
-                        <CheckCircleOutlined /> 已通关 {chapterPassed}
-                      </Tag>
-                    )}
+                  <div className={styles.chapterProgress}>
+                    <span className={styles.chapterPercent}>{chapterPercent}%</span>
+                    <span className={styles.progressTrack}>
+                      <span style={{ width: `${chapterPercent}%` }} />
+                    </span>
                   </div>
-
-                  <div className={styles.chapterProgressRow}>
-                    <Progress
-                      percent={chapterPercent}
-                      size="small"
-                      strokeColor="#059669"
-                      showInfo={false}
-                      className={styles.chapterProgress}
-                    />
-                    <span className={styles.chapterProgressText}>{chapterPercent}%</span>
-                  </div>
+                  <ArrowRightOutlined className={styles.chapterArrow} />
                 </div>
               );
             })}
@@ -335,17 +360,15 @@ const Welcome: React.FC = () => {
         )}
 
         {stats.totalLessons > 0 && (
-          <div className={styles.totalProgress}>
-            <div className={styles.totalProgressText}>
+          <div className={styles.catalogFoot}>
+            <div className={styles.catalogFootText}>
               <span>前端开发学习进度</span>
-              <span>
-                已完成 {stats.passed}/{stats.totalLessons} 课时
-              </span>
+              <strong>{stats.passed}/{stats.totalLessons}</strong>
             </div>
-            <Progress
-              percent={percent}
-              strokeColor={{ '0%': '#10b981', '100%': '#0d9488' }}
-            />
+            <span className={styles.progressTrackWide}>
+              <span style={{ width: `${percent}%` }} />
+            </span>
+            <span className={styles.catalogFootPercent}>{percent}%</span>
           </div>
         )}
       </section>
@@ -353,15 +376,19 @@ const Welcome: React.FC = () => {
       {/* ===== 学习特色 ===== */}
       <section className={styles.section}>
         <div className={styles.sectionHeader}>
-          <h2 className={styles.sectionTitle}>为什么是 StackGym</h2>
-          <span className={styles.sectionHint}>真实运行、统一工作台、可验证成果</span>
+          <div>
+            <span className={styles.sectionKicker}>WHY STACKGYM</span>
+            <h2 className={styles.sectionTitle}>不是看课，是在工作台里交付</h2>
+          </div>
+          <p className={styles.sectionHint}>真实运行、统一工作台、可验证成果</p>
         </div>
-        <div className={styles.featureGrid}>
-          {FEATURES.map((feature) => (
-            <div key={feature.title} className={styles.featureCard}>
-              <span className={styles.featureIcon}>{feature.icon}</span>
-              <h3 className={styles.featureTitle}>{feature.title}</h3>
-              <p className={styles.featureDesc}>{feature.desc}</p>
+        <div className={styles.principleGrid}>
+          {FEATURES.map((feature, index) => (
+            <div key={feature.title} className={styles.principle}>
+              <span className={styles.principleIndex}>0{index + 1}</span>
+              <span className={styles.principleIcon}>{feature.icon}</span>
+              <h3 className={styles.principleTitle}>{feature.title}</h3>
+              <p className={styles.principleDesc}>{feature.desc}</p>
             </div>
           ))}
         </div>

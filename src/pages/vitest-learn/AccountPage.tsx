@@ -225,7 +225,7 @@ export default function AccountPage() {
 
         {user && (
           <Card>
-            <Space direction="vertical" size={12} style={{ width: '100%' }}>
+            <Space orientation="vertical" size={12} style={{ width: '100%' }}>
               <Space wrap>
                 <Tag color="blue">已登录</Tag>
                 {user.isAdmin && <Tag color="gold">社区管理员</Tag>}

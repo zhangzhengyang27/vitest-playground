@@ -519,7 +519,7 @@ export default function CommunityPage() {
 
   return (
     <AppLayout>
-      <section className={styles.section}>
+      <section className={`${styles.section} ${styles.communityPage}`}>
         <div className={styles.sectionHeader}>
           <h1 className={styles.sectionTitle}>
             <TeamOutlined /> 学习社区
@@ -528,9 +528,10 @@ export default function CommunityPage() {
         </div>
 
         <Alert
-          type="success"
+          className={styles.communityNote}
+          type="info"
           showIcon
-          message="服务端共享社区"
+          title="服务端共享社区"
           description={
             user
               ? `已登录 ${user.name}${user.isAdmin ? '（管理员）' : ''}：发帖会写入服务端，所有访客可见；你只能删除自己的帖子。`
@@ -545,15 +546,15 @@ export default function CommunityPage() {
           }
         />
 
-        <Card style={{ marginTop: 16 }} title="本周挑战：把变异得分刷到 90%">
+        <Card style={{ marginTop: 14 }} title="本周挑战：把变异得分刷到 90%">
           <Paragraph>
             进入「测试质量实验室」的变异测试课，先让测试全绿，再运行变异测试；
             补边界与分支断言，把存活变异体逐个杀死。完成后在下方打卡，写下你杀死了哪个变异体。
           </Paragraph>
           <Space wrap>
-            <Tag color="blue">变异测试</Tag>
-            <Tag color="green">边界值</Tag>
-            <Tag color="purple">AI 测试审阅</Tag>
+            <Tag>变异测试</Tag>
+            <Tag>边界值</Tag>
+            <Tag>AI 测试审阅</Tag>
           </Space>
         </Card>
 
@@ -600,7 +601,7 @@ export default function CommunityPage() {
                       </Space>
                     }
                     description={
-                      <Space direction="vertical" size={4} style={{ width: '100%' }}>
+                      <Space orientation="vertical" size={4} style={{ width: '100%' }}>
                         <Text>{n.message}</Text>
                         {n.postText && (
                           <Text type="secondary" style={{ fontSize: 12 }}>
@@ -622,7 +623,7 @@ export default function CommunityPage() {
         )}
 
         <Card style={{ marginTop: 16 }} title="打卡墙">
-          <Space direction="vertical" style={{ width: '100%' }} size={10}>
+          <Space orientation="vertical" style={{ width: '100%' }} size={10}>
             <Input.TextArea
               value={text}
               onChange={(e) => setText(e.target.value)}
@@ -925,7 +926,7 @@ export default function CommunityPage() {
             举报会进入管理员审核队列；3 个不同用户举报后帖子会自动隐藏等待审核。
           </Paragraph>
           <Radio.Group value={reportReason} onChange={(e) => setReportReason(e.target.value)}>
-            <Space direction="vertical">
+            <Space orientation="vertical">
               {Object.entries(REASON_LABEL).map(([value, label]) => (
                 <Radio key={value} value={value}>
                   {label}

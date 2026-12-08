@@ -151,19 +151,20 @@ export default function TestingPortfolioPage() {
         <section
           style={{
             marginTop: 8,
-            padding: '30px 28px',
-            borderRadius: 18,
-            border: '1px solid #bfdbfe',
-            background: 'linear-gradient(135deg, #eff6ff, #ffffff 63%)',
+            padding: '26px 28px',
+            borderRadius: 12,
+            border: '1px solid #e4e7ec',
+            background: '#ffffff',
+            boxShadow: '0 1px 2px rgba(8, 9, 10, 0.04)',
           }}
         >
           <div style={{ display: 'flex', justifyContent: 'space-between', gap: 24, flexWrap: 'wrap' }}>
             <div style={{ maxWidth: 680 }}>
-              <Tag color="blue" icon={<CloudUploadOutlined />}>服务端复验的作品集</Tag>
-              <h1 style={{ margin: '12px 0 8px', fontSize: '34px', color: '#111827' }}>
+              <Tag icon={<CloudUploadOutlined />}>服务端复验的作品集</Tag>
+              <h1 style={{ margin: '12px 0 8px', fontSize: 32, fontWeight: 590, letterSpacing: '-0.035em', color: '#17181a' }}>
                 测试出口作品集
               </h1>
-              <Paragraph style={{ margin: 0, color: '#4b5563', lineHeight: 1.9, fontSize: 15 }}>
+              <Paragraph style={{ margin: 0, color: '#4b5058', lineHeight: 1.75, fontSize: 13 }}>
                 三个项目分别对应质量门禁、组件测试与 API 契约。提交时服务端会重新运行隐藏验收，
                 通过后才收录；代码审查达到 80 分，可作为测试工程师就业证书的项目材料。前端应用 Capstone 也在这里附加展示，但不计入测试证书。
               </Paragraph>
@@ -177,13 +178,13 @@ export default function TestingPortfolioPage() {
                 )}
               </div>
             </div>
-            <div style={{ minWidth: 190, padding: '16px 18px', border: '1px solid #dbeafe', borderRadius: 14, background: '#fff' }}>
+            <div style={{ minWidth: 190, padding: '16px 18px', border: '1px solid #e4e7ec', borderRadius: 8, background: '#f7f8f8' }}>
               <Text type="secondary">已收录项目</Text>
               <div style={{ display: 'flex', alignItems: 'baseline', gap: 6, marginTop: 6 }}>
-                <span style={{ fontSize: 36, fontWeight: 800, color: '#1d4ed8' }}>{accepted}</span>
-                <span style={{ color: '#6b7280' }}>/ {required.length}</span>
+                <span style={{ fontSize: 34, fontWeight: 590, letterSpacing: '-0.03em', color: '#5e6ad2' }}>{accepted}</span>
+                <span style={{ color: 'var(--ink-muted)' }}>/ {required.length}</span>
               </div>
-              <Progress percent={percent} showInfo={false} strokeColor="#2563eb" />
+              <Progress percent={percent} showInfo={false} strokeColor="#5e6ad2" />
               <Text type="secondary" style={{ fontSize: 12 }}>每个项目代码审查 ≥ 80 分</Text>
             </div>
           </div>
@@ -206,7 +207,7 @@ export default function TestingPortfolioPage() {
         )}
 
         <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 12, marginTop: 26 }}>
-          <h2 style={{ margin: 0, fontSize: 22, color: '#111827' }}>项目清单</h2>
+          <h2 style={{ margin: 0, fontSize: 22, color: 'var(--ink)' }}>项目清单</h2>
           <Text type="secondary">{required.length} 个必做项目</Text>
         </div>
 
@@ -216,7 +217,7 @@ export default function TestingPortfolioPage() {
               const submission = submissions.find((record) => record.projectKey === item.key);
               const status = statusOf(submission);
               return (
-                <Card key={item.key} style={{ borderColor: submission ? '#bbf7d0' : '#e5e7eb' }}>
+                <Card key={item.key} style={{ borderColor: submission ? '#bbf7d0' : 'var(--line)' }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', gap: 18, flexWrap: 'wrap' }}>
                     <div style={{ minWidth: 0, flex: '1 1 520px' }}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
@@ -230,14 +231,14 @@ export default function TestingPortfolioPage() {
                           </Text>
                         )}
                       </div>
-                      <h3 style={{ margin: '10px 0 6px', fontSize: 18, color: '#111827' }}>{item.title}</h3>
-                      <Paragraph style={{ margin: 0, color: '#4b5563', lineHeight: 1.8 }}>{item.description}</Paragraph>
+                      <h3 style={{ margin: '10px 0 6px', fontSize: 18, color: 'var(--ink)' }}>{item.title}</h3>
+                      <Paragraph style={{ margin: 0, color: 'var(--ink-secondary)', lineHeight: 1.8 }}>{item.description}</Paragraph>
                       {submission && (
-                        <div style={{ marginTop: 12, color: '#374151', fontSize: 13, lineHeight: 1.8 }}>
+                        <div style={{ marginTop: 12, color: 'var(--ink-secondary)', fontSize: 13, lineHeight: 1.8 }}>
                           <div>验收项：{submission.report.passed}/{submission.report.total} 通过</div>
                           <div>代码审查：{submission.report.review?.score ?? 0}/100（门槛 {item.minReviewScore}）</div>
                           <div>文件：{submission.fileNames.join('、')}</div>
-                          <div style={{ marginTop: 6, color: '#6b7280', wordBreak: 'break-all' }}>
+                          <div style={{ marginTop: 6, color: 'var(--ink-muted)', wordBreak: 'break-all' }}>
                             SHA-256：{submission.filesHash.slice(0, 24)}…
                           </div>
                         </div>
@@ -245,8 +246,8 @@ export default function TestingPortfolioPage() {
                     </div>
                     <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 8, minWidth: 170 }}>
                       {submission && (
-                        <div style={{ textAlign: 'center', padding: '10px 12px', borderRadius: 10, background: '#f0fdf4' }}>
-                          <div style={{ fontSize: 24, fontWeight: 800, color: '#15803d' }}>
+                        <div style={{ textAlign: 'center', padding: '10px 12px', borderRadius: 10, background: 'var(--brand-tint)' }}>
+                          <div style={{ fontSize: 24, fontWeight: 800, color: 'var(--success)' }}>
                             {submission.report.review?.score ?? 0}
                           </div>
                           <Text type="secondary" style={{ fontSize: 12 }}>代码审查分</Text>
@@ -278,7 +279,7 @@ export default function TestingPortfolioPage() {
         {optional.length > 0 && (
           <div style={{ marginTop: 28 }}>
             <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 12 }}>
-              <h2 style={{ margin: 0, fontSize: 22, color: '#111827' }}>前端应用项目</h2>
+              <h2 style={{ margin: 0, fontSize: 22, color: 'var(--ink)' }}>前端应用项目</h2>
               <Text type="secondary">附加展示，不计入测试工程师证书</Text>
             </div>
             <div style={{ display: 'grid', gap: 14, marginTop: 14 }}>
@@ -286,7 +287,7 @@ export default function TestingPortfolioPage() {
                 const submission = optionalSubmissions.find((record) => record.projectKey === item.key);
                 const status = statusOf(submission);
                 return (
-                  <Card key={item.key} style={{ borderColor: submission ? '#bbf7d0' : '#e5e7eb' }}>
+                  <Card key={item.key} style={{ borderColor: submission ? '#bbf7d0' : 'var(--line)' }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', gap: 18, flexWrap: 'wrap' }}>
                       <div style={{ minWidth: 0, flex: '1 1 520px' }}>
                         <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
@@ -300,10 +301,10 @@ export default function TestingPortfolioPage() {
                             </Text>
                           )}
                         </div>
-                        <h3 style={{ margin: '10px 0 6px', fontSize: 18, color: '#111827' }}>{item.title}</h3>
-                        <Paragraph style={{ margin: 0, color: '#4b5563', lineHeight: 1.8 }}>{item.description}</Paragraph>
+                        <h3 style={{ margin: '10px 0 6px', fontSize: 18, color: 'var(--ink)' }}>{item.title}</h3>
+                        <Paragraph style={{ margin: 0, color: 'var(--ink-secondary)', lineHeight: 1.8 }}>{item.description}</Paragraph>
                         {submission && (
-                          <div style={{ marginTop: 12, color: '#374151', fontSize: 13, lineHeight: 1.8 }}>
+                          <div style={{ marginTop: 12, color: 'var(--ink-secondary)', fontSize: 13, lineHeight: 1.8 }}>
                             <div>验收项：{submission.report.passed}/{submission.report.total} 通过</div>
                             <div>代码审查：{submission.report.review?.score ?? 0}/100（展示门槛 {item.minReviewScore}）</div>
                             <div>文件：{submission.fileNames.join('、')}</div>
@@ -347,9 +348,9 @@ export default function TestingPortfolioPage() {
           <Empty style={{ marginTop: 30 }} description="还没有项目进入作品集。先完成一个测试出口项目，再提交服务端复验。" />
         )}
 
-        <Card style={{ marginTop: 22, background: '#f8fafc', borderColor: '#e2e8f0' }}>
+        <Card style={{ marginTop: 22, background: 'var(--surface-subtle)', borderColor: 'var(--line)' }}>
           <Text strong>作品集规则</Text>
-          <ul style={{ margin: '10px 0 0', paddingLeft: 20, color: '#4b5563', lineHeight: 1.9 }}>
+          <ul style={{ margin: '10px 0 0', paddingLeft: 20, color: 'var(--ink-secondary)', lineHeight: 1.9 }}>
             <li>项目验收必须由服务端注入隐藏测试并全部通过，localStorage 不能代替。</li>
             <li>作品集记录包含验收明细、代码审查分、提交时间与文件哈希。</li>
             <li>就业证书要求三个测试项目都收录，且每个项目代码审查 ≥ 80 分。</li>

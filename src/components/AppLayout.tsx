@@ -3,12 +3,11 @@
  */
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
-import { Progress, Tag } from 'antd';
+import { Progress } from 'antd';
 import {
   AppstoreOutlined,
   AuditOutlined,
   BarChartOutlined,
-  CheckCircleFilled,
   CloudSyncOutlined,
   CodeOutlined,
   CoffeeOutlined,
@@ -19,6 +18,7 @@ import {
   ReadOutlined,
   RightOutlined,
   SafetyCertificateOutlined,
+  SearchOutlined,
   TeamOutlined,
   UserOutlined,
 } from '@ant-design/icons';
@@ -33,6 +33,7 @@ import {
 import { useAuth } from '../pages/vitest-learn/auth';
 import { useCloudProgressSync } from '../pages/vitest-learn/useCloudProgress';
 import { BRAND_FULL_NAME, BRAND_NAME, BRAND_NAME_CN } from '../brand';
+import CommandPalette from './CommandPalette';
 import styles from './appLayout.module.css';
 
 const TRACK_ICONS = {
@@ -108,6 +109,25 @@ const AppLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { user } = useAuth();
   useCloudProgressSync();
   const [version, setVersion] = useState(0);
+  const [paletteOpen, setPaletteOpen] = useState(false);
+
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (!((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k')) return;
+      const target = event.target as HTMLElement | null;
+      // 输入框、文本域、可编辑区和 Monaco 自己有 Ctrl+K 和弦快捷键，不抢。
+      const typing =
+        target instanceof HTMLElement &&
+        (target.isContentEditable ||
+          ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName) ||
+          Boolean(target.closest('.monaco-editor')));
+      if (typing) return;
+      event.preventDefault();
+      setPaletteOpen((open) => !open);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -160,6 +180,7 @@ const AppLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   );
 
   const page = pageLabel(location.pathname);
+  const shortcutLabel = /Mac|iPhone|iPad/.test(navigator.platform) ? '⌘ K' : 'Ctrl K';
   const courseActive =
     location.pathname === '/' ||
     (location.pathname.startsWith('/testing') && location.pathname !== '/testing/certificate') ||
@@ -174,7 +195,7 @@ const AppLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
     location.pathname === '/python/project/certificate' ||
     location.pathname === '/java/project/certificate';
 
-  const navItems = [
+  const primaryNav = [
     {
       key: 'courses',
       label: '课程中心',
@@ -212,21 +233,9 @@ const AppLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
           onClick: () => navigate('/portfolio'),
         }]
       : []),
-    ...(user?.isAdmin
-      ? [{
-          key: 'reviews',
-          label: '项目审查',
-          icon: <AuditOutlined />,
-          active: location.pathname === '/admin/reviews',
-          onClick: () => navigate('/admin/reviews'),
-        }, {
-          key: 'metrics',
-          label: '内测数据',
-          icon: <BarChartOutlined />,
-          active: location.pathname === '/admin/metrics',
-          onClick: () => navigate('/admin/metrics'),
-        }]
-      : []),
+  ];
+
+  const resourceNav = [
     {
       key: 'certificate',
       label: '证书与认证',
@@ -250,11 +259,58 @@ const AppLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
     },
   ];
 
+  const adminNav = user?.isAdmin
+    ? [
+        {
+          key: 'reviews',
+          label: '项目审查',
+          icon: <AuditOutlined />,
+          active: location.pathname === '/admin/reviews',
+          onClick: () => navigate('/admin/reviews'),
+        },
+        {
+          key: 'metrics',
+          label: '内测数据',
+          icon: <BarChartOutlined />,
+          active: location.pathname === '/admin/metrics',
+          onClick: () => navigate('/admin/metrics'),
+        },
+      ]
+    : [];
+
+  const navGroups = [
+    { key: 'workspace', label: '工作台', items: primaryNav },
+    { key: 'resources', label: '资源', items: resourceNav },
+    ...(adminNav.length ? [{ key: 'admin', label: '管理', items: adminNav }] : []),
+  ];
+
+  const renderNavGroup = (group: (typeof navGroups)[number]) => (
+    <div key={group.key} className={styles.sideSection}>
+      <div className={styles.sideLabel}>{group.label}</div>
+      <nav className={styles.nav}>
+        {group.items.map((item) => (
+          <button
+            key={item.key}
+            type="button"
+            className={`${styles.navItem} ${item.active ? styles.navItemActive : ''}`}
+            onClick={item.onClick}
+            aria-current={item.active ? 'page' : undefined}
+          >
+            <span className={styles.navIcon}>{item.icon}</span>
+            <span>{item.label}</span>
+            {item.active && <span className={styles.navDot} />}
+          </button>
+        ))}
+      </nav>
+    </div>
+  );
+
   return (
     <div className={styles.layout}>
       <a className={styles.skipLink} href="#main-content">
         跳到主要内容
       </a>
+      <CommandPalette open={paletteOpen} onClose={() => setPaletteOpen(false)} />
       <aside id="app-sidebar" className={styles.sidebar} aria-label="主导航">
         <div
           className={styles.brand}
@@ -269,33 +325,17 @@ const AppLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
           }}
         >
           <span className={styles.brandMark}>
-            <CheckCircleFilled />
+            <CodeOutlined />
           </span>
           <span className={styles.brandText}>
             <span className={styles.brandName}>{BRAND_NAME}</span>
             <span className={styles.brandSub}>{BRAND_NAME_CN}</span>
           </span>
+          <span className={styles.brandVersion}>v1.0</span>
         </div>
 
         <div className={styles.sidebarScroll}>
-          <div className={styles.sideSection}>
-            <div className={styles.sideLabel}>工作台</div>
-            <nav className={styles.nav}>
-              {navItems.map((item) => (
-                <button
-                  key={item.key}
-                  type="button"
-                  className={`${styles.navItem} ${item.active ? styles.navItemActive : ''}`}
-                  onClick={item.onClick}
-                  aria-current={item.active ? 'page' : undefined}
-                >
-                  <span className={styles.navIcon}>{item.icon}</span>
-                  <span>{item.label}</span>
-                  {item.active && <span className={styles.navDot} />}
-                </button>
-              ))}
-            </nav>
-          </div>
+          {renderNavGroup(navGroups[0])}
 
           <div className={styles.sideSection}>
             <div className={styles.sideLabel}>学习轨道</div>
@@ -328,6 +368,8 @@ const AppLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
             </div>
           </div>
 
+          {navGroups.slice(1).map(renderNavGroup)}
+
           <div className={styles.sideNote}>
             <CloudSyncOutlined />
             <span>进度与 XP 在登录后自动同步</span>
@@ -355,8 +397,20 @@ const AppLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
           <div className={styles.breadcrumb}>
             <span className={styles.breadcrumbBrand}>{BRAND_NAME}</span>
             <RightOutlined />
-            <span>{page}</span>
+            <span className={styles.breadcrumbCurrent}>{page}</span>
           </div>
+
+          <button
+            type="button"
+            className={styles.contextSearch}
+            onClick={() => setPaletteOpen(true)}
+            aria-label="搜索课程、章节、课时"
+            aria-keyshortcuts="Control+K Meta+K"
+          >
+            <SearchOutlined />
+            <span className={styles.contextSearchText}>搜索课程、章节、课时</span>
+            <kbd className={styles.contextKbd}>{shortcutLabel}</kbd>
+          </button>
 
           <div className={styles.contextStats}>
             <div className={styles.trackProgress}>
@@ -371,12 +425,12 @@ const AppLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
                 className={styles.progressBar}
               />
             </div>
-            <Tag className={styles.streakTag} icon={<FireOutlined />}>
-              连学 {streak} 天
-            </Tag>
-            <Tag className={styles.xpTag}>
+            <span className={styles.streak}>
+              <FireOutlined /> 连学 {streak} 天
+            </span>
+            <span className={styles.xpTag}>
               Lv.{level.level} · {gamification.xp} XP
-            </Tag>
+            </span>
           </div>
         </header>
 

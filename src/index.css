@@ -1,11 +1,5 @@
 :root {
-  --brand: #059669;
-  --brand-bright: #10b981;
-  --brand-soft: #ecfdf5;
-  --ink: #0f172a;
-  --muted: #64748b;
-  --line: #e2e8f0;
-  --canvas: #f3f5f7;
+  --muted: var(--ink-muted);
 }
 
 :root,
@@ -14,24 +8,92 @@ body,
   height: 100%;
 }
 
+html {
+  background: var(--shell-bg);
+  scroll-behavior: smooth;
+}
+
 body {
   margin: 0;
   background: var(--canvas);
   color: var(--ink);
-  font-family:
-    -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue',
-    Arial, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  font-family: var(--font-sans);
+  font-feature-settings: 'cv01', 'ss03';
+  font-variant-ligatures: contextual;
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
 }
 
+#root {
+  min-height: 100%;
+}
+
 ::selection {
-  color: #052e28;
-  background: #a7f3d0;
+  color: #fff;
+  background: rgba(94, 106, 210, 0.82);
+}
+
+a {
+  color: var(--brand);
+  text-underline-offset: 3px;
+}
+
+a:hover {
+  color: var(--brand-hover);
 }
 
 img {
   max-width: 100%;
+}
+
+:focus-visible {
+  outline: 2px solid var(--brand-bright);
+  outline-offset: 2px;
+}
+
+* {
+  scrollbar-color: #c5c9d1 transparent;
+  scrollbar-width: thin;
+}
+
+*::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+*::-webkit-scrollbar-thumb {
+  background: #c5c9d1;
+  border-radius: var(--radius-pill);
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background: #a8adb8;
+  background-clip: content-box;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  text-wrap: balance;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+code,
+kbd,
+pre,
+samp {
+  font-family: var(--font-mono);
 }
 
 /* 项目工作区：桌面为文件树 + 编辑器 */
@@ -85,4 +147,26 @@ img {
   header {
     display: none !important;
   }
+}
+
+/* antd 信息提示统一为中性表面，避免旧版亮蓝块打断 Linear 壳层 */
+.ant-alert-info {
+  border-color: var(--line) !important;
+  background: var(--surface-subtle) !important;
+}
+
+.ant-alert-info .ant-alert-icon {
+  color: var(--brand) !important;
+}
+
+.ant-alert-info .ant-alert-message {
+  color: var(--ink) !important;
+  font-size: 12.5px;
+  font-weight: 590;
+}
+
+.ant-alert-info .ant-alert-description {
+  color: var(--ink-muted) !important;
+  font-size: 12px;
+  line-height: 1.7;
 }

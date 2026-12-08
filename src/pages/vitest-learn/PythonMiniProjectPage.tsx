@@ -241,7 +241,7 @@ export default function PythonMiniProjectPage() {
                   </List.Item>
                 )}
               />
-              <Space direction="vertical" style={{ width: '100%', marginTop: 12 }}>
+              <Space orientation="vertical" style={{ width: '100%', marginTop: 12 }}>
                 <Button block icon={<ReloadOutlined />} onClick={handleReset}>
                   重置 starter
                 </Button>
@@ -303,7 +303,7 @@ export default function PythonMiniProjectPage() {
                     <List.Item>
                       <Space align="start">
                         {item.status === 'passed' ? (
-                          <CheckCircleOutlined style={{ color: '#16a34a', marginTop: 3 }} />
+                          <CheckCircleOutlined style={{ color: 'var(--success)', marginTop: 3 }} />
                         ) : (
                           <CloseCircleOutlined style={{ color: '#dc2626', marginTop: 3 }} />
                         )}

@@ -92,17 +92,18 @@ export default function TestingPathPage() {
         <section
           style={{
             marginTop: 18,
-            padding: '30px 28px',
-            borderRadius: 18,
-            border: '1px solid #bfdbfe',
-            background: 'linear-gradient(135deg, #eff6ff, #ffffff 62%)',
+            padding: '26px 28px',
+            borderRadius: 12,
+            border: '1px solid #e4e7ec',
+            background: '#ffffff',
+            boxShadow: '0 1px 2px rgba(8, 9, 10, 0.04)',
           }}
         >
-          <Tag color="blue">6 个阶段 · 76 节</Tag>
-          <Title level={1} style={{ margin: '12px 0 8px' }}>
+          <Tag>6 个阶段 · 76 节</Tag>
+          <Title level={1} style={{ margin: '12px 0 8px', fontSize: 32, fontWeight: 590, letterSpacing: '-0.035em' }}>
             测试工程师路径
           </Title>
-          <Paragraph style={{ maxWidth: 760, margin: 0, color: '#4b5563', lineHeight: 1.9, fontSize: 15 }}>
+          <Paragraph style={{ maxWidth: 760, margin: 0, color: '#4b5058', lineHeight: 1.75, fontSize: 13 }}>
             不按章节编号从头刷，而是按岗位能力推进：先写稳单元测试，再处理依赖与异步，
             然后进入组件、真实浏览器 E2E、API 契约与 CI 质量门禁。完成路径后可继续做 3 个测试出口项目。
           </Paragraph>
@@ -114,7 +115,7 @@ export default function TestingPathPage() {
                 </Text>
                 <Text type="secondary">{percent}%</Text>
               </div>
-              <Progress percent={percent} showInfo={false} strokeColor={{ '0%': '#2563eb', '100%': '#059669' }} />
+              <Progress percent={percent} showInfo={false} strokeColor={{ '0%': '#5e6ad2', '100%': '#828fff' }} />
               <Text type="secondary" style={{ display: 'block', marginTop: 6, fontSize: 12 }}>
                 {nextLesson && !allPassed
                   ? `下一节：${nextLesson.lesson.title} · ${shortChapterTitle(nextLesson.chapter.title)}`
@@ -159,39 +160,39 @@ export default function TestingPathPage() {
               <Col xs={24} lg={12} key={stage.key}>
                 <Card
                   style={{
-                    borderRadius: 16,
-                    borderColor: isCurrent ? stage.accent : '#e2e8f0',
-                    boxShadow: isCurrent ? `0 0 0 3px ${stage.accent}18` : undefined,
+                    borderRadius: 12,
+                    borderColor: isCurrent ? '#5e6ad2' : '#e4e7ec',
+                    boxShadow: isCurrent ? '0 0 0 3px rgba(94, 106, 210, 0.1)' : '0 1px 2px rgba(8, 9, 10, 0.03)',
                   }}
                   title={
                     <Space>
-                      <Tag color={stage.accent}>{String(index + 1).padStart(2, '0')}</Tag>
-                      <span>{stage.title}</span>
+                      <Tag style={{ marginInlineEnd: 2, fontFamily: 'Berkeley Mono, Cascadia Code, monospace', fontSize: 11, fontWeight: 600, color: '#5e6ad2', background: 'rgba(94,106,210,0.09)', borderColor: 'rgba(94,106,210,0.18)' }}>{String(index + 1).padStart(2, '0')}</Tag>
+                      <span style={{ fontSize: 14, fontWeight: 590 }}>{stage.title}</span>
                     </Space>
                   }
                   extra={
                     <Space size={6}>
-                      <Tag color={isDone ? 'green' : isCurrent ? stage.accent : 'default'}>
+                      <Tag color={isDone ? 'green' : 'default'}>
                         {stageStatus}
                       </Tag>
                       <Text type="secondary">{stage.passed}/{stage.total}</Text>
                     </Space>
                   }
                 >
-                  <Paragraph style={{ margin: '0 0 10px', color: '#475569', lineHeight: 1.8 }}>
+                  <Paragraph style={{ margin: '0 0 12px', color: '#4b5058', lineHeight: 1.75, fontSize: 12.5 }}>
                     {stage.description}
                   </Paragraph>
                   <div
                     style={{
                       marginBottom: 12,
-                      padding: '9px 12px',
-                      borderRadius: 10,
-                      background: '#f8fafc',
-                      border: '1px solid #eef2f7',
+                      padding: '10px 12px',
+                      borderRadius: 8,
+                      background: '#f7f8f8',
+                      border: '1px solid #eef0f2',
                     }}
                   >
-                    <Text strong style={{ fontSize: 12, color: '#64748b' }}>完成后你能</Text>
-                    <ul style={{ margin: '5px 0 0', paddingLeft: 17, color: '#475569', lineHeight: 1.75, fontSize: 12 }}>
+                    <Text strong style={{ fontSize: 11.5, color: '#6b7280', letterSpacing: '0.02em' }}>完成后你能</Text>
+                    <ul style={{ margin: '5px 0 0', paddingLeft: 17, color: '#4b5058', lineHeight: 1.7, fontSize: 12 }}>
                       {stage.outcomes.map((outcome) => (
                         <li key={outcome}>{outcome}</li>
                       ))}
@@ -202,9 +203,9 @@ export default function TestingPathPage() {
                     showInfo={false}
                     size="small"
                     strokeColor={stage.accent}
-                    style={{ marginBottom: 12 }}
+                    style={{ marginBottom: 10 }}
                   />
-                  <Space direction="vertical" size={6} style={{ width: '100%' }}>
+                  <Space orientation="vertical" size={2} style={{ width: '100%' }}>
                     {stage.items.map((chapter) => {
                       const chapterPassed = chapter.lessons.filter((lesson) =>
                         isLessonPassed(chapter.key, lesson.key, 'vitest'),
@@ -218,12 +219,13 @@ export default function TestingPathPage() {
                             justifyContent: 'space-between',
                             gap: 12,
                             padding: '7px 0',
-                            color: '#334155',
-                            borderBottom: '1px solid #f1f5f9',
+                            color: '#4b5058',
+                            borderBottom: '1px solid #eef0f2',
+                            fontSize: 12.5,
                           }}
                         >
                           <span>{shortChapterTitle(chapter.title)}</span>
-                          <span style={{ color: chapterPassed === chapter.lessons.length ? '#059669' : '#94a3b8', whiteSpace: 'nowrap' }}>
+                          <span style={{ color: chapterPassed === chapter.lessons.length ? '#10b981' : '#8a8f98', whiteSpace: 'nowrap' }}>
                             {chapterPassed}/{chapter.lessons.length}
                             <ArrowRightOutlined style={{ marginLeft: 6, fontSize: 10 }} />
                           </span>
@@ -234,7 +236,7 @@ export default function TestingPathPage() {
                   {stageAction && (
                     <Button
                       type="link"
-                      style={{ padding: 0, marginTop: 10, height: 'auto' }}
+                      style={{ padding: 0, marginTop: 10, height: 'auto', fontSize: 12.5 }}
                       onClick={() => navigate(stageAction.to)}
                     >
                       {stageAction.label} <ArrowRightOutlined />
@@ -246,9 +248,9 @@ export default function TestingPathPage() {
           })}
         </Row>
 
-        <Card style={{ marginTop: 20, borderRadius: 16, borderColor: '#fcd34d', background: '#fffbeb' }}>
+        <Card style={{ marginTop: 20, borderRadius: 12, borderColor: '#e4e7ec', background: '#f7f8f8', boxShadow: 'none' }}>
           <Space wrap size={12}>
-            <Text strong>下一步：用 3 个出口项目证明能力</Text>
+            <Text strong style={{ fontSize: 13 }}>下一步：用 3 个出口项目证明能力</Text>
             <Button type="primary" onClick={() => navigate('/testing/project')}>
               质量门禁项目
             </Button>

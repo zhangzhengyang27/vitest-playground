@@ -18,12 +18,12 @@ const H = 220;
 
 function drawCard(ctx: CanvasRenderingContext2D, variant: 'v1' | 'v2') {
   ctx.clearRect(0, 0, W, H);
-  ctx.fillStyle = '#f8fafc';
+  ctx.fillStyle = '#f3f4f5';
   ctx.fillRect(0, 0, W, H);
 
   // 卡片
   ctx.fillStyle = '#ffffff';
-  ctx.strokeStyle = '#e2e8f0';
+  ctx.strokeStyle = 'var(--line)';
   ctx.lineWidth = 1;
   ctx.beginPath();
   ctx.roundRect(24, 24, W - 48, H - 48, 14);
@@ -31,17 +31,17 @@ function drawCard(ctx: CanvasRenderingContext2D, variant: 'v1' | 'v2') {
   ctx.stroke();
 
   // 标题：v2 改了文案与颜色
-  ctx.fillStyle = variant === 'v1' ? '#0f172a' : '#1d4ed8';
+  ctx.fillStyle = variant === 'v1' ? '#17181a' : '#5e6ad2';
   ctx.font = 'bold 22px system-ui, sans-serif';
   ctx.fillText(variant === 'v1' ? '团队周报' : '团队周报（新版）', 48, 76);
 
-  ctx.fillStyle = '#64748b';
+  ctx.fillStyle = '#6b7280';
   ctx.font = '13px system-ui, sans-serif';
   ctx.fillText('本周完成 12 个测试，覆盖率 86%', 48, 106);
 
   // 按钮：v2 位置右移 10px
   const bx = variant === 'v1' ? 48 : 58;
-  ctx.fillStyle = variant === 'v1' ? '#2563eb' : '#7c3aed';
+  ctx.fillStyle = variant === 'v1' ? '#5e6ad2' : '#7170ff';
   ctx.beginPath();
   ctx.roundRect(bx, 140, 110, 34, 8);
   ctx.fill();

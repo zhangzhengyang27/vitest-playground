@@ -5,10 +5,10 @@
   position: relative;
   overflow: hidden;
   margin-bottom: 28px;
-  border: 1px solid rgba(16, 185, 129, 0.16);
+  border: 1px solid rgba(94, 106, 210, 0.16);
   border-radius: 22px;
   background:
-    radial-gradient(ellipse 55% 70% at 4% -10%, rgba(16, 185, 129, 0.24), transparent 60%),
+    radial-gradient(ellipse 55% 70% at 4% -10%, rgba(94, 106, 210, 0.24), transparent 60%),
     radial-gradient(ellipse 40% 50% at 96% 10%, rgba(45, 212, 191, 0.11), transparent 60%),
     linear-gradient(135deg, #0b1220 0%, #0f1a2b 58%, #0c2723 100%);
   box-shadow: 0 22px 60px rgba(15, 23, 42, 0.16);
@@ -48,8 +48,8 @@
   margin-bottom: 20px;
   border: 1px solid rgba(110, 231, 183, 0.22);
   border-radius: 999px;
-  background: rgba(16, 185, 129, 0.1);
-  color: #a7f3d0;
+  background: rgba(94, 106, 210, 0.1);
+  color: var(--brand-tint-strong);
   font-size: 12px;
   font-weight: 500;
   letter-spacing: 0.3px;
@@ -59,14 +59,14 @@
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: #34d399;
+  background: var(--success);
   box-shadow: 0 0 0 4px rgba(52, 211, 153, 0.13);
 }
 
 .heroTitle {
   max-width: 650px;
   margin: 0 0 18px;
-  color: #f8fafc;
+  color: var(--surface-subtle);
   font-size: 50px;
   font-weight: 800;
   line-height: 1.12;
@@ -74,7 +74,7 @@
 }
 
 .heroAccent {
-  background: linear-gradient(100deg, #6ee7b7 0%, #5eead4 55%, #a7f3d0 100%);
+  background: linear-gradient(100deg, var(--success) 0%, #5eead4 55%, var(--brand-tint-strong) 100%);
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
@@ -83,7 +83,7 @@
 .heroSubtitle {
   max-width: 580px;
   margin: 0 0 28px;
-  color: #94a3b8;
+  color: var(--ink-faint);
   font-size: 15.5px;
   line-height: 1.85;
 }
@@ -96,22 +96,22 @@
 
 .heroCta {
   min-width: 148px;
-  border-color: #10b981 !important;
-  background: #10b981 !important;
+  border-color: var(--success) !important;
+  background: var(--success) !important;
   font-weight: 600;
-  box-shadow: 0 8px 24px rgba(16, 185, 129, 0.26);
+  box-shadow: 0 8px 24px rgba(94, 106, 210, 0.26);
 }
 
 .heroCta:hover {
-  border-color: #34d399 !important;
-  background: #059669 !important;
+  border-color: var(--success) !important;
+  background: var(--brand) !important;
 }
 
 .heroSecondary {
   min-width: 132px;
   border-color: rgba(255, 255, 255, 0.18) !important;
   background: rgba(255, 255, 255, 0.06) !important;
-  color: #e2e8f0 !important;
+  color: var(--line) !important;
 }
 
 .heroSecondary:hover {
@@ -139,7 +139,7 @@
 }
 
 .heroStatValue {
-  color: #f8fafc;
+  color: var(--surface-subtle);
   font-size: 25px;
   font-weight: 800;
   line-height: 1.1;
@@ -187,7 +187,7 @@
 }
 
 .consoleDotRed {
-  background: #f87171;
+  background: var(--danger);
 }
 
 .consoleDotAmber {
@@ -195,12 +195,12 @@
 }
 
 .consoleDotGreen {
-  background: #34d399;
+  background: var(--success);
 }
 
 .consoleTitle {
   margin-left: 8px;
-  color: #64748b;
+  color: var(--ink-muted);
   font-family: 'Cascadia Code', 'SFMono-Regular', Consolas, monospace;
   font-size: 10.5px;
   letter-spacing: 0.5px;
@@ -211,7 +211,7 @@
   align-items: center;
   gap: 6px;
   margin-left: auto;
-  color: #6ee7b7;
+  color: var(--success);
   font-size: 10px;
 }
 
@@ -219,13 +219,13 @@
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: #34d399;
+  background: var(--success);
   box-shadow: 0 0 0 4px rgba(52, 211, 153, 0.12);
 }
 
 .consoleBody {
   padding: 20px 22px 18px;
-  color: #94a3b8;
+  color: var(--ink-faint);
   font-family: 'Cascadia Code', 'SFMono-Regular', Consolas, monospace;
   font-size: 12.5px;
   line-height: 2;
@@ -237,37 +237,37 @@
 
 .consolePrompt {
   margin-right: 8px;
-  color: #34d399;
+  color: var(--success);
 }
 
 .consoleMuted {
-  color: #64748b;
+  color: var(--ink-muted);
 }
 
 .consolePass {
-  color: #a7f3d0;
+  color: var(--brand-tint-strong);
 }
 
 .consoleCount {
   margin-left: 6px;
-  color: #64748b;
+  color: var(--ink-muted);
 }
 
 .consoleTime {
   float: right;
-  color: #475569;
+  color: var(--ink-secondary);
 }
 
 .consoleSummary {
   margin-top: 10px;
   padding-top: 12px;
   border-top: 1px dashed rgba(148, 163, 184, 0.16);
-  color: #64748b;
+  color: var(--ink-muted);
   font-size: 11.5px;
 }
 
 .consoleSummary strong {
-  color: #6ee7b7;
+  color: var(--success);
   font-weight: 600;
 }
 
@@ -277,12 +277,12 @@
   justify-content: space-between;
   padding: 12px 20px;
   border-top: 1px solid rgba(148, 163, 184, 0.1);
-  color: #64748b;
+  color: var(--ink-muted);
   font-size: 10.5px;
 }
 
 .consoleFooter span:last-child {
-  color: #94a3b8;
+  color: var(--ink-faint);
 }
 
 /* ---- 学习轨道 ---- */
@@ -300,14 +300,14 @@
 
 .trackSectionTitle {
   margin: 0;
-  color: #0f172a;
+  color: var(--ink);
   font-size: 22px;
   font-weight: 700;
   letter-spacing: -0.3px;
 }
 
 .trackSectionHint {
-  color: #94a3b8;
+  color: var(--ink-faint);
   font-size: 13px;
 }
 
@@ -324,7 +324,7 @@
   min-height: 238px;
   padding: 21px;
   overflow: hidden;
-  border: 1px solid #e2e8f0;
+  border: 1px solid var(--line);
   border-top: 3px solid transparent;
   border-radius: 16px;
   background: #ffffff;
@@ -337,7 +337,7 @@
 
 .trackCard:hover {
   transform: translateY(-3px);
-  border-color: #cbd5e1;
+  border-color: var(--line-strong);
   box-shadow: 0 18px 40px rgba(15, 23, 42, 0.08);
 }
 
@@ -365,21 +365,21 @@
 
 .trackTitle {
   margin: 0;
-  color: #0f172a;
+  color: var(--ink);
   font-size: 16px;
   font-weight: 700;
 }
 
 .trackMeta {
   margin-top: 4px;
-  color: #94a3b8;
+  color: var(--ink-faint);
   font-size: 11.5px;
 }
 
 .trackDesc {
   flex: 1;
   margin: 0 0 14px;
-  color: #64748b;
+  color: var(--ink-muted);
   font-size: 13px;
   line-height: 1.72;
 }
@@ -419,7 +419,7 @@
 }
 
 .trackProgressText {
-  color: #64748b;
+  color: var(--ink-muted);
   font-size: 10.5px;
   white-space: nowrap;
 }
@@ -445,7 +445,7 @@
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  color: #0f172a;
+  color: var(--ink);
   font-size: 12px;
   font-weight: 600;
 }
@@ -457,7 +457,7 @@
   gap: 20px;
   margin-bottom: 18px;
   padding: 14px 16px;
-  border: 1px solid #e2e8f0;
+  border: 1px solid var(--line);
   border-radius: 14px;
   background: #ffffff;
 }
@@ -490,7 +490,7 @@
 
 .emptyHint {
   padding: 44px 0;
-  color: #94a3b8;
+  color: var(--ink-faint);
   font-size: 14px;
   text-align: center;
 }
@@ -509,14 +509,14 @@
 
 .sectionTitle {
   margin: 0;
-  color: #0f172a;
+  color: var(--ink);
   font-size: 22px;
   font-weight: 700;
   letter-spacing: -0.3px;
 }
 
 .sectionHint {
-  color: #94a3b8;
+  color: var(--ink-faint);
   font-size: 13px;
 }
 
@@ -529,7 +529,7 @@
 
 .chapterCard {
   padding: 19px 20px;
-  border: 1px solid #e2e8f0;
+  border: 1px solid var(--line);
   border-radius: 14px;
   background: #ffffff;
   cursor: pointer;
@@ -540,7 +540,7 @@
 
   &:hover {
     transform: translateY(-2px);
-    border-color: #a7f3d0;
+    border-color: var(--brand-tint-strong);
     box-shadow: 0 12px 30px rgba(15, 23, 42, 0.07);
   }
 }
@@ -572,7 +572,7 @@
 
 .chapterTitle {
   margin: 0 0 5px;
-  color: #0f172a;
+  color: var(--ink);
   font-size: 15.5px;
   font-weight: 650;
 }
@@ -580,7 +580,7 @@
 .chapterDesc {
   margin: 0;
   overflow: hidden;
-  color: #64748b;
+  color: var(--ink-muted);
   font-size: 12.5px;
   line-height: 1.55;
   display: -webkit-box;
@@ -596,10 +596,10 @@
 
 .chapterLessonsTag {
   padding-inline: 10px;
-  border-color: #e2e8f0;
+  border-color: var(--line);
   border-radius: 20px;
-  background: #f8fafc;
-  color: #475569;
+  background: var(--surface-subtle);
+  color: var(--ink-secondary);
   font-size: 11.5px;
 }
 
@@ -622,7 +622,7 @@
 
 .chapterProgressText {
   min-width: 36px;
-  color: #64748b;
+  color: var(--ink-muted);
   font-size: 11.5px;
   font-weight: 600;
   text-align: right;
@@ -632,7 +632,7 @@
 .totalProgress {
   margin-top: 18px;
   padding: 16px 20px;
-  border: 1px solid #e2e8f0;
+  border: 1px solid var(--line);
   border-radius: 14px;
   background: #ffffff;
 }
@@ -642,7 +642,7 @@
   align-items: center;
   justify-content: space-between;
   margin-bottom: 8px;
-  color: #64748b;
+  color: var(--ink-muted);
   font-size: 12.5px;
 }
 
@@ -655,7 +655,7 @@
 
 .featureCard {
   padding: 22px 20px;
-  border: 1px solid #e2e8f0;
+  border: 1px solid var(--line);
   border-radius: 14px;
   background: #ffffff;
   transition:
@@ -676,21 +676,21 @@
   height: 42px;
   margin-bottom: 13px;
   border-radius: 11px;
-  background: #ecfdf5;
-  color: #059669;
+  background: var(--brand-tint);
+  color: var(--brand);
   font-size: 19px;
 }
 
 .featureTitle {
   margin: 0 0 7px;
-  color: #0f172a;
+  color: var(--ink);
   font-size: 14.5px;
   font-weight: 650;
 }
 
 .featureDesc {
   margin: 0;
-  color: #64748b;
+  color: var(--ink-muted);
   font-size: 12.5px;
   line-height: 1.65;
 }
@@ -722,7 +722,7 @@
   border: 1px solid transparent;
   background:
     linear-gradient(#fff, #fff) padding-box,
-    linear-gradient(135deg, #10b981, #0d9488) border-box;
+    linear-gradient(135deg, var(--success), var(--brand-bright)) border-box;
   box-shadow: 0 6px 20px rgba(13, 148, 136, 0.12);
 }
 
@@ -732,7 +732,7 @@
 
 .badgeCardLocked {
   border: 1.5px dashed #d1d5db;
-  background: #fafafa;
+  background: var(--surface-subtle);
 }
 
 .badgeRibbon {
@@ -744,7 +744,7 @@
   font-size: 12px;
   letter-spacing: 2px;
   color: #fff;
-  background: linear-gradient(135deg, #10b981, #0d9488);
+  background: linear-gradient(135deg, var(--success), var(--brand-bright));
   box-shadow: 0 2px 8px rgba(13, 148, 136, 0.35);
 }
 
@@ -762,16 +762,16 @@
 
 .medalEarned {
   color: #fff;
-  background: radial-gradient(circle at 30% 25%, #6ee7b7 0%, #10b981 45%, #0d9488 100%);
+  background: radial-gradient(circle at 30% 25%, var(--success) 0%, var(--success) 45%, var(--brand-bright) 100%);
   box-shadow:
-    0 0 0 3px #d1fae5,
+    0 0 0 3px var(--brand-tint-strong),
     0 6px 16px rgba(13, 148, 136, 0.35),
     inset 0 2px 6px rgba(255, 255, 255, 0.55);
 }
 
 .medalLocked {
-  color: #9ca3af;
-  background: #f3f4f6;
+  color: var(--ink-faint);
+  background: var(--surface-subtle);
   box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.08);
 }
 
@@ -779,23 +779,23 @@
   margin: 0 0 6px;
   font-size: 15px;
   font-weight: 600;
-  color: #1f2937;
+  color: var(--ink);
 }
 
 .badgeCardLocked .badgeName {
-  color: #9ca3af;
+  color: var(--ink-faint);
 }
 
 .badgeDesc {
   margin: 0 0 10px;
   font-size: 12.5px;
   line-height: 1.5;
-  color: #6b7280;
+  color: var(--ink-muted);
   min-height: 38px;
 }
 
 .badgeCardLocked .badgeDesc {
-  color: #9ca3af;
+  color: var(--ink-faint);
 }
 
 .badgeStateOk {
@@ -803,9 +803,9 @@
   padding: 2px 10px;
   border-radius: 999px;
   font-size: 12px;
-  color: #047857;
-  background: #ecfdf5;
-  border: 1px solid #a7f3d0;
+  color: var(--brand);
+  background: var(--brand-tint);
+  border: 1px solid var(--brand-tint-strong);
 }
 
 .badgeProgress {
@@ -821,7 +821,7 @@
 
 .badgeProgressText {
   font-size: 12px;
-  color: #6b7280;
+  color: var(--ink-muted);
   white-space: nowrap;
 }
 
@@ -839,7 +839,7 @@
 .trackBack {
   margin-bottom: 12px;
   padding-inline: 0 !important;
-  color: #64748b !important;
+  color: var(--ink-muted) !important;
 }
 
 .trackHero {
@@ -849,7 +849,7 @@
   grid-template-columns: minmax(0, 1fr) 286px;
   gap: 36px;
   padding: 34px 38px;
-  border: 1px solid #e2e8f0;
+  border: 1px solid var(--line);
   border-radius: 20px;
   background-color: #ffffff;
 }
@@ -889,7 +889,7 @@
 }
 
 .trackKicker {
-  color: #94a3b8;
+  color: var(--ink-faint);
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 1.2px;
@@ -904,7 +904,7 @@
 
 .trackHeroTitle {
   margin: 20px 0 10px;
-  color: #0f172a;
+  color: var(--ink);
   font-size: 36px;
   font-weight: 800;
   line-height: 1.15;
@@ -914,7 +914,7 @@
 .trackHeroDesc {
   max-width: 680px;
   margin: 0;
-  color: #475569;
+  color: var(--ink-secondary);
   font-size: 15px;
   line-height: 1.8;
 }
@@ -928,10 +928,10 @@
 
 .trackHeroHighlight {
   padding: 5px 10px;
-  border: 1px solid #e2e8f0;
+  border: 1px solid var(--line);
   border-radius: 999px;
-  background: #f8fafc;
-  color: #475569;
+  background: var(--surface-subtle);
+  color: var(--ink-secondary);
   font-size: 11.5px;
 }
 
@@ -958,7 +958,7 @@
 }
 
 .trackStatValue {
-  color: #0f172a;
+  color: var(--ink);
   font-size: 28px;
   font-weight: 800;
   line-height: 1.1;
@@ -966,7 +966,7 @@
 }
 
 .trackStatLabel {
-  color: #94a3b8;
+  color: var(--ink-faint);
   font-size: 11.5px;
 }
 
@@ -989,14 +989,14 @@
 
 .trackBodyTitle {
   margin: 0;
-  color: #0f172a;
+  color: var(--ink);
   font-size: 20px;
   font-weight: 700;
   letter-spacing: -0.2px;
 }
 
 .trackBodyHint {
-  color: #94a3b8;
+  color: var(--ink-faint);
   font-size: 12.5px;
 }
 
@@ -1014,7 +1014,7 @@
   gap: 4px;
   width: 100%;
   padding: 16px 17px;
-  border: 1px solid #e2e8f0;
+  border: 1px solid var(--line);
   border-radius: 13px;
   background: #ffffff;
   color: inherit;
@@ -1028,13 +1028,13 @@
 }
 
 .trackModuleCard:hover:not(:disabled) {
-  border-color: #bae6d7;
+  border-color: var(--brand-tint-strong);
   background: #fbfefc;
   transform: translateY(-1px);
 }
 
 .trackModuleCard:focus-visible {
-  outline: 2px solid #059669;
+  outline: 2px solid var(--brand);
   outline-offset: 2px;
 }
 
@@ -1046,17 +1046,17 @@
   position: absolute;
   top: 17px;
   right: 16px;
-  color: #cbd5e1;
+  color: var(--line-strong);
   transition: color 0.15s ease;
 }
 
 .trackModuleCard:hover .trackModuleArrow {
-  color: #059669;
+  color: var(--brand);
 }
 
 .trackModuleIndex {
   margin-bottom: 5px;
-  color: #94a3b8;
+  color: var(--ink-faint);
   font-size: 10px;
   font-weight: 700;
   letter-spacing: 1.2px;
@@ -1064,7 +1064,7 @@
 
 .trackModuleName {
   padding-right: 20px;
-  color: #1e293b;
+  color: var(--ink);
   font-size: 13.5px;
   font-weight: 600;
   line-height: 1.55;
@@ -1082,7 +1082,7 @@
   gap: 13px;
   width: 100%;
   padding: 13px 15px;
-  border: 1px solid #e2e8f0;
+  border: 1px solid var(--line);
   border-radius: 13px;
   background: #ffffff;
   color: inherit;
@@ -1092,8 +1092,8 @@
 }
 
 .trackChapterCard:hover:not(:disabled) {
-  border-color: #a7f3d0;
-  background: #f0fdf4;
+  border-color: var(--brand-tint-strong);
+  background: var(--brand-tint);
   transform: translateY(-1px);
 }
 
@@ -1104,7 +1104,7 @@
 
 .trackChapterIndex {
   flex: 0 0 72px;
-  color: #94a3b8;
+  color: var(--ink-faint);
   font-size: 9.5px;
   font-weight: 700;
   letter-spacing: 0.9px;
@@ -1120,7 +1120,7 @@
 
 .trackChapterName {
   overflow: hidden;
-  color: #1e293b;
+  color: var(--ink);
   font-size: 13px;
   font-weight: 600;
   line-height: 1.5;
@@ -1129,19 +1129,19 @@
 }
 
 .trackChapterMeta {
-  color: #94a3b8;
+  color: var(--ink-faint);
   font-size: 11px;
 }
 
 .trackChapterArrow {
   flex: 0 0 auto;
-  color: #059669;
+  color: var(--brand);
   font-size: 11px;
 }
 
 .trackLessonPanel {
   overflow: hidden;
-  border: 1px solid #e2e8f0;
+  border: 1px solid var(--line);
   border-radius: 15px;
   background: #ffffff;
 }
@@ -1157,13 +1157,13 @@
 }
 
 .trackLessonHeaderTitle {
-  color: #1e293b;
+  color: var(--ink);
   font-size: 13.5px;
   font-weight: 650;
 }
 
 .trackLessonHeaderMeta {
-  color: #94a3b8;
+  color: var(--ink-faint);
   font-size: 11.5px;
 }
 
@@ -1182,7 +1182,7 @@
 }
 
 .trackLessonRow:hover {
-  background: #f8fafc;
+  background: var(--surface-subtle);
 }
 
 .trackLessonIndex {
@@ -1193,20 +1193,20 @@
   justify-content: center;
   border-radius: 8px;
   background: #f1f5f9;
-  color: #64748b;
+  color: var(--ink-muted);
   font-size: 10.5px;
   font-weight: 700;
 }
 
 .trackLessonName {
-  color: #1e293b;
+  color: var(--ink);
   font-size: 13px;
   font-weight: 600;
 }
 
 .trackLessonDesc {
   margin-top: 3px;
-  color: #94a3b8;
+  color: var(--ink-faint);
   font-size: 11.5px;
   line-height: 1.5;
 }
@@ -1219,7 +1219,7 @@
 .trackNextHint {
   display: block;
   margin-top: 10px;
-  color: #64748b;
+  color: var(--ink-muted);
   font-size: 12.5px;
   line-height: 1.6;
 }
@@ -1227,13 +1227,13 @@
 .chapterCard:focus-visible,
 .trackCard:focus-visible,
 .trackChapterCard:focus-visible {
-  outline: 2px solid #059669;
+  outline: 2px solid var(--brand);
   outline-offset: 2px;
 }
 
 .trackLessonDisclosure {
   padding: 0 16px;
-  border: 1px solid #e2e8f0;
+  border: 1px solid var(--line);
   border-radius: 14px;
   background: #ffffff;
 }
@@ -1256,12 +1256,12 @@
 }
 
 .trackLessonSummary:focus-visible {
-  outline: 2px solid #059669;
+  outline: 2px solid var(--brand);
   outline-offset: 3px;
 }
 
 .trackLessonSummaryHint {
-  color: #059669;
+  color: var(--brand);
   font-size: 12px;
   font-weight: 600;
 }
@@ -1296,7 +1296,7 @@
 }
 
 .trackLessonCard:hover {
-  border-color: #cbd5e1;
+  border-color: var(--line-strong);
   background: #fbfcfd;
 }
 
@@ -1310,14 +1310,14 @@
   display: flex;
   flex-direction: column;
   padding: 16px;
-  border: 1px solid #e2e8f0;
+  border: 1px solid var(--line);
   border-radius: 13px;
   background: #fbfdfc;
 }
 
 .projectTitle {
   margin: 9px 0 6px;
-  color: #0f172a;
+  color: var(--ink);
   font-size: 14.5px;
   font-weight: 650;
   line-height: 1.45;
@@ -1326,7 +1326,7 @@
 .projectDesc {
   flex: 1;
   margin: 0 0 14px;
-  color: #64748b;
+  color: var(--ink-muted);
   font-size: 12px;
   line-height: 1.65;
 }
@@ -1341,7 +1341,7 @@
 .trackBulletList {
   display: grid;
   gap: 9px;
-  color: #475569;
+  color: var(--ink-secondary);
   font-size: 13px;
   line-height: 1.75;
 }
@@ -1359,10 +1359,452 @@
 
 .trackExtraCard {
   height: 100%;
-  border-color: #e2e8f0 !important;
+  border-color: var(--line) !important;
   border-radius: 14px !important;
 }
 
 .trackExtraCard :global(.ant-card-head) {
   border-bottom-color: #eef2f6;
+}
+
+/* ===== Linear token alignment：轨道页与共享内容区 ===== */
+.section {
+  margin-top: 38px;
+}
+
+.sectionTitle {
+  color: var(--ink);
+  font-size: 23px;
+  font-weight: 590;
+  letter-spacing: -0.03em;
+}
+
+.sectionHint {
+  color: var(--ink-muted);
+  font-size: 11.5px;
+}
+
+.trackPage {
+  max-width: none;
+}
+
+.trackBack {
+  margin-bottom: 10px;
+  color: var(--ink-muted) !important;
+  font-size: 11px;
+}
+
+.trackHero {
+  grid-template-columns: minmax(0, 1fr) 242px;
+  gap: 30px;
+  padding: 28px 30px;
+  border-color: var(--line);
+  border-radius: var(--radius-xl);
+  background: var(--surface);
+}
+
+.trackHero::before {
+  top: -180px;
+  right: -120px;
+  width: 460px;
+  height: 460px;
+  background: radial-gradient(circle, rgba(94, 106, 210, 0.14), transparent 68%);
+  opacity: 1;
+}
+
+.trackHeroTop {
+  gap: 10px;
+}
+
+.trackHeroIcon {
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface-subtle) !important;
+  font-size: 17px;
+}
+
+.trackKicker {
+  color: var(--ink-faint);
+  font-family: var(--font-mono);
+  font-size: 8.5px;
+  font-weight: 400;
+  letter-spacing: 0.16em;
+}
+
+.trackStatusLine {
+  margin-top: 5px;
+  font-size: 10px;
+  font-weight: 510;
+}
+
+.trackHeroTitle {
+  margin: 17px 0 8px;
+  color: var(--ink);
+  font-size: 33px;
+  font-weight: 590;
+  letter-spacing: -0.04em;
+}
+
+.trackHeroDesc {
+  max-width: 680px;
+  color: var(--ink-muted);
+  font-size: 12.5px;
+  line-height: 1.7;
+}
+
+.trackHeroHighlights {
+  gap: 5px;
+  margin-top: 16px;
+}
+
+.trackHeroHighlight {
+  padding: 4px 8px;
+  border-color: var(--line);
+  border-radius: var(--radius-pill);
+  background: var(--surface-subtle);
+  color: var(--ink-secondary);
+  font-size: 9.5px;
+}
+
+.trackHeroActions {
+  gap: 8px;
+  margin-top: 20px;
+}
+
+.trackNextHint {
+  color: var(--ink-faint);
+  font-size: 10px;
+}
+
+.trackHeroAside {
+  gap: 14px;
+  padding-left: 24px;
+  border-left-color: var(--line);
+}
+
+.trackStatValue {
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 24px;
+  font-weight: 400;
+  letter-spacing: -0.04em;
+}
+
+.trackStatLabel {
+  color: var(--ink-faint);
+  font-size: 9.5px;
+}
+
+.trackStatDivider {
+  background: var(--line);
+}
+
+.trackBodySection {
+  margin-top: 30px;
+}
+
+.trackBodyHeader {
+  margin-bottom: 12px;
+}
+
+.trackBodyTitle {
+  color: var(--ink);
+  font-size: 21px;
+  font-weight: 590;
+  letter-spacing: -0.03em;
+}
+
+.trackBodyHint {
+  color: var(--ink-faint);
+  font-size: 10.5px;
+}
+
+.trackChapterGrid {
+  gap: 8px;
+}
+
+.trackChapterCard {
+  min-height: 58px;
+  padding: 11px 13px;
+  border-color: var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+}
+
+.trackChapterCard:hover:not(:disabled) {
+  border-color: #c7cbf0;
+  background: #fcfcfd;
+}
+
+.trackChapterIndex {
+  color: var(--ink-faint);
+  font-family: var(--font-mono);
+  font-size: 8px;
+  letter-spacing: 0.08em;
+}
+
+.trackChapterName {
+  color: var(--ink);
+  font-size: 12.5px;
+  font-weight: 510;
+}
+
+.trackChapterMeta {
+  color: var(--ink-faint);
+  font-size: 9.5px;
+}
+
+.trackChapterArrow {
+  color: var(--ink-faint);
+  font-size: 9px;
+}
+
+.trackModuleGrid {
+  gap: 8px;
+}
+
+.trackModuleCard {
+  padding: 13px 14px;
+  border-color: var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+}
+
+.trackModuleCard:hover:not(:disabled) {
+  border-color: #c7cbf0;
+}
+
+.trackModuleIndex {
+  color: var(--ink-faint);
+  font-family: var(--font-mono);
+  font-size: 8px;
+  letter-spacing: 0.08em;
+}
+
+.trackModuleName {
+  color: var(--ink);
+  font-size: 12.5px;
+  font-weight: 510;
+}
+
+.trackModuleArrow {
+  color: var(--ink-faint);
+  font-size: 9px;
+}
+
+.trackAlert {
+  border-color: var(--line);
+  border-radius: var(--radius-lg);
+}
+
+.trackExtraCard {
+  border-color: var(--line) !important;
+  border-radius: var(--radius-xl) !important;
+  background: var(--surface);
+}
+
+.trackExtraCard :global(.ant-card-head) {
+  border-bottom-color: var(--line-faint);
+}
+
+.trackExtraCard :global(.ant-card-head-title) {
+  color: var(--ink);
+  font-size: 13.5px;
+  font-weight: 590;
+}
+
+.projectGrid {
+  gap: 8px;
+}
+
+.projectCard {
+  padding: 13px;
+  border-color: var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--canvas);
+}
+
+.projectTitle {
+  color: var(--ink);
+  font-size: 12.5px;
+  font-weight: 590;
+}
+
+.projectDesc {
+  color: var(--ink-muted);
+  font-size: 10.5px;
+}
+
+.trackExtraActions {
+  gap: 8px;
+}
+
+.trackBulletList {
+  color: var(--ink-secondary);
+  font-size: 11.5px;
+  line-height: 1.8;
+}
+
+/* ---- 学习进度页 ---- */
+.totalProgress {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-xl);
+  background: var(--surface);
+}
+
+.totalProgressText {
+  color: var(--ink-secondary);
+  font-size: 10.5px;
+}
+
+.chapterCard {
+  border-color: var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: none;
+}
+
+.chapterTitle {
+  color: var(--ink);
+  font-size: 12.5px;
+  font-weight: 590;
+}
+
+.chapterDesc {
+  color: var(--ink-muted);
+  font-size: 10px;
+}
+
+.chapterProgressText {
+  color: var(--ink-faint);
+  font-family: var(--font-mono);
+  font-size: 9px;
+}
+
+.badgeCard {
+  border-color: var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+}
+
+.badgeCardEarned {
+  border-color: rgba(94, 106, 210, 0.22);
+  background: var(--brand-soft);
+}
+
+.medalEarned {
+  background: var(--brand-soft);
+  color: var(--brand);
+}
+
+.medalLocked {
+  background: var(--surface-subtle);
+  color: var(--ink-faint);
+}
+
+.badgeName {
+  color: var(--ink);
+  font-size: 11.5px;
+  font-weight: 590;
+}
+
+.badgeDesc {
+  color: var(--ink-muted);
+  font-size: 9.5px;
+}
+
+.badgeRibbon {
+  background: var(--brand);
+}
+
+.badgeProgressText {
+  color: var(--ink-faint);
+  font-family: var(--font-mono);
+  font-size: 8.5px;
+}
+
+.weeklyGoalBody {
+  color: var(--ink-secondary);
+}
+/* 学习社区：统一为 Linear 工程工作台的表面与列表节奏 */
+.communityPage {
+  padding-top: 4px;
+}
+
+.communityPage :global(.ant-card) {
+  border-color: var(--line);
+  border-radius: var(--radius-lg);
+  box-shadow: none;
+}
+
+.communityPage :global(.ant-card-head) {
+  min-height: 48px;
+  padding: 0 20px;
+  border-bottom-color: var(--line-faint);
+}
+
+.communityPage :global(.ant-card-head-title) {
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 590;
+}
+
+.communityPage :global(.ant-card-body) {
+  padding: 20px;
+}
+
+.communityPage :global(.ant-list-item) {
+  padding: 18px 0;
+  border-block-end: 1px solid var(--line-faint);
+}
+
+.communityPage :global(.ant-list-item:last-child) {
+  border-block-end: 0;
+}
+
+.communityPage :global(.ant-list-item-meta-title) {
+  margin-bottom: 8px !important;
+}
+
+.communityPage :global(.ant-list-item-meta-description) {
+  color: var(--ink-secondary);
+  font-size: 12.5px;
+  line-height: 1.75;
+}
+
+.communityPage :global(.ant-input-textarea textarea) {
+  border-color: var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface-subtle);
+  color: var(--ink);
+  font-size: 12.5px;
+  line-height: 1.7;
+}
+
+.communityPage :global(.ant-input-textarea textarea:focus) {
+  background: var(--surface);
+}
+
+.communityNote:global(.ant-alert) {
+  margin-top: 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface-subtle);
+}
+
+.communityNote :global(.ant-alert-icon) {
+  color: var(--brand) !important;
+}
+
+.communityNote :global(.ant-alert-message) {
+  color: var(--ink);
+  font-size: 12.5px;
+  font-weight: 590;
+}
+
+.communityNote :global(.ant-alert-description) {
+  color: var(--ink-muted);
+  font-size: 12px;
 }

@@ -17,7 +17,7 @@ export const tracks: Track[] = [
     "runtime": "vitest",
     "status": "live",
     "plannedLessons": 150,
-    "accent": "#059669",
+    "accent": "#7170ff",
     "icon": "experiment",
     "highlights": [
       "37 章 / 150 课",
@@ -3310,7 +3310,7 @@ export const tracks: Track[] = [
     "runtime": "pytest",
     "status": "live",
     "plannedLessons": 100,
-    "accent": "#059669",
+    "accent": "#5f9df7",
     "icon": "python",
     "highlights": [
       "30 核心 + 70 进阶已开放",
@@ -4886,7 +4886,7 @@ export const tracks: Track[] = [
     "runtime": "junit",
     "status": "live",
     "plannedLessons": 40,
-    "accent": "#d97706",
+    "accent": "#b08cff",
     "icon": "java",
     "highlights": [
       "40 节核心课",

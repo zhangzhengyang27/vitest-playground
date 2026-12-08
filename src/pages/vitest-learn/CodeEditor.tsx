@@ -16,7 +16,6 @@ import {
   ExperimentOutlined,
 } from '@ant-design/icons';
 import type { TestResult, ErrorMarker } from './types';
-import { useTheme } from '../../theme';
 import styles from './chapter.module.css';
 
 interface CodeEditorProps {
@@ -66,9 +65,9 @@ const CodeEditor: React.FC<CodeEditorProps> = ({
   const [copied, setCopied] = useState(false);
   const editorRef = useRef<any>(null);
   const monacoRef = useRef<any>(null);
-  const { theme } = useTheme();
-  const monacoTheme = theme === 'dark' ? 'testlab-dark' : 'testlab-light';
-  const isDark = theme === 'dark';
+  // 工作台是「深色工程壳层 + 浅色阅读画布」，编辑器固定深色，不提供主题切换。
+  const monacoTheme = 'testlab-dark';
+  const isDark = true;
 
   const handleCopy = async () => {
     await navigator.clipboard.writeText(value);
@@ -169,12 +168,12 @@ const CodeEditor: React.FC<CodeEditorProps> = ({
   };
 
   const covColor = (v: number | null) =>
-    v === null ? '#94a3b8' : v >= 80 ? '#34d399' : v >= 60 ? '#fbbf24' : '#f87171';
+    v === null ? '#6b7280' : v >= 80 ? '#10b981' : v >= 60 ? '#d97706' : '#e5484d';
   const pctText = (v: number | null) => (v === null ? 'N/A' : `${Math.round(v)}%`);
   const panelBg = isDark ? '#0b1020' : '#f8fafc';
   const panelBorder = isDark ? '#1f2937' : '#e5e7eb';
   const panelText = isDark ? '#e5e7eb' : '#1f2937';
-  const subText = isDark ? '#94a3b8' : '#64748b';
+  const subText = isDark ? '#6b7280' : '#64748b';
 
   const coverageContent = result.coverage ? (
     <div
@@ -233,7 +232,7 @@ const CodeEditor: React.FC<CodeEditorProps> = ({
             padding: '5px 0',
             borderBottom: `1px solid ${panelBorder}`,
             color:
-              t.status === 'failed' ? '#f87171' : t.status === 'passed' ? '#34d399' : '#9ca3af',
+              t.status === 'failed' ? '#e5484d' : t.status === 'passed' ? '#10b981' : '#9ca3af',
             fontSize: 13,
           }}
         >

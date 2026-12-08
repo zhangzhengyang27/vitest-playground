@@ -373,7 +373,7 @@ const LessonPage: React.FC = () => {
             type="circle"
             percent={chapterPercent}
             size={72}
-            strokeColor={{ '0%': '#2563eb', '100%': '#7c3aed' }}
+            strokeColor={{ '0%': '#5e6ad2', '100%': '#828fff' }}
           />
         </div>
       </section>
@@ -393,7 +393,7 @@ const LessonPage: React.FC = () => {
           <Progress
             percent={chapterPercent}
             size="small"
-            strokeColor="#2563eb"
+            strokeColor="#5e6ad2"
             className={styles.sidebarProgress}
             showInfo={false}
           />
@@ -440,22 +440,22 @@ const LessonPage: React.FC = () => {
                   <h2 className={styles.lessonTitle}>{currentLesson.title}</h2>
                   <div className={styles.lessonBadges}>
                     {isTDD && (
-                      <Tag color="gold" className={styles.lessonBadge}>
+                      <Tag className={styles.lessonBadge}>
                         {canRunCode ? '代码实战' : 'TDD 实战'}
                       </Tag>
                     )}
                     {canRunDemo && (
-                      <Tag color="cyan" className={styles.lessonBadge}>
+                      <Tag className={styles.lessonBadge}>
                         运行示例
                       </Tag>
                     )}
                     {isJsdom && (
-                      <Tag color="geekblue" className={styles.lessonBadge}>
+                      <Tag className={styles.lessonBadge}>
                         {hasNodePreview ? 'DOM 测试环境' : 'React + jsdom'}
                       </Tag>
                     )}
                     {currentLesson.runtime === 'next' && (
-                      <Tag color="green" className={styles.lessonBadge}>
+                      <Tag className={styles.lessonBadge}>
                         Next.js 真实运行时
                       </Tag>
                     )}

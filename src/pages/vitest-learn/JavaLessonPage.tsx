@@ -256,7 +256,7 @@ export default function JavaLessonPage() {
             type="circle"
             percent={chapterPercent}
             size={72}
-            strokeColor={{ '0%': '#d97706', '100%': '#f59e0b' }}
+            strokeColor={{ '0%': '#d97706', '100%': '#d97706' }}
           />
         </div>
       </section>

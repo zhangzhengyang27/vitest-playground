@@ -160,9 +160,9 @@ export default function InterviewPage() {
       <div style={{ maxWidth: 1180, margin: '0 auto' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', gap: 16, alignItems: 'flex-start', flexWrap: 'wrap' }}>
           <div>
-            <Tag color="geekblue" icon={<ReadOutlined />}>面试准备</Tag>
-            <h1 style={{ margin: '10px 0 8px', fontSize: 34, color: '#111827' }}>模拟面试与自评</h1>
-            <Paragraph style={{ maxWidth: 780, margin: 0, color: '#4b5563', lineHeight: 1.8 }}>
+            <Tag icon={<ReadOutlined />}>面试准备</Tag>
+            <h1 style={{ margin: '10px 0 8px', fontSize: 32, fontWeight: 590, letterSpacing: '-0.035em', color: '#17181a' }}>模拟面试与自评</h1>
+            <Paragraph style={{ maxWidth: 780, margin: 0, color: '#4b5058', lineHeight: 1.75, fontSize: 13 }}>
               {interviewQuestions.length} 道前端、测试、Python 与 Java 面试题。先自己回答，再看答题要点和追问，用 0–3 分记录准备度；
               自评只保存在本机浏览器，不会上传或公开。
             </Paragraph>
@@ -186,27 +186,27 @@ export default function InterviewPage() {
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 12, marginTop: 20 }}>
           <Card size="small" styles={{ body: { padding: 16 } }}>
             <Text type="secondary">已自评</Text>
-            <div style={{ fontSize: 30, fontWeight: 800, color: '#111827', margin: '4px 0' }}>
+            <div style={{ fontSize: 28, fontWeight: 590, letterSpacing: '-0.03em', color: '#17181a', margin: '4px 0' }}>
               {summary.rated}/{summary.total}
             </div>
             <Progress percent={summary.total ? Math.round((summary.rated / summary.total) * 100) : 0} showInfo={false} size="small" />
           </Card>
           <Card size="small" styles={{ body: { padding: 16 } }}>
             <Text type="secondary">平均自评</Text>
-            <div style={{ fontSize: 30, fontWeight: 800, color: '#2563eb', margin: '4px 0' }}>
+            <div style={{ fontSize: 28, fontWeight: 590, letterSpacing: '-0.03em', color: '#5e6ad2', margin: '4px 0' }}>
               {summary.average === null ? '—' : summary.average.toFixed(1)}
-              <span style={{ fontSize: 16, fontWeight: 600, color: '#64748b' }}> / 3</span>
+              <span style={{ fontSize: 16, fontWeight: 500, color: 'var(--ink-muted)' }}> / 3</span>
             </div>
             <Text type="secondary" style={{ fontSize: 12 }}>分数越高，越接近能应对追问</Text>
           </Card>
           <Card size="small" styles={{ body: { padding: 16 } }}>
             <Text type="secondary">待补题目</Text>
-            <div style={{ fontSize: 30, fontWeight: 800, color: '#d97706', margin: '4px 0' }}>{summary.weak.length}</div>
+            <div style={{ fontSize: 28, fontWeight: 590, letterSpacing: '-0.03em', color: 'var(--warning)', margin: '4px 0' }}>{summary.weak.length}</div>
             <Text type="secondary" style={{ fontSize: 12 }}>自评为 0 或 1 分的题目</Text>
           </Card>
           <Card size="small" styles={{ body: { padding: 16 } }}>
             <Text type="secondary">已写项目例子</Text>
-            <div style={{ fontSize: 30, fontWeight: 800, color: '#7c3aed', margin: '4px 0' }}>{notesCount}</div>
+            <div style={{ fontSize: 28, fontWeight: 590, letterSpacing: '-0.03em', color: '#5e6ad2', margin: '4px 0' }}>{notesCount}</div>
             <Text type="secondary" style={{ fontSize: 12 }}>有补充笔记的题目数</Text>
           </Card>
         </div>
@@ -258,7 +258,7 @@ export default function InterviewPage() {
                   percent={track.total ? Math.round((track.rated / track.total) * 100) : 0}
                   showInfo={false}
                   size="small"
-                  strokeColor="#64748b"
+                  strokeColor="#6b7280"
                 />
                 <Text type="secondary" style={{ fontSize: 12 }}>
                   平均 {track.average === null ? '—' : `${track.average.toFixed(1)}/3`}
@@ -290,7 +290,7 @@ export default function InterviewPage() {
                         <Tag color={question.level === '进阶' ? 'gold' : 'default'}>{question.level}</Tag>
                         <Text strong>{question.title}</Text>
                       </Space>
-                      <Paragraph style={{ margin: '8px 0 0', color: '#374151' }}>{question.prompt}</Paragraph>
+                      <Paragraph style={{ margin: '8px 0 0', color: 'var(--ink-secondary)' }}>{question.prompt}</Paragraph>
                     </div>
                     <div style={{ flex: '0 0 auto' }}>
                       <Text type="secondary" style={{ fontSize: 12 }}>自评 {ratingLabel(score)}</Text>
@@ -320,7 +320,7 @@ export default function InterviewPage() {
                       label: '查看答题要点与追问',
                       children: (
                         <div>
-                          <ul style={{ margin: '0 0 8px', paddingLeft: 20, color: '#374151', lineHeight: 1.9 }}>
+                          <ul style={{ margin: '0 0 8px', paddingLeft: 20, color: 'var(--ink-secondary)', lineHeight: 1.9 }}>
                             {question.points.map((point) => <li key={point}>{point}</li>)}
                           </ul>
                           {question.followUps?.length ? (
@@ -349,7 +349,7 @@ export default function InterviewPage() {
           </div>
         )}
 
-        <Card size="small" style={{ marginTop: 16, background: '#f8fafc' }}>
+        <Card size="small" style={{ marginTop: 16, background: 'var(--surface-subtle)' }}>
           <Text type="secondary" style={{ fontSize: 12 }}>
             自评只保存在当前浏览器（localStorage），换设备不会同步；导出报告可以带走复盘结果。
             面试前优先把 0–1 分题目补到能用项目例子说明。

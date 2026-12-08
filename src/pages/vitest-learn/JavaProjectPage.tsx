@@ -291,24 +291,25 @@ export default function JavaProjectPage() {
 
       <section
         style={{
-          padding: '28px 24px',
-          borderRadius: 16,
-          border: '1px solid #fde68a',
-          background: 'linear-gradient(135deg, #fffbeb, #ffffff 60%)',
+          padding: '26px 28px',
+          borderRadius: 12,
+          border: '1px solid #e4e7ec',
+          background: '#ffffff',
+          boxShadow: '0 1px 2px rgba(8, 9, 10, 0.04)',
         }}
       >
         <div style={{ display: 'flex', justifyContent: 'space-between', gap: 16, flexWrap: 'wrap' }}>
           <div style={{ maxWidth: 760 }}>
             <Tag
-              color={submitted ? 'success' : passed ? 'processing' : 'gold'}
+              color="default"
               icon={passed ? <CheckCircleOutlined /> : undefined}
             >
               {submitted ? '服务端已收录' : passed ? '本地验收已通过' : 'Java Capstone · Spring Boot + JPA + MySQL'}
             </Tag>
-            <h1 style={{ margin: '12px 0 8px', fontSize: '32px', color: '#111827' }}>
+            <h1 style={{ margin: '12px 0 8px', fontSize: 32, fontWeight: 590, letterSpacing: '-0.035em', color: '#17181a' }}>
               {javaLibraryProject.title}
             </h1>
-            <p style={{ margin: 0, color: '#4b5563', lineHeight: 1.8 }}>{javaLibraryProject.description}</p>
+            <p style={{ margin: 0, color: '#4b5058', lineHeight: 1.75, fontSize: 13 }}>{javaLibraryProject.description}</p>
           </div>
           <div style={{ display: 'flex', gap: 8, alignItems: 'flex-start', flexWrap: 'wrap' }}>
             <Button icon={<ArrowLeftOutlined />} onClick={() => navigate('/java')}>返回轨道</Button>
@@ -323,7 +324,7 @@ export default function JavaProjectPage() {
               icon={<CloudUploadOutlined />}
               disabled={submitted}
               onClick={() => void handleSubmit()}
-              style={{ background: submitted ? undefined : '#d97706', borderColor: submitted ? undefined : '#d97706' }}
+              style={{ background: submitted ? undefined : '#5e6ad2', borderColor: submitted ? undefined : '#5e6ad2' }}
             >
               {submitted ? '已提交' : '提交项目'}
             </Button>
@@ -353,9 +354,9 @@ export default function JavaProjectPage() {
                   textAlign: 'left',
                   padding: '9px 10px',
                   borderRadius: 8,
-                  border: `1px solid ${name === selectedFile ? '#fcd34d' : '#e5e7eb'}`,
-                  background: name === selectedFile ? '#fffbeb' : '#fff',
-                  color: name === selectedFile ? '#92400e' : '#374151',
+                  border: `1px solid ${name === selectedFile ? 'var(--brand)' : 'var(--line)'}`,
+                  background: name === selectedFile ? 'var(--brand-tint)' : '#fff',
+                  color: name === selectedFile ? '#92400e' : 'var(--ink-secondary)',
                   cursor: 'pointer',
                   fontWeight: name === selectedFile ? 600 : 400,
                   fontSize: 12,
@@ -364,7 +365,7 @@ export default function JavaProjectPage() {
                 }}
               >
                 {name.split('/').pop()}
-                <span style={{ display: 'block', color: '#9ca3af', fontSize: 10 }}>{name.includes('/') ? name.slice(0, name.lastIndexOf('/')) : ''}</span>
+                <span style={{ display: 'block', color: 'var(--ink-faint)', fontSize: 10 }}>{name.includes('/') ? name.slice(0, name.lastIndexOf('/')) : ''}</span>
               </button>
             ))}
           </div>
@@ -382,7 +383,7 @@ export default function JavaProjectPage() {
                   padding: 18,
                   minHeight: 420,
                   background: '#0b1020',
-                  color: '#e5e7eb',
+                  color: 'var(--line)',
                   overflow: 'auto',
                   whiteSpace: 'pre-wrap',
                   lineHeight: 1.8,
@@ -448,7 +449,7 @@ export default function JavaProjectPage() {
                 style={{
                   padding: '9px 11px',
                   borderRadius: 8,
-                  background: criterion.status === 'passed' ? '#f0fdf4' : '#fef2f2',
+                  background: criterion.status === 'passed' ? 'var(--brand-tint)' : 'var(--danger-soft)',
                   color: criterion.status === 'passed' ? '#166534' : '#991b1b',
                   fontSize: 13,
                   lineHeight: 1.6,
@@ -500,7 +501,7 @@ export default function JavaProjectPage() {
           <iframe
             title="Java Spring Boot API 预览"
             src={previewApiUrl ?? previewUrl}
-            style={{ width: '100%', height: 560, border: '1px solid #e5e7eb', borderRadius: 10, background: '#fff' }}
+            style={{ width: '100%', height: 560, border: '1px solid var(--line)', borderRadius: 10, background: '#fff' }}
           />
           <Text type="secondary" style={{ display: 'block', marginTop: 10 }}>
             仅当前登录账号可访问；空闲 15 分钟后自动停止。预览容器连接的是本项目专属 MySQL 库。
@@ -512,7 +513,7 @@ export default function JavaProjectPage() {
         </Text>
       )}
 
-      <Card style={{ marginTop: 18, borderColor: '#fcd34d' }} title="Java 后端项目证书">
+      <Card style={{ marginTop: 18, borderColor: 'var(--brand-tint-strong)' }} title="Java 后端项目证书">
         <Text type="secondary" style={{ display: 'block', lineHeight: 1.8 }}>
           完成 40 节 Java 课时、Java 结业考试 80 分，并让本项目通过服务端隐藏验收且代码审查 ≥ 80，可生成服务端核验的 Java 后端项目证书。
         </Text>

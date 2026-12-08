@@ -277,21 +277,22 @@ export default function TestingProjectPage({ defaultProjectKey }: { defaultProje
 
       <section
         style={{
-          padding: '28px 24px',
-          borderRadius: 16,
-          border: '1px solid #bfdbfe',
-          background: 'linear-gradient(135deg, #eff6ff, #ffffff 60%)',
+          padding: '26px 28px',
+          borderRadius: 12,
+          border: '1px solid #e4e7ec',
+          background: '#ffffff',
+          boxShadow: '0 1px 2px rgba(8, 9, 10, 0.04)',
         }}
       >
         <div style={{ display: 'flex', justifyContent: 'space-between', gap: 16, flexWrap: 'wrap' }}>
           <div style={{ maxWidth: 760 }}>
-            <Tag color={submitted ? 'success' : passed ? 'processing' : 'default'} icon={passed ? <CheckCircleOutlined /> : undefined}>
+            <Tag color="default" icon={passed ? <CheckCircleOutlined /> : undefined}>
               {submitted ? '已进入作品集' : passed ? '验收已通过' : isFrontendApp ? '前端应用 Capstone · 服务端验收' : '测试出口项目 · 服务端验收'}
             </Tag>
-            <h1 style={{ margin: '12px 0 8px', fontSize: '32px', color: '#111827' }}>
+            <h1 style={{ margin: '12px 0 8px', fontSize: 32, fontWeight: 590, letterSpacing: '-0.035em', color: '#17181a' }}>
               {project.title}
             </h1>
-            <p style={{ margin: 0, color: '#4b5563', lineHeight: 1.8 }}>{project.description}</p>
+            <p style={{ margin: 0, color: '#4b5058', lineHeight: 1.75, fontSize: 13 }}>{project.description}</p>
           </div>
           <div style={{ display: 'flex', gap: 8, alignItems: 'flex-start', flexWrap: 'wrap' }}>
             <Button icon={<ArrowLeftOutlined />} onClick={() => navigate('/testing')}>
@@ -305,7 +306,7 @@ export default function TestingProjectPage({ defaultProjectKey }: { defaultProje
               icon={<CloudUploadOutlined />}
               loading={submitting}
               onClick={handleSubmit}
-              style={{ background: submitted ? undefined : '#2563eb', borderColor: submitted ? undefined : '#2563eb' }}
+              style={{ background: submitted ? undefined : '#5e6ad2', borderColor: submitted ? undefined : '#5e6ad2' }}
             >
               {submitted ? '重新提交复验' : '提交到作品集'}
             </Button>
@@ -333,11 +334,11 @@ export default function TestingProjectPage({ defaultProjectKey }: { defaultProje
                   textAlign: 'left',
                   padding: '9px 10px',
                   borderRadius: 8,
-                  border: `1px solid ${name === selectedFile ? '#bfdbfe' : '#e5e7eb'}`,
-                  background: name === selectedFile ? '#eff6ff' : '#fff',
-                  color: name === selectedFile ? '#1d4ed8' : '#374151',
+                  border: `1px solid ${name === selectedFile ? 'rgba(94,106,210,0.24)' : '#e4e7ec'}`,
+                  background: name === selectedFile ? 'rgba(94,106,210,0.09)' : '#fff',
+                  color: name === selectedFile ? '#5e6ad2' : '#4b5058',
                   cursor: 'pointer',
-                  fontWeight: name === selectedFile ? 600 : 400,
+                  fontWeight: name === selectedFile ? 510 : 400,
                 }}
               >
                 {name}
@@ -358,7 +359,7 @@ export default function TestingProjectPage({ defaultProjectKey }: { defaultProje
                   padding: 18,
                   minHeight: 420,
                   background: '#0b1020',
-                  color: '#e5e7eb',
+                  color: 'var(--line)',
                   overflow: 'auto',
                   whiteSpace: 'pre-wrap',
                   lineHeight: 1.8,
@@ -420,7 +421,7 @@ export default function TestingProjectPage({ defaultProjectKey }: { defaultProje
                 style={{
                   padding: '9px 11px',
                   borderRadius: 8,
-                  background: criterion.status === 'passed' ? '#f0fdf4' : '#fef2f2',
+                  background: criterion.status === 'passed' ? 'var(--brand-tint)' : 'var(--danger-soft)',
                   color: criterion.status === 'passed' ? '#166534' : '#991b1b',
                   fontSize: 13,
                   lineHeight: 1.6,

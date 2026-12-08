@@ -216,7 +216,7 @@ export default function CompletionCertificatePage() {
                   <Text type="secondary">服务端核验中…</Text>
                 </Space>
               ) : (
-                <Progress percent={display.percent} strokeColor={{ '0%': '#059669', '100%': '#0d9488' }} />
+                <Progress percent={display.percent} strokeColor={{ '0%': '#5e6ad2', '100%': '#828fff' }} />
               )}
             </div>
             <Space style={{ marginTop: 16 }} wrap>
@@ -262,28 +262,28 @@ export default function CompletionCertificatePage() {
                 margin: '0 auto',
                 padding: '48px 56px',
                 background: '#f7fffb',
-                color: '#1f2937',
-                border: '10px double #059669',
+                color: 'var(--ink)',
+                border: '10px double var(--brand)',
                 borderRadius: 4,
                 textAlign: 'center',
                 boxShadow: '0 20px 60px rgba(0,0,0,.12)',
               }}
             >
-              <Text style={{ letterSpacing: 8, color: '#059669' }}>CERTIFICATE OF COMPLETION</Text>
-              <Title level={2} style={{ margin: '18px 0 6px', color: '#111827' }}>
+              <Text style={{ letterSpacing: 8, color: '#5e6ad2' }}>CERTIFICATE OF COMPLETION</Text>
+              <Title level={2} style={{ margin: '18px 0 6px', color: 'var(--ink)' }}>
                 {certificateTitle}
               </Title>
-              <Paragraph style={{ color: '#4b5563' }}>{trackMeta.title} · StackGym 全栈训练场</Paragraph>
+              <Paragraph style={{ color: 'var(--ink-secondary)' }}>{trackMeta.title} · StackGym 全栈训练场</Paragraph>
               <div style={{ margin: '36px 0 12px', fontSize: 15 }}>兹证明</div>
               <div style={{ fontSize: 34, fontWeight: 700, borderBottom: '1px solid #d1d5db', display: 'inline-block', padding: '0 28px 8px' }}>
                 {name.trim() || '（请输入姓名）'}
               </div>
               <Paragraph style={{ marginTop: 28, fontSize: 15, lineHeight: 1.9 }}>{certificateBody}</Paragraph>
-              <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 44, fontSize: 13, color: '#6b7280' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 44, fontSize: 13, color: 'var(--ink-muted)' }}>
                 <span>签发日期：{dateText}</span>
                 <span>证书编号：{certificateNo}</span>
               </div>
-              <div style={{ marginTop: 10, fontSize: 12, color: '#9ca3af' }}>
+              <div style={{ marginTop: 10, fontSize: 12, color: 'var(--ink-faint)' }}>
                 {display.verified
                   ? '本证书的课时进度由服务端账号核验。'
                   : '游客证书由本机学习记录生成，仅用于学习成果展示。'}
@@ -292,7 +292,7 @@ export default function CompletionCertificatePage() {
 
             <div style={{ textAlign: 'center', marginTop: 16 }}>
               <Tag color="green">全部 {display.total} 课时通关</Tag>
-              {display.verified && <Tag color="blue">服务端核验</Tag>}
+              {display.verified && <Tag color="geekblue">服务端核验</Tag>}
               <Tag color="gold">完课证书</Tag>
             </div>
           </>

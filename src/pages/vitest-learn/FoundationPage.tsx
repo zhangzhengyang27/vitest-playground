@@ -72,16 +72,16 @@ export default function FoundationPage() {
             <Title level={1} style={{ margin: 0 }}>
               前端共同基础 24 节
             </Title>
-            <Paragraph style={{ color: '#4b5563', fontSize: 15, maxWidth: 760, marginTop: 8 }}>
+            <Paragraph style={{ color: 'var(--ink-secondary)', fontSize: 15, maxWidth: 760, marginTop: 8 }}>
               Python / Java 后端学习者不需要先刷完 150 节前端课。这条路径从现有前端基础中选出 6 章 × 4 节，
               覆盖读懂页面、写接口文档、调浏览器 API 所需的最小前端能力。
             </Paragraph>
           </div>
           <Card style={{ minWidth: 230, borderRadius: 14 }}>
-            <Space direction="vertical" size={6}>
+            <Space orientation="vertical" size={6}>
               <Text type="secondary">路径进度</Text>
               <Text strong style={{ fontSize: 24 }}>{passed} / {total}</Text>
-              <Progress percent={percent} size="small" showInfo={false} strokeColor="#059669" />
+              <Progress percent={percent} size="small" showInfo={false} strokeColor="#5e6ad2" />
             </Space>
           </Card>
         </div>
@@ -97,13 +97,13 @@ export default function FoundationPage() {
                   style={{ height: '100%', borderRadius: 16 }}
                   title={
                     <Space>
-                      <Tag color="green">{String(index + 1).padStart(2, '0')}</Tag>
+                      <Tag color="geekblue">{String(index + 1).padStart(2, '0')}</Tag>
                       <span>{chapter.title.replace(/^第.+?章：/, '')}</span>
                     </Space>
                   }
                   extra={<Text type="secondary">{chapterPassed}/4</Text>}
                 >
-                  <Space direction="vertical" size={10} style={{ width: '100%' }}>
+                  <Space orientation="vertical" size={10} style={{ width: '100%' }}>
                     {chapter.lessons.map((lesson) => {
                       const done = isLessonPassed(chapter.key, lesson.key, 'vitest');
                       return (
@@ -115,10 +115,10 @@ export default function FoundationPage() {
                           style={{ justifyContent: 'space-between', paddingInline: 0, height: 'auto' }}
                         >
                           <Space>
-                            {done ? <CheckCircleFilled style={{ color: '#16a34a' }} /> : <ReadOutlined />}
+                            {done ? <CheckCircleFilled style={{ color: 'var(--success)' }} /> : <ReadOutlined />}
                             <span style={{ textAlign: 'left' }}>{lesson.title}</span>
                           </Space>
-                          <ArrowRightOutlined style={{ color: '#94a3b8' }} />
+                          <ArrowRightOutlined style={{ color: 'var(--ink-faint)' }} />
                         </Button>
                       );
                     })}
@@ -129,9 +129,9 @@ export default function FoundationPage() {
           })}
         </Row>
 
-        <Card style={{ marginTop: 22, borderRadius: 14, background: '#f8fafc' }}>
+        <Card style={{ marginTop: 22, borderRadius: 14, background: 'var(--surface-subtle)' }}>
           <Text strong>完成后去哪？</Text>
-          <Paragraph style={{ margin: '8px 0 0', color: '#4b5563' }}>
+          <Paragraph style={{ margin: '8px 0 0', color: 'var(--ink-secondary)' }}>
             这条路径不替代前端开发轨道，也不进入前端证书统计。完成后可以直接回到
             <Button type="link" style={{ paddingInline: 4 }} onClick={() => navigate('/python')}>
               Python 全栈

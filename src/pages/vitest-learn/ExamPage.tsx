@@ -294,13 +294,13 @@ export default function ExamPage() {
                     onChange={(e) => setAnswers((prev) => ({ ...prev, [q.id]: e.target.value as number }))}
                     disabled={Boolean(result)}
                   >
-                    <Space direction="vertical">
+                    <Space orientation="vertical">
                       {q.options.map((opt, i) => {
                         const isCorrect = showAnswer && detail?.correct === i;
                         const isWrong = showAnswer && detail?.selected === i && !detail?.ok;
                         return (
                           <Radio key={i} value={i}>
-                            <span style={{ color: isCorrect ? '#16a34a' : isWrong ? '#dc2626' : undefined }}>
+                            <span style={{ color: isCorrect ? 'var(--success)' : isWrong ? 'var(--danger)' : undefined }}>
                               {opt}
                               {isCorrect ? ' ✓' : isWrong ? ' ✗' : ''}
                             </span>

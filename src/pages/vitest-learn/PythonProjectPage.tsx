@@ -289,21 +289,22 @@ export default function PythonProjectPage() {
 
       <section
         style={{
-          padding: '28px 24px',
-          borderRadius: 16,
-          border: '1px solid #d1fae5',
-          background: 'linear-gradient(135deg, #ecfdf5, #ffffff 60%)',
+          padding: '26px 28px',
+          borderRadius: 12,
+          border: '1px solid #e4e7ec',
+          background: '#ffffff',
+          boxShadow: '0 1px 2px rgba(8, 9, 10, 0.04)',
         }}
       >
         <div style={{ display: 'flex', justifyContent: 'space-between', gap: 16, flexWrap: 'wrap' }}>
           <div style={{ maxWidth: 760 }}>
-            <Tag color={submitted ? 'success' : passed ? 'processing' : 'default'} icon={passed ? <CheckCircleOutlined /> : undefined}>
+            <Tag color="default" icon={passed ? <CheckCircleOutlined /> : undefined}>
               {submitted ? '服务端已提交' : passed ? '验收已通过' : 'Capstone 项目工作区'}
             </Tag>
-            <h1 style={{ margin: '12px 0 8px', fontSize: '32px', color: '#111827' }}>
+            <h1 style={{ margin: '12px 0 8px', fontSize: 32, fontWeight: 590, letterSpacing: '-0.035em', color: '#17181a' }}>
               {pythonTaskApiProject.title}
             </h1>
-            <p style={{ margin: 0, color: '#4b5563', lineHeight: 1.8 }}>{pythonTaskApiProject.description}</p>
+            <p style={{ margin: 0, color: '#4b5058', lineHeight: 1.75, fontSize: 13 }}>{pythonTaskApiProject.description}</p>
           </div>
           <div style={{ display: 'flex', gap: 8, alignItems: 'flex-start', flexWrap: 'wrap' }}>
             <Button icon={<ArrowLeftOutlined />} onClick={() => navigate('/python')}>返回轨道</Button>
@@ -322,7 +323,7 @@ export default function PythonProjectPage() {
               disabled={submitted}
               loading={submitting}
               onClick={() => void handleSubmit()}
-              style={{ background: submitted ? undefined : '#059669', borderColor: submitted ? undefined : '#059669' }}
+              style={{ background: submitted ? undefined : '#5e6ad2', borderColor: submitted ? undefined : '#5e6ad2' }}
             >
               {submitted ? '已提交' : '提交项目'}
             </Button>
@@ -365,9 +366,9 @@ export default function PythonProjectPage() {
                   textAlign: 'left',
                   padding: '9px 10px',
                   borderRadius: 8,
-                  border: `1px solid ${name === selectedFile ? '#a7f3d0' : '#e5e7eb'}`,
-                  background: name === selectedFile ? '#ecfdf5' : '#fff',
-                  color: name === selectedFile ? '#047857' : '#374151',
+                  border: `1px solid ${name === selectedFile ? 'var(--brand-tint-strong)' : 'var(--line)'}`,
+                  background: name === selectedFile ? 'var(--brand-tint)' : '#fff',
+                  color: name === selectedFile ? 'var(--brand)' : 'var(--ink-secondary)',
                   cursor: 'pointer',
                   fontWeight: name === selectedFile ? 600 : 400,
                 }}
@@ -390,7 +391,7 @@ export default function PythonProjectPage() {
                   padding: 18,
                   minHeight: 420,
                   background: '#0b1020',
-                  color: '#e5e7eb',
+                  color: 'var(--line)',
                   overflow: 'auto',
                   whiteSpace: 'pre-wrap',
                   lineHeight: 1.8,
@@ -458,7 +459,7 @@ export default function PythonProjectPage() {
                 style={{
                   padding: '9px 11px',
                   borderRadius: 8,
-                  background: criterion.status === 'passed' ? '#f0fdf4' : '#fef2f2',
+                  background: criterion.status === 'passed' ? 'var(--brand-tint)' : 'var(--danger-soft)',
                   color: criterion.status === 'passed' ? '#166534' : '#991b1b',
                   fontSize: 13,
                   lineHeight: 1.6,
@@ -514,7 +515,7 @@ export default function PythonProjectPage() {
           <iframe
             title="Capstone API 预览"
             src={previewUrl}
-            style={{ width: '100%', height: 560, border: '1px solid #e5e7eb', borderRadius: 10, background: '#fff' }}
+            style={{ width: '100%', height: 560, border: '1px solid var(--line)', borderRadius: 10, background: '#fff' }}
           />
           <Text type="secondary" style={{ display: 'block', marginTop: 10 }}>
             仅当前登录账号可访问；空闲 15 分钟后自动停止，重新部署代码后可再次启动。

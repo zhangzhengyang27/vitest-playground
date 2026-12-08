@@ -52,7 +52,7 @@ function formatDate(value: number | null): string {
   return value ? new Date(value).toLocaleString('zh-CN') : '—';
 }
 
-function MetricCard({ label, value, detail, color = '#111827' }: {
+function MetricCard({ label, value, detail, color = 'var(--ink)' }: {
   label: string;
   value: number;
   detail: string;
@@ -223,8 +223,8 @@ export default function AdminReviewsPage() {
         <div style={{ display: 'flex', justifyContent: 'space-between', gap: 16, alignItems: 'flex-start', flexWrap: 'wrap' }}>
           <div>
             <Tag color="gold" icon={<LockOutlined />}>管理员可见</Tag>
-            <h1 style={{ margin: '10px 0 8px', fontSize: 34, color: '#111827' }}>项目人工审查</h1>
-            <Paragraph style={{ maxWidth: 820, margin: 0, color: '#4b5563', lineHeight: 1.8 }}>
+            <h1 style={{ margin: '10px 0 8px', fontSize: 34, color: 'var(--ink)' }}>项目人工审查</h1>
+            <Paragraph style={{ maxWidth: 820, margin: 0, color: 'var(--ink-secondary)', lineHeight: 1.8 }}>
               这里列出三条轨道已通过自动验收的项目提交。审核只记录人工结论和短备注，不复制用户源码；
               学员会在就业作品集里看到审查状态。
             </Paragraph>
@@ -266,9 +266,24 @@ export default function AdminReviewsPage() {
           <Spin spinning={loading}>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))', gap: 12, marginTop: 20 }}>
               <MetricCard label="提交总数" value={data?.summary.total ?? 0} detail="三条轨道已收录项目" />
-              <MetricCard label="待审核" value={data?.summary.pending ?? 0} detail="需要管理员处理" color="#d97706" />
-              <MetricCard label="已通过" value={data?.summary.approved ?? 0} detail="人工确认通过" color="#059669" />
-              <MetricCard label="需修改" value={data?.summary.changesRequested ?? 0} detail="已退回给学员" color="#dc2626" />
+              <MetricCard
+                label="待审核"
+                value={data?.summary.pending ?? 0}
+                detail="需要管理员处理"
+                color={(data?.summary.pending ?? 0) > 0 ? 'var(--warning)' : 'var(--ink)'}
+              />
+              <MetricCard
+                label="已通过"
+                value={data?.summary.approved ?? 0}
+                detail="人工确认通过"
+                color={(data?.summary.approved ?? 0) > 0 ? 'var(--brand)' : 'var(--ink)'}
+              />
+              <MetricCard
+                label="需修改"
+                value={data?.summary.changesRequested ?? 0}
+                detail="已退回给学员"
+                color={(data?.summary.changesRequested ?? 0) > 0 ? 'var(--danger)' : 'var(--ink)'}
+              />
             </div>
 
             <Card size="small" style={{ marginTop: 16 }}>
@@ -329,7 +344,7 @@ export default function AdminReviewsPage() {
       >
         {editing && (
           <div>
-            <div style={{ padding: 12, borderRadius: 8, background: '#f8fafc', marginBottom: 16 }}>
+            <div style={{ padding: 12, borderRadius: 8, background: 'var(--surface-subtle)', marginBottom: 16 }}>
               <div><Text strong>{editing.learnerName}</Text> · {TRACK_LABELS[editing.trackKey]}</div>
               <div style={{ marginTop: 4 }}>
                 <Text type="secondary" style={{ fontSize: 12 }}>

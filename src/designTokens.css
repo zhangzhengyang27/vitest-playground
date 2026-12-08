@@ -1,0 +1,87 @@
+/*
+ * StackGym design tokens
+ * Base: Linear DESIGN.md (design.hagicode.com/designs/linear.app)
+ * Adaptation: dark engineering shell + light reading canvas, so long lessons
+ * and existing Ant Design surfaces stay legible without a full dark rewrite.
+ */
+
+@font-face {
+  font-family: 'Inter';
+  src: url('/fonts/InterVariable-latin.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 300 700;
+  font-display: swap;
+}
+
+:root {
+  /* Type */
+  --font-sans:
+    'Inter', 'Segoe UI Variable', 'Segoe UI', -apple-system, BlinkMacSystemFont,
+    'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+  --font-mono:
+    'Berkeley Mono', 'Cascadia Code', 'SFMono-Regular', 'JetBrains Mono', Menlo,
+    Consolas, monospace;
+  --tracking-display: -0.045em;
+  --tracking-heading: -0.022em;
+  --tracking-label: 0.09em;
+
+  /* Dark shell: Linear near-black hierarchy */
+  --shell-bg: #08090a;
+  --shell-panel: #0f1011;
+  --shell-surface: #191a1b;
+  --shell-surface-strong: #28282c;
+  --shell-text: #f7f8f8;
+  --shell-text-secondary: #d0d6e0;
+  --shell-text-tertiary: #8a8f98;
+  --shell-text-quaternary: #62666d;
+  --shell-line: rgba(255, 255, 255, 0.08);
+  --shell-line-subtle: rgba(255, 255, 255, 0.05);
+  --shell-hover: rgba(255, 255, 255, 0.045);
+  --shell-active: rgba(113, 112, 255, 0.14);
+
+  /* Light reading canvas */
+  --canvas: #f7f8f8;
+  --canvas-raised: #f1f2f4;
+  --surface: #ffffff;
+  --surface-subtle: #f3f4f5;
+  --surface-tint: #eef0f3;
+  --ink: #17181a;
+  --ink-secondary: #4b5058;
+  --ink-muted: #6b7280;
+  --ink-faint: #8a8f98;
+  --line: #e4e7ec;
+  --line-strong: #d0d6e0;
+  --line-faint: #eef0f2;
+
+  /* Interaction: one indigo accent, green reserved for success */
+  --brand: #5e6ad2;
+  --brand-bright: #7170ff;
+  --brand-hover: #828fff;
+  --brand-soft: rgba(94, 106, 210, 0.09);
+  --brand-soft-strong: rgba(94, 106, 210, 0.16);
+  --brand-tint: #f3f4fb;
+  --brand-tint-strong: #e8eaf8;
+  --success: #10b981;
+  --success-deep: #27a644;
+  --success-soft: rgba(16, 185, 129, 0.1);
+  --warning: #d97706;
+  --warning-soft: rgba(217, 119, 6, 0.1);
+  --warning-tint: #fdf6ec;
+  --danger: #e5484d;
+  --danger-soft: rgba(229, 72, 77, 0.08);
+
+  /* Geometry */
+  --radius-xs: 2px;
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 12px;
+  --radius-2xl: 22px;
+  --radius-pill: 9999px;
+
+  --shadow-dialog:
+    0 24px 64px rgba(8, 9, 10, 0.28), 0 2px 8px rgba(8, 9, 10, 0.12);
+  --shadow-float: 0 8px 28px rgba(8, 9, 10, 0.1);
+  --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --ease-spring: cubic-bezier(0.34, 1.2, 0.64, 1);
+}

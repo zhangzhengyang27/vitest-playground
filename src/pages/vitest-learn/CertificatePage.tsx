@@ -258,7 +258,7 @@ export default function CertificatePage() {
                   <Text type="secondary">服务端核验中…</Text>
                 </Space>
               ) : (
-                <Progress percent={display.percent} strokeColor={{ '0%': '#2563eb', '100%': '#7c3aed' }} />
+                <Progress percent={display.percent} strokeColor={{ '0%': '#5e6ad2', '100%': '#828fff' }} />
               )}
             </div>
             <Space style={{ marginTop: 16 }} wrap>
@@ -307,13 +307,13 @@ export default function CertificatePage() {
                 padding: '48px 56px',
                 background: '#fffdf8',
                 color: '#1f2937',
-                border: '10px double #b45309',
+                border: '10px double var(--brand)',
                 borderRadius: 4,
                 textAlign: 'center',
                 boxShadow: '0 20px 60px rgba(0,0,0,.12)',
               }}
             >
-              <Text style={{ letterSpacing: 8, color: '#b45309' }}>CERTIFICATE OF COMPLETION</Text>
+              <Text style={{ letterSpacing: 8, color: 'var(--brand)' }}>CERTIFICATE OF COMPLETION</Text>
               <Title level={2} style={{ margin: '18px 0 6px', color: '#111827' }}>
                 {certificateTitle}
               </Title>
@@ -338,7 +338,7 @@ export default function CertificatePage() {
 
             <div style={{ textAlign: 'center', marginTop: 16 }}>
               <Tag color="gold">全部 {display.total} 课时通关</Tag>
-              {display.examVerified && <Tag color="green">服务端核验</Tag>}
+              {display.examVerified && <Tag color="geekblue">服务端核验</Tag>}
             </div>
           </>
         )}

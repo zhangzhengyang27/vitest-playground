@@ -82,17 +82,18 @@ export default function TestingCertificatePage() {
         <section
           style={{
             marginTop: 8,
-            padding: '32px 28px',
-            borderRadius: 18,
-            border: '1px solid #fcd34d',
-            background: 'linear-gradient(135deg, #fffbeb, #ffffff 60%)',
+            padding: '26px 28px',
+            borderRadius: 12,
+            border: '1px solid #e4e7ec',
+            background: '#ffffff',
+            boxShadow: '0 1px 2px rgba(8, 9, 10, 0.04)',
           }}
         >
-          <Tag color="gold" icon={<SafetyCertificateOutlined />}>服务端核验</Tag>
-          <h1 style={{ margin: '12px 0 8px', fontSize: '36px', color: '#111827' }}>
+          <Tag icon={<SafetyCertificateOutlined />}>服务端核验</Tag>
+          <h1 style={{ margin: '12px 0 8px', fontSize: 32, fontWeight: 590, letterSpacing: '-0.035em', color: '#17181a' }}>
             测试工程师就业证书
           </h1>
-          <Paragraph style={{ maxWidth: 720, margin: 0, color: '#4b5563', lineHeight: 1.9, fontSize: 15 }}>
+          <Paragraph style={{ maxWidth: 720, margin: 0, color: '#4b5058', lineHeight: 1.75, fontSize: 13 }}>
             这不是“看完视频”的结业证明。证书要求完成 Vitest 全部 76 课、通过 80 分结业考试，
             并提交 3 个通过服务端隐藏验收、代码审查 ≥ 80 分的测试出口项目。
           </Paragraph>
@@ -129,37 +130,37 @@ export default function TestingCertificatePage() {
               <Card size="small">
                 <Text type="secondary">课程进度</Text>
                 <div style={{ display: 'flex', alignItems: 'baseline', gap: 6, marginTop: 4 }}>
-                  <span style={{ fontSize: 28, fontWeight: 800, color: lessonsOk ? '#15803d' : '#1d4ed8' }}>
+                  <span style={{ fontSize: 28, fontWeight: 800, color: lessonsOk ? '#10b981' : 'var(--brand)' }}>
                     {cert?.passed ?? 0}
                   </span>
-                  <span style={{ color: '#6b7280' }}>/ {cert?.total ?? 76}</span>
+                  <span style={{ color: 'var(--ink-muted)' }}>/ {cert?.total ?? 76}</span>
                 </div>
-                <Progress percent={cert?.percent ?? 0} showInfo={false} strokeColor={lessonsOk ? '#16a34a' : '#2563eb'} />
+                <Progress percent={cert?.percent ?? 0} showInfo={false} strokeColor={lessonsOk ? '#10b981' : '#5e6ad2'} />
                 <Tag color={requirementColor(lessonsOk)}>{lessonsOk ? '已完成' : '还差课时'}</Tag>
               </Card>
               <Card size="small">
                 <Text type="secondary">结业考试</Text>
                 <div style={{ display: 'flex', alignItems: 'baseline', gap: 6, marginTop: 4 }}>
-                  <span style={{ fontSize: 28, fontWeight: 800, color: cert?.examPassed ? '#15803d' : '#b45309' }}>
+                  <span style={{ fontSize: 28, fontWeight: 800, color: cert?.examPassed ? '#10b981' : '#d97706' }}>
                     {cert?.examScore ?? 0}
                   </span>
-                  <span style={{ color: '#6b7280' }}>/ 100 · 80 分通过</span>
+                  <span style={{ color: 'var(--ink-muted)' }}>/ 100 · 80 分通过</span>
                 </div>
-                <Progress percent={cert?.examScore ?? 0} showInfo={false} strokeColor={cert?.examPassed ? '#16a34a' : '#f59e0b'} />
+                <Progress percent={cert?.examScore ?? 0} showInfo={false} strokeColor={cert?.examPassed ? '#10b981' : '#d97706'} />
                 <Tag color={requirementColor(Boolean(cert?.examPassed))}>{cert?.examPassed ? '已通过' : '待通过'}</Tag>
               </Card>
               <Card size="small">
                 <Text type="secondary">作品集项目</Text>
                 <div style={{ display: 'flex', alignItems: 'baseline', gap: 6, marginTop: 4 }}>
-                  <span style={{ fontSize: 28, fontWeight: 800, color: projectsOk ? '#15803d' : '#1d4ed8' }}>
+                  <span style={{ fontSize: 28, fontWeight: 800, color: projectsOk ? '#10b981' : 'var(--brand)' }}>
                     {cert?.projectsAccepted ?? 0}
                   </span>
-                  <span style={{ color: '#6b7280' }}>/ {cert?.projectsRequired ?? 3}</span>
+                  <span style={{ color: 'var(--ink-muted)' }}>/ {cert?.projectsRequired ?? 3}</span>
                 </div>
                 <Progress
                   percent={cert?.projectsRequired ? Math.round((cert.projectsAccepted / cert.projectsRequired) * 100) : 0}
                   showInfo={false}
-                  strokeColor={projectsOk ? '#16a34a' : '#2563eb'}
+                  strokeColor={projectsOk ? '#10b981' : '#5e6ad2'}
                 />
                 <Tag color={requirementColor(projectsOk)}>{projectsOk ? '已满足' : '待提交'}</Tag>
               </Card>
@@ -173,24 +174,24 @@ export default function TestingCertificatePage() {
                   padding: '30px 26px',
                   borderRadius: 18,
                   border: '3px double #d4a017',
-                  background: 'linear-gradient(135deg, #fffdf5, #ffffff 55%, #fffbeb)',
+                  background: 'linear-gradient(135deg, #fffdf5, #ffffff 55%, var(--warning-tint))',
                   boxShadow: '0 18px 45px rgba(180, 130, 20, 0.12)',
                 }}
               >
                 <div style={{ textAlign: 'center' }}>
-                  <SafetyCertificateOutlined style={{ fontSize: 34, color: '#b45309' }} />
+                  <SafetyCertificateOutlined style={{ fontSize: 34, color: '#d97706' }} />
                   <div style={{ marginTop: 8, letterSpacing: 6, color: '#92400e', fontSize: 13 }}>TESTING ENGINEER EMPLOYMENT</div>
-                  <h2 style={{ margin: '12px 0 6px', fontSize: '32px', color: '#111827' }}>
+                  <h2 style={{ margin: '12px 0 6px', fontSize: '32px', color: 'var(--ink)' }}>
                     测试工程师就业证书
                   </h2>
                   <Text type="secondary">Vitest 测试出口 · 服务端核验</Text>
                 </div>
                 <div style={{ maxWidth: 650, margin: '26px auto 0', textAlign: 'center' }}>
                   <Text style={{ fontSize: 15 }}>兹证明</Text>
-                  <div style={{ margin: '10px 0', fontSize: 30, fontWeight: 800, color: '#111827' }}>
+                  <div style={{ margin: '10px 0', fontSize: 30, fontWeight: 800, color: 'var(--ink)' }}>
                     {cert.learnerName ?? user.name}
                   </div>
-                  <Paragraph style={{ color: '#4b5563', lineHeight: 2, fontSize: 15 }}>
+                  <Paragraph style={{ color: 'var(--ink-secondary)', lineHeight: 2, fontSize: 15 }}>
                     已完成 Vitest 全部 {cert.total} 个课时，通过结业考试（{cert.examScore} 分），
                     并在 CI 质量门禁、组件库测试、API 契约三个项目中完成服务端隐藏验收，
                     代码审查均达到 80 分以上。
@@ -203,11 +204,11 @@ export default function TestingCertificatePage() {
                   </div>
                   <div>
                     <Text type="secondary">签发日期</Text>
-                    <div style={{ color: '#374151' }}>{dateText}</div>
+                    <div style={{ color: 'var(--ink-secondary)' }}>{dateText}</div>
                   </div>
                   <div>
                     <Text type="secondary">核验方式</Text>
-                    <div style={{ color: '#374151' }}>账号进度 + 考试 + 作品集</div>
+                    <div style={{ color: 'var(--ink-secondary)' }}>账号进度 + 考试 + 作品集</div>
                   </div>
                 </div>
                 <div style={{ display: 'flex', justifyContent: 'center', gap: 10, flexWrap: 'wrap', marginTop: 22 }}>
@@ -243,14 +244,14 @@ export default function TestingCertificatePage() {
                       gap: 12,
                       alignItems: 'center',
                       padding: '11px 12px',
-                      border: '1px solid #e5e7eb',
+                      border: '1px solid var(--line)',
                       borderRadius: 10,
                       flexWrap: 'wrap',
                     }}
                   >
                     <div style={{ minWidth: 0 }}>
-                      <div style={{ fontWeight: 600, color: '#111827' }}>{project.title}</div>
-                      <div style={{ color: '#6b7280', fontSize: 13, marginTop: 2 }}>{project.description}</div>
+                      <div style={{ fontWeight: 600, color: 'var(--ink)' }}>{project.title}</div>
+                      <div style={{ color: 'var(--ink-muted)', fontSize: 13, marginTop: 2 }}>{project.description}</div>
                     </div>
                     <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
                       <Tag color={project.accepted ? 'success' : project.status === 'review-low' ? 'warning' : 'default'}>
@@ -279,9 +280,9 @@ export default function TestingCertificatePage() {
           </Spin>
         )}
 
-        <Card style={{ marginTop: 22, background: '#f8fafc', borderColor: '#e2e8f0' }}>
+        <Card style={{ marginTop: 22, background: 'var(--surface-subtle)', borderColor: 'var(--line)' }}>
           <Text strong>和结业证书的区别</Text>
-          <ul style={{ margin: '10px 0 0', paddingLeft: 20, color: '#4b5563', lineHeight: 1.9 }}>
+          <ul style={{ margin: '10px 0 0', paddingLeft: 20, color: 'var(--ink-secondary)', lineHeight: 1.9 }}>
             <li>结业证书：完成课时 + 通过考试，证明学习完成度。</li>
             <li>就业证书：额外要求 3 个真实测试交付物，证明能写、能跑、能通过审查。</li>
             <li>项目验收由服务端隐藏测试复验，前端 localStorage 不能伪造。</li>
