@@ -10,6 +10,8 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import type { MutationMutant, MutationResult } from './src/pages/vitest-learn/types';
 import { buildLessonFiles, findLesson, runInSandbox, runWithSlot } from './vitestServerRunner';
+import { getSessionUser } from './auth';
+import { HttpError, readJsonBody } from './server/http';
 
 interface MutationBody {
   chapterKey?: unknown;
@@ -92,27 +94,6 @@ function sendJson(res: ServerResponse, status: number, payload: unknown) {
   res.end(JSON.stringify(payload));
 }
 
-function readBody(req: IncomingMessage): Promise<MutationBody> {
-  return new Promise((resolve, reject) => {
-    let data = '';
-    req.on('data', (chunk) => {
-      data += chunk;
-      if (data.length > 512 * 1024) {
-        req.destroy();
-        reject(new Error('请求体过大'));
-      }
-    });
-    req.on('end', () => {
-      try {
-        resolve(JSON.parse(data) as MutationBody);
-      } catch {
-        reject(new Error('请求体不是合法 JSON'));
-      }
-    });
-    req.on('error', reject);
-  });
-}
-
 /** 用不含 hiddenGrader 的文件集跑一次，确保变异得分只反映用户测试 */
 function filesForRun(
   lesson: NonNullable<ReturnType<typeof findLesson>>,
@@ -189,11 +170,18 @@ export async function handleRunMutation(req: IncomingMessage, res: ServerRespons
     res.end('Method Not Allowed');
     return;
   }
+  // 变异测试一次会连跑 6 次 vitest，匿名可用等于给出一个放大 6 倍的执行入口。
+  const user = await getSessionUser(req).catch(() => null);
+  if (!user) {
+    sendJson(res, 401, { success: false, output: '登录后才能运行变异测试' });
+    return;
+  }
   let body: MutationBody;
   try {
-    body = await readBody(req);
+    body = await readJsonBody<MutationBody>(req, 512 * 1024, '请求体过大');
   } catch (e) {
-    sendJson(res, 400, { success: false, output: e instanceof Error ? e.message : '请求无效' });
+    const status = e instanceof HttpError ? e.status : 400;
+    sendJson(res, status, { success: false, output: e instanceof Error ? e.message : '请求无效' });
     return;
   }
   if (typeof body.chapterKey !== 'string' || typeof body.lessonKey !== 'string' || typeof body.code !== 'string') {

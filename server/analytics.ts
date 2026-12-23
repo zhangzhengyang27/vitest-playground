@@ -10,6 +10,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { getSessionUser, listUserSummaries } from '../auth';
+import { HttpError, readJsonBody } from './http';
 import { getServerTrack, serverTracks } from '../src/pages/vitest-learn/tracks.server';
 import type { BetaMetrics } from '../src/pages/vitest-learn/types';
 
@@ -86,35 +87,6 @@ function sendJson(res: ServerResponse, status: number, payload: unknown) {
   res.statusCode = status;
   res.setHeader('Content-Type', 'application/json');
   res.end(JSON.stringify(payload));
-}
-
-function readBody(req: IncomingMessage): Promise<Record<string, unknown>> {
-  return new Promise((resolve, reject) => {
-    let data = '';
-    let settled = false;
-    req.on('data', (chunk) => {
-      if (settled) return;
-      data += chunk;
-      if (data.length > MAX_BODY_BYTES) {
-        settled = true;
-        req.destroy();
-        reject(new Error('请求内容过大'));
-      }
-    });
-    req.on('end', () => {
-      if (settled) return;
-      try {
-        const parsed = JSON.parse(data || '{}');
-        if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
-          throw new Error('请求体必须是对象');
-        }
-        resolve(parsed as Record<string, unknown>);
-      } catch (error) {
-        reject(error instanceof Error ? error : new Error('请求体不是合法 JSON'));
-      }
-    });
-    req.on('error', reject);
-  });
 }
 
 function cleanKey(value: unknown, max = 80): string | undefined {
@@ -539,9 +511,10 @@ export async function handleAnalytics(req: IncomingMessage, res: ServerResponse)
   }
   let body: Record<string, unknown>;
   try {
-    body = await readBody(req);
+    body = await readJsonBody(req, MAX_BODY_BYTES, '请求内容过大');
   } catch (error) {
-    sendJson(res, 400, { error: error instanceof Error ? error.message : '请求无效' });
+    const status = error instanceof HttpError ? error.status : 400;
+    sendJson(res, status, { error: error instanceof Error ? error.message : '请求无效' });
     return;
   }
   const name = body.name as AnalyticsEventName;

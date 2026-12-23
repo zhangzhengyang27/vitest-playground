@@ -6,6 +6,7 @@ import { RUNS_ROOT, buildChildEnv, runInSandbox } from '../vitestServerRunner';
 import type { Lesson } from '../src/pages/vitest-learn/data';
 import { buildLessonFiles, findLesson, resolveRunOptions } from '../vitestServerRunner';
 import { parseBenchTable } from '../vitestServerRunner';
+import { isExampleEditSatisfied, isExampleLesson } from '../src/pages/vitest-learn/exampleLesson';
 
 describe('sanitizeEntryName（沙箱文件名白名单）', () => {
   it('放行合法课时文件名', () => {
@@ -111,7 +112,8 @@ describe('buildChildEnv（最小环境变量白名单）', () => {
 });
 
 import { PassThrough } from 'node:stream';
-import { createRunLimiter, handleRunVitest } from '../vitestServerRunner';
+import { createRunLimiter } from '../vitestServerRunner';
+import { handleRunLesson } from '../server/runner';
 
 describe('createRunLimiter（并发信号量）', () => {
   it('满载排队，队列满拒绝，释放后排队者获得槽位', async () => {
@@ -147,11 +149,15 @@ function collectRes() {
   return { res, done };
 }
 
-describe('handleRunVitest（API 层快速失败）', () => {
+describe('handleRunLesson（API 层快速失败）', () => {
   it('非法 body（缺字段或类型错误）返回 400', { timeout: 15_000 }, async () => {
-    for (const body of [{}, { chapterKey: 42, lessonKey: 'first-test', code: 'x' }]) {
+    for (const body of [
+      {},
+      { trackKey: 'vitest', chapterKey: 42, lessonKey: 'first-test', code: 'x' },
+      { trackKey: 'nope', chapterKey: 'basics', lessonKey: 'first-test', code: 'x' },
+    ]) {
       const { res, done } = collectRes();
-      await handleRunVitest(postRequest(body), res);
+      await handleRunLesson(postRequest(body), res);
       const { statusCode } = await done;
       expect(statusCode).toBe(400);
     }
@@ -163,7 +169,7 @@ describe('handleRunVitest（API 层快速失败）', () => {
       (req as any).method = 'POST';
       (req as any).end(raw);
       const { res, done } = collectRes();
-      await handleRunVitest(req, res);
+      await handleRunLesson(req, res);
       const { statusCode } = await done;
       expect(statusCode).toBe(400);
     }
@@ -179,17 +185,17 @@ describe('最终审查修复波（内存 DoS 加固）', () => {
     expect(result.passed).toBe(1);
   });
 
-  it('超过 5MB 的请求体被 400 拒绝', { timeout: 15_000 }, async () => {
+  it('超过 5MB 的请求体被 413 拒绝', { timeout: 15_000 }, async () => {
     const req = new PassThrough();
     (req as any).method = 'POST';
-    req.on('error', () => {}); // destroy 后的残余流错误与本断言无关
+    req.on('error', () => {}); // 超限后的残余流错误与本断言无关
     const { res, done } = collectRes();
-    const pending = handleRunVitest(req as unknown as import('node:http').IncomingMessage, res); // 先挂 readBody 监听再灌数据
+    const pending = handleRunLesson(req as unknown as import('node:http').IncomingMessage, res); // 先挂 readBody 监听再灌数据
     req.write('x'.repeat(5 * 1024 * 1024 + 1));
     req.end();
     await pending;
     const { statusCode } = await done;
-    expect(statusCode).toBe(400);
+    expect(statusCode).toBe(413);
   });
 });
 
@@ -282,16 +288,16 @@ describe('buildLessonFiles（服务端装配）', () => {
   });
 });
 
-describe('handleRunVitest 新契约', () => {
+describe('handleRunLesson 契约', () => {
   it('旧 files 形态请求被 400 拒绝', async () => {
     const { res, done } = collectRes();
-    await handleRunVitest(postRequest({ files: { 'lesson.spec.ts': 'x' } }), res);
+    await handleRunLesson(postRequest({ files: { 'lesson.spec.ts': 'x' } }), res);
     expect((await done).statusCode).toBe(400);
   });
 
   it('未知课时被 400 拒绝', async () => {
     const { res, done } = collectRes();
-    await handleRunVitest(postRequest({ chapterKey: 'x', lessonKey: 'y', code: 'z' }), res);
+    await handleRunLesson(postRequest({ trackKey: 'vitest', chapterKey: 'x', lessonKey: 'y', code: 'z' }), res);
     const { statusCode, body } = await done;
     expect(statusCode).toBe(400);
     expect(body).toContain('未知');
@@ -299,17 +305,122 @@ describe('handleRunVitest 新契约', () => {
 
   it('code 非字符串被 400 拒绝', async () => {
     const { res, done } = collectRes();
-    await handleRunVitest(postRequest({ chapterKey: 'basics', lessonKey: 'first-test', code: 42 }), res);
+    await handleRunLesson(
+      postRequest({ trackKey: 'vitest', chapterKey: 'basics', lessonKey: 'first-test', code: 42 }),
+      res,
+    );
     expect((await done).statusCode).toBe(400);
   });
 
-  it('真实课时全链路可用（basics/first-test 以其初始 code 运行通过）', { timeout: 60_000 }, async () => {
+  it('合法字段之外的多余字段被 400 拒绝（不再静默忽略）', async () => {
+    const { res, done } = collectRes();
+    await handleRunLesson(
+      postRequest({
+        trackKey: 'vitest',
+        chapterKey: 'basics',
+        lessonKey: 'first-test',
+        code: 'x',
+        files: { 'lesson.spec.ts': 'y' },
+      }),
+      res,
+    );
+    const { statusCode, body } = await done;
+    expect(statusCode).toBe(400);
+    expect(body).toContain('不支持字段');
+  });
+
+  it('真实课时全链路可用（示例课改动一处后通过）', { timeout: 60_000 }, async () => {
     const { res, done } = collectRes();
     const lesson = findLesson('basics', 'first-test')!;
-    await handleRunVitest(postRequest({ chapterKey: 'basics', lessonKey: 'first-test', code: lesson.code }), res);
+    await handleRunLesson(
+      postRequest({
+        trackKey: 'vitest',
+        chapterKey: 'basics',
+        lessonKey: 'first-test',
+        // 示例课守卫要求动手改一处：原样提交初始 code 会被拦下
+        code: `${lesson.code}\ntest('额外断言', () => { expect(1).toBe(1); });\n`,
+      }),
+      res,
+    );
     const { statusCode, body } = await done;
     expect(statusCode).toBe(200);
     expect(JSON.parse(body).success).toBe(true);
+  });
+});
+
+describe('Vitest 判分守卫（零用例 / 全跳过 / 加载失败都不算通过）', () => {
+  it('全部用例 skip 时不判通过', { timeout: 30_000 }, async () => {
+    const result = await runInSandbox({
+      'lesson.spec.ts': `import { describe, it, expect } from 'vitest';\ndescribe('skip', () => {\n  it.skip('a', () => { expect(1).toBe(1); });\n});\n`,
+    });
+    expect(result.success).toBe(false);
+    expect(result.passed).toBe(0);
+    expect(result.output).toContain('所有用例都被跳过');
+  });
+
+  it('测试文件导入失败时不判通过', { timeout: 30_000 }, async () => {
+    const result = await runInSandbox({
+      'lesson.spec.ts': `import { it, expect } from 'vitest';\nimport { nope } from './missing-module';\nit('x', () => { expect(nope).toBe(1); });\n`,
+    });
+    expect(result.success).toBe(false);
+    expect(result.passed).toBe(0);
+  });
+
+  it('空测试文件不判通过', { timeout: 30_000 }, async () => {
+    const result = await runInSandbox({ 'lesson.spec.ts': '// 没有任何用例\n' });
+    expect(result.success).toBe(false);
+  });
+});
+
+describe('示例课守卫（原样运行初始示例不算完成）', () => {
+  it('初始示例原样运行被拦截，改动一处后通过', { timeout: 60_000 }, async () => {
+    const lesson = findLesson('basics', 'first-test')!;
+    const initial = await runInSandbox(buildLessonFiles(lesson, lesson.code));
+    expect(initial.success).toBe(false);
+    expect(initial.output).toContain('示例课');
+
+    const edited = await runInSandbox(
+      buildLessonFiles(lesson, `${lesson.code}\ntest('额外断言', () => { expect(1).toBe(1); });\n`),
+    );
+    expect(edited.success).toBe(true);
+  });
+
+  it('变异示例课原样提交初始测试同样被隐藏守卫拦截', { timeout: 60_000 }, async () => {
+    const lesson = findLesson('quality-lab', 'mutation-basics')!;
+    const initial = await runInSandbox(buildLessonFiles(lesson, lesson.code));
+    expect(initial.success).toBe(false);
+    expect(initial.output).toContain('示例课');
+  });
+
+  it('示例课判定与纯函数守卫：纯空白改动 / 缺少 expect 都不算完成', () => {
+    expect(isExampleLesson({ code: 'expect(1).toBe(1);' })).toBe(true);
+    expect(isExampleLesson({ code: 'expect(1).toBe(1);', grader: 'grader' })).toBe(false);
+    expect(isExampleLesson({ code: '  ', grader: 'grader' })).toBe(false);
+    expect(isExampleLesson({ code: 'x', runtime: 'pytest' })).toBe(false);
+    expect(isExampleLesson({ code: 'x', runtime: 'playwright' })).toBe(true);
+
+    expect(isExampleEditSatisfied('  const a = 1;  ', 'const a = 1;')).toBe(false);
+    expect(isExampleEditSatisfied('const a = 2;', 'const a = 1;')).toBe(false);
+    expect(isExampleEditSatisfied('expect(1).toBe(1);', 'const a = 1;')).toBe(true);
+    expect(isExampleEditSatisfied('// 调整输入规模', 'const a = 1;', { requireExpect: false })).toBe(true);
+  });
+
+  it('publicData 的 exampleGuard 标记覆盖全部示例课（与 isExampleLesson 同口径）', async () => {
+    const { chapters: publicChapters } = await import('../src/pages/vitest-learn/publicData');
+    const { vitestChapters } = await import('../src/content/tracks/vitest');
+    const serverLessons = vitestChapters.flatMap((c) => c.lessons);
+    const expectedKeys = serverLessons.filter((l) => isExampleLesson(l)).map((l) => l.key).sort();
+    const markedKeys = publicChapters
+      .flatMap((c) => c.lessons)
+      .filter((l) => l.exampleGuard)
+      .map((l) => l.key)
+      .sort();
+    expect(markedKeys.length).toBe(63);
+    expect(markedKeys).toEqual(expectedKeys);
+    // 有 grader 的 TDD 课不应被标记为示例课
+    expect(
+      publicChapters.flatMap((c) => c.lessons).filter((l) => l.grader && l.exampleGuard),
+    ).toHaveLength(0);
   });
 });
 
@@ -350,11 +461,35 @@ describe('parseBenchTable（bench 默认表格解析）', () => {
 });
 
 describe('bench 课时全链路', () => {
-  it('coverage-advanced/benchmark 经新契约成功运行', { timeout: 60_000 }, async () => {
+  it('benchmark 示例课原样提交初始示例被入口守卫拦截', async () => {
     const { res, done } = collectRes();
     const lesson = findLesson('coverage-advanced', 'benchmark')!;
-    await handleRunVitest(
-      postRequest({ chapterKey: 'coverage-advanced', lessonKey: 'benchmark', code: lesson.code }),
+    await handleRunLesson(
+      postRequest({
+        trackKey: 'vitest',
+        chapterKey: 'coverage-advanced',
+        lessonKey: 'benchmark',
+        code: lesson.code,
+      }),
+      res,
+    );
+    const { statusCode, body } = await done;
+    expect(statusCode).toBe(200);
+    const parsed = JSON.parse(body);
+    expect(parsed.success).toBe(false);
+    expect(parsed.output).toContain('本课是示例课');
+  });
+
+  it('coverage-advanced/benchmark 改动一处后经新契约成功运行', { timeout: 60_000 }, async () => {
+    const { res, done } = collectRes();
+    const lesson = findLesson('coverage-advanced', 'benchmark')!;
+    await handleRunLesson(
+      postRequest({
+        trackKey: 'vitest',
+        chapterKey: 'coverage-advanced',
+        lessonKey: 'benchmark',
+        code: `${lesson.code}\n\ndescribe('额外基准', () => {\n  bench('累加 10', () => {\n    sum(10);\n  });\n});\n`,
+      }),
       res,
     );
     const { statusCode, body } = await done;

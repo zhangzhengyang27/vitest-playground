@@ -12,6 +12,11 @@ import path from 'node:path';
 import { chromium } from 'playwright';
 import type { Lesson, RunResult, TestCaseSummary } from '../../src/pages/vitest-learn/types';
 import { buildChildEnv, RUNS_ROOT } from '../../vitestServerRunner';
+import {
+  EXAMPLE_GUARD_MESSAGE,
+  isExampleEditSatisfied,
+  isExampleLesson,
+} from '../../src/pages/vitest-learn/exampleLesson';
 import { DEFAULT_RUN_TIMEOUT, failResult, type RunContext, type RunnerAdapter } from './core';
 
 const ROOT = process.cwd();
@@ -431,10 +436,15 @@ export async function runPlaywrightInSandbox(
 export const playwrightAdapter: RunnerAdapter = {
   runtime: 'playwright',
   buildFiles: (ctx) => buildPlaywrightFiles(ctx.lesson, ctx.userCode),
-  run: (ctx: RunContext) =>
-    runPlaywrightInSandbox(buildPlaywrightFiles(ctx.lesson, ctx.userCode), {
+  run: async (ctx) => {
+    // 示例课守卫：E2E 课时没有 grader，初始示例原样运行也会通过；先要求动手改过再开浏览器。
+    if (isExampleLesson(ctx.lesson) && !isExampleEditSatisfied(ctx.userCode, ctx.lesson.code)) {
+      return failResult(EXAMPLE_GUARD_MESSAGE);
+    }
+    return runPlaywrightInSandbox(buildPlaywrightFiles(ctx.lesson, ctx.userCode), {
       fixture: ctx.lesson.e2eFixture ?? 'todo-board',
       testName: ctx.testName,
       signal: ctx.signal,
-    }),
+    });
+  },
 };

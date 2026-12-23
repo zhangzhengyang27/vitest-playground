@@ -29,6 +29,9 @@ export function useCloudProgressSync(): void {
     let lastGamification = JSON.stringify(loadGamification());
     let disposed = false;
     let pulling: Promise<void> | null = null;
+    // 同一个错误只提示一次，避免每 1.2s 刷一条控制台/弹窗
+    let warnedProgress = false;
+    let warnedGamification = false;
 
     const flush = async () => {
       if (pulling) await pulling;
@@ -42,7 +45,16 @@ export function useCloudProgressSync(): void {
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ progress: JSON.parse(progress) }),
           });
-          if (resp.ok) lastProgress = progress;
+          if (resp.ok) {
+            lastProgress = progress;
+            warnedProgress = false;
+          } else if (!warnedProgress) {
+            warnedProgress = true;
+            console.warn(
+              `[cloud-sync] 学习进度上传失败（HTTP ${resp.status}）。` +
+                `${resp.status === 413 ? '本地进度超过 1MB，请清理部分课时代码；' : ''}后续仍会自动重试。`,
+            );
+          }
           // 失败时保留旧值，下一次事件重试
         } catch {
           // 离线时静默失败
@@ -57,7 +69,13 @@ export function useCloudProgressSync(): void {
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ gamification: JSON.parse(gamification) }),
           });
-          if (resp.ok) lastGamification = gamification;
+          if (resp.ok) {
+            lastGamification = gamification;
+            warnedGamification = false;
+          } else if (!warnedGamification) {
+            warnedGamification = true;
+            console.warn(`[cloud-sync] 游戏化数据上传失败（HTTP ${resp.status}），后续仍会自动重试。`);
+          }
         } catch {
           // 离线时静默失败
         }

@@ -7,6 +7,7 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import type { ReviewResult } from './src/pages/vitest-learn/types';
 import { findLesson } from './vitestServerRunner';
+import { HttpError, readJsonBody } from './server/http';
 
 interface ReviewBody {
   chapterKey?: unknown;
@@ -18,27 +19,6 @@ function sendJson(res: ServerResponse, status: number, payload: unknown) {
   res.statusCode = status;
   res.setHeader('Content-Type', 'application/json');
   res.end(JSON.stringify(payload));
-}
-
-function readBody(req: IncomingMessage): Promise<ReviewBody> {
-  return new Promise((resolve, reject) => {
-    let data = '';
-    req.on('data', (chunk) => {
-      data += chunk;
-      if (data.length > 256 * 1024) {
-        req.destroy();
-        reject(new Error('请求体过大'));
-      }
-    });
-    req.on('end', () => {
-      try {
-        resolve(JSON.parse(data) as ReviewBody);
-      } catch {
-        reject(new Error('请求体不是合法 JSON'));
-      }
-    });
-    req.on('error', reject);
-  });
 }
 
 export function gradeReview(
@@ -70,9 +50,10 @@ export async function handleReview(req: IncomingMessage, res: ServerResponse): P
   }
   let body: ReviewBody;
   try {
-    body = await readBody(req);
+    body = await readJsonBody<ReviewBody>(req, 256 * 1024, '请求体过大');
   } catch (e) {
-    sendJson(res, 400, { success: false, score: 0, selected: [], correct: [], total: 0, explanation: e instanceof Error ? e.message : '请求无效' });
+    const status = e instanceof HttpError ? e.status : 400;
+    sendJson(res, status, { success: false, score: 0, selected: [], correct: [], total: 0, explanation: e instanceof Error ? e.message : '请求无效' });
     return;
   }
   if (

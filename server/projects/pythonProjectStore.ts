@@ -7,6 +7,8 @@ import path from 'node:path';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { getSessionUser } from '../../auth';
 import { appendAudit } from '../../audit';
+import { writeJsonAtomic } from '../atomicJson';
+import { HttpError, readJsonBody } from '../http';
 import { recordAnalyticsEvent } from '../analytics';
 import { runWithSlot } from '../../vitestServerRunner';
 import { pythonTaskApiProject } from '../../src/content/projects/python-task-api';
@@ -26,43 +28,6 @@ function sendJson(res: ServerResponse, status: number, payload: unknown) {
   res.statusCode = status;
   res.setHeader('Content-Type', 'application/json');
   res.end(JSON.stringify(payload));
-}
-
-function readBody(req: IncomingMessage): Promise<Record<string, unknown>> {
-  return new Promise((resolve, reject) => {
-    let data = '';
-    let size = 0;
-    let settled = false;
-    req.on('data', (chunk) => {
-      if (settled) return;
-      size += chunk.length;
-      if (size > MAX_BODY_BYTES) {
-        settled = true;
-        req.destroy();
-        reject(new Error('提交内容过大'));
-        return;
-      }
-      data += chunk;
-    });
-    req.on('end', () => {
-      if (settled) return;
-      try {
-        const parsed = JSON.parse(data || '{}');
-        if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
-          throw new Error('请求体必须是对象');
-        }
-        resolve(parsed as Record<string, unknown>);
-      } catch (error) {
-        reject(error instanceof Error ? error : new Error('请求体不是合法 JSON'));
-      }
-    });
-    req.on('error', (error) => {
-      if (!settled) {
-        settled = true;
-        reject(error);
-      }
-    });
-  });
 }
 
 function isRecord(value: unknown): value is PythonProjectRecord {
@@ -89,11 +54,7 @@ export async function readPythonProjectRecord(uid: string): Promise<PythonProjec
 }
 
 async function savePythonProjectRecord(uid: string, record: PythonProjectRecord): Promise<void> {
-  const file = recordFile(uid);
-  await fs.promises.mkdir(path.dirname(file), { recursive: true });
-  const tmp = `${file}.${process.pid}.tmp`;
-  await fs.promises.writeFile(tmp, JSON.stringify(record, null, 2), 'utf-8');
-  await fs.promises.rename(tmp, file);
+  await writeJsonAtomic(recordFile(uid), record, 2);
 }
 
 /** GET/POST /api/python-capstone */
@@ -122,9 +83,10 @@ export async function handlePythonProject(req: IncomingMessage, res: ServerRespo
 
   let body: Record<string, unknown>;
   try {
-    body = await readBody(req);
+    body = await readJsonBody(req, MAX_BODY_BYTES, '提交内容过大');
   } catch (error) {
-    sendJson(res, 400, { error: error instanceof Error ? error.message : '请求无效' });
+    const status = error instanceof HttpError ? error.status : 400;
+    sendJson(res, status, { error: error instanceof Error ? error.message : '请求无效' });
     return;
   }
 

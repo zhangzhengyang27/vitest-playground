@@ -260,6 +260,12 @@
   margin-inline-end: 0;
 }
 
+.exampleBadge {
+  border-color: var(--warning);
+  background: var(--warning-soft);
+  color: var(--warning);
+}
+
 .lessonDesc {
   margin: 0;
   font-size: 13px;

@@ -144,6 +144,11 @@ export interface Lesson {
   grader?: string;
   /** 额外隐藏校验（只在服务端保留，不下发客户端） */
   hiddenGrader?: string;
+  /**
+   * 示例课公开标记（由 scripts/gen-public-data.ts 在剥离 hiddenGrader 前计算）：
+   * 该课时没有 grader / hiddenGrader，初始 code 只是可运行示例，需动手修改后才算完成。
+   */
+  exampleGuard?: boolean;
   quiz?: Quiz[];
   environment?: 'jsdom';
   extraFiles?: Record<string, string>;

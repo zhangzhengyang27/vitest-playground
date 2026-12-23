@@ -33,7 +33,16 @@ function migrateProgressMap(map: ProgressMap): { map: ProgressMap; changed: bool
   return { map: next, changed };
 }
 
-export function loadProgress(): ProgressMap {
+/**
+ * 内存副本：编辑器每次按键都会更新进度，之前每次都 parse + stringify 整份课程代码
+ * （全课程初始代码约 118KB），到后期会明显拖慢输入。
+ * 这里读一次缓存，写回 localStorage 合并成 250ms 防抖；关页面前 flush。
+ */
+let progressCache: ProgressMap | null = null;
+let flushTimer: ReturnType<typeof setTimeout> | null = null;
+const FLUSH_DELAY_MS = 250;
+
+function readProgressFromStorage(): ProgressMap {
   try {
     const parsed = JSON.parse(localStorage.getItem(KEY) || '{}') as ProgressMap;
     const { map, changed } = migrateProgressMap(parsed);
@@ -44,8 +53,40 @@ export function loadProgress(): ProgressMap {
   }
 }
 
+export function loadProgress(): ProgressMap {
+  if (!progressCache) progressCache = readProgressFromStorage();
+  return progressCache;
+}
+
+function cancelFlush(): void {
+  if (flushTimer) {
+    clearTimeout(flushTimer);
+    flushTimer = null;
+  }
+}
+
+function writeProgressToStorage(map: ProgressMap): void {
+  try {
+    localStorage.setItem(KEY, JSON.stringify(map));
+  } catch {
+    // 配额不足时保留内存副本，不阻塞编辑
+  }
+}
+
 export function saveProgress(map: ProgressMap): void {
-  localStorage.setItem(KEY, JSON.stringify(map));
+  progressCache = map;
+  if (typeof window === 'undefined') return;
+  cancelFlush();
+  flushTimer = setTimeout(() => {
+    flushTimer = null;
+    if (progressCache) writeProgressToStorage(progressCache);
+  }, FLUSH_DELAY_MS);
+}
+
+/** 立即落盘：页面关闭前与测试里使用 */
+export function flushProgress(): void {
+  cancelFlush();
+  if (progressCache) writeProgressToStorage(progressCache);
 }
 
 export function getLessonProgress(
@@ -81,11 +122,22 @@ export function isLessonPassed(
 }
 
 export function clearProgress(): void {
+  cancelFlush();
+  progressCache = null;
   localStorage.removeItem(KEY);
   localStorage.removeItem(GAMIFICATION_KEY);
   if (typeof window !== 'undefined') {
     window.dispatchEvent(new Event('vitest-gamification-updated'));
   }
+}
+
+if (typeof window !== 'undefined') {
+  // 其它标签页改了进度时丢弃本页缓存，保持多标签页一致
+  window.addEventListener('storage', (event) => {
+    if (event.key === KEY) progressCache = null;
+  });
+  // 关闭/切走页面前把防抖中的进度落盘
+  window.addEventListener('pagehide', flushProgress);
 }
 
 /** 游戏化数据：XP、连续学习天数、已发过 XP 的课时（防重复刷分） */

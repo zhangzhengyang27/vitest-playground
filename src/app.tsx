@@ -1,33 +1,42 @@
+import { lazy, Suspense } from 'react';
 import { createBrowserRouter, Navigate, RouterProvider } from 'react-router-dom';
+import { Spin } from 'antd';
 import Welcome from './pages/vitest-learn';
-import Chapter from './pages/vitest-learn/chapter';
-import ProgressPage from './pages/vitest-learn/progressPage';
-import CertificatePage from './pages/vitest-learn/CertificatePage';
-import CompletionCertificatePage from './pages/vitest-learn/CompletionCertificatePage';
-import CommunityPage from './pages/vitest-learn/CommunityPage';
-import ExamPage from './pages/vitest-learn/ExamPage';
-import VisualLabPage from './pages/vitest-learn/VisualLabPage';
-import AccountPage from './pages/vitest-learn/AccountPage';
-import TrackLandingPage from './pages/vitest-learn/TrackLandingPage';
-import FoundationPage from './pages/vitest-learn/FoundationPage';
-import PythonLessonPage from './pages/vitest-learn/PythonLessonPage';
-import JavaLessonPage from './pages/vitest-learn/JavaLessonPage';
-import JavaProjectPage from './pages/vitest-learn/JavaProjectPage';
-import JavaProjectCertificatePage from './pages/vitest-learn/JavaProjectCertificatePage';
-import PythonProjectPage from './pages/vitest-learn/PythonProjectPage';
-import PythonProjectsPage from './pages/vitest-learn/PythonProjectsPage';
-import PythonMiniProjectPage from './pages/vitest-learn/PythonMiniProjectPage';
-import PythonProjectCertificatePage from './pages/vitest-learn/PythonProjectCertificatePage';
-import PortfolioPage from './pages/vitest-learn/PortfolioPage';
-import InterviewPage from './pages/vitest-learn/InterviewPage';
-import AdminMetricsPage from './pages/vitest-learn/AdminMetricsPage';
-import AdminReviewsPage from './pages/vitest-learn/AdminReviewsPage';
-import TestingProjectPage from './pages/vitest-learn/TestingProjectPage';
-import TestingPortfolioPage from './pages/vitest-learn/TestingPortfolioPage';
-import TestingCertificatePage from './pages/vitest-learn/TestingCertificatePage';
-import TestingPathPage from './pages/vitest-learn/TestingPathPage';
-import { AboutPage, PrivacyPage, TermsPage } from './pages/vitest-learn/LegalPage';
 import { AuthProvider } from './pages/vitest-learn/auth';
+
+/**
+ * 首页保持同步加载（只依赖轻量目录数据 catalogData）；
+ * 其余页面按路由懒加载，避免把 40 多个页面和 478KB 课程全文塞进首屏 chunk。
+ */
+const Chapter = lazy(() => import('./pages/vitest-learn/chapter'));
+const ProgressPage = lazy(() => import('./pages/vitest-learn/progressPage'));
+const CertificatePage = lazy(() => import('./pages/vitest-learn/CertificatePage'));
+const CompletionCertificatePage = lazy(() => import('./pages/vitest-learn/CompletionCertificatePage'));
+const CommunityPage = lazy(() => import('./pages/vitest-learn/CommunityPage'));
+const ExamPage = lazy(() => import('./pages/vitest-learn/ExamPage'));
+const VisualLabPage = lazy(() => import('./pages/vitest-learn/VisualLabPage'));
+const AccountPage = lazy(() => import('./pages/vitest-learn/AccountPage'));
+const TrackLandingPage = lazy(() => import('./pages/vitest-learn/TrackLandingPage'));
+const FoundationPage = lazy(() => import('./pages/vitest-learn/FoundationPage'));
+const PythonLessonPage = lazy(() => import('./pages/vitest-learn/PythonLessonPage'));
+const JavaLessonPage = lazy(() => import('./pages/vitest-learn/JavaLessonPage'));
+const JavaProjectPage = lazy(() => import('./pages/vitest-learn/JavaProjectPage'));
+const JavaProjectCertificatePage = lazy(() => import('./pages/vitest-learn/JavaProjectCertificatePage'));
+const PythonProjectPage = lazy(() => import('./pages/vitest-learn/PythonProjectPage'));
+const PythonProjectsPage = lazy(() => import('./pages/vitest-learn/PythonProjectsPage'));
+const PythonMiniProjectPage = lazy(() => import('./pages/vitest-learn/PythonMiniProjectPage'));
+const PythonProjectCertificatePage = lazy(() => import('./pages/vitest-learn/PythonProjectCertificatePage'));
+const PortfolioPage = lazy(() => import('./pages/vitest-learn/PortfolioPage'));
+const InterviewPage = lazy(() => import('./pages/vitest-learn/InterviewPage'));
+const AdminMetricsPage = lazy(() => import('./pages/vitest-learn/AdminMetricsPage'));
+const AdminReviewsPage = lazy(() => import('./pages/vitest-learn/AdminReviewsPage'));
+const TestingProjectPage = lazy(() => import('./pages/vitest-learn/TestingProjectPage'));
+const TestingPortfolioPage = lazy(() => import('./pages/vitest-learn/TestingPortfolioPage'));
+const TestingCertificatePage = lazy(() => import('./pages/vitest-learn/TestingCertificatePage'));
+const TestingPathPage = lazy(() => import('./pages/vitest-learn/TestingPathPage'));
+const AboutPage = lazy(() => import('./pages/vitest-learn/LegalPage').then((m) => ({ default: m.AboutPage })));
+const PrivacyPage = lazy(() => import('./pages/vitest-learn/LegalPage').then((m) => ({ default: m.PrivacyPage })));
+const TermsPage = lazy(() => import('./pages/vitest-learn/LegalPage').then((m) => ({ default: m.TermsPage })));
 
 const router = createBrowserRouter([
   {
@@ -191,7 +200,22 @@ const router = createBrowserRouter([
 export default function App() {
   return (
     <AuthProvider>
-      <RouterProvider router={router} />
+      <Suspense
+        fallback={
+          <div
+            style={{
+              minHeight: '60vh',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}
+          >
+            <Spin size="large" />
+          </div>
+        }
+      >
+        <RouterProvider router={router} />
+      </Suspense>
     </AuthProvider>
   );
 }

@@ -11,6 +11,7 @@ import type { IncomingMessage, ServerResponse } from 'node:http';
 import type { Lesson, TrackKey } from './src/pages/vitest-learn/types';
 import { isTrackKey } from './src/pages/vitest-learn/trackCatalog';
 import { getServerTrack } from './src/pages/vitest-learn/tracks.server';
+import { clientIp, createRateLimiter, HttpError, readJsonBody } from './server/http';
 
 interface HintBody {
   trackKey?: unknown;
@@ -33,22 +34,11 @@ const MAX_CODE = 20_000;
 const MAX_OUTPUT = 8_000;
 const CACHE_LIMIT = 200;
 const cache = new Map<string, string>();
-const rate = new Map<string, number[]>();
-
-function clientIp(req: IncomingMessage): string {
-  const forwarded = req.headers['x-forwarded-for'];
-  if (typeof forwarded === 'string' && forwarded) return forwarded.split(',')[0].trim();
-  return req.socket.remoteAddress ?? 'unknown';
-}
+/** 20 次/分钟/IP，带过期清理。 */
+const rate = createRateLimiter(20, 60_000, 2000);
 
 function allow(ip: string): boolean {
-  const now = Date.now();
-  const windowStart = now - 60_000;
-  const list = (rate.get(ip) ?? []).filter((t) => t > windowStart);
-  if (list.length >= 20) return false;
-  list.push(now);
-  rate.set(ip, list);
-  return true;
+  return rate.allow(ip);
 }
 
 function hashCode(text: string): string {
@@ -173,27 +163,6 @@ function sendJson(res: ServerResponse, status: number, payload: unknown) {
   res.end(JSON.stringify(payload));
 }
 
-function readBody(req: IncomingMessage): Promise<HintBody> {
-  return new Promise((resolve, reject) => {
-    let data = '';
-    req.on('data', (chunk) => {
-      data += chunk;
-      if (data.length > 512 * 1024) {
-        req.destroy();
-        reject(new Error('请求体过大'));
-      }
-    });
-    req.on('end', () => {
-      try {
-        resolve(JSON.parse(data) as HintBody);
-      } catch {
-        reject(new Error('请求体不是合法 JSON'));
-      }
-    });
-    req.on('error', reject);
-  });
-}
-
 export async function handleAiHint(req: IncomingMessage, res: ServerResponse): Promise<void> {
   if (req.method !== 'POST') {
     res.statusCode = 405;
@@ -206,9 +175,10 @@ export async function handleAiHint(req: IncomingMessage, res: ServerResponse): P
   }
   let body: HintBody;
   try {
-    body = await readBody(req);
+    body = await readJsonBody<HintBody>(req, 512 * 1024, '请求体过大');
   } catch (e) {
-    sendJson(res, 400, { hint: e instanceof Error ? e.message : '请求无效', level: 1, fallback: true });
+    const status = e instanceof HttpError ? e.status : 400;
+    sendJson(res, status, { hint: e instanceof Error ? e.message : '请求无效', level: 1, fallback: true });
     return;
   }
   if (

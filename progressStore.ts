@@ -1,70 +1,301 @@
 /**
- * 进度存储：
- * - 匿名同步（MVP）：6 位同步码 + 服务端 JSON 文件，知道码即可读写，适合临时分享；
- * - 登录用户：/api/me/progress 与 /api/me/gamification，按会话用户隔离，见文件底部。
+ * 登录用户的学习进度与游戏化快照。
  *
- * 单实例文件存储，不是多实例数据库；公开生产应换 Postgres + 权限审计。
+ * 设计要点（2026-12 加固）：
+ * - 通关状态（status: 'passed'）是服务端事实：只由 /api/run 真实通过后写入，
+ *   客户端 PUT 只能同步代码草稿，不能创建或撤销通关。
+ * - 同一用户的读-改-写串行化，避免并发请求互相覆盖。
+ * - 文件写入走 writeJsonAtomic，临时文件名唯一，不会出现 rename ENOENT。
  */
 import fs from 'node:fs';
 import path from 'node:path';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { getSessionUser } from './auth';
 import { appendAudit } from './audit';
+import { writeJsonAtomic } from './server/atomicJson';
+import { HttpError, readJsonBody } from './server/http';
 
-const DATA_DIR = path.join(process.cwd(), '.data', 'progress');
-const USER_DIR = path.join(process.cwd(), '.data', 'users');
-const CODE_RE = /^[A-Z0-9]{6}$/;
-const MAX_BODY = 256 * 1024;
+const DATA_DIR = path.join(process.cwd(), '.data');
+const USERS_DIR = path.join(DATA_DIR, 'users');
+
+const MAX_BODY = 1024 * 1024; // 1MB：全课程初始代码约 118KB，旧值 256KB 容易被撑爆后静默不同步
 const MAX_GAMIFICATION_BODY = 64 * 1024;
+const XP_PER_LESSON = 20;
+const WEEKLY_BONUS_XP = 50;
+
+const SAFE_KEY_RE = /^[a-z0-9:_-]{1,120}$/i;
+const SAFE_SYNC_CODE_RE = /^[A-Z0-9]{6}$/;
+const SYNC_FILE_RE = /^[A-Z0-9]{6}\.json$/;
+
+type JsonRecord = Record<string, unknown>;
+
+function isRecord(value: unknown): value is JsonRecord {
+  return Boolean(value) && typeof value === 'object' && !Array.isArray(value);
+}
+
+function userProgressFile(uid: string): string {
+  return path.join(USERS_DIR, uid, 'progress.json');
+}
+
+function userGamificationFile(uid: string): string {
+  return path.join(USERS_DIR, uid, 'gamification.json');
+}
+
+function syncProgressFile(code: string): string {
+  return path.join(USERS_DIR, '_sync', `${code}.json`);
+}
+
+function readJsonFile(file: string): JsonRecord {
+  try {
+    const raw = fs.readFileSync(file, 'utf-8');
+    const parsed = JSON.parse(raw) as unknown;
+    return isRecord(parsed) ? parsed : {};
+  } catch {
+    return {};
+  }
+}
+
+/**
+ * 同一用户的写操作串行化（内存锁，单进程有效）。
+ * 单实例部署下足够；多实例需要换成文件锁或数据库。
+ */
+const userLocks = new Map<string, Promise<unknown>>();
+
+export function withUserLock<T>(uid: string, task: () => Promise<T>): Promise<T> {
+  const previous = userLocks.get(uid) ?? Promise.resolve();
+  const next = previous.then(task, task);
+  const tail = next.then(
+    () => undefined,
+    () => undefined,
+  );
+  userLocks.set(uid, tail);
+  void tail.then(() => {
+    if (userLocks.get(uid) === tail) userLocks.delete(uid);
+  });
+  return next;
+}
+
+export interface StoredUserProgress {
+  progress: JsonRecord;
+  updatedAt: number;
+}
+
+export function sanitizeProgress(input: unknown): JsonRecord | null {
+  if (!isRecord(input)) return null;
+  try {
+    return JSON.stringify(input).length > MAX_BODY ? null : input;
+  } catch {
+    return null;
+  }
+}
+
+export function sanitizeGamification(input: unknown): JsonRecord | null {
+  if (!isRecord(input)) return null;
+  try {
+    return JSON.stringify(input).length > MAX_GAMIFICATION_BODY ? null : input;
+  } catch {
+    return null;
+  }
+}
 
 export function isValidSyncCode(code: string): boolean {
-  return CODE_RE.test(code);
+  return SAFE_SYNC_CODE_RE.test(code);
 }
 
-export function sanitizeProgress(input: unknown): Record<string, unknown> | null {
-  if (!input || typeof input !== 'object' || Array.isArray(input)) return null;
-  const json = JSON.stringify(input);
-  if (json.length > MAX_BODY) return null;
-  return input as Record<string, unknown>;
+/**
+ * 合并客户端上传的进度与服务端已有进度。
+ *
+ * - status 只保留服务端记录的 'passed'；客户端传 'passed' 会被丢弃（防止伪造证书），
+ *   客户端也无法把已通关改回未通关（防止误清）。
+ * - code / lastRunAt 属于草稿数据，允许客户端更新，但会做类型校验。
+ */
+export function mergeClientProgress(existing: JsonRecord, incoming: JsonRecord): JsonRecord {
+  const merged: JsonRecord = {};
+  const keys = new Set([...Object.keys(existing), ...Object.keys(incoming)]);
+  for (const key of keys) {
+    if (!SAFE_KEY_RE.test(key)) continue;
+    const serverRecord = isRecord(existing[key]) ? existing[key] : undefined;
+    const clientRecord = isRecord(incoming[key]) ? incoming[key] : undefined;
+    const next: JsonRecord = { ...(serverRecord ?? {}), ...(clientRecord ?? {}) };
+    if (serverRecord?.status === 'passed') next.status = 'passed';
+    else delete next.status;
+    if (typeof next.code !== 'string') delete next.code;
+    if (typeof next.lastRunAt !== 'number' || !Number.isFinite(next.lastRunAt)) delete next.lastRunAt;
+    if (Object.keys(next).length === 0) continue;
+    merged[key] = next;
+  }
+  return merged;
 }
 
-/** 游戏化快照（XP、连学、周目标）比进度小，单独限制体积。 */
-export function sanitizeGamification(input: unknown): Record<string, unknown> | null {
-  if (!input || typeof input !== 'object' || Array.isArray(input)) return null;
-  const json = JSON.stringify(input);
-  if (json.length > MAX_GAMIFICATION_BODY) return null;
-  return input as Record<string, unknown>;
-}
-
-function sendJson(res: ServerResponse, status: number, payload: unknown) {
-  res.statusCode = status;
-  res.setHeader('Content-Type', 'application/json');
-  res.end(JSON.stringify(payload));
-}
-
-function fileFor(code: string): string {
-  return path.join(DATA_DIR, `${code}.json`);
-}
-
-function readBody(req: IncomingMessage): Promise<unknown> {
-  return new Promise((resolve, reject) => {
-    let data = '';
-    req.on('data', (chunk) => {
-      data += chunk;
-      if (data.length > MAX_BODY) {
-        req.destroy();
-        reject(new Error('请求体过大'));
-      }
-    });
-    req.on('end', () => {
-      try {
-        resolve(JSON.parse(data));
-      } catch {
-        reject(new Error('请求体不是合法 JSON'));
-      }
-    });
-    req.on('error', reject);
+/**
+ * 服务端记录一次真实通关。
+ * 只有 /api/run 在测试模式下真实通过（passed > 0）才会调用。
+ */
+export async function markLessonPassed(
+  uid: string,
+  trackKey: string,
+  chapterKey: string,
+  lessonKey: string,
+): Promise<boolean> {
+  const id = `${trackKey}:${chapterKey}:${lessonKey}`;
+  if (!SAFE_KEY_RE.test(id)) return false;
+  return withUserLock(uid, async () => {
+    const current = await readUserProgress(uid);
+    const existing = current.progress[id];
+    if (isRecord(existing) && existing.status === 'passed') return false;
+    const progress = {
+      ...current.progress,
+      [id]: { ...(isRecord(existing) ? existing : {}), status: 'passed', lastRunAt: Date.now() },
+    };
+    await writeJsonAtomic(userProgressFile(uid), { progress, updatedAt: Date.now() }, 0);
+    return true;
   });
+}
+
+export async function readUserProgress(uid: string): Promise<StoredUserProgress> {
+  const data = readJsonFile(userProgressFile(uid));
+  return {
+    progress: isRecord(data.progress) ? data.progress : {},
+    updatedAt: typeof data.updatedAt === 'number' ? data.updatedAt : 0,
+  };
+}
+
+export async function writeUserProgress(uid: string, incoming: JsonRecord): Promise<number> {
+  return withUserLock(uid, async () => {
+    const current = await readUserProgress(uid);
+    const progress = mergeClientProgress(current.progress, incoming);
+    const updatedAt = Date.now();
+    await writeJsonAtomic(userProgressFile(uid), { progress, updatedAt }, 0);
+    return updatedAt;
+  });
+}
+
+export async function readUserGamification(uid: string): Promise<JsonRecord> {
+  const data = readJsonFile(userGamificationFile(uid));
+  return isRecord(data.gamification) ? data.gamification : {};
+}
+
+/**
+ * 游戏化快照落库前的服务端校验：
+ * - awarded / weekLessons 只保留服务端确认通关的课时，XP 不超过这些课时应得的上限；
+ * - 其余字段（连续天数、每周目标等）保留客户端值，它们不参与证书判定。
+ */
+export function normalizeGamificationForServer(input: JsonRecord, passedIds: Set<string>): JsonRecord {
+  const filterIds = (value: unknown): string[] =>
+    Array.isArray(value) ? value.filter((id): id is string => typeof id === 'string' && passedIds.has(id)) : [];
+  const awarded = filterIds(input.awarded);
+  const weekLessons = filterIds(input.weekLessons);
+  const weeklyGoalAwarded = input.weeklyGoalAwarded === true;
+  const maxXp = awarded.length * XP_PER_LESSON + (weeklyGoalAwarded ? WEEKLY_BONUS_XP : 0);
+  const rawXp = Number(input.xp);
+  const xp = Number.isFinite(rawXp) ? Math.max(0, Math.min(Math.floor(rawXp), maxXp)) : 0;
+  return { ...input, awarded, weekLessons, weeklyGoalAwarded, xp };
+}
+
+export async function writeUserGamification(uid: string, incoming: JsonRecord): Promise<void> {
+  await withUserLock(uid, async () => {
+    const progress = await readUserProgress(uid);
+    const passedIds = new Set(
+      Object.entries(progress.progress)
+        .filter(([, record]) => isRecord(record) && record.status === 'passed')
+        .map(([id]) => id),
+    );
+    const gamification = normalizeGamificationForServer(incoming, passedIds);
+    await writeJsonAtomic(userGamificationFile(uid), { gamification, updatedAt: Date.now() }, 0);
+  });
+}
+
+function sendJson(res: ServerResponse, status: number, body: unknown): void {
+  res.statusCode = status;
+  res.setHeader('Content-Type', 'application/json; charset=utf-8');
+  res.setHeader('Cache-Control', 'no-store');
+  res.end(JSON.stringify(body));
+}
+
+async function parseBody(req: IncomingMessage, maxBytes: number): Promise<JsonRecord> {
+  return readJsonBody<JsonRecord>(req, maxBytes, '同步内容过大，请清理部分课时代码后重试');
+}
+
+export async function handleUserProgress(req: IncomingMessage, res: ServerResponse): Promise<void> {
+  const user = await getSessionUser(req);
+  if (!user) {
+    sendJson(res, 401, { error: '请先登录' });
+    return;
+  }
+  if (req.method === 'GET') {
+    const data = await readUserProgress(user.id);
+    sendJson(res, 200, data);
+    return;
+  }
+  if (req.method !== 'PUT') {
+    sendJson(res, 405, { error: '方法不允许' });
+    return;
+  }
+  let body: JsonRecord;
+  try {
+    body = await parseBody(req, MAX_BODY + 64 * 1024);
+  } catch (error) {
+    if (error instanceof HttpError) {
+      sendJson(res, error.status, { error: error.message });
+      return;
+    }
+    throw error;
+  }
+  const progress = sanitizeProgress(body.progress);
+  if (!progress) {
+    sendJson(res, 400, { error: 'progress 必须是对象且不超过 1MB' });
+    return;
+  }
+  const updatedAt = await writeUserProgress(user.id, progress);
+  appendAudit(user.id, 'progress.sync', `${Object.keys(progress).length} lessons`);
+  sendJson(res, 200, { updatedAt });
+}
+
+export async function handleUserGamification(req: IncomingMessage, res: ServerResponse): Promise<void> {
+  const user = await getSessionUser(req);
+  if (!user) {
+    sendJson(res, 401, { error: '请先登录' });
+    return;
+  }
+  if (req.method === 'GET') {
+    const data = await readUserGamification(user.id);
+    sendJson(res, 200, { gamification: data });
+    return;
+  }
+  if (req.method !== 'PUT') {
+    sendJson(res, 405, { error: '方法不允许' });
+    return;
+  }
+  let body: JsonRecord;
+  try {
+    body = await parseBody(req, MAX_GAMIFICATION_BODY + 8 * 1024);
+  } catch (error) {
+    if (error instanceof HttpError) {
+      sendJson(res, error.status, { error: error.message });
+      return;
+    }
+    throw error;
+  }
+  const gamification = sanitizeGamification(body.gamification);
+  if (!gamification) {
+    sendJson(res, 400, { error: 'gamification 必须是对象且不超过 64KB' });
+    return;
+  }
+  await writeUserGamification(user.id, gamification);
+  appendAudit(user.id, 'gamification.sync');
+  sendJson(res, 200, { ok: true });
+}
+
+export interface ProgressSnapshot {
+  progress: JsonRecord;
+  gamification: JsonRecord;
+}
+
+function cloneSnapshot(data: JsonRecord): ProgressSnapshot {
+  return {
+    progress: isRecord(data.progress) ? data.progress : {},
+    gamification: isRecord(data.gamification) ? data.gamification : {},
+  };
 }
 
 export async function handleProgressSync(req: IncomingMessage, res: ServerResponse): Promise<void> {
@@ -74,187 +305,39 @@ export async function handleProgressSync(req: IncomingMessage, res: ServerRespon
     sendJson(res, 400, { error: '同步码必须是 6 位大写字母或数字' });
     return;
   }
-
+  const file = syncProgressFile(code);
   if (req.method === 'GET') {
-    try {
-      const raw = await fs.promises.readFile(fileFor(code), 'utf-8');
-      const data = JSON.parse(raw) as { progress?: unknown; updatedAt?: number };
-      sendJson(res, 200, {
-        code,
-        progress: data.progress ?? {},
-        updatedAt: data.updatedAt ?? 0,
-      });
-    } catch {
-      sendJson(res, 404, { error: '该同步码还没有上传过进度' });
-    }
-    return;
-  }
-
-  if (req.method === 'PUT' || req.method === 'POST') {
-    let body: unknown;
-    try {
-      body = await readBody(req);
-    } catch (e) {
-      sendJson(res, 400, { error: e instanceof Error ? e.message : '请求无效' });
+    if (!fs.existsSync(file)) {
+      sendJson(res, 404, { error: '同步码不存在' });
       return;
     }
-    const record = body as { progress?: unknown };
-    const progress = sanitizeProgress(record?.progress);
-    if (!progress) {
-      sendJson(res, 400, { error: 'progress 必须是不超过 256KB 的对象' });
-      return;
-    }
-    await fs.promises.mkdir(DATA_DIR, { recursive: true });
-    const updatedAt = Date.now();
-    await fs.promises.writeFile(fileFor(code), JSON.stringify({ progress, updatedAt }), 'utf-8');
-    sendJson(res, 200, { code, updatedAt });
+    sendJson(res, 200, cloneSnapshot(readJsonFile(file)));
     return;
   }
-
-  res.statusCode = 405;
-  res.end('Method Not Allowed');
-}
-
-function userProgressFile(uid: string): string {
-  return path.join(USER_DIR, uid, 'progress.json');
-}
-
-export interface StoredUserProgress {
-  progress: Record<string, unknown>;
-  updatedAt: number;
-}
-
-export async function readUserProgress(uid: string): Promise<StoredUserProgress> {
+  if (req.method !== 'PUT') {
+    sendJson(res, 405, { error: '方法不允许' });
+    return;
+  }
+  let body: JsonRecord;
   try {
-    const raw = await fs.promises.readFile(userProgressFile(uid), 'utf-8');
-    const data = JSON.parse(raw) as { progress?: unknown; updatedAt?: number };
-    return {
-      progress: (data.progress ?? {}) as Record<string, unknown>,
-      updatedAt: typeof data.updatedAt === 'number' ? data.updatedAt : 0,
-    };
-  } catch {
-    return { progress: {}, updatedAt: 0 };
-  }
-}
-
-export async function writeUserProgress(
-  uid: string,
-  progress: Record<string, unknown>,
-): Promise<number> {
-  const dir = path.dirname(userProgressFile(uid));
-  await fs.promises.mkdir(dir, { recursive: true });
-  const updatedAt = Date.now();
-  const tmp = `${userProgressFile(uid)}.${process.pid}.tmp`;
-  await fs.promises.writeFile(tmp, JSON.stringify({ progress, updatedAt }), 'utf-8');
-  await fs.promises.rename(tmp, userProgressFile(uid));
-  appendAudit(uid, 'progress.sync', `${Object.keys(progress).length} 个课时`);
-  return updatedAt;
-}
-
-function userGamificationFile(uid: string): string {
-  return path.join(USER_DIR, uid, 'gamification.json');
-}
-
-export interface StoredUserGamification {
-  gamification: Record<string, unknown>;
-  updatedAt: number;
-}
-
-export async function readUserGamification(uid: string): Promise<StoredUserGamification> {
-  try {
-    const raw = await fs.promises.readFile(userGamificationFile(uid), 'utf-8');
-    const data = JSON.parse(raw) as { gamification?: unknown; updatedAt?: number };
-    return {
-      gamification: (data.gamification ?? {}) as Record<string, unknown>,
-      updatedAt: typeof data.updatedAt === 'number' ? data.updatedAt : 0,
-    };
-  } catch {
-    return { gamification: {}, updatedAt: 0 };
-  }
-}
-
-export async function writeUserGamification(
-  uid: string,
-  gamification: Record<string, unknown>,
-): Promise<number> {
-  const file = userGamificationFile(uid);
-  await fs.promises.mkdir(path.dirname(file), { recursive: true });
-  const updatedAt = Date.now();
-  const tmp = `${file}.${process.pid}.tmp`;
-  await fs.promises.writeFile(tmp, JSON.stringify({ gamification, updatedAt }), 'utf-8');
-  await fs.promises.rename(tmp, file);
-  appendAudit(uid, 'gamification.sync', `XP ${String(gamification.xp ?? 0)}`);
-  return updatedAt;
-}
-
-/**
- * 登录用户的云端进度：GET/PUT /api/me/progress
- * 与匿名同步码分开存储；必须携带有效会话 Cookie。
- */
-export async function handleUserProgress(req: IncomingMessage, res: ServerResponse): Promise<void> {
-  const user = await getSessionUser(req);
-  if (!user) {
-    sendJson(res, 401, { error: '请先登录' });
-    return;
-  }
-  if (req.method === 'GET') {
-    const data = await readUserProgress(user.id);
-    sendJson(res, 200, { progress: data.progress, updatedAt: data.updatedAt });
-    return;
-  }
-  if (req.method === 'PUT' || req.method === 'POST') {
-    let body: unknown;
-    try {
-      body = await readBody(req);
-    } catch (e) {
-      sendJson(res, 400, { error: e instanceof Error ? e.message : '请求无效' });
+    body = await parseBody(req, MAX_BODY + MAX_GAMIFICATION_BODY + 64 * 1024);
+  } catch (error) {
+    if (error instanceof HttpError) {
+      sendJson(res, error.status, { error: error.message });
       return;
     }
-    const progress = sanitizeProgress((body as { progress?: unknown })?.progress);
-    if (!progress) {
-      sendJson(res, 400, { error: 'progress 必须是不超过 256KB 的对象' });
-      return;
-    }
-    const updatedAt = await writeUserProgress(user.id, progress);
-    sendJson(res, 200, { updatedAt });
+    throw error;
+  }
+  const progress = sanitizeProgress(body.progress ?? {});
+  const gamification = sanitizeGamification(body.gamification ?? {});
+  if (!progress || !gamification) {
+    sendJson(res, 400, { error: 'progress / gamification 必须是对象且不超过大小上限' });
     return;
   }
-  res.statusCode = 405;
-  res.end('Method Not Allowed');
-}
-
-/**
- * 登录用户的游戏化快照：GET/PUT /api/me/gamification
- * 与课时进度分开存储，避免证书校验把 XP 字段误当成课时。
- */
-export async function handleUserGamification(req: IncomingMessage, res: ServerResponse): Promise<void> {
-  const user = await getSessionUser(req);
-  if (!user) {
-    sendJson(res, 401, { error: '请先登录' });
+  if (!SYNC_FILE_RE.test(path.basename(file))) {
+    sendJson(res, 400, { error: '同步码非法' });
     return;
   }
-  if (req.method === 'GET') {
-    const data = await readUserGamification(user.id);
-    sendJson(res, 200, { gamification: data.gamification, updatedAt: data.updatedAt });
-    return;
-  }
-  if (req.method === 'PUT' || req.method === 'POST') {
-    let body: unknown;
-    try {
-      body = await readBody(req);
-    } catch (e) {
-      sendJson(res, 400, { error: e instanceof Error ? e.message : '请求无效' });
-      return;
-    }
-    const gamification = sanitizeGamification((body as { gamification?: unknown })?.gamification);
-    if (!gamification) {
-      sendJson(res, 400, { error: 'gamification 必须是不超过 64KB 的对象' });
-      return;
-    }
-    const updatedAt = await writeUserGamification(user.id, gamification);
-    sendJson(res, 200, { updatedAt });
-    return;
-  }
-  res.statusCode = 405;
-  res.end('Method Not Allowed');
+  await writeJsonAtomic(file, { progress, gamification, updatedAt: Date.now() }, 0);
+  sendJson(res, 200, { ok: true });
 }

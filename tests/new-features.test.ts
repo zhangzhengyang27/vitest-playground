@@ -264,11 +264,13 @@ describe('匿名云同步', () => {
     expect(isValidSyncCode('ABC-23')).toBe(false);
   });
 
-  it('拒绝非对象或超大 progress', () => {
+  it('拒绝非对象或超大 progress（上限 1MB）', () => {
     expect(sanitizeProgress(null)).toBeNull();
     expect(sanitizeProgress([])).toBeNull();
     expect(sanitizeProgress({ a: 1 })).toEqual({ a: 1 });
-    expect(sanitizeProgress({ big: 'x'.repeat(300 * 1024) })).toBeNull();
+    // 课程代码全量约 118KB，300KB 属于正常范围，不应被拒
+    expect(sanitizeProgress({ big: 'x'.repeat(300 * 1024) })).not.toBeNull();
+    expect(sanitizeProgress({ big: 'x'.repeat(1024 * 1024 + 1) })).toBeNull();
   });
 
   it('拒绝非对象或超大 gamification', () => {

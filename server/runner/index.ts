@@ -3,7 +3,7 @@
  *
  * 客户端只提交 track / chapter / lesson / code，服务端按轨道与课时数据查找
  * 运行时适配器；答案、隐藏测试、文件名与执行命令都不由客户端决定。
- * 旧的 POST /api/run-vitest 继续保留，避免现有 Vitest 页面回归。
+ * 旧的 POST /api/run-vitest 已下线，所有页面统一走本入口。
  */
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { getServerTrack } from '../../src/pages/vitest-learn/tracks.server';
@@ -11,7 +11,9 @@ import { isTrackKey } from '../../src/pages/vitest-learn/trackCatalog';
 import type { Chapter, Lesson, RunResult, TrackKey } from '../../src/pages/vitest-learn/types';
 import { runWithSlot } from '../../vitestServerRunner';
 import { getSessionUser } from '../../auth';
+import { markLessonPassed } from '../../progressStore';
 import { recordAnalyticsEvent } from '../analytics';
+import { HttpError, clientIp, readJsonBody } from '../http';
 import { failResult, createKeyedLimiter, detectRunAnomaly, type RunnerAdapter } from './core';
 import { pytestAdapter } from './pytestRunner';
 import { vitestAdapter } from './vitestAdapter';
@@ -38,6 +40,9 @@ export interface RunLessonBody {
   mode?: unknown;
   testName?: unknown;
 }
+
+/** /api/run 允许的请求字段；其余字段一律 400。 */
+const ALLOWED_RUN_FIELDS = new Set(['trackKey', 'chapterKey', 'lessonKey', 'code', 'mode', 'testName']);
 
 export function findTrackLesson(
   trackKey: TrackKey,
@@ -71,38 +76,6 @@ function sendJson(res: ServerResponse, status: number, payload: unknown) {
   res.end(JSON.stringify(payload));
 }
 
-function readBody(req: IncomingMessage): Promise<RunLessonBody> {
-  return new Promise((resolve, reject) => {
-    let data = '';
-    let settled = false;
-    req.on('data', (chunk) => {
-      if (settled) return;
-      data += chunk;
-      if (data.length > 5 * 1024 * 1024) {
-        settled = true;
-        req.destroy();
-        reject(new Error('提交内容过大'));
-      }
-    });
-    req.on('end', () => {
-      if (settled) return;
-      try {
-        const parsed = JSON.parse(data || '{}');
-        if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) throw new Error('请求体必须是对象');
-        resolve(parsed as RunLessonBody);
-      } catch {
-        reject(new Error('请求体不是合法 JSON'));
-      }
-    });
-    req.on('error', (error) => {
-      if (!settled) {
-        settled = true;
-        reject(error);
-      }
-    });
-  });
-}
-
 export async function handleRunLesson(req: IncomingMessage, res: ServerResponse): Promise<void> {
   if (req.method !== 'POST') {
     res.statusCode = 405;
@@ -112,10 +85,20 @@ export async function handleRunLesson(req: IncomingMessage, res: ServerResponse)
 
   let body: RunLessonBody;
   try {
-    body = await readBody(req);
+    body = await readJsonBody<RunLessonBody>(req, 5 * 1024 * 1024, '提交内容过大');
   } catch (error) {
+    const status = error instanceof HttpError ? error.status : 400;
     const message = error instanceof Error ? error.message : String(error);
-    sendJson(res, 400, failResult(`请求无效: ${message}`));
+    sendJson(res, status, failResult(`请求无效: ${message}`));
+    return;
+  }
+
+  // 只接受这六个字段：测试、隐藏测试、文件名与命令全部由服务端按课时数据装配。
+  // 之前多余字段（如旧前端的 files）被静默忽略，看起来像“注入成功但没生效”，
+  // 现在直接 400，避免以后误把 body 透传给运行器。
+  const extraFields = Object.keys(body).filter((key) => !ALLOWED_RUN_FIELDS.has(key));
+  if (extraFields.length > 0) {
+    sendJson(res, 400, failResult(`请求无效: 不支持字段 ${extraFields.join('、')}（测试与答案由服务端装配）`));
     return;
   }
 
@@ -189,9 +172,9 @@ export async function handleRunLesson(req: IncomingMessage, res: ServerResponse)
 
   try {
     const startedAt = Date.now();
-    const releaseUserSlot = user
-      ? await userRunLimiter.acquire(user.id, controller.signal)
-      : () => undefined;
+    // 登录账号按 uid 限流；匿名按 IP 限流（否则游客可以占满全局 2 个槽位）。
+    const limiterKey = user ? user.id : `anon:${clientIp(req)}`;
+    const releaseUserSlot = await userRunLimiter.acquire(limiterKey, controller.signal);
     let result: RunResult;
     try {
       result =
@@ -237,6 +220,12 @@ export async function handleRunLesson(req: IncomingMessage, res: ServerResponse)
         durationMs,
         ...(anomaly ? { anomaly } : {}),
       });
+      // 通关状态由服务端写入：证书只认这条记录，客户端 PUT 进度无法伪造。
+      if (result.success && (result.passed ?? 0) > 0) {
+        await markLessonPassed(user.id, body.trackKey as string, body.chapterKey as string, body.lessonKey as string).catch(
+          () => undefined,
+        );
+      }
     }
     sendJson(res, 200, result);
   } catch (error) {

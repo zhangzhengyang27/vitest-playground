@@ -2,7 +2,7 @@
  * 策略：导航请求 network-first（保证课程更新），静态资源 stale-while-revalidate。
  * 绝不缓存 /api/*（测试运行、AI 提示、审阅都是实时结果）。
  */
-const CACHE = 'stackgym-v6';
+const CACHE = 'stackgym-v7';
 const CORE = ['/', '/favicon.png', '/og-cover.png', '/manifest.webmanifest'];
 
 self.addEventListener('install', (event) => {
@@ -31,11 +31,15 @@ self.addEventListener('fetch', (event) => {
     event.respondWith(
       fetch(req)
         .then((resp) => {
-          const copy = resp.clone();
-          caches.open(CACHE).then((cache) => cache.put(req, copy)).catch(() => undefined);
+          // SPA 所有路由返回同一份 index.html：只缓存根路径。
+          // 按 URL 逐个 drop 会让每个课时 URL 都存一份 HTML，缓存无限膨胀。
+          if (resp.ok) {
+            const copy = resp.clone();
+            caches.open(CACHE).then((cache) => cache.put('/', copy)).catch(() => undefined);
+          }
           return resp;
         })
-        .catch(() => caches.match(req).then((hit) => hit || caches.match('/'))),
+        .catch(() => caches.match('/')),
     );
     return;
   }

@@ -2,6 +2,7 @@ import { describe, expect, test } from 'vitest';
 import {
   buildPlaywrightFiles,
   parsePlaywrightJson,
+  playwrightAdapter,
   runPlaywrightInSandbox,
 } from '../server/runner/playwrightRunner';
 import { vitestChapters } from '../src/content/tracks/vitest';
@@ -76,6 +77,15 @@ describe('Playwright E2E 运行链路', () => {
     const result = parsePlaywrightJson(playwrightReport([]), 'no tests', 0);
     expect(result.success).toBe(false);
     expect(result.output).toContain('没有收集到用例');
+  });
+
+  test('示例课：E2E 初始示例原样提交被入口守卫拦截', async () => {
+    const chapter = vitestChapters.find((item) => item.key === 'playwright-e2e');
+    const lesson = chapter?.lessons.find((item) => item.key === 'e2e-first');
+    expect(lesson).toBeTruthy();
+    const result = await playwrightAdapter.run({ lesson: lesson!, userCode: lesson!.code });
+    expect(result.success).toBe(false);
+    expect(result.output).toContain('本课是示例课');
   });
 
   for (const lessonKey of ['e2e-first', 'e2e-form', 'e2e-filter', 'e2e-network']) {

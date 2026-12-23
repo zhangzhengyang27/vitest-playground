@@ -206,7 +206,7 @@ export default function JavaLessonPage() {
       setSolution(text);
       setShowSolution(true);
     } else {
-      message.info('该课时暂无参考答案');
+      message.info('该课时暂无参考答案；参考答案需要登录后查看');
     }
   }, [chapter, effectiveLessonKey, showSolution, solution]);
 

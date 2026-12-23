@@ -42,6 +42,13 @@ interface CodeEditorProps {
   onCancel?: () => void;
 }
 
+/**
+ * 同一页可能同时挂载多个编辑器（如 TDD 课的可见测试预览）。
+ * Monaco 按 path 缓存 model，切换课时会不断新建、旧 model 永不释放；
+ * 清理时必须避开仍被其它编辑器使用的 model。
+ */
+const liveEditors = new Set<any>();
+
 const CodeEditor: React.FC<CodeEditorProps> = ({
   value,
   onChange,
@@ -100,6 +107,34 @@ const CodeEditor: React.FC<CodeEditorProps> = ({
       })),
     );
   }, [errorMarkers]);
+
+  // Monaco 以 path 为 key 缓存 model：切换课时会不断新建，旧 model 永不释放。
+  // 切换时释放上一个 model（撤销历史只丢在已离开的课时上），但跳过同页其它编辑器正在用的 model。
+  const previousFileRef = useRef(fileName);
+  useEffect(() => {
+    const previous = previousFileRef.current;
+    previousFileRef.current = fileName;
+    if (previous === fileName) return;
+    const monaco = monacoRef.current;
+    if (!monaco) return;
+    const inUse = new Set(
+      Array.from(liveEditors)
+        .map((editor) => editor?.getModel?.())
+        .filter(Boolean),
+    );
+    const stale = monaco.editor
+      .getModels()
+      .find((model: any) => model.uri?.path === `/${previous}` || model.uri?.path?.endsWith(`/${previous}`));
+    if (stale && !inUse.has(stale) && !stale.isDisposed()) stale.dispose();
+  }, [fileName]);
+
+  // 卸载时把自己从活跃列表里摘掉，避免清理逻辑误判 model 仍在使用。
+  useEffect(
+    () => () => {
+      if (editorRef.current) liveEditors.delete(editorRef.current);
+    },
+    [],
+  );
 
   const getResultClass = () => {
     switch (result.status) {
@@ -160,6 +195,7 @@ const CodeEditor: React.FC<CodeEditorProps> = ({
   const handleMount: OnMount = (editor, monaco) => {
     editorRef.current = editor;
     monacoRef.current = monaco;
+    liveEditors.add(editor);
     if (readOnly) return;
     editor.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.Enter, () => {
       if (onRunCodeRef.current) onRunCodeRef.current();

@@ -10,6 +10,8 @@ import crypto from 'node:crypto';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { getSessionUser } from './auth';
 import { appendAudit } from './audit';
+import { writeJsonAtomic } from './server/atomicJson';
+import { HttpError, readJsonBody } from './server/http';
 import { recordAnalyticsEvent } from './server/analytics';
 import { EXAM_BANKS, pickExamQuestions, type ExamBankKey } from './examBank';
 import { isTrackKey } from './src/pages/vitest-learn/trackCatalog';
@@ -46,29 +48,6 @@ function sendJson(res: ServerResponse, status: number, payload: unknown) {
   res.end(JSON.stringify(payload));
 }
 
-function readBody(req: IncomingMessage): Promise<Record<string, unknown>> {
-  return new Promise((resolve, reject) => {
-    let data = '';
-    req.on('data', (chunk) => {
-      data += chunk;
-      if (data.length > 32 * 1024) {
-        req.destroy();
-        reject(new Error('请求体过大'));
-      }
-    });
-    req.on('end', () => {
-      try {
-        const parsed = JSON.parse(data || '{}');
-        if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) throw new Error('请求体必须是对象');
-        resolve(parsed as Record<string, unknown>);
-      } catch {
-        reject(new Error('请求体不是合法 JSON'));
-      }
-    });
-    req.on('error', reject);
-  });
-}
-
 function cleanup() {
   const now = Date.now();
   for (const [id, session] of sessions) {
@@ -103,10 +82,7 @@ function bankFromRequest(req: IncomingMessage, trackKey: TrackKey): ExamBankKey 
 
 async function saveResult(uid: string, result: ExamResult, bankKey: ExamBankKey) {
   const file = examFile(uid, bankKey);
-  await fs.promises.mkdir(path.dirname(file), { recursive: true });
-  const tmp = `${file}.${process.pid}.tmp`;
-  await fs.promises.writeFile(tmp, JSON.stringify(result), 'utf-8');
-  await fs.promises.rename(tmp, file);
+  await writeJsonAtomic(file, result, 0);
 }
 
 /**
@@ -208,9 +184,10 @@ export async function handleExam(req: IncomingMessage, res: ServerResponse): Pro
 
   let body: Record<string, unknown>;
   try {
-    body = await readBody(req);
+    body = await readJsonBody(req, 32 * 1024, '请求体过大');
   } catch (e) {
-    sendJson(res, 400, { error: e instanceof Error ? e.message : '请求无效' });
+    const status = e instanceof HttpError ? e.status : 400;
+    sendJson(res, status, { error: e instanceof Error ? e.message : '请求无效' });
     return;
   }
   const examId = typeof body.examId === 'string' ? body.examId : '';

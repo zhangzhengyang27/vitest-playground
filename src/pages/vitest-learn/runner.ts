@@ -44,6 +44,25 @@ export interface LessonRunOptions extends RunOptions {
   trackKey: 'vitest' | 'python' | 'java';
 }
 
+/**
+ * 非 2xx 响应统一取服务端文案：429「同一账号运行过多」、401「请先登录」、
+ * 413「提交内容过大」这类信息以前会被简化成“服务端返回 429”，用户看不懂。
+ */
+async function serverErrorResult(resp: Response): Promise<RunResult> {
+  try {
+    const data = (await resp.json()) as { output?: unknown; error?: unknown; failed?: unknown };
+    if (typeof data.output === 'string' && data.output) {
+      return { success: false, output: data.output, passed: 0, failed: typeof data.failed === 'number' ? data.failed : 1 };
+    }
+    if (typeof data.error === 'string' && data.error) {
+      return { success: false, output: data.error, passed: 0, failed: 1 };
+    }
+  } catch {
+    /* 非 JSON 错误体，回退到状态码文案 */
+  }
+  return { success: false, output: `服务端返回 ${resp.status}`, passed: 0, failed: 1 };
+}
+
 /** 通用运行入口：按轨道分派到 Vitest / pytest / 未来 JUnit。 */
 export async function runLesson(opts: LessonRunOptions): Promise<RunResult> {
   try {
@@ -61,12 +80,7 @@ export async function runLesson(opts: LessonRunOptions): Promise<RunResult> {
       signal: opts.signal,
     });
     if (!resp.ok) {
-      return {
-        success: false,
-        output: `服务端返回 ${resp.status}`,
-        passed: 0,
-        failed: 1,
-      };
+      return serverErrorResult(resp);
     }
     return (await resp.json()) as RunResult;
   } catch (e: unknown) {
@@ -99,7 +113,7 @@ export async function runProject(opts: ProjectRunOptions): Promise<RunResult> {
       signal: opts.signal,
     });
     if (!resp.ok) {
-      return { success: false, output: `服务端返回 ${resp.status}`, passed: 0, failed: 1 };
+      return serverErrorResult(resp);
     }
     return (await resp.json()) as RunResult;
   } catch (e: unknown) {
@@ -341,42 +355,6 @@ export async function stopJavaProjectPreview(projectKey: string): Promise<void> 
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ projectKey }),
   }).catch(() => undefined);
-}
-
-export async function runVitest(opts: RunOptions): Promise<RunResult> {
-  try {
-    const resp = await fetch('/api/run-vitest', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        chapterKey: opts.chapterKey,
-        lessonKey: opts.lessonKey,
-        code: opts.code,
-        testName: opts.testName,
-      }),
-      signal: opts.signal,
-    });
-    if (!resp.ok) {
-      return {
-        success: false,
-        output: `服务端返回 ${resp.status}`,
-        passed: 0,
-        failed: 1,
-      };
-    }
-    return (await resp.json()) as RunResult;
-  } catch (e: unknown) {
-    if (e instanceof DOMException && e.name === 'AbortError') {
-      return { success: false, output: '已取消本次运行', passed: 0, failed: 0 };
-    }
-    const msg = e instanceof Error ? e.message : String(e);
-    return {
-      success: false,
-      output: `无法连接运行服务: ${msg}（请确认开发服务器已启动）`,
-      passed: 0,
-      failed: 1,
-    };
-  }
 }
 
 /** 参考答案按需获取：solution 不再进入前端 bundle */

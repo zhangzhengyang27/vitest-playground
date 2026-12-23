@@ -16,6 +16,7 @@ import {
   Breadcrumb,
   Switch,
   Tabs,
+  Tooltip,
 } from 'antd';
 import {
   LeftOutlined,
@@ -43,6 +44,7 @@ import {
   awardLessonXp,
   isLessonPassed,
 } from './progress';
+import { markerMatchesEditor } from './markers';
 import type { TestResult } from './types';
 import AppLayout from '../../components/AppLayout';
 import { trackLessonOpen } from './analytics';
@@ -131,12 +133,15 @@ const LessonPage: React.FC = () => {
         !editorFileName?.endsWith('.tsx')));
   // 测试专项：不执行编辑器里的测试文件，只运行服务端准备的示例脚本。
   const canRunDemo = !isTDD && Boolean(currentLesson?.demo?.trim());
+  // 示例课：初始代码只是可运行示例，需动手改一处才算通过（由 gen-public-data 计算）
+  const isExampleLesson = Boolean(currentLesson?.exampleGuard);
   const canRunAction = canRunCode || canRunDemo;
 
   const [code, setCode] = useState(currentLesson?.code || '');
   const [result, setResult] = useState<TestResult>({ status: 'idle', output: '' });
-  // TDD 模式只把用户实现文件（lesson.ts）的失败标到编辑器，不把可见测试文件的失败误标进来
-  const editorMarkers = result.markers?.filter((m) => !m.file || m.file === editorFileName);
+  // TDD 模式只把用户实现文件（lesson.ts）的失败标到编辑器，不把可见测试文件的失败误标进来；
+  // jsdom 课时编辑器显示 lesson.ts、服务端产物是 lesson.tsx，按基名匹配避免标记被全部过滤。
+  const editorMarkers = result.markers?.filter((m) => markerMatchesEditor(m.file, editorFileName));
   const [showSolution, setShowSolution] = useState(false);
   const [solution, setSolution] = useState<string | undefined>(undefined);
   const [solutionLoading, setSolutionLoading] = useState(false);
@@ -209,7 +214,7 @@ const LessonPage: React.FC = () => {
       setSolution(text);
       setShowSolution(true);
     } else {
-      message.info('该课时暂无参考答案');
+      message.info('该课时暂无参考答案；参考答案需要登录后查看');
     }
   }, [showSolution, solution, chapterKey, effectiveLessonKey]);
 
@@ -288,7 +293,18 @@ const LessonPage: React.FC = () => {
               markers: runResult.markers,
               coverage: runResult.coverage,
             });
-            message.error(runResult.failed > 0 ? '有测试未通过' : '运行失败');
+            const exampleGuardHit =
+              (runResult.output ?? '').includes('本课是示例课') ||
+              (runResult.output ?? '').includes('示例课完成度');
+            message.error(
+              exampleGuardHit
+                ? '这是示例课：初始代码只是演示，请在它基础上动手改一处后再运行'
+                : runResult.failed > 0
+                  ? '有测试未通过'
+                  : runResult.passed
+                    ? '运行失败，请查看输出'
+                    : '没有收集到可执行的测试用例：检查 import 路径、语法错误，或至少保留一个真实执行的 it',
+            );
           }
         })
         .catch((err: Error) => {
@@ -439,6 +455,11 @@ const LessonPage: React.FC = () => {
                 <div className={styles.lessonInfoHead}>
                   <h2 className={styles.lessonTitle}>{currentLesson.title}</h2>
                   <div className={styles.lessonBadges}>
+                    {isExampleLesson && (
+                      <Tooltip title="初始代码只是可运行的示例：在它基础上至少动手改一处（例如调整或新增一条 expect），运行测试通过才算完成">
+                        <Tag className={`${styles.lessonBadge} ${styles.exampleBadge}`}>示例课</Tag>
+                      </Tooltip>
+                    )}
                     {isTDD && (
                       <Tag className={styles.lessonBadge}>
                         {canRunCode ? '代码实战' : 'TDD 实战'}
@@ -497,7 +518,11 @@ const LessonPage: React.FC = () => {
                     </h3>
                     <p className={styles.practiceDesc}>
                       {canRunDemo
-                        ? '先点击「运行示例」观察被测行为，再在编辑器中编写测试并点击「运行测试」验证。'
+                        ? isExampleLesson
+                          ? currentLesson?.benchmark
+                            ? '先点击「运行示例」观察 bench 输出，再修改示例里的 bench 用例（如调整输入规模或新增一个 bench）并点击「运行测试」；原样提交初始示例不算完成。'
+                            : '先点击「运行示例」观察被测行为，再在示例基础上修改测试或补充断言并点击「运行测试」；原样提交初始示例不算完成。'
+                          : '先点击「运行示例」观察被测行为，再在编辑器中编写测试并点击「运行测试」验证。'
                         : isTDD
                           ? canRunCode
                             ? '先写代码并点击「运行代码」看输出，再点击「运行测试」验证边界。'
@@ -530,7 +555,9 @@ const LessonPage: React.FC = () => {
                   runCodeLabel={canRunDemo ? '运行示例' : '运行代码'}
                   runHint={
                     canRunDemo
-                      ? '运行示例会执行服务端准备的演示脚本，不执行编辑器里的测试代码；先观察行为，再写断言'
+                      ? isExampleLesson
+                        ? '运行示例会执行服务端准备的演示脚本，不执行编辑器里的测试代码；「运行测试」前请先在示例基础上动手改一处'
+                        : '运行示例会执行服务端准备的演示脚本，不执行编辑器里的测试代码；先观察行为，再写断言'
                       : currentLesson.runtime === 'next'
                         ? '运行后会启动真实 next dev，并显示当前页面或接口的真实响应'
                         : hasJsdomPreview

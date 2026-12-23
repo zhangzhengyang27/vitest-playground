@@ -10,8 +10,11 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
+import { promisify } from 'node:util';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { appendAudit } from './audit';
+import { writeJsonAtomicSync } from './server/atomicJson';
+import { clientIp, createRateLimiter, HttpError, readJsonBody } from './server/http';
 
 const DATA_DIR = path.join(process.cwd(), '.data');
 const USERS_FILE = path.join(DATA_DIR, 'users.json');
@@ -59,16 +62,20 @@ function ensureDataDir() {
   if (!fs.existsSync(DATA_DIR)) fs.mkdirSync(DATA_DIR, { recursive: true });
 }
 
+/** 会话密钥只读一次磁盘：每个带 cookie 的请求都会验签，重复 readFileSync 会拖慢所有接口。 */
+let cachedSecret: string | null = null;
+
 function getSecret(): string {
-  ensureDataDir();
   if (process.env.AUTH_SECRET) return process.env.AUTH_SECRET;
+  if (cachedSecret) return cachedSecret;
+  ensureDataDir();
   try {
-    return fs.readFileSync(SECRET_FILE, 'utf-8').trim();
+    cachedSecret = fs.readFileSync(SECRET_FILE, 'utf-8').trim();
   } catch {
-    const secret = crypto.randomBytes(32).toString('hex');
-    fs.writeFileSync(SECRET_FILE, secret, { encoding: 'utf-8', mode: 0o600 });
-    return secret;
+    cachedSecret = crypto.randomBytes(32).toString('hex');
+    fs.writeFileSync(SECRET_FILE, cachedSecret, { encoding: 'utf-8', mode: 0o600 });
   }
+  return cachedSecret;
 }
 
 function b64url(input: Buffer | string): string {
@@ -131,21 +138,22 @@ function readUsers(): UserRecord[] {
 
 function writeUsers(users: UserRecord[]) {
   ensureDataDir();
-  const tmp = `${USERS_FILE}.${process.pid}.tmp`;
-  fs.writeFileSync(tmp, JSON.stringify(users, null, 2), 'utf-8');
-  fs.renameSync(tmp, USERS_FILE);
+  writeJsonAtomicSync(USERS_FILE, users, 2);
 }
 
-function hashPassword(password: string): string {
+const scryptAsync = promisify(crypto.scrypt);
+
+async function hashPassword(password: string): Promise<string> {
   const salt = crypto.randomBytes(16).toString('hex');
-  const hash = crypto.scryptSync(password, salt, 64).toString('hex');
-  return `${salt}:${hash}`;
+  const hash = (await scryptAsync(password, salt, 64)) as Buffer;
+  return `${salt}:${hash.toString('hex')}`;
 }
 
-function verifyPassword(password: string, stored: string): boolean {
+async function verifyPassword(password: string, stored: string): Promise<boolean> {
   const [salt, hash] = stored.split(':');
   if (!salt || !hash) return false;
-  const actual = crypto.scryptSync(password, salt, 64);
+  // 异步 scrypt：同步版本会阻塞事件循环约 100ms，并发登录时拖慢所有正在跑的测试
+  const actual = (await scryptAsync(password, salt, 64)) as Buffer;
   const expected = Buffer.from(hash, 'hex');
   return actual.length === expected.length && crypto.timingSafeEqual(actual, expected);
 }
@@ -194,43 +202,15 @@ function setSessionCookie(res: ServerResponse, token: string | null) {
   res.setHeader('Set-Cookie', value);
 }
 
-function readBody(req: IncomingMessage): Promise<Record<string, unknown>> {
-  return new Promise((resolve, reject) => {
-    let data = '';
-    req.on('data', (chunk) => {
-      data += chunk;
-      if (data.length > 32 * 1024) {
-        req.destroy();
-        reject(new Error('请求体过大'));
-      }
-    });
-    req.on('end', () => {
-      try {
-        const parsed = JSON.parse(data || '{}');
-        if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) throw new Error('请求体必须是对象');
-        resolve(parsed as Record<string, unknown>);
-      } catch {
-        reject(new Error('请求体不是合法 JSON'));
-      }
-    });
-    req.on('error', reject);
-  });
-}
+/** 登录/注册/改密的尝试频率：20 次/分钟/IP，带过期清理，Map 不会无限增长。 */
+const attempts = createRateLimiter(20, 60_000, 2000);
 
-const attempts = new Map<string, number[]>();
 function allowAttempt(ip: string): boolean {
-  const now = Date.now();
-  const list = (attempts.get(ip) ?? []).filter((t) => t > now - 60_000);
-  if (list.length >= 20) return false;
-  list.push(now);
-  attempts.set(ip, list);
-  return true;
+  return attempts.allow(ip);
 }
 
 function ipOf(req: IncomingMessage): string {
-  const forwarded = req.headers['x-forwarded-for'];
-  if (typeof forwarded === 'string' && forwarded) return forwarded.split(',')[0].trim();
-  return req.socket.remoteAddress ?? 'unknown';
+  return clientIp(req);
 }
 
 function validEmail(email: string): boolean {
@@ -263,9 +243,10 @@ export async function handleAuth(req: IncomingMessage, res: ServerResponse): Pro
     }
     let body: Record<string, unknown>;
     try {
-      body = await readBody(req);
+      body = await readJsonBody(req, 32 * 1024, '请求体过大');
     } catch (e) {
-      sendJson(res, 400, { error: e instanceof Error ? e.message : '请求无效' });
+      const status = e instanceof HttpError ? e.status : 400;
+      sendJson(res, status, { error: e instanceof Error ? e.message : '请求无效' });
       return;
     }
     const currentPassword = typeof body.currentPassword === 'string' ? body.currentPassword : '';
@@ -275,14 +256,14 @@ export async function handleAuth(req: IncomingMessage, res: ServerResponse): Pro
       return;
     }
     const record = getUserRecord(current.id);
-    if (!record || !verifyPassword(currentPassword, record.passwordHash)) {
+    if (!record || !(await verifyPassword(currentPassword, record.passwordHash))) {
       sendJson(res, 401, { error: '当前密码不正确' });
       return;
     }
     const nextVersion = (record.sessionVersion ?? 0) + 1;
     const updated: UserRecord = {
       ...record,
-      passwordHash: hashPassword(newPassword),
+      passwordHash: await hashPassword(newPassword),
       sessionVersion: nextVersion,
     };
     saveUserRecord(updated);
@@ -302,9 +283,10 @@ export async function handleAuth(req: IncomingMessage, res: ServerResponse): Pro
   }
   let body: Record<string, unknown>;
   try {
-    body = await readBody(req);
+    body = await readJsonBody(req, 32 * 1024, '请求体过大');
   } catch (e) {
-    sendJson(res, 400, { error: e instanceof Error ? e.message : '请求无效' });
+    const status = e instanceof HttpError ? e.status : 400;
+    sendJson(res, status, { error: e instanceof Error ? e.message : '请求无效' });
     return;
   }
   const email = typeof body.email === 'string' ? body.email.trim().toLowerCase() : '';
@@ -332,7 +314,7 @@ export async function handleAuth(req: IncomingMessage, res: ServerResponse): Pro
       id: `u_${crypto.randomUUID().replace(/-/g, '').slice(0, 12)}`,
       email,
       name,
-      passwordHash: hashPassword(password),
+      passwordHash: await hashPassword(password),
       createdAt: Date.now(),
     };
     saveUserRecord(user);
@@ -343,7 +325,7 @@ export async function handleAuth(req: IncomingMessage, res: ServerResponse): Pro
   }
 
   const user = findUserByEmail(email);
-  if (!user || !verifyPassword(password, user.passwordHash)) {
+  if (!user || !(await verifyPassword(password, user.passwordHash))) {
     sendJson(res, 401, { error: '邮箱或密码错误' });
     return;
   }

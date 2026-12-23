@@ -7,6 +7,8 @@ import path from 'node:path';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { appendAudit } from '../audit';
 import { getSessionUser, listUserSummaries } from '../auth';
+import { writeJsonAtomic } from './atomicJson';
+import { HttpError, readJsonBody } from './http';
 import type {
   AdminProjectReviewItem,
   AdminProjectReviewsResponse,
@@ -55,43 +57,6 @@ function keyOf(userId: string, trackKey: ProjectReviewTrackKey, projectKey: stri
   return `${userId}\u0000${trackKey}\u0000${projectKey}`;
 }
 
-function readBody(req: IncomingMessage): Promise<Record<string, unknown>> {
-  return new Promise((resolve, reject) => {
-    let data = '';
-    let size = 0;
-    let settled = false;
-    req.on('data', (chunk) => {
-      if (settled) return;
-      size += chunk.length;
-      if (size > MAX_BODY_BYTES) {
-        settled = true;
-        req.destroy();
-        reject(new Error('请求内容过大'));
-        return;
-      }
-      data += chunk;
-    });
-    req.on('end', () => {
-      if (settled) return;
-      try {
-        const parsed = JSON.parse(data || '{}');
-        if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
-          throw new Error('请求体必须是对象');
-        }
-        resolve(parsed as Record<string, unknown>);
-      } catch (error) {
-        reject(error instanceof Error ? error : new Error('请求体不是合法 JSON'));
-      }
-    });
-    req.on('error', (error) => {
-      if (!settled) {
-        settled = true;
-        reject(error);
-      }
-    });
-  });
-}
-
 async function readStore(): Promise<StoredReviewFile> {
   try {
     const raw = JSON.parse(await fs.promises.readFile(REVIEW_FILE, 'utf-8')) as Partial<StoredReviewFile>;
@@ -118,10 +83,7 @@ async function readStore(): Promise<StoredReviewFile> {
 }
 
 async function writeStore(store: StoredReviewFile): Promise<void> {
-  await fs.promises.mkdir(REVIEW_DIR, { recursive: true });
-  const tmp = `${REVIEW_FILE}.${process.pid}.tmp`;
-  await fs.promises.writeFile(tmp, JSON.stringify(store, null, 2), 'utf-8');
-  await fs.promises.rename(tmp, REVIEW_FILE);
+  await writeJsonAtomic(REVIEW_FILE, store, 2);
 }
 
 function defaultState(trackKey: ProjectReviewTrackKey, projectKey: string): ProjectReviewState {
@@ -282,9 +244,10 @@ export async function handleAdminProjectReviews(req: IncomingMessage, res: Serve
 
   let body: Record<string, unknown>;
   try {
-    body = await readBody(req);
+    body = await readJsonBody(req, MAX_BODY_BYTES, '请求内容过大');
   } catch (error) {
-    sendJson(res, 400, { error: error instanceof Error ? error.message : '请求无效' });
+    const status = error instanceof HttpError ? error.status : 400;
+    sendJson(res, status, { error: error instanceof Error ? error.message : '请求无效' });
     return;
   }
 

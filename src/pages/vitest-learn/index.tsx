@@ -17,7 +17,7 @@ import { useNavigate } from 'react-router-dom';
 import AppLayout from '../../components/AppLayout';
 import { usePageMeta } from '../../usePageMeta';
 import { BRAND_DESCRIPTION, BRAND_TITLE } from '../../brand';
-import { chapters, tracks } from './publicData';
+import { catalogChapters as chapters, catalogTracks as tracks } from './catalogData';
 import LearningTracks from './LearningTracks';
 import { isLessonPassed } from './progress';
 import styles from './home.module.css';

@@ -11,6 +11,8 @@ import path from 'node:path';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { getSessionUser } from '../auth';
 import { appendAudit } from '../audit';
+import { writeJsonAtomic } from './atomicJson';
+import { HttpError, readJsonBody } from './http';
 import { recordAnalyticsEvent } from './analytics';
 import { runWithSlot } from '../vitestServerRunner';
 import { isVitestProject, runVitestProject } from './projects/qualityGateProject';
@@ -93,43 +95,6 @@ function sendJson(res: ServerResponse, status: number, payload: unknown) {
   res.end(JSON.stringify(payload));
 }
 
-function readBody(req: IncomingMessage): Promise<Record<string, unknown>> {
-  return new Promise((resolve, reject) => {
-    let data = '';
-    let size = 0;
-    let settled = false;
-    req.on('data', (chunk) => {
-      if (settled) return;
-      size += chunk.length;
-      if (size > MAX_BODY_BYTES) {
-        settled = true;
-        req.destroy();
-        reject(new Error('提交内容过大'));
-        return;
-      }
-      data += chunk;
-    });
-    req.on('end', () => {
-      if (settled) return;
-      try {
-        const parsed = JSON.parse(data || '{}');
-        if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
-          throw new Error('请求体必须是对象');
-        }
-        resolve(parsed as Record<string, unknown>);
-      } catch (error) {
-        reject(error instanceof Error ? error : new Error('请求体不是合法 JSON'));
-      }
-    });
-    req.on('error', (error) => {
-      if (!settled) {
-        settled = true;
-        reject(error);
-      }
-    });
-  });
-}
-
 function isSubmission(value: unknown): value is TestingPortfolioSubmission {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return false;
   const item = value as Partial<TestingPortfolioSubmission>;
@@ -172,11 +137,7 @@ export async function saveTestingSubmission(
   const submissions = current.submissions.filter((item) => item.projectKey !== submission.projectKey);
   submissions.push(submission);
   const payload: TestingPortfolioFile = { submissions, updatedAt: Date.now() };
-  const file = portfolioFile(uid);
-  await fs.promises.mkdir(path.dirname(file), { recursive: true });
-  const tmp = `${file}.${process.pid}.tmp`;
-  await fs.promises.writeFile(tmp, JSON.stringify(payload, null, 2), 'utf-8');
-  await fs.promises.rename(tmp, file);
+  await writeJsonAtomic(portfolioFile(uid), payload, 2);
   return {
     submissions,
     required: REQUIRED_TESTING_PROJECTS,
@@ -217,9 +178,10 @@ export async function handleTestingPortfolio(req: IncomingMessage, res: ServerRe
 
   let body: Record<string, unknown>;
   try {
-    body = await readBody(req);
+    body = await readJsonBody(req, MAX_BODY_BYTES, '提交内容过大');
   } catch (error) {
-    sendJson(res, 400, { error: error instanceof Error ? error.message : '请求无效' });
+    const status = error instanceof HttpError ? error.status : 400;
+    sendJson(res, status, { error: error instanceof Error ? error.message : '请求无效' });
     return;
   }
 

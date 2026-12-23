@@ -6,7 +6,7 @@ import {
 } from '@ant-design/icons';
 import { useNavigate } from 'react-router-dom';
 import { TRACK_CATALOG } from './trackCatalog';
-import { tracks } from './publicData';
+import { catalogTracks as tracks } from './catalogData';
 import { isLessonPassed } from './progress';
 import type { TrackMeta } from './types';
 import styles from './home.module.css';

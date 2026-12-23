@@ -18,6 +18,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import type { IncomingMessage, ServerResponse } from 'node:http';
+import { writeJsonAtomicSync } from './server/atomicJson';
+import { HttpError, readJsonBody } from './server/http';
 import { getSessionUser } from './auth';
 import { appendAudit } from './audit';
 
@@ -189,29 +191,6 @@ function sendJson(res: ServerResponse, status: number, payload: unknown) {
   res.end(JSON.stringify(payload));
 }
 
-function readBody(req: IncomingMessage): Promise<Record<string, unknown>> {
-  return new Promise((resolve, reject) => {
-    let data = '';
-    req.on('data', (chunk) => {
-      data += chunk;
-      if (data.length > 16 * 1024) {
-        req.destroy();
-        reject(new Error('请求体过大'));
-      }
-    });
-    req.on('end', () => {
-      try {
-        const parsed = JSON.parse(data || '{}');
-        if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) throw new Error('请求体必须是对象');
-        resolve(parsed as Record<string, unknown>);
-      } catch {
-        reject(new Error('请求体不是合法 JSON'));
-      }
-    });
-    req.on('error', reject);
-  });
-}
-
 function readJson<T>(file: string, fallback: T): T {
   try {
     const raw = JSON.parse(fs.readFileSync(file, 'utf-8')) as T;
@@ -222,10 +201,7 @@ function readJson<T>(file: string, fallback: T): T {
 }
 
 function writeJson(file: string, value: unknown) {
-  fs.mkdirSync(path.dirname(file), { recursive: true });
-  const tmp = `${file}.${process.pid}.tmp`;
-  fs.writeFileSync(tmp, JSON.stringify(value, null, 2), 'utf-8');
-  fs.renameSync(tmp, file);
+  writeJsonAtomicSync(file, value, 2);
 }
 
 function readPosts(): CommunityPost[] {
@@ -503,7 +479,7 @@ export async function handleCommunity(req: IncomingMessage, res: ServerResponse)
     }
     let body: Record<string, unknown> = {};
     try {
-      body = await readBody(req);
+      body = await readJsonBody(req, 16 * 1024, '请求体过大');
     } catch {
       // 空 body 视为全部已读
     }
@@ -568,9 +544,10 @@ export async function handleCommunity(req: IncomingMessage, res: ServerResponse)
     }
     let body: Record<string, unknown>;
     try {
-      body = await readBody(req);
+      body = await readJsonBody(req, 16 * 1024, '请求体过大');
     } catch (e) {
-      sendJson(res, 400, { error: e instanceof Error ? e.message : '请求无效' });
+      const status = e instanceof HttpError ? e.status : 400;
+      sendJson(res, status, { error: e instanceof Error ? e.message : '请求无效' });
       return;
     }
     const postId = typeof body.postId === 'string' ? body.postId : '';
@@ -610,9 +587,10 @@ export async function handleCommunity(req: IncomingMessage, res: ServerResponse)
     }
     let body: Record<string, unknown>;
     try {
-      body = await readBody(req);
+      body = await readJsonBody(req, 16 * 1024, '请求体过大');
     } catch (e) {
-      sendJson(res, 400, { error: e instanceof Error ? e.message : '请求无效' });
+      const status = e instanceof HttpError ? e.status : 400;
+      sendJson(res, status, { error: e instanceof Error ? e.message : '请求无效' });
       return;
     }
     const postId = typeof body.postId === 'string' ? body.postId : '';
@@ -678,9 +656,10 @@ export async function handleCommunity(req: IncomingMessage, res: ServerResponse)
     }
     let body: Record<string, unknown>;
     try {
-      body = await readBody(req);
+      body = await readJsonBody(req, 16 * 1024, '请求体过大');
     } catch (e) {
-      sendJson(res, 400, { error: e instanceof Error ? e.message : '请求无效' });
+      const status = e instanceof HttpError ? e.status : 400;
+      sendJson(res, status, { error: e instanceof Error ? e.message : '请求无效' });
       return;
     }
     const postId = typeof body.postId === 'string' ? body.postId : '';
@@ -728,9 +707,10 @@ export async function handleCommunity(req: IncomingMessage, res: ServerResponse)
     }
     let body: Record<string, unknown>;
     try {
-      body = await readBody(req);
+      body = await readJsonBody(req, 16 * 1024, '请求体过大');
     } catch (e) {
-      sendJson(res, 400, { error: e instanceof Error ? e.message : '请求无效' });
+      const status = e instanceof HttpError ? e.status : 400;
+      sendJson(res, status, { error: e instanceof Error ? e.message : '请求无效' });
       return;
     }
     const postId = typeof body.postId === 'string' ? body.postId : '';
@@ -802,9 +782,10 @@ export async function handleCommunity(req: IncomingMessage, res: ServerResponse)
     }
     let body: Record<string, unknown>;
     try {
-      body = await readBody(req);
+      body = await readJsonBody(req, 16 * 1024, '请求体过大');
     } catch (e) {
-      sendJson(res, 400, { error: e instanceof Error ? e.message : '请求无效' });
+      const status = e instanceof HttpError ? e.status : 400;
+      sendJson(res, status, { error: e instanceof Error ? e.message : '请求无效' });
       return;
     }
     const appealId = typeof body.appealId === 'string' ? body.appealId : '';
@@ -890,9 +871,10 @@ export async function handleCommunity(req: IncomingMessage, res: ServerResponse)
     }
     let body: Record<string, unknown>;
     try {
-      body = await readBody(req);
+      body = await readJsonBody(req, 16 * 1024, '请求体过大');
     } catch (e) {
-      sendJson(res, 400, { error: e instanceof Error ? e.message : '请求无效' });
+      const status = e instanceof HttpError ? e.status : 400;
+      sendJson(res, status, { error: e instanceof Error ? e.message : '请求无效' });
       return;
     }
     const postId = typeof body.postId === 'string' ? body.postId : '';
@@ -972,9 +954,10 @@ export async function handleCommunity(req: IncomingMessage, res: ServerResponse)
     }
     let body: Record<string, unknown>;
     try {
-      body = await readBody(req);
+      body = await readJsonBody(req, 16 * 1024, '请求体过大');
     } catch (e) {
-      sendJson(res, 400, { error: e instanceof Error ? e.message : '请求无效' });
+      const status = e instanceof HttpError ? e.status : 400;
+      sendJson(res, status, { error: e instanceof Error ? e.message : '请求无效' });
       return;
     }
     const text = typeof body.text === 'string' ? body.text.trim().slice(0, 500) : '';

@@ -14,7 +14,7 @@
 
 本项目的差异化能力是“**浏览器内运行真实 Vitest**”，实现方式**不是** WebContainer / StackBlitz CDN，而是：
 
-1. 浏览器把用户代码 `POST /api/run-vitest`（同源 JSON）。
+1. 浏览器把用户代码 `POST /api/run`（同源 JSON）。
 2. `vite.config.ts` 里的 `vitestRunnerMiddleware()` 插件把这个接口挂到 **dev 服务器与 preview 服务器** 上。
 3. `vitestServerRunner.ts` 的 `handleRunVitest` 在 `.vitest-runs/run-<rand>/` 每请求独立临时目录里用 `node_modules/vitest/vitest.mjs` **真正起进程跑测试**（带 60s 超时并强制 kill，跑完即删），把 `RunResult` 返回前端。
 4. 前端 `runner.ts` 的 `runVitest()` 负责请求与解析，`chapter.tsx` 的 `useRealVitest` 钩子驱动 UI。
@@ -23,9 +23,9 @@
 
 ### Python / 多轨运行链路
 
-`POST /api/run` 是通用入口，body：`{ trackKey, chapterKey, lessonKey, code, mode?: 'test' | 'run', testName? }`。登录账号默认 1 个运行 + 1 个排队（`MAX_RUNS_PER_USER` / `MAX_RUN_QUEUE_PER_USER`），超出 429；匿名请求只受全局 2 并发 / 8 排队约束。
+`POST /api/run` 是通用入口，body：`{ trackKey, chapterKey, lessonKey, code, mode?: 'test' | 'run', testName? }`。登录账号默认 1 个运行 + 1 个排队（`MAX_RUNS_PER_USER` / `MAX_RUN_QUEUE_PER_USER`），超出 429；匿名请求按 `anon:<IP>` 限流（每 IP 每 10 分钟 20 次），全局并发默认 2（`MAX_CONCURRENT_RUNS`）、排队默认 8（`MAX_QUEUE`），都可通过 `.env` 调整。
 
-- `server/runner/index.ts` 按 `track.runtime` 选择适配器；旧 `/api/run-vitest` 保持兼容。`POST /api/run` 额外支持 `mode: 'run'`：前端纯 TS/JS TDD 课时与带 `preview` 的 HTML 课时由 `server/runner/codePreview.ts` 直接执行当前文件（HTML 课时追加 `lesson.preview` 示例调用），19 节 React/DOM 组件课时由 `server/runner/jsdomPreview.ts` 用 esbuild 打包当前 `.tsx` 与 `lesson.preview`，在 happy-dom + `react-dom/server` 中渲染并回传结果，Python 实战课时由 `server/runner/pytestRunner.ts` 的 `runPythonCodePreview` 在一次性容器里执行入口文件，30 节普通 Java 课时由 `server/runner/javaRunner.ts` 的 `runJavaCodePreview` 编译入口类与 `lesson.preview` 的 `Preview` 后执行 `main`，10 节 Spring Boot 课时由 `server/runner/javaSpringPreview.ts` 启动真实 Spring Boot 应用并请求接口或执行 Bean，6 节 Next 课时由 `server/runner/nextRunner.ts` 的 `runNextCodePreview` 启动真实 `next dev` 并访问 `lesson.previewUrl`；它们只回传 stdout/stderr、渲染结果或页面/接口响应，不注入测试、不记通关。`mode: 'test'`（默认）才走 Vitest/pytest/JUnit/Next 测试适配器。`/api/run-vitest` 不支持该模式。
+- `server/runner/index.ts` 按 `track.runtime` 选择适配器。`POST /api/run` 额外支持 `mode: 'run'`：前端纯 TS/JS TDD 课时与带 `preview` 的 HTML 课时由 `server/runner/codePreview.ts` 直接执行当前文件（HTML 课时追加 `lesson.preview` 示例调用），19 节 React/DOM 组件课时由 `server/runner/jsdomPreview.ts` 用 esbuild 打包当前 `.tsx` 与 `lesson.preview`，在 happy-dom + `react-dom/server` 中渲染并回传结果，Python 实战课时由 `server/runner/pytestRunner.ts` 的 `runPythonCodePreview` 在一次性容器里执行入口文件，30 节普通 Java 课时由 `server/runner/javaRunner.ts` 的 `runJavaCodePreview` 编译入口类与 `lesson.preview` 的 `Preview` 后执行 `main`，10 节 Spring Boot 课时由 `server/runner/javaSpringPreview.ts` 启动真实 Spring Boot 应用并请求接口或执行 Bean，6 节 Next 课时由 `server/runner/nextRunner.ts` 的 `runNextCodePreview` 启动真实 `next dev` 并访问 `lesson.previewUrl`；它们只回传 stdout/stderr、渲染结果或页面/接口响应，不注入测试、不记通关。`mode: 'test'`（默认）才走 Vitest/pytest/JUnit/Next 测试适配器。
 - 测试专项 79 节（前端 63、Python 16）没有可见 `grader`，通过 `demo` 字段提供自包含演示脚本：前端由 `server/runner/testDemo.ts` 调用 `nodeScript.ts` 执行 `demo`，Python 由 `pytestRunner.ts` 的 `runPythonTestDemo` 在一次性容器里执行 `test_demo.py`，可 import 课时 `extraFiles`。示例只打印被测行为，不执行编辑器里的测试文件；UI 按钮文案为「运行示例」，测试仍走 `mode: 'test'`。课程数据在 `vitest-test-demos.ts` / `python-test-demos.ts`，覆盖基线由 `tests/code-preview-coverage.test.ts` 锁定为 211 节运行代码 + 79 节运行示例 = 290。
 - `server/runner/vitestAdapter.ts` 包装现有 `vitestServerRunner`；`server/runner/pytestRunner.ts` 负责 Python 文件装配、pytest 容器执行与 JSON 报告解析。
 - Python 运行在 `docker/Dockerfile.python-runner` 构建的镜像里：Python 3.13 + pytest + pytest-json-report + FastAPI + Pydantic + HTTPX + SQLAlchemy + psycopg，非 root、限内存/CPU/进程数，每请求独立 `.vitest-runs/pytest-*` 目录。普通课时无网络；Capstone 仅加入项目数据库专用网络。
@@ -44,6 +44,7 @@
 - 证书拆分：`/completion-certificate` 由 `evaluateCompletionCertificate`（`certificate.ts`）统计全部课时（含 optional），API 为 `GET /api/me/completion-certificate`，编号前缀 `VC-`；`/certificate` 的就业/结业证书仍走 `evaluateCertificate`，只统计核心课时并要求考试 80 分，编号前缀 `VP-`。
 - 应用壳层：`AppLayout` 为固定侧边栏 + 顶部状态条；含“跳到主要内容”链接、`aria-current`、键盘焦点样式。新增页面时同步 `PAGE_LABELS` 与 sitemap。
 - 布局范围：仅提供桌面端布局，不包含移动端抽屉、移动端状态条或窄屏媒体查询；不把移动端适配列入验收项。
+- 前端加载（2026-12 优化）：`app.tsx` 全部路由改为 `React.lazy` + `Suspense`，首屏只加载 `Welcome`；首页与轨道总览读 `catalogData.ts`（章节/课时标题 + 数量），只有进入课时页才加载 `publicData.ts` 与课程正文。Monaco 仍只在编辑器挂载时加载。本地进度 `progress.ts` 改为模块级缓存 + 250ms 防抖写 localStorage，并提供 `flushProgress()` 供 `pagehide` / `beforeunload` 调用；云同步失败只提示一次（配额类错误额外说明 1MB 上限），不再每次运行刷控制台。`public/sw.js` 的导航请求只缓存根路径 `/`，不再为每个课时 URL 存一份 index.html（缓存无限膨胀），离线统一回退到 `/`。
 - 测试出口项目在 `/testing/project` 与 `/testing/project/:projectKey`：质量门禁 starter 在 `src/content/projects/vitest-quality-gate.ts`，组件库 starter 在 `src/content/projects/vitest-component-library.ts`，API 契约 starter 在 `src/content/projects/vitest-api-contract.ts`；服务端隐藏验收与参考实现只在 `server/projects/qualityGateProject.ts`；`POST /api/project-run` 按 projectKey 分派到 Vitest 沙箱，验收报告只统计各项目 `acceptancePath` 的结果，代码审查按项目分别检查门禁规则、Button 语义或 API 客户端契约。
 - MSW 2.x 放在 `dependencies` 供课程用户代码在服务端沙箱 `import 'msw/node'`；它不会进入前端 bundle。修改 MSW 主版本前先确认与 `@vitest/mocker` 的 peer 范围兼容。
 - Playwright E2E 课时在 `src/content/tracks/vitest.ts` 的第三十二章，`runtime: 'playwright'`、`e2eFixture` 指向 `server/fixtures/e2e/*.html`。`server/runner/playwrightRunner.ts` 为每次运行启动一次性夹具 HTTP 服务，在 `.vitest-runs/e2e-*` 里用 `@playwright/test` 驱动本机 Chromium，解析 JSON reporter；浏览器路径由 `chromium.executablePath()` 显式传入，部署机需先 `pnpm exec playwright install chromium`。课时页统一走 `/api/run`，不要再假设只有 Vitest。
@@ -55,21 +56,34 @@
 
 ### 运行契约
 
-`POST /api/run-vitest`，body：
+`POST /api/run` 是唯一运行入口（旧的 `/api/run-vitest` 已下线，前端无调用方）：
 
 ```json
-{ "chapterKey": "basics", "lessonKey": "first-test", "code": "..." }
+{ "trackKey": "vitest", "chapterKey": "basics", "lessonKey": "first-test", "code": "...", "mode": "test" }
 ```
 
 返回 `RunResult`（`src/pages/vitest-learn/types.ts`）：`{ success, passed, failed, output, tests[], markers[], coverage? }`。
 
+**判分守卫（2026-12 加固）**：Vitest 的 `success` 必须是 `exitCode === 0 && failed === 0 && numFailedTestSuites === 0 && passed > 0`。此前只判断 `failed === 0`，导致「模块 import 失败」「全部 it.skip」「空 spec」都返回 `success: true`，前端会直接记通关。pytest / Playwright / JUnit 一直有 `passed > 0` 守卫，Vitest 之前是唯一缺口。
+
 **测试装配在服务端完成（防篡改）**：`grader` / `hiddenGrader` / `extraFiles` / 运行环境 / coverage / benchmark 均由服务端按课时数据（`vitest.ts`）装配，客户端只能提交课时 key 与当前代码；`code` 之外任何注入尝试会被 400 拒绝。
+
+**示例课守卫（2026-12 加固）**：没有 `grader` / `hiddenGrader` 的 Vitest / Playwright 课时（共 63 节，判定统一收口在 `src/pages/vitest-learn/exampleLesson.ts` 的 `isExampleLesson`），初始 `code` 本身就是可运行示例，原样点「运行测试」也会 `passed > 0`。守卫分三层，口径一致（必须相对初始示例有非空白改动，断言型课时还要求至少一条 `expect(`）：① 普通 Vitest 与变异测试课时由 `buildLessonFiles` 额外写入 `lesson.initial.txt` 和隐藏守卫 spec `lesson.hidden.spec.*`（变异引擎会删掉隐藏 spec，不影响变异得分）；② benchmark 课时走 bench 表格解析，由 `vitestAdapter.run` 入口预检（只要求代码改动，不要求 `expect`）；③ Playwright 课时由 `playwrightAdapter.run` 入口预检。未通过时不算通过、不记通关，输出含「本课是示例课」。`gen-public-data.ts` 在剥离 `hiddenGrader` 之前计算并写出公开字段 `exampleGuard: true`，课时页据此显示「示例课」标签与练习说明。新增示例课时不需要额外字段，自动生效。
+
+### 进度与证书可信化（2026-12 加固）
+
+- **通关是服务端事实**：`/api/me/progress` 的 PUT 只同步代码草稿（`code` / `lastRunAt`），客户端提交的 `status: 'passed'` 会被丢弃，也无法撤销服务端已记录的通关。真正的写入点是 `/api/run` 在 `mode: 'test'` 且 `success && passed > 0` 后调用 `progressStore.markLessonPassed()`。证书仍读同一份 progress，但内容只能由真实运行产生。
+- **游戏化数据**：`awarded` / `weekLessons` 只保留服务端已通关的课时，`xp` 上限为 `awarded.length * 20 + 50`（每周目标奖励）；连续天数等展示字段不做校验，也不参与证书。
+- **答案鉴权**：`GET /api/lesson-solution` 需要登录；`/api/run-mutation`、`/api/project-run` 同样要求登录，避免匿名占用执行资源。
+- **原子写与串行化**：所有 JSON 落盘走 `server/atomicJson.ts`（唯一临时名），同一用户的读-改-写用 `progressStore.withUserLock()` 串行化。此前固定 `${file}.${pid}.tmp` 在并发下会 rename ENOENT（实测 12 个并发 PUT 有 5 个 500）。
+- **可信客户端 IP**：`server/http.ts` 的 `clientIp()` 默认只认 `socket.remoteAddress`，只有 `TRUST_PROXY=true` 时才信任 `X-Forwarded-For`。反代部署必须在 `.env` 里设置 `TRUST_PROXY=true`，否则所有用户共享同一个限流桶。
+- **.env 加载顺序**：`server/envBootstrap.ts` 在 `vite.config.ts` 第一行被 import，先解析 `.env` / `.env.local` 注入 `process.env`，之后才加载各 handler 模块。否则 `MAX_RUNS_PER_USER`、`MAX_PREVIEWS`、`PYTEST_RUNNER_IMAGE` 这类**模块顶层**常量读不到文件值（只能靠 shell 环境变量，重启也不生效）。新增服务端模块时不要在 import 阶段依赖 env 的“已经注入”，也不要删掉这行 import。
 
 两种课时模式（装配规则见 `vitestServerRunner.ts` 的 `buildLessonFiles`）：
 - **普通模式**：`code` 即用户编写的测试文件（`lesson.spec.ts`）。
 - **TDD 模式**（数据里存在 `grader`）：`code` 为用户实现（`lesson.ts`），`grader` 为可见测试（`lesson.spec.ts`，主校验），`hiddenGrader` 为隐藏测试（`lesson.hidden.spec.ts`，不展示、防作弊）。
 - **Next 课时**（`runtime: 'next'`）：`code` 写入 `entry`（如 `app/page.tsx` / `app/api/health/route.ts`），`grader` / `hiddenGrader` 是 Playwright 测试，由 `nextRunner` 启动真实 Next 后执行；文件白名单在服务端校验。
-- jsdom 课时（`environment: 'jsdom'`）：装配时向 spec/hidden 注入 `// @vitest-environment happy-dom` 并使用 `.tsx`（React 组件测试）；带 `previewKind: 'jsdom'` 的 19 节组件/DOM 课时还可由 `jsdomPreview.ts` 独立渲染一次。
+- jsdom 课时（`environment: 'jsdom'`）：装配时向 spec/hidden 注入 `// @vitest-environment happy-dom` 并使用 `.tsx`（React 组件测试）；带 `previewKind: 'jsdom'` 的 19 节组件/DOM 课时还可由 `jsdomPreview.ts` 独立渲染一次。编辑器显示 `lesson.ts` 而产物是 `lesson.tsx`，失败标记按「去目录去扩展名的基名」匹配（`src/pages/vitest-learn/markers.ts`），否则标记会被全部过滤。
 
 ## 技术栈
 
@@ -85,7 +99,7 @@ pnpm install          # 安装依赖（含 vitest，测试运行所必需）
 pnpm exec playwright install chromium  # Playwright E2E 课程所需浏览器
 pnpm dev              # 开发服务器 :8000（已注入 COEP/COOP 头）
 pnpm build            # 生产构建到 dist/
-pnpm preview          # 预览构建产物 :8000（同样挂载 /api/run-vitest）
+pnpm preview          # 预览构建产物 :8000（同样挂载 /api/run 等接口）
 pnpm tsc              # 仅类型检查（无 emit）
 pnpm test             # 跑本仓库自身测试（vitest run）
 pnpm vitest run tests/analytics.test.ts # 只跑内测指标聚合
@@ -213,7 +227,10 @@ pnpm vitest run tests/frontend-app-project.test.ts
 
 ```
 index.html                 # 入口；含 SEO/OG/JSON-LD 元信息
-vite.config.ts             # 插件（含 /api/run-vitest 中间件）、manualChunks、COEP/COOP 头、allowedHosts
+vite.config.ts             # 插件（API 路由只注册一次，dev/preview 共用）、manualChunks、COEP/COOP 头、allowedHosts、.env 注入
+server/envBootstrap.ts     # 必须在所有服务端模块之前 import：解析 .env / .env.local 注入 process.env
+server/http.ts             # readJsonBody / clientIp（TRUST_PROXY）/ 滑动窗口限流器
+server/atomicJson.ts       # 原子写 JSON（唯一临时名，失败清理）
 progressStore.ts           # 登录用户进度与游戏化快照（.data/users/<id>/*.json）及 API
 vitestServerRunner.ts      # 服务端 Vitest 运行器（替代 WebContainer）
 server/runner/             # 通用运行入口、Vitest/Python/Playwright/Next/Java 适配器、nodeScript.ts、testDemo.ts、jsdomPreview.ts、javaSpringPreview(s).ts
@@ -235,12 +252,14 @@ server/projects/frontendAppProject.ts # 前端应用 Capstone 隐藏验收与参
 src/content/interview.ts   # 模拟面试题库（40 题，四轨道）
 .vitest-runs/              # 运行临时目录根（每次运行独立 run-<rand> 子目录，跑完即删，已 gitignore）
 src/
-  main.tsx, app.tsx        # 入口与路由（/、/vitest-learn/:chapterKey、/vitest-learn/:chapterKey/:lessonKey、/portfolio、/progress）
+  main.tsx, app.tsx        # 入口与路由（全部页面 React.lazy + Suspense，仅 Welcome 同步加载）
   usePageMeta.ts           # 逐路由动态 title/description（零依赖）
   theme/                    # 主题 Provider
   components/AppLayout.tsx  # 应用壳层（桌面固定侧边栏 + 顶部状态条）
   pages/vitest-learn/
-    index.tsx              # 首页（课程中心）
+    index.tsx              # 首页（课程中心；只读 catalogData 的轻量目录，不 import 课程正文）
+    catalogData.ts         # 自动生成：章节标题/课时标题/数量（85KB），首页与轨道总览专用
+    publicData.ts          # 自动生成：剥离 solution/hiddenGrader 的公开课程数据
     chapter.tsx            # 课时页（LessonPage），useRealVitest 在此驱动运行
     PythonLessonPage.tsx   # Python 课时页
     JavaLessonPage.tsx     # Java 课时页
@@ -265,7 +284,7 @@ src/
     progressPage.tsx       # 学习进度总览
     data.ts                # 兼容入口：重导出 vitest 课程（新代码用 content/tracks）
     types.ts               # Lesson / Chapter / RunResult / Quiz 等类型
-    runner.ts              # 前端请求 /api/run-vitest 的客户端
+    runner.ts              # 前端请求 /api/run、/api/project-run 的客户端（含服务端错误文案解析）
     monacoSetup.ts         # Monaco 仅加载 TS/JS 语言（体积优化）
     progress.ts            # 进度与游戏化数据（localStorage）
     useCloudProgress.ts    # 登录后进度/XP/周目标拉取、合并与自动上传
@@ -326,9 +345,9 @@ interface Chapter { key: string; title: string; description: string; lessons: Le
 - [ ] `pnpm install` 成功且含 vitest
 - [ ] `pnpm tsc` 无类型错误
 - [ ] `pnpm build` 成功，无 chunk 体积告警
-- [ ] `pnpm check:generated` 通过（确认 `publicData.ts` 与课程数据一致，别用 `node_modules/.bin` 绕过 `pre*` 钩子）
+- [ ] `pnpm check:generated` 通过（确认 `publicData.ts` / `catalogData.ts` 与课程数据一致，别用 `node_modules/.bin` 绕过 `pre*` 钩子）
 - [ ] 本地 `pnpm preview` 能正常跑测试（验证中间件）
 - [ ] 远程 `origin` 指向**自己的仓库**（默认仍是 ant-design-pro 的占位地址，需改）
 - [ ] 生产托管配置了 COEP/COOP 响应头（若需测试功能）
 - [ ] 生产 `.env` 已配置 `COMMUNITY_ADMIN_EMAILS`，`/admin/metrics` 可登录访问且不出现在 sitemap
-- [ ] 服务器 nginx 已配置 /api/run-vitest 按 IP 限流（见 docs/deploy/runbook.md）
+- [ ] 生产 `.env` 已配置 `TRUST_PROXY=true`（nginx 反代场景），服务器 nginx 已配置 /api/run 按 IP 限流（见 docs/deploy/runbook.md）

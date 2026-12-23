@@ -14,8 +14,10 @@ import path from 'node:path';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import type { RunResult, CoverageSummary, CoverageFile } from './src/pages/vitest-learn/types';
 import { chapters, type Lesson } from './src/pages/vitest-learn/data';
+import { EXAMPLE_GUARD_MESSAGE, isExampleLesson } from './src/pages/vitest-learn/exampleLesson';
 import { isTrackKey } from './src/pages/vitest-learn/trackCatalog';
 import { getTrackChapters } from './src/pages/vitest-learn/tracks.server';
+import { getSessionUser } from './auth';
 
 const ROOT = process.cwd();
 const VITEST_BIN = path.join(ROOT, 'node_modules', 'vitest', 'vitest.mjs');
@@ -51,13 +53,6 @@ export function sanitizeEntryName(name: unknown): string {
   return name;
 }
 
-interface RunBody {
-  chapterKey: unknown;
-  lessonKey: unknown;
-  code: unknown;
-  testName?: unknown;
-}
-
 /** 按课时 key 查找课时数据（服务端装配的唯一事实来源） */
 export function findLesson(chapterKey: string, lessonKey: string): Lesson | undefined {
   return chapters.find((c) => c.key === chapterKey)?.lessons.find((l) => l.key === lessonKey);
@@ -75,6 +70,35 @@ export function resolveRunOptions(lesson: Lesson): { coverage: boolean; benchmar
  * - 普通（无 grader）：用户代码 → spec；hiddenGrader（如有）→ 隐藏 spec。
  * - jsdom 课时：使用 .tsx 并为 spec/hidden 注入 happy-dom pragma。
  */
+/**
+ * 示例课守卫。
+ *
+ * 没有 grader / hiddenGrader 的课时，初始 code 本身就是一个能跑通的示例：
+ * 用户原样点「运行测试」也会 passed > 0，等于白拿通关。这里写一份初始快照，
+ * 由隐藏测试要求用户至少改动一处断言，否则不算完成。
+ * 判定口径与 gen-public-data 的 `exampleGuard` 标签一致（见 exampleLesson.ts）。
+ */
+function exampleGuardSpec(ext: 'ts' | 'tsx'): string {
+  return `import { describe, it, expect } from 'vitest';
+import { readFileSync } from 'node:fs';
+
+const normalize = (text: string) => text.replace(/\\s+/g, ' ').trim();
+const countExpect = (text: string) => (text.match(/\\bexpect\\s*\\(/g) ?? []).length;
+
+describe('示例课完成度', () => {
+  it('至少写一条 expect，并在示例基础上动手改一处', () => {
+    const current = readFileSync('./lesson.spec.${ext}', 'utf-8');
+    const initial = readFileSync('./lesson.initial.txt', 'utf-8');
+    expect(countExpect(current), '本课至少需要一条 expect 断言').toBeGreaterThanOrEqual(1);
+    expect(
+      normalize(current) !== normalize(initial),
+      ${JSON.stringify(EXAMPLE_GUARD_MESSAGE)},
+    ).toBe(true);
+  });
+});
+`;
+}
+
 export function buildLessonFiles(lesson: Lesson, userCode: string): Record<string, string> {
   const isJsdom = lesson.environment === 'jsdom';
   const ext = isJsdom ? 'tsx' : 'ts';
@@ -84,7 +108,13 @@ export function buildLessonFiles(lesson: Lesson, userCode: string): Record<strin
   if (lesson.mutation) {
     files[lesson.mutation.sourceFile] = lesson.mutation.source;
     files['lesson.spec.ts'] = userCode;
-    if (lesson.hiddenGrader?.trim()) files['lesson.hidden.spec.ts'] = lesson.hiddenGrader;
+    if (lesson.hiddenGrader?.trim()) {
+      files['lesson.hidden.spec.ts'] = lesson.hiddenGrader;
+    } else if (isExampleLesson(lesson)) {
+      // 变异示例课同样要求先动手改测试；变异引擎会删掉隐藏 spec，不影响变异得分
+      files['lesson.initial.txt'] = lesson.code;
+      files['lesson.hidden.spec.ts'] = exampleGuardSpec('ts');
+    }
     if (lesson.extraFiles) Object.assign(files, lesson.extraFiles);
     return files;
   }
@@ -95,7 +125,13 @@ export function buildLessonFiles(lesson: Lesson, userCode: string): Record<strin
     if (lesson.hiddenGrader?.trim()) files[`lesson.hidden.spec.${ext}`] = pragma + lesson.hiddenGrader;
   } else {
     files[`lesson.spec.${ext}`] = pragma + userCode;
-    if (lesson.hiddenGrader?.trim()) files[`lesson.hidden.spec.${ext}`] = pragma + lesson.hiddenGrader;
+    if (lesson.hiddenGrader?.trim()) {
+      files[`lesson.hidden.spec.${ext}`] = pragma + lesson.hiddenGrader;
+    } else if (isExampleLesson(lesson)) {
+      // 示例课：初始代码本身可运行通过，必须动手改一处才算完成。
+      files['lesson.initial.txt'] = lesson.code;
+      files[`lesson.hidden.spec.${ext}`] = pragma + exampleGuardSpec(ext);
+    }
   }
   if (lesson.extraFiles) Object.assign(files, lesson.extraFiles);
   return files;
@@ -183,7 +219,13 @@ function parseVitestJson(
     const passed: number = data.numPassedTests ?? 0;
     const failed: number = data.numFailedTests ?? 0;
     const pending: number = data.numPendingTests ?? 0;
-    const success = failed === 0;
+    // 套件加载失败（import/语法错误）时 assertionResults 为空，numFailedTests 仍是 0；
+    // 必须单独检查，否则「模块不存在」「全 skip」「空 spec」都会被判成通过。
+    const failedSuites: number = data.numFailedTestSuites ?? 0;
+    const totalTests: number =
+      typeof data.numTotalTests === 'number' ? data.numTotalTests : passed + failed + pending;
+    // 与 pytest / Playwright / JUnit 适配器对齐：退出码 0、无失败用例与失败套件、至少一个真实通过的用例。
+    const success = exitCode === 0 && failed === 0 && failedSuites === 0 && passed > 0;
 
     const tests: RunResult['tests'] = [];
     const markers: RunResult['markers'] = [];
@@ -228,7 +270,12 @@ function parseVitestJson(
       lines.push('');
     }
     lines.push(`通过: ${passed}  失败: ${failed}  跳过: ${pending}`);
-    if (exitCode !== 0 && failed === 0) {
+    if (totalTests === 0) {
+      lines.push('（没有收集到任何测试用例：请检查 import 路径、语法错误，或至少保留一个 it(...) 用例）');
+    } else if (passed === 0 && failed === 0) {
+      lines.push('（所有用例都被跳过：至少需要一个真实执行的 it + expect 才能判定通过）');
+    }
+    if (exitCode !== 0 && failed === 0 && failedSuites === 0) {
       lines.push('（进程退出码非 0，可能存在配置/环境问题）');
     }
     return { success, output: lines.join('\n'), passed, failed, pending, tests, markers, coverage };
@@ -266,36 +313,6 @@ export function parseBenchTable(out: string): RunResult {
   }
   lines.push('');
   return { success: true, output: lines.join('\n'), passed: tests.length, failed: 0, tests };
-}
-
-function readBody(req: IncomingMessage): Promise<RunBody> {
-  return new Promise((resolve, reject) => {
-    let data = '';
-    let settled = false; // 防双重 settle；超限销毁后丢弃残余 chunk，不再拼接
-    req.on('data', (chunk) => {
-      if (settled) return;
-      data += chunk;
-      if (data.length > 5 * 1024 * 1024) {
-        settled = true;
-        req.destroy();
-        reject(new Error('提交内容过大'));
-      }
-    });
-    req.on('end', () => {
-      if (settled) return;
-      try {
-        resolve(JSON.parse(data) as RunBody);
-      } catch {
-        reject(new Error('请求体不是合法 JSON'));
-      }
-    });
-    req.on('error', (err) => {
-      if (!settled) {
-        settled = true;
-        reject(err);
-      }
-    });
-  });
 }
 
 export interface RunInSandboxOptions {
@@ -344,8 +361,8 @@ export async function runInSandbox(
 }
 
 /** 并发上限与排队上限：公网止血核心参数，宁可拒绝不可拖垮宿主机 */
-const MAX_CONCURRENT_RUNS = 2;
-const MAX_QUEUE = 8;
+const MAX_CONCURRENT_RUNS = Math.max(1, Number(process.env.MAX_CONCURRENT_RUNS) || 2);
+const MAX_QUEUE = Math.max(0, Number(process.env.MAX_QUEUE) || 8);
 
 export function createRunLimiter(maxConcurrent: number, maxQueue: number) {
   let active = 0;
@@ -509,14 +526,16 @@ function spawnVitest(
       fallbackTimer = setTimeout(() => finish(failResult(terminalMessage!)), 5000);
     }, opts.timeoutMs);
 
-    child.on('close', () => {
+    child.on('close', (code, signal) => {
       if (settled) return;
       if (terminalMessage) {
         finish(failResult(terminalMessage));
         return;
       }
       const coverageData = opts.coverage ? readCoverage(runDir) : undefined;
-      finish(finishRun(runDir, out, coverageData, opts.benchmark));
+      // 子进程真实退出码：0 才算成功；被信号终止（code 为 null）按失败处理。
+      const exitCode = typeof code === 'number' ? code : signal ? 1 : 0;
+      finish(finishRun(runDir, out, coverageData, opts.benchmark, exitCode));
     });
 
     child.on('error', (err) => {
@@ -533,7 +552,13 @@ function spawnVitest(
 
 /** 优先读取 --outputFile 写出的 result.json（免疫用户 stdout 打印干扰）；bench 无 json
  *  reporter 可用（Vitest 4.1.8），改解析默认表格输出；test 路径回退 stdout 截取 */
-function finishRun(runDir: string, out: string, coverageData: CoverageSummary | undefined, benchmark: boolean): RunResult {
+function finishRun(
+  runDir: string,
+  out: string,
+  coverageData: CoverageSummary | undefined,
+  benchmark: boolean,
+  exitCode: number,
+): RunResult {
   if (benchmark) {
     return parseBenchTable(out);
   }
@@ -541,7 +566,7 @@ function finishRun(runDir: string, out: string, coverageData: CoverageSummary | 
     const resultPath = path.join(runDir, 'result.json');
     if (fs.existsSync(resultPath)) {
       const raw = fs.readFileSync(resultPath, 'utf-8');
-      return parseVitestJson(raw, 0, coverageData);
+      return parseVitestJson(raw, exitCode, coverageData);
     }
   } catch {
     /* 回退到 stdout 解析 */
@@ -550,7 +575,7 @@ function finishRun(runDir: string, out: string, coverageData: CoverageSummary | 
   if (!raw) {
     return { ...failResult(`无法从输出解析测试结果，Vitest 输出:\n${out.slice(-2000)}`), coverage: coverageData };
   }
-  return parseVitestJson(raw, 0, coverageData);
+  return parseVitestJson(raw, exitCode, coverageData);
 }
 
 /** 从 vitest --reporter=json 的 stdout 中提取 JSON 片段 */
@@ -577,6 +602,12 @@ export async function handleLessonSolution(req: IncomingMessage, res: ServerResp
     res.end('Method Not Allowed');
     return;
   }
+  // 答案需要登录后按需下发：不登录就能批量抓取等于把 solution 公开到全网。
+  const user = await getSessionUser(req).catch(() => null);
+  if (!user) {
+    sendJson(res, 401, { error: '登录后才能查看参考答案' });
+    return;
+  }
   const url = new URL(req.url ?? '/', 'http://localhost');
   const chapterKey = url.searchParams.get('chapterKey') ?? '';
   const lessonKey = url.searchParams.get('lessonKey') ?? '';
@@ -597,72 +628,4 @@ export async function handleLessonSolution(req: IncomingMessage, res: ServerResp
     return;
   }
   sendJson(res, 200, { solution: lesson.solution });
-}
-
-/** Vite 中间件处理函数 */
-export async function handleRunVitest(req: IncomingMessage, res: ServerResponse): Promise<void> {
-  if (req.method !== 'POST') {
-    res.statusCode = 405;
-    res.end('Method Not Allowed');
-    return;
-  }
-
-  let body: RunBody;
-  try {
-    body = await readBody(req);
-  } catch (e) {
-    const msg = e instanceof Error ? e.message : String(e);
-    sendJson(res, 400, failResult(`请求无效: ${msg}`));
-    return;
-  }
-  if (
-    !body ||
-    typeof body !== 'object' ||
-    typeof body.chapterKey !== 'string' ||
-    typeof body.lessonKey !== 'string' ||
-    typeof body.code !== 'string'
-  ) {
-    sendJson(res, 400, failResult('请求无效: 需要 chapterKey / lessonKey / code 三个字符串字段'));
-    return;
-  }
-  if (
-    body.testName !== undefined &&
-    (typeof body.testName !== 'string' || body.testName.length === 0 || body.testName.length > 200)
-  ) {
-    sendJson(res, 400, failResult('请求无效: testName 必须是 1-200 字符的字符串'));
-    return;
-  }
-  const lesson = findLesson(body.chapterKey, body.lessonKey);
-  if (!lesson) {
-    sendJson(res, 400, failResult(`未知课时: ${body.chapterKey}/${body.lessonKey}`));
-    return;
-  }
-
-  try {
-    await limiter.acquire();
-  } catch {
-    sendJson(res, 429, failResult('运行排队已满，请稍后再试'));
-    return;
-  }
-  const controller = new AbortController();
-  res.on('close', () => {
-    // 响应已结束时 close 是正常收尾；未结束时说明客户端断开
-    if (!res.writableEnded) controller.abort();
-  });
-  try {
-    const files = buildLessonFiles(lesson, body.code);
-    const { coverage, benchmark } = resolveRunOptions(lesson);
-    const result = await runInSandbox(files, {
-      coverage,
-      benchmark,
-      testName: typeof body.testName === 'string' ? body.testName : undefined,
-      signal: controller.signal,
-    });
-    sendJson(res, 200, result);
-  } catch (e) {
-    const msg = e instanceof Error ? e.message : String(e);
-    sendJson(res, 500, failResult(`服务端错误: ${msg}`));
-  } finally {
-    limiter.release();
-  }
 }

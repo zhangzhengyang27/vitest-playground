@@ -6,7 +6,9 @@
  */
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { runWithSlot } from '../../vitestServerRunner';
+import { getSessionUser } from '../../auth';
 import { failResult } from '../runner/core';
+import { HttpError, readJsonBody } from '../http';
 import { runProject } from './taskApiProject';
 import { isVitestProject, runVitestProject } from './qualityGateProject';
 import { isJavaProject, runJavaProject } from './javaProject';
@@ -25,43 +27,6 @@ function sendJson(res: ServerResponse, status: number, payload: unknown) {
   res.end(JSON.stringify(payload));
 }
 
-function readBody(req: IncomingMessage): Promise<ProjectRunBody> {
-  return new Promise((resolve, reject) => {
-    let data = '';
-    let size = 0;
-    let settled = false;
-    req.on('data', (chunk) => {
-      if (settled) return;
-      size += chunk.length;
-      if (size > MAX_BODY_BYTES) {
-        settled = true;
-        req.destroy();
-        reject(new Error('提交内容过大'));
-        return;
-      }
-      data += chunk;
-    });
-    req.on('end', () => {
-      if (settled) return;
-      try {
-        const parsed = JSON.parse(data || '{}');
-        if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
-          throw new Error('请求体必须是对象');
-        }
-        resolve(parsed as ProjectRunBody);
-      } catch {
-        reject(new Error('请求体不是合法 JSON'));
-      }
-    });
-    req.on('error', (error) => {
-      if (!settled) {
-        settled = true;
-        reject(error);
-      }
-    });
-  });
-}
-
 export async function handleRunProject(req: IncomingMessage, res: ServerResponse): Promise<void> {
   if (req.method !== 'POST') {
     res.statusCode = 405;
@@ -69,12 +34,20 @@ export async function handleRunProject(req: IncomingMessage, res: ServerResponse
     return;
   }
 
+  // 项目验收会真实编译/跑测试，必须登录后再执行（提交本来也要求登录）。
+  const user = await getSessionUser(req).catch(() => null);
+  if (!user) {
+    sendJson(res, 401, failResult('请先登录后再运行项目验收'));
+    return;
+  }
+
   let body: ProjectRunBody;
   try {
-    body = await readBody(req);
+    body = await readJsonBody<ProjectRunBody>(req, MAX_BODY_BYTES, '提交内容过大');
   } catch (error) {
+    const status = error instanceof HttpError ? error.status : 400;
     const message = error instanceof Error ? error.message : String(error);
-    sendJson(res, 400, failResult(`请求无效: ${message}`));
+    sendJson(res, status, failResult(`请求无效: ${message}`));
     return;
   }
 
